@@ -155,6 +155,41 @@ jobs:
             `  <channel site="plex.tv" lang="en" xmltv_id="${escapeXml(channel.xmltvId)}" site_id="${escapeXml(channel.siteId)}">${escapeXml(channel.name)}</channel>`
           )
 
+          // Add the separately configured Pluto TV channel to the same grab list.
+          const plutoSourcePath = 'config/Pluto Universal Monsters.xml'
+          if (!fs.existsSync(plutoSourcePath)) {
+            console.error(`Missing Pluto channel config: ${plutoSourcePath}`)
+            process.exit(1)
+          }
+
+          const plutoXml = fs.readFileSync(plutoSourcePath, 'utf8')
+          const plutoMatches = [...plutoXml.matchAll(/<channel\b([^>]*)>([\s\S]*?)<\/channel>/gi)]
+          if (plutoMatches.length !== 1) {
+            console.error(`Expected exactly one Pluto channel in ${plutoSourcePath}, found ${plutoMatches.length}`)
+            process.exit(1)
+          }
+
+          const plutoAttrs = plutoMatches[0][1]
+          const plutoSite = attr(plutoAttrs, 'site').toLowerCase()
+          const plutoSiteId = attr(plutoAttrs, 'site_id')
+          const plutoXmltvId = attr(plutoAttrs, 'xmltv_id')
+          const plutoName = cleanBody(plutoMatches[0][2])
+          const plutoLang = attr(plutoAttrs, 'lang') || 'en'
+
+          if (
+            plutoSite !== 'pluto.tv' ||
+            plutoSiteId !== '65a9b20f0c7ff50008d3a3b6' ||
+            plutoXmltvId !== 'UniversalMonsters.pluto.tv' ||
+            plutoName !== 'Universal Monsters'
+          ) {
+            console.error(`Unexpected Pluto channel entry in ${plutoSourcePath}`)
+            process.exit(1)
+          }
+
+          output.push(
+            `  <channel site="pluto.tv" lang="${escapeXml(plutoLang)}" xmltv_id="${escapeXml(plutoXmltvId)}" site_id="${escapeXml(plutoSiteId)}">${escapeXml(plutoName)}</channel>`
+          )
+
           fs.writeFileSync(
             outputPath,
             `<?xml version="1.0" encoding="UTF-8"?>\n<channels>\n${output.join('\n')}\n</channels>\n`
