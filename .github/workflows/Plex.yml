@@ -27,6 +27,23 @@ jobs:
           rm -rf epg
           git clone --depth 1 https://github.com/iptv-org/epg.git epg
 
+      - name: Extend Pluto TV schedule window
+        run: |
+          python3 <<'PYEOF'
+          from pathlib import Path
+
+          config = Path("epg/sites/pluto.tv/pluto.tv.config.js")
+          if not config.is_file():
+              raise SystemExit(f"Missing Pluto scraper config: {config}")
+
+          source = config.read_text(encoding="utf-8")
+          if source.count("days: 3,") != 1:
+              raise SystemExit("Expected exactly one Pluto days: 3 setting; refusing to modify scraper config")
+
+          config.write_text(source.replace("days: 3,", "days: 17,", 1), encoding="utf-8")
+          print("Updated Pluto TV scraper schedule window: days=17")
+          PYEOF
+
       - name: Set up Node
         uses: actions/setup-node@v4
         with:
