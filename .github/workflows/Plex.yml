@@ -44,6 +44,7 @@ jobs:
           print("Updated Xumo TV scraper schedule window: days=17")
           PYEOF
 
+
       - name: Set up Node
         uses: actions/setup-node@v4
         with:
@@ -65,7 +66,6 @@ jobs:
 
           const sourcePath = 'config/Plex Curated.xml'
           const outputPath = 'guides/plex.xml'
-          const xumoOutputPath = 'guides/xumo.xml'
 
           function decodeXml(s) {
             return String(s || '')
@@ -173,39 +173,49 @@ jobs:
             `  <channel site="plex.tv" lang="en" xmltv_id="${escapeXml(channel.xmltvId)}" site_id="${escapeXml(channel.siteId)}">${escapeXml(channel.name)}</channel>`
           )
 
-          // Retain the existing Universal Monsters entry from the Xumo master list.
+          // Add Universal Monsters from the existing Xumo master channel list.
           const xumoSourcePath = 'guides/xumo-master-channels.xml'
           if (!fs.existsSync(xumoSourcePath)) {
-            console.error(`Missing Xumo master channel list: ${xumoSourcePath}`)
+            console.error(`Missing Xumo channel source: ${xumoSourcePath}`)
             process.exit(1)
           }
 
           const xumoXml = fs.readFileSync(xumoSourcePath, 'utf8')
-          const xumoMatches = [...xumoXml.matchAll(/<channel\b([^>]*)>([\s\S]*?)<\/channel>/gi)].filter(match => {
+          const xumoMatches = [...xumoXml.matchAll(/<channel\b([^>]*)>([\s\S]*?)<\/channel>/gi)]
+          const universalMonsters = xumoMatches.filter(match => {
             const attrs = match[1]
             return (
               attr(attrs, 'site').toLowerCase() === 'xumo.tv' &&
-              attr(attrs, 'xmltv_id') === 'Xumo.universal-monsters' &&
               attr(attrs, 'site_id') === '50#99951264' &&
+              attr(attrs, 'xmltv_id') === 'Xumo.universal-monsters' &&
               cleanBody(match[2]) === 'Universal Monsters'
             )
           })
 
-          if (xumoMatches.length !== 1) {
-            console.error(`Expected exactly one Universal Monsters entry in ${xumoSourcePath}, found ${xumoMatches.length}`)
+          if (universalMonsters.length !== 1) {
+            console.error(`Expected exactly one Xumo Universal Monsters entry in ${xumoSourcePath}, found ${universalMonsters.length}`)
             process.exit(1)
           }
 
-          const xumoAttrs = xumoMatches[0][1]
+          const xumoAttrs = universalMonsters[0][1]
+          const xumoSite = attr(xumoAttrs, 'site').toLowerCase()
+          const xumoSiteId = attr(xumoAttrs, 'site_id')
+          const xumoXmltvId = attr(xumoAttrs, 'xmltv_id')
+          const xumoName = cleanBody(universalMonsters[0][2])
           const xumoLang = attr(xumoAttrs, 'lang') || 'en'
-          output.push(
-          const xumoOutput = [
-            `  <channel site="xumo.tv" lang="${escapeXml(xumoLang)}" xmltv_id="Xumo.universal-monsters" site_id="50#99951264">Universal Monsters</channel>`
-          ]
 
-          fs.writeFileSync(
-            xumoOutputPath,
-            `<?xml version="1.0" encoding="UTF-8"?>\n<channels>\n${xumoOutput.join('\n')}\n</channels>\n`
+          if (
+            xumoSite !== 'xumo.tv' ||
+            xumoSiteId !== '50#99951264' ||
+            xumoXmltvId !== 'Xumo.universal-monsters' ||
+            xumoName !== 'Universal Monsters'
+          ) {
+            console.error(`Unexpected Xumo Universal Monsters channel entry in ${xumoSourcePath}`)
+            process.exit(1)
+          }
+
+          output.push(
+            `  <channel site="xumo.tv" lang="${escapeXml(xumoLang)}" xmltv_id="${escapeXml(xumoXmltvId)}" site_id="${escapeXml(xumoSiteId)}">${escapeXml(xumoName)}</channel>`
           )
 
           fs.writeFileSync(
@@ -213,9 +223,7 @@ jobs:
             `<?xml version="1.0" encoding="UTF-8"?>\n<channels>\n${output.join('\n')}\n</channels>\n`
           )
           console.log(`Wrote ${outputPath} with ${output.length} channel(s) from ${sourcePath}`)
-          console.log(`Wrote ${xumoOutputPath} with ${xumoOutput.length} channel(s) from ${xumoSourcePath}`)
           output.forEach(line => console.log(line.trim()))
-          xumoOutput.forEach(line => console.log(line.trim()))
           EOF
 
       - name: Write Plex config
@@ -541,11 +549,6 @@ jobs:
             exit 1
           fi
 
-          if [ ! -f guides/xumo.xml ]; then
-            echo "Missing guides/xumo.xml"
-            exit 1
-          fi
-
       - name: Grab Plex guide with schedule recovery
         run: |
           cd epg
@@ -673,101 +676,6 @@ jobs:
           done
 
           cd ..
-
-      - name: Grab Xumo guide after Plex
-        run: |
-          cd epg
-
-          rm -f ../guides/Xumo.xml
-          npm run grab -- \
-            --channels=../guides/xumo.xml \
-            --output=../guides/Xumo.xml \
-            --days=17 \
-            --maxConnections=2
-
-          cd ..
-
-          python3 <<'PYEOF'
-          from pathlib import Path
-          import xml.etree.ElementTree as ET
-
-          plex_path = Path("guides/Plex.xml")
-          xumo_path = Path("guides/Xumo.xml")
-
-          if not plex_path.is_file() or not xumo_path.is_file():
-              raise SystemExit("Missing Plex or Xumo guide output")
-
-          plex_tree = ET.parse(plex_path)
-          plex_root = plex_tree.getroot()
-          xumo_root = ET.parse(xumo_path).getroot()
-
-          existing_channel_ids = {channel.get("id") for channel in plex_root.findall("channel")}
-          for channel in xumo_root.findall("channel"):
-              channel_id = channel.get("id")
-              if channel_id in existing_channel_ids:
-                  raise SystemExit(f"Duplicate channel ID while merging Xumo output: {channel_id}")
-              plex_root.append(channel)
-              existing_channel_ids.add(channel_id)
-
-          for programme in xumo_root.findall("programme"):
-              plex_root.append(programme)
-
-          plex_tree.write(plex_path, encoding="UTF-8", xml_declaration=True)
-          print("Merged completed Xumo guide into guides/Plex.xml")
-          PYEOF
-
-      - name: Diagnose Universal Monsters schedule in generated Plex XML
-        run: |
-          python3 <<'PYEOF'
-          import xml.etree.ElementTree as ET
-          from collections import defaultdict
-          from pathlib import Path
-
-          guide = Path("guides/Plex.xml")
-          if not guide.is_file():
-              raise SystemExit(f"Missing generated guide: {guide}")
-
-          try:
-              root = ET.parse(guide).getroot()
-          except Exception as exc:
-              raise SystemExit(f"Could not parse generated Plex XML: {exc}")
-
-          channel_id = "Xumo.universal-monsters"
-          programmes = [
-              item for item in root.findall("programme")
-              if item.get("channel") == channel_id
-          ]
-
-          print("============================================================")
-          print("UNIVERSAL MONSTERS - GENERATED PLEX XML DIAGNOSTIC")
-          print(f"Channel ID: {channel_id}")
-          print(f"Total programme entries: {len(programmes)}")
-          print("============================================================")
-
-          by_date = defaultdict(list)
-          for item in programmes:
-              start = item.get("start", "")
-              stop = item.get("stop", "")
-              date = start[:8] if len(start) >= 8 else "unknown-date"
-              title = item.findtext("title", default="").strip()
-              desc = item.findtext("desc", default="").strip()
-              by_date[date].append((start, stop, title, desc))
-
-          if not programmes:
-              print("No Universal Monsters programme entries found in guides/Plex.xml")
-
-          for date in sorted(by_date):
-              entries = by_date[date]
-              print(f"\nDate {date}: {len(entries)} programme(s)")
-              for start, stop, title, desc in entries:
-                  print(f"  START: {start}")
-                  print(f"  STOP:  {stop}")
-                  print(f"  TITLE: {title}")
-                  if desc:
-                      print(f"  DESC:  {desc}")
-
-          print("============================================================")
-          PYEOF
 
       - name: Fill missing Plex metadata from TVMaze
         run: |
