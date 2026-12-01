@@ -1984,7 +1984,50 @@ jobs:
           const decode = value => String(value || '').replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>')
           const escape = value => String(value || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
           const clean = value => decode(String(value || '').replace(/<[^>]+>/g, '')).replace(/\s+/g, ' ').replace(/\s+([.,!?;:])/g, '$1').trim()
-          const key = value => clean(value).toLowerCase().replace(/^stephen king'?s\s+/i, '').replace(/^the\s+/i, '').replace(/\bii\b/g, '2').replace(/\biii\b/g, '3').replace(/\biv\b/g, '4').replace(/[^a-z0-9]+/g, ' ').trim()
+          const smallNumbers = ['', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen']
+          const tensNumbers = ['', '', 'twenty', 'thirty', 'forty', 'fifty', 'sixty', 'seventy', 'eighty', 'ninety']
+          function roman(number) {
+            const values = [[1000,'M'],[900,'CM'],[500,'D'],[400,'CD'],[100,'C'],[90,'XC'],[50,'L'],[40,'XL'],[10,'X'],[9,'IX'],[5,'V'],[4,'IV'],[1,'I']]
+            let result = '', remaining = Number(number)
+            for (const [value, glyph] of values) while (remaining >= value) { result += glyph; remaining -= value }
+            return result
+          }
+          function numberWords(number) {
+            const value = Number(number)
+            if (value < 20) return smallNumbers[value]
+            if (value < 100) return `${tensNumbers[Math.floor(value / 10)]}${value % 10 ? ` ${smallNumbers[value % 10]}` : ''}`
+            return ''
+          }
+          function numeralForms(number) {
+            return [String(number), roman(number), numberWords(number)].filter(Boolean)
+          }
+          function replaceToken(value, from, to, includePart) {
+            const escaped = from.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+            const pattern = includePart ? new RegExp(`\\b(?:part\\s+)?${escaped}\\b`, 'i') : new RegExp(`\\b${escaped}\\b`, 'i')
+            return value.replace(pattern, to)
+          }
+          function canonicalKey(value) {
+            let result = clean(value).toLowerCase().replace(/^stephen king'?s\s+/i, '').replace(/^the\s+/i, '').replace(/\bpart\s+/g, ' ')
+            for (let number = 1; number <= 99; number++) {
+              for (const form of numeralForms(number).sort((a, b) => b.length - a.length)) result = replaceToken(result, form.toLowerCase(), String(number), false)
+            }
+            return result.replace(/[^a-z0-9]+/g, ' ').trim()
+          }
+          function searchTitleVariants(title) {
+            const source = clean(title).replace(/^Stephen King'?s\s+/i, '')
+            const variants = new Set([clean(title), source])
+            for (let number = 1; number <= 99; number++) {
+              const forms = numeralForms(number)
+              const present = forms.find(form => new RegExp(`\\b${form.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'i').test(source))
+              if (!present) continue
+              for (const form of forms) {
+                variants.add(replaceToken(source, present, form, false))
+                variants.add(replaceToken(source, present, `Part ${form}`, true))
+              }
+            }
+            return [...variants].filter(Boolean)
+          }
+          const key = canonicalKey
 
           function tag(block, name) {
             const match = block.match(new RegExp(`<${name}\\b[^>]*>([\\s\\S]*?)<\\/${name}>`, 'i'))
@@ -2049,7 +2092,11 @@ jobs:
             return data
           }
           async function matchMovie(title, description, guideMinutes) {
-            const searchTitles = [...new Set([clean(title), clean(title).replace(/^Stephen King'?s\s+/i, '')])]
+            if (key(title) === 'ice cream man') {
+              const details = await json(`https://api.themoviedb.org/3/movie/44470?api_key=${encodeURIComponent(apiKey)}&language=en-US&append_to_response=credits`)
+              return details ? { details, score: 100 } : null
+            }
+            const searchTitles = searchTitleVariants(title)
             const results = []
             for (const searchTitle of searchTitles) {
               const data = await json(`https://api.themoviedb.org/3/search/movie?api_key=${encodeURIComponent(apiKey)}&query=${encodeURIComponent(searchTitle)}&include_adult=false&language=en-US&page=1`)
