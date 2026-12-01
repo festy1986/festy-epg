@@ -1567,6 +1567,14 @@ jobs:
             return cleanSpaces(cleaned)
           }
 
+          function removeDirectorsCut(title) {
+            return cleanSpaces(String(title || '').replace(/(?:\s*[:\-–—]\s*|\s+)(?:director'?s|directors)\s+cut\s*$/i, ''))
+          }
+
+          function removeSubTitle(block) {
+            return block.replace(/\s*<sub-title\b[^>]*>[\s\S]*?<\/sub-title>/gi, '')
+          }
+
           function episodeCode(block, description) {
             const xmltv = tag(block, 'episode-num')
             const visible = `${xmltv} ${description}`.match(/\bS(\d{1,2})E(\d{1,3})\b/i)
@@ -1578,6 +1586,13 @@ jobs:
           function trailingYear(description) {
             const match = String(description || '').match(/\((19|20)\d{2}\)\s*$/)
             return match ? match[0].replace(/[^0-9]/g, '') : ''
+          }
+
+          function lookupYear(description) {
+            const explicitYear = trailingYear(description)
+            if (explicitYear) return explicitYear
+            const date = String(description || '').match(/\b\d{1,2}\/\d{1,2}\/((?:19|20)\d{2})\b/)
+            return date ? date[1] : ''
           }
 
           function setYear(description, year) {
@@ -1598,7 +1613,7 @@ jobs:
             const branded = /^Elvira'?s Movie Macabre\s*:\s*(.+)$/i.exec(title)
             if (branded) return { title: removeAnnotations(branded[1]), description, extracted: true }
             if (!/^Elvira'?s Movie Macabre$/i.test(title)) return null
-            const match = description.match(/Elvira'?s Movie Macabre\s*:\s*(.+?)(?:\s*\(S\d{1,2}E\d{1,3}\))?(?=\.|$)/i)
+            const match = description.match(/^(?:Elvira'?s Movie Macabre\s*:\s*)?(.+?)\s*-\s*S\d{1,2}E\d{1,3}(?=\.|$)/i)
             if (!match) return null
             return {
               title: removeAnnotations(match[1]),
@@ -1634,6 +1649,7 @@ jobs:
             const initialCategories = categories(block)
             const elvira = extractElvira(title, description)
             const code = episodeCode(block, description)
+            const subtitle = removeAnnotations(tag(block, 'sub-title'))
             const seriesSignal = !elvira && (code || initialCategories.some(value => /series|episode|miniseries|tv show/.test(value)))
 
             if (elvira) {
@@ -1642,26 +1658,27 @@ jobs:
               block = replaceCategories(block, ['Movie'])
               stats.elvira++
             } else {
-              title = removeAnnotations(title)
+              title = removeDirectorsCut(removeAnnotations(title))
               if (title !== originalTitle) stats.annotations++
             }
 
             if (seriesSignal) {
               const separator = title.indexOf(':')
               const seriesTitle = separator > 0 ? cleanSpaces(title.slice(0, separator)) : title
-              const episodeTitle = separator > 0 ? removeAnnotations(title.slice(separator + 1)) : ''
+              const episodeTitle = separator > 0 ? removeAnnotations(title.slice(separator + 1)) : subtitle
               if (episodeTitle) {
                 const existing = description.replace(new RegExp(`^${episodeTitle.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\s*(?:[-–—.]\\s*)?`, 'i'), '')
                 description = cleanSpaces([code ? `${episodeTitle} - ${code}` : episodeTitle, existing].filter(Boolean).join('. '))
               }
               title = seriesTitle
+              block = removeSubTitle(block)
               block = replaceCategories(block, ['Series'])
               stats.tv++
             }
 
             const movieSignal = Boolean(elvira) || (!seriesSignal && (categories(block).some(value => /^(movie|film|cinema)$/.test(value)) || durationMinutes(block) >= 75))
             if (movieSignal) {
-              const knownYear = trailingYear(description)
+              const knownYear = lookupYear(description)
               const details = await movieDetails(title, knownYear)
               if (details?.overview) {
                 description = setYear(cleanSpaces(details.overview), knownYear || String(details.release_date || '').slice(0, 4))
