@@ -1314,10 +1314,7 @@ jobs:
             if (xmltvId && siteId) xmltvIdBySiteId.set(siteId, xmltvId)
           }
 
-          const logos = new Map([
-            ['Xumo.universal-monsters', 'https://raw.githubusercontent.com/festy1986/festy-epg/main/logos/universalmonsters.png'],
-            ['filmrise-horror', 'https://raw.githubusercontent.com/festy1986/festy-epg/main/logos/filmrisehorror.png']
-          ])
+          const logos = new Map()
           for (const match of curatedXml.matchAll(/<channel\b([^>]*)>([\s\S]*?)<\/channel>/gi)) {
             const attrs = match[1]
             if (attr(attrs, 'site').toLowerCase() === 'plex.tv') continue
@@ -1333,8 +1330,6 @@ jobs:
             }
           }
 
-          // Pin these two channel identities to the supplied repository logos.
-          // The curated/master lists may omit them or carry an older asset.
           logos.set('Xumo.universal-monsters', 'https://raw.githubusercontent.com/festy1986/festy-epg/main/logos/universalmonsters.png')
           logos.set('filmrise-horror', 'https://raw.githubusercontent.com/festy1986/festy-epg/main/logos/filmrisehorror.png')
 
@@ -1698,17 +1693,9 @@ jobs:
             let resolvedTitle = cleanSpaces(episodeTitle)
             const escapedCode = code.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 
-            // This is the canonical format. Do not rebuild it from separate XMLTV
-            // fields, because doing so is what previously damaged Creep Tapes and
-            // Bloody Bites after they had already been correctly packed.
             if (code) {
               const canonical = body.match(new RegExp(`^(.+?)\\s*-\\s*${escapedCode}\\.\\s*`, 'i'))
-              if (canonical && !new RegExp(`^${escapedCode}\\.`, 'i').test(body)) {
-                return original
-              }
-
-              // Repair only the malformed duplicate-prefix form:
-              // "S1E1. Mike - S1E1. Synopsis" -> "Mike - S1E1. Synopsis".
+              if (canonical && !new RegExp(`^${escapedCode}\\.`, 'i').test(body)) return original
               const codeBeforeTitle = body.match(new RegExp(`^${escapedCode}\\.\\s*(.+?)\\s*-\\s*${escapedCode}\\.\\s*`, 'i'))
               if (codeBeforeTitle) {
                 if (!resolvedTitle) resolvedTitle = cleanSpaces(codeBeforeTitle[1])
@@ -1717,11 +1704,13 @@ jobs:
             }
 
             if (resolvedTitle) {
+              const escapedTitle = resolvedTitle.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+              body = body.replace(new RegExp(`^${escapedTitle}\\s*-\\s*${escapedCode}\\.\\s*`, 'i'), '')
+              body = body.replace(new RegExp(`^${escapedTitle}\\.\\s*`, 'i'), '')
               if (code) body = body.replace(new RegExp(`^${escapedCode}\\.\\s*`, 'i'), '')
               const prefix = code ? `${resolvedTitle} - ${code}` : resolvedTitle
               return removeRepeatedEpisodeCodes([prefix, body].filter(Boolean).join('. '))
             }
-
             return removeRepeatedEpisodeCodes(original)
           }
 
@@ -1848,6 +1837,138 @@ jobs:
             }
             fs.writeFileSync(guidePath, parts.join(''))
             console.log(`[PLEX CLEANUP] programmes=${stats.programmes} annotations=${stats.annotations} elvira=${stats.elvira} tv=${stats.tv} movies=${stats.movies} movieDescriptions=${stats.movieDescriptions}`)
+          }
+
+          main().catch(error => { console.error(error); process.exit(1) })
+          EOF
+
+      - name: Match non-episodic programmes to TMDb movies
+        env:
+          TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
+        run: |
+          node <<'EOF'
+          const fs = require('fs')
+          const guidePath = 'guides/Plex.xml'
+          const apiKey = process.env.TMDB_API_KEY || ''
+          const cache = new Map()
+          const stats = { scanned: 0, episodicSkipped: 0, noMatch: 0, lowConfidence: 0, enriched: 0 }
+
+          const decodeXml = value => String(value || '')
+            .replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&apos;/g, "'")
+            .replace(/&lt;/g, '<').replace(/&gt;/g, '>')
+          const escapeXml = value => String(value || '')
+            .replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+          const clean = value => decodeXml(String(value || '').replace(/<[^>]+>/g, '')).replace(/\s+/g, ' ').trim()
+
+          function tag(block, name) {
+            const match = block.match(new RegExp(`<${name}\\b[^>]*>([\\s\\S]*?)<\\/${name}>`, 'i'))
+            return match ? clean(match[1]) : ''
+          }
+
+          function replaceTag(block, name, value) {
+            const replacement = `<${name} lang="en">${escapeXml(value)}</${name}>`
+            const expression = new RegExp(`<${name}\\b[^>]*>[\\s\\S]*?<\\/${name}>`, 'i')
+            return expression.test(block)
+              ? block.replace(expression, replacement)
+              : block.replace(/<\/programme>\s*$/i, `  ${replacement}\n</programme>`)
+          }
+
+          function titleVariants(title) {
+            const base = clean(title)
+              .replace(/^Stephen King'?s\s+/i, '')
+              .replace(/^The\s+/i, '')
+              .replace(/\bII\b/gi, '2').replace(/\bIII\b/gi, '3').replace(/\bIV\b/gi, '4')
+              .toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim()
+            return new Set([base, base.replace(/\b2\b/g, 'ii').replace(/\b3\b/g, 'iii').replace(/\b4\b/g, 'iv')])
+          }
+
+          function synopsisTokens(value) {
+            const stop = new Set(['about', 'after', 'against', 'also', 'and', 'are', 'been', 'being', 'but', 'for', 'from', 'have', 'into', 'its', 'more', 'not', 'that', 'the', 'their', 'this', 'they', 'through', 'when', 'with', 'who', 'will'])
+            return new Set((clean(value).toLowerCase().match(/[a-z0-9]{3,}/g) || []).filter(word => !stop.has(word)))
+          }
+
+          function synopsisScore(source, candidate) {
+            const a = synopsisTokens(source)
+            const b = synopsisTokens(candidate)
+            if (a.size < 3 || b.size < 3) return 0
+            const common = [...a].filter(word => b.has(word)).length
+            return Math.min(35, Math.round((common / Math.min(a.size, b.size)) * 35))
+          }
+
+          function durationMinutes(block) {
+            const start = (block.match(/\bstart="(\d{14})/) || [])[1]
+            const stop = (block.match(/\bstop="(\d{14})/) || [])[1]
+            if (!start || !stop) return 0
+            const parse = value => Date.UTC(+value.slice(0, 4), +value.slice(4, 6) - 1, +value.slice(6, 8), +value.slice(8, 10), +value.slice(10, 12))
+            return Math.max(0, Math.round((parse(stop) - parse(start)) / 60000))
+          }
+
+          function runtimeScore(guideMinutes, runtime) {
+            if (!guideMinutes || !runtime) return 0
+            const difference = Math.abs(guideMinutes - runtime)
+            if (difference <= 12) return 15
+            if (difference <= 25) return 10
+            if (difference <= 45) return 5
+            return 0
+          }
+
+          function displayReleaseDate(value) {
+            const match = String(value || '').match(/^((?:19|20)\d{2})-(\d{2})-(\d{2})$/)
+            return match ? `${match[2]}/${match[3]}/${match[1]}` : ''
+          }
+
+          function isEpisodic(block, description) {
+            return /<episode-num\b|<sub-title\b/i.test(block) || /\b(?:S\d{1,2}E\d{1,3}|S\d{1,2}|E\d{1,3})\b/i.test(description)
+          }
+
+          async function fetchJson(url) {
+            if (cache.has(url)) return cache.get(url)
+            const response = await fetch(url)
+            const result = response.ok ? await response.json() : null
+            cache.set(url, result)
+            return result
+          }
+
+          async function bestMovie(title, description, guideMinutes) {
+            const variants = titleVariants(title)
+            const search = await fetchJson(`https://api.themoviedb.org/3/search/movie?api_key=${encodeURIComponent(apiKey)}&query=${encodeURIComponent(title)}&include_adult=false&language=en-US&page=1`)
+            const candidates = (search?.results || []).filter(movie => [...titleVariants(movie.title || movie.original_title || '')].some(variant => variants.has(variant)))
+            let best = null
+            for (const candidate of candidates) {
+              const details = await fetchJson(`https://api.themoviedb.org/3/movie/${candidate.id}?api_key=${encodeURIComponent(apiKey)}&language=en-US`)
+              if (!details) continue
+              const score = 50 + synopsisScore(description, details.overview || candidate.overview || '') + runtimeScore(guideMinutes, details.runtime)
+              if (!best || score > best.score) best = { details, score }
+            }
+            return best
+          }
+
+          async function main() {
+            if (!apiKey) {
+              console.log('[TMDB MOVIES] TMDB_API_KEY is not configured; skipping movie verification')
+              return
+            }
+            const xml = fs.readFileSync(guidePath, 'utf8')
+            const parts = xml.split(/(<programme\b[\s\S]*?<\/programme>)/gi)
+            for (let index = 0; index < parts.length; index++) {
+              if (!/^<programme\b/i.test(parts[index])) continue
+              let block = parts[index]
+              const title = tag(block, 'title')
+              const description = tag(block, 'desc')
+              if (!title || isEpisodic(block, description)) { stats.episodicSkipped++; continue }
+              stats.scanned++
+              const match = await bestMovie(title, description, durationMinutes(block))
+              if (!match) { stats.noMatch++; continue }
+              if (match.score < 70) { stats.lowConfidence++; continue }
+              const releaseDate = displayReleaseDate(match.details.release_date)
+              const overview = clean(match.details.overview || '')
+              if (!releaseDate || !overview) { stats.lowConfidence++; continue }
+              block = replaceTag(block, 'desc', `${overview} (${releaseDate})`)
+              parts[index] = block
+              stats.enriched++
+            }
+            fs.writeFileSync(guidePath, parts.join(''))
+            console.log(`[TMDB MOVIES] scanned=${stats.scanned} episodicSkipped=${stats.episodicSkipped} enriched=${stats.enriched} noMatch=${stats.noMatch} lowConfidence=${stats.lowConfidence}`)
           }
 
           main().catch(error => { console.error(error); process.exit(1) })
