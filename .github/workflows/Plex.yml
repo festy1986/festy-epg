@@ -20,7 +20,7 @@ jobs:
       - name: Checkout repo
         uses: actions/checkout@v4
         with:
-          fetch-depth: 1
+          fetch-depth: 0
 
       - name: Clone IPTV-org EPG engine
         run: |
@@ -1571,8 +1571,27 @@ jobs:
             return cleanSpaces(String(title || '').replace(/(?:\s*[:\-–—]\s*|\s+)(?:director'?s|directors)\s+cut\s*$/i, ''))
           }
 
-          function removeSubTitle(block) {
-            return block.replace(/\s*<sub-title\b[^>]*>[\s\S]*?<\/sub-title>/gi, '')
+          function removeSeriesDisplayFields(block) {
+            return block
+              .replace(/\s*<sub-title\b[^>]*>[\s\S]*?<\/sub-title>/gi, '')
+              .replace(/\s*<episode-num\b[^>]*>[\s\S]*?<\/episode-num>/gi, '')
+          }
+
+          function removeRepeatedEpisodeCodes(description) {
+            return cleanSpaces(String(description || '').replace(/\b(S\d{1,2}E\d{1,3})\.\s*\1\./gi, '$1.'))
+          }
+
+          function packSeriesDescription(description, episodeTitle, code) {
+            let body = cleanSpaces(description)
+            if (episodeTitle) {
+              const escapedTitle = episodeTitle.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+              const escapedCode = code.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+              body = body.replace(new RegExp(`^${escapedTitle}\\s*-\\s*${escapedCode}\\.\\s*`, 'i'), '')
+              body = body.replace(new RegExp(`^${escapedTitle}\\s*(?:[-–—.]\\s*)?`, 'i'), '')
+            }
+            if (code) body = body.replace(new RegExp(`^${code.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\.\\s*`, 'i'), '')
+            const prefix = episodeTitle && code ? `${episodeTitle} - ${code}` : (episodeTitle || code)
+            return removeRepeatedEpisodeCodes([prefix, body].filter(Boolean).join('. '))
           }
 
           function episodeCode(block, description) {
@@ -1627,11 +1646,13 @@ jobs:
             const key = `${normalize(title)}|${year || ''}`
             if (tmdbCache.has(key)) return tmdbCache.get(key)
             try {
-              const suffix = year ? `&year=${encodeURIComponent(year)}` : ''
-              const response = await fetch(`https://api.themoviedb.org/3/search/movie?api_key=${encodeURIComponent(process.env.TMDB_API_KEY)}&query=${encodeURIComponent(title)}${suffix}&include_adult=false&language=en-US&page=1`)
-              const data = response.ok ? await response.json() : null
               const wanted = normalize(title)
-              const result = (data?.results || []).find(item => normalize(item.title || item.original_title) === wanted) || null
+              const search = async suffix => {
+                const response = await fetch(`https://api.themoviedb.org/3/search/movie?api_key=${encodeURIComponent(process.env.TMDB_API_KEY)}&query=${encodeURIComponent(title)}${suffix}&include_adult=false&language=en-US&page=1`)
+                const data = response.ok ? await response.json() : null
+                return (data?.results || []).find(item => normalize(item.title || item.original_title) === wanted) || null
+              }
+              const result = (year ? await search(`&year=${encodeURIComponent(year)}`) : null) || await search('')
               tmdbCache.set(key, result)
               return result
             } catch (error) {
@@ -1666,12 +1687,9 @@ jobs:
               const separator = title.indexOf(':')
               const seriesTitle = separator > 0 ? cleanSpaces(title.slice(0, separator)) : title
               const episodeTitle = separator > 0 ? removeAnnotations(title.slice(separator + 1)) : subtitle
-              if (episodeTitle) {
-                const existing = description.replace(new RegExp(`^${episodeTitle.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\s*(?:[-–—.]\\s*)?`, 'i'), '')
-                description = cleanSpaces([code ? `${episodeTitle} - ${code}` : episodeTitle, existing].filter(Boolean).join('. '))
-              }
+              description = packSeriesDescription(description, episodeTitle, code)
               title = seriesTitle
-              block = removeSubTitle(block)
+              block = removeSeriesDisplayFields(block)
               block = replaceCategories(block, ['Series'])
               stats.tv++
             }
