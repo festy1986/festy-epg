@@ -1683,14 +1683,34 @@ jobs:
 
           function packSeriesDescription(description, episodeTitle, code) {
             let body = cleanSpaces(description)
-            if (episodeTitle) {
-              const escapedTitle = episodeTitle.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-              const escapedCode = code.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+            let resolvedTitle = episodeTitle
+            const escapedCode = code.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+
+            // Some sources already pack the code before and after the episode title:
+            // "S1E1. Mike - S1E1. Synopsis". Treat that as one complete prefix.
+            if (code) {
+              const codeBeforeTitle = body.match(new RegExp(`^${escapedCode}\\.\\s*(.+?)\\s*-\\s*${escapedCode}\\.\\s*`, 'i'))
+              if (codeBeforeTitle) {
+                if (!resolvedTitle) resolvedTitle = cleanSpaces(codeBeforeTitle[1])
+                body = body.slice(codeBeforeTitle[0].length)
+              }
+            }
+
+            if (!resolvedTitle && code) {
+              const titleBeforeCode = body.match(new RegExp(`^(.+?)\\s*-\\s*${escapedCode}\\.\\s*`, 'i'))
+              if (titleBeforeCode) {
+                resolvedTitle = cleanSpaces(titleBeforeCode[1])
+                body = body.slice(titleBeforeCode[0].length)
+              }
+            }
+
+            if (resolvedTitle) {
+              const escapedTitle = resolvedTitle.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
               body = body.replace(new RegExp(`^${escapedTitle}\\s*-\\s*${escapedCode}\\.\\s*`, 'i'), '')
               body = body.replace(new RegExp(`^${escapedTitle}\\s*(?:[-–—.]\\s*)?`, 'i'), '')
             }
-            if (code) body = body.replace(new RegExp(`^${code.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\.\\s*`, 'i'), '')
-            const prefix = episodeTitle && code ? `${episodeTitle} - ${code}` : (episodeTitle || code)
+            if (code) body = body.replace(new RegExp(`^${escapedCode}\\.\\s*`, 'i'), '')
+            const prefix = resolvedTitle && code ? `${resolvedTitle} - ${code}` : (resolvedTitle || code)
             return removeRepeatedEpisodeCodes([prefix, body].filter(Boolean).join('. '))
           }
 
