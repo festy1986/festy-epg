@@ -27,21 +27,21 @@ jobs:
           rm -rf epg
           git clone --depth 1 https://github.com/iptv-org/epg.git epg
 
-      - name: Extend Pluto TV schedule window
+      - name: Extend Xumo TV schedule window
         run: |
           python3 <<'PYEOF'
           from pathlib import Path
 
-          config = Path("epg/sites/pluto.tv/pluto.tv.config.js")
+          config = Path("epg/sites/xumo.tv/xumo.tv.config.js")
           if not config.is_file():
-              raise SystemExit(f"Missing Pluto scraper config: {config}")
+              raise SystemExit(f"Missing Xumo scraper config: {config}")
 
           source = config.read_text(encoding="utf-8")
-          if source.count("days: 3,") != 1:
-              raise SystemExit("Expected exactly one Pluto days: 3 setting; refusing to modify scraper config")
+          if source.count("days: 2,") != 1:
+              raise SystemExit("Expected exactly one Xumo days: 2 setting; refusing to modify scraper config")
 
-          config.write_text(source.replace("days: 3,", "days: 17,", 1), encoding="utf-8")
-          print("Updated Pluto TV scraper schedule window: days=17")
+          config.write_text(source.replace("days: 2,", "days: 17,", 1), encoding="utf-8")
+          print("Updated Xumo TV scraper schedule window: days=17")
           PYEOF
 
       - name: Set up Node
@@ -65,6 +65,7 @@ jobs:
 
           const sourcePath = 'config/Plex Curated.xml'
           const outputPath = 'guides/plex.xml'
+          const xumoOutputPath = 'guides/xumo.xml'
 
           function decodeXml(s) {
             return String(s || '')
@@ -172,39 +173,39 @@ jobs:
             `  <channel site="plex.tv" lang="en" xmltv_id="${escapeXml(channel.xmltvId)}" site_id="${escapeXml(channel.siteId)}">${escapeXml(channel.name)}</channel>`
           )
 
-          // Add the separately configured Pluto TV channel to the same grab list.
-          const plutoSourcePath = 'config/Pluto Universal Monsters.xml'
-          if (!fs.existsSync(plutoSourcePath)) {
-            console.error(`Missing Pluto channel config: ${plutoSourcePath}`)
+          // Retain the existing Universal Monsters entry from the Xumo master list.
+          const xumoSourcePath = 'guides/xumo-master-channels.xml'
+          if (!fs.existsSync(xumoSourcePath)) {
+            console.error(`Missing Xumo master channel list: ${xumoSourcePath}`)
             process.exit(1)
           }
 
-          const plutoXml = fs.readFileSync(plutoSourcePath, 'utf8')
-          const plutoMatches = [...plutoXml.matchAll(/<channel\b([^>]*)>([\s\S]*?)<\/channel>/gi)]
-          if (plutoMatches.length !== 1) {
-            console.error(`Expected exactly one Pluto channel in ${plutoSourcePath}, found ${plutoMatches.length}`)
+          const xumoXml = fs.readFileSync(xumoSourcePath, 'utf8')
+          const xumoMatches = [...xumoXml.matchAll(/<channel\b([^>]*)>([\s\S]*?)<\/channel>/gi)].filter(match => {
+            const attrs = match[1]
+            return (
+              attr(attrs, 'site').toLowerCase() === 'xumo.tv' &&
+              attr(attrs, 'xmltv_id') === 'Xumo.universal-monsters' &&
+              attr(attrs, 'site_id') === '50#99951264' &&
+              cleanBody(match[2]) === 'Universal Monsters'
+            )
+          })
+
+          if (xumoMatches.length !== 1) {
+            console.error(`Expected exactly one Universal Monsters entry in ${xumoSourcePath}, found ${xumoMatches.length}`)
             process.exit(1)
           }
 
-          const plutoAttrs = plutoMatches[0][1]
-          const plutoSite = attr(plutoAttrs, 'site').toLowerCase()
-          const plutoSiteId = attr(plutoAttrs, 'site_id')
-          const plutoXmltvId = attr(plutoAttrs, 'xmltv_id')
-          const plutoName = cleanBody(plutoMatches[0][2])
-          const plutoLang = attr(plutoAttrs, 'lang') || 'en'
-
-          if (
-            plutoSite !== 'pluto.tv' ||
-            plutoSiteId !== '65a9b20f0c7ff50008d3a3b6' ||
-            plutoXmltvId !== 'UniversalMonsters.pluto.tv' ||
-            plutoName !== 'Universal Monsters'
-          ) {
-            console.error(`Unexpected Pluto channel entry in ${plutoSourcePath}`)
-            process.exit(1)
-          }
-
+          const xumoAttrs = xumoMatches[0][1]
+          const xumoLang = attr(xumoAttrs, 'lang') || 'en'
           output.push(
-            `  <channel site="pluto.tv" lang="${escapeXml(plutoLang)}" xmltv_id="${escapeXml(plutoXmltvId)}" site_id="${escapeXml(plutoSiteId)}">${escapeXml(plutoName)}</channel>`
+          const xumoOutput = [
+            `  <channel site="xumo.tv" lang="${escapeXml(xumoLang)}" xmltv_id="Xumo.universal-monsters" site_id="50#99951264">Universal Monsters</channel>`
+          ]
+
+          fs.writeFileSync(
+            xumoOutputPath,
+            `<?xml version="1.0" encoding="UTF-8"?>\n<channels>\n${xumoOutput.join('\n')}\n</channels>\n`
           )
 
           fs.writeFileSync(
@@ -212,7 +213,9 @@ jobs:
             `<?xml version="1.0" encoding="UTF-8"?>\n<channels>\n${output.join('\n')}\n</channels>\n`
           )
           console.log(`Wrote ${outputPath} with ${output.length} channel(s) from ${sourcePath}`)
+          console.log(`Wrote ${xumoOutputPath} with ${xumoOutput.length} channel(s) from ${xumoSourcePath}`)
           output.forEach(line => console.log(line.trim()))
+          xumoOutput.forEach(line => console.log(line.trim()))
           EOF
 
       - name: Write Plex config
@@ -538,6 +541,11 @@ jobs:
             exit 1
           fi
 
+          if [ ! -f guides/xumo.xml ]; then
+            echo "Missing guides/xumo.xml"
+            exit 1
+          fi
+
       - name: Grab Plex guide with schedule recovery
         run: |
           cd epg
@@ -666,6 +674,48 @@ jobs:
 
           cd ..
 
+      - name: Grab Xumo guide after Plex
+        run: |
+          cd epg
+
+          rm -f ../guides/Xumo.xml
+          npm run grab -- \
+            --channels=../guides/xumo.xml \
+            --output=../guides/Xumo.xml \
+            --days=17 \
+            --maxConnections=2
+
+          cd ..
+
+          python3 <<'PYEOF'
+          from pathlib import Path
+          import xml.etree.ElementTree as ET
+
+          plex_path = Path("guides/Plex.xml")
+          xumo_path = Path("guides/Xumo.xml")
+
+          if not plex_path.is_file() or not xumo_path.is_file():
+              raise SystemExit("Missing Plex or Xumo guide output")
+
+          plex_tree = ET.parse(plex_path)
+          plex_root = plex_tree.getroot()
+          xumo_root = ET.parse(xumo_path).getroot()
+
+          existing_channel_ids = {channel.get("id") for channel in plex_root.findall("channel")}
+          for channel in xumo_root.findall("channel"):
+              channel_id = channel.get("id")
+              if channel_id in existing_channel_ids:
+                  raise SystemExit(f"Duplicate channel ID while merging Xumo output: {channel_id}")
+              plex_root.append(channel)
+              existing_channel_ids.add(channel_id)
+
+          for programme in xumo_root.findall("programme"):
+              plex_root.append(programme)
+
+          plex_tree.write(plex_path, encoding="UTF-8", xml_declaration=True)
+          print("Merged completed Xumo guide into guides/Plex.xml")
+          PYEOF
+
       - name: Diagnose Universal Monsters schedule in generated Plex XML
         run: |
           python3 <<'PYEOF'
@@ -682,7 +732,7 @@ jobs:
           except Exception as exc:
               raise SystemExit(f"Could not parse generated Plex XML: {exc}")
 
-          channel_id = "UniversalMonsters.pluto.tv"
+          channel_id = "Xumo.universal-monsters"
           programmes = [
               item for item in root.findall("programme")
               if item.get("channel") == channel_id
