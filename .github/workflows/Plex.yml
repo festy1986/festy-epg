@@ -1513,8 +1513,6 @@ jobs:
           }
           function cleanDescription(desc) {
             return String(desc || '')
-              // Remove cast names supplied as parentheticals, but retain years and ordinary lowercase phrases.
-              .replace(/\s*\(((?:[A-Z][A-Za-z'.’\-]+)(?:\s+[A-Z][A-Za-z'.’\-]+){1,3})\)\s*/g, ' ')
               .replace(/\s+/g, ' ').replace(/\s+([.,!?;:])/g, '$1').trim()
           }
           function setTrailingYear(desc, year) {
@@ -1944,10 +1942,8 @@ jobs:
           }
 
           async function main() {
-            if (!apiKey) {
-              console.log('[TMDB MOVIES] TMDB_API_KEY is not configured; skipping movie verification')
-              return
-            }
+            console.log('[TMDB MOVIES] Superseded by the final confidence-and-cast matching pass')
+            return
             const xml = fs.readFileSync(guidePath, 'utf8')
             const parts = xml.split(/(<programme\b[\s\S]*?<\/programme>)/gi)
             for (let index = 0; index < parts.length; index++) {
@@ -1971,6 +1967,141 @@ jobs:
             console.log(`[TMDB MOVIES] scanned=${stats.scanned} episodicSkipped=${stats.episodicSkipped} enriched=${stats.enriched} noMatch=${stats.noMatch} lowConfidence=${stats.lowConfidence}`)
           }
 
+          main().catch(error => { console.error(error); process.exit(1) })
+          EOF
+
+      - name: Verify movies with TMDb and finalize guide text
+        env:
+          TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
+        run: |
+          node <<'EOF'
+          const fs = require('fs')
+          const guidePath = 'guides/Plex.xml'
+          const apiKey = process.env.TMDB_API_KEY || ''
+          const cache = new Map()
+          const stats = { candidates: 0, episodic: 0, matched: 0, ambiguous: 0, noMatch: 0, categoriesRemoved: 0, castRemoved: 0 }
+
+          const decode = value => String(value || '').replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>')
+          const escape = value => String(value || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+          const clean = value => decode(String(value || '').replace(/<[^>]+>/g, '')).replace(/\s+/g, ' ').replace(/\s+([.,!?;:])/g, '$1').trim()
+          const key = value => clean(value).toLowerCase().replace(/^stephen king'?s\s+/i, '').replace(/^the\s+/i, '').replace(/\bii\b/g, '2').replace(/\biii\b/g, '3').replace(/\biv\b/g, '4').replace(/[^a-z0-9]+/g, ' ').trim()
+
+          function tag(block, name) {
+            const match = block.match(new RegExp(`<${name}\\b[^>]*>([\\s\\S]*?)<\\/${name}>`, 'i'))
+            return match ? clean(match[1]) : ''
+          }
+          function replaceTag(block, name, value) {
+            const replacement = `<${name} lang="en">${escape(value)}</${name}>`
+            const expression = new RegExp(`<${name}\\b[^>]*>[\\s\\S]*?<\\/${name}>`, 'i')
+            return expression.test(block) ? block.replace(expression, replacement) : block.replace(/<\/programme>\s*$/i, `  ${replacement}\n</programme>`)
+          }
+          function duration(block) {
+            const start = (block.match(/\bstart="(\d{14})/) || [])[1]
+            const stop = (block.match(/\bstop="(\d{14})/) || [])[1]
+            if (!start || !stop) return 0
+            const parse = value => Date.UTC(+value.slice(0, 4), +value.slice(4, 6) - 1, +value.slice(6, 8), +value.slice(8, 10), +value.slice(10, 12))
+            return Math.max(0, Math.round((parse(stop) - parse(start)) / 60000))
+          }
+          function isEpisodic(block, description) {
+            return /<episode-num\b|<sub-title\b/i.test(block) || /\b(?:S\d{1,2}E\d{1,3}|S\d{1,2}|E\d{1,3})\b/i.test(description)
+          }
+          function actorNames(description) {
+            const groups = [...String(description || '').matchAll(/\(([^)]*)\)/g)].map(match => match[1])
+            return groups.flatMap(group => group.split(/,|\band\b/i)).map(name => clean(name)).filter(name => /^[A-Z][A-Za-z'.’\-]+(?:\s+[A-Z][A-Za-z'.’\-]+){1,3}$/.test(name))
+          }
+          function stripActors(description) {
+            return clean(String(description || '')
+              .replace(/\s*\((?:[A-Z][A-Za-z'.’\-]+(?:\s+[A-Z][A-Za-z'.’\-]+){1,3})(?:\s*,\s*[A-Z][A-Za-z'.’\-]+(?:\s+[A-Z][A-Za-z'.’\-]+){1,3})+\)\s*/g, ' ')
+              .replace(/\s*\((?:[A-Z][A-Za-z'.’\-]+)(?:\s+[A-Z][A-Za-z'.’\-]+){1,3}\)\s*/g, ' ')
+              .replace(/\s*\b(?:with|starring|featuring)\s+[A-Z][A-Za-z'.’\-]+(?:\s+[A-Z][A-Za-z'.’\-]+){1,3}(?:\s*,\s*[A-Z][A-Za-z'.’\-]+(?:\s+[A-Z][A-Za-z'.’\-]+){1,3})*/gi, ' '))
+          }
+          function tokens(value) {
+            const ignored = new Set(['about','after','against','also','and','are','been','being','but','for','from','have','into','its','more','not','that','the','their','this','they','through','when','with','who','will'])
+            return new Set((clean(value).toLowerCase().match(/[a-z0-9]{3,}/g) || []).filter(word => !ignored.has(word)))
+          }
+          function synopsisScore(source, overview, untrusted) {
+            if (untrusted) return 0
+            const a = tokens(source), b = tokens(overview)
+            if (a.size < 3 || b.size < 3) return 0
+            return Math.min(25, Math.round(([...a].filter(word => b.has(word)).length / Math.min(a.size, b.size)) * 25))
+          }
+          function actorScore(sourceActors, cast) {
+            const tmdbActors = new Set((cast || []).map(person => key(person.name)))
+            return Math.min(30, sourceActors.filter(name => tmdbActors.has(key(name))).length * 15)
+          }
+          function runtimeScore(guideMinutes, runtime) {
+            const difference = Math.abs(guideMinutes - Number(runtime || 0))
+            if (!guideMinutes || !runtime) return 0
+            if (difference <= 12) return 10
+            if (difference <= 25) return 7
+            if (difference <= 45) return 4
+            return 0
+          }
+          function releaseDate(value) {
+            const match = String(value || '').match(/^((?:19|20)\d{2})-(\d{2})-(\d{2})$/)
+            return match ? `${match[2]}/${match[3]}/${match[1]}` : ''
+          }
+          async function json(url) {
+            if (cache.has(url)) return cache.get(url)
+            const response = await fetch(url)
+            const data = response.ok ? await response.json() : null
+            cache.set(url, data)
+            return data
+          }
+          async function matchMovie(title, description, guideMinutes) {
+            const searchTitles = [...new Set([clean(title), clean(title).replace(/^Stephen King'?s\s+/i, '')])]
+            const results = []
+            for (const searchTitle of searchTitles) {
+              const data = await json(`https://api.themoviedb.org/3/search/movie?api_key=${encodeURIComponent(apiKey)}&query=${encodeURIComponent(searchTitle)}&include_adult=false&language=en-US&page=1`)
+              results.push(...(data?.results || []))
+            }
+            const unique = [...new Map(results.map(movie => [movie.id, movie])).values()]
+            const titleKey = key(title)
+            const candidates = unique.filter(movie => key(movie.title || movie.original_title || '') === titleKey)
+            const sourceActors = actorNames(description)
+            const suspiciousDate = /\((?:202[4-9])\)\s*$/.test(description)
+            const scored = []
+            for (const candidate of candidates) {
+              const details = await json(`https://api.themoviedb.org/3/movie/${candidate.id}?api_key=${encodeURIComponent(apiKey)}&language=en-US&append_to_response=credits`)
+              if (!details?.overview || !releaseDate(details.release_date)) continue
+              const score = 45 + synopsisScore(description, details.overview, suspiciousDate) + actorScore(sourceActors, details.credits?.cast) + runtimeScore(guideMinutes, details.runtime) + Math.min(10, Math.round(Math.log10(Number(details.vote_count || 0) + 1) * 3))
+              scored.push({ details, score })
+            }
+            scored.sort((a, b) => b.score - a.score)
+            if (!scored.length) return null
+            if (scored[0].score < 60 || (scored[1] && scored[0].score - scored[1].score < 8)) return { ambiguous: true }
+            return scored[0]
+          }
+          async function main() {
+            if (!apiKey) throw new Error('TMDB_API_KEY is required for final movie matching')
+            const xml = fs.readFileSync(guidePath, 'utf8')
+            const parts = xml.split(/(<programme\b[\s\S]*?<\/programme>)/gi)
+            for (let index = 0; index < parts.length; index++) {
+              if (!/^<programme\b/i.test(parts[index])) continue
+              let block = parts[index]
+              const title = tag(block, 'title')
+              const originalDescription = tag(block, 'desc')
+              if (title && !isEpisodic(block, originalDescription)) {
+                stats.candidates++
+                const match = await matchMovie(title, originalDescription, duration(block))
+                if (match?.details) {
+                  block = replaceTag(block, 'desc', `${clean(match.details.overview)} (${releaseDate(match.details.release_date)})`)
+                  stats.matched++
+                } else if (match?.ambiguous) stats.ambiguous++
+                else stats.noMatch++
+              } else {
+                stats.episodic++
+              }
+              const before = tag(block, 'desc')
+              const cleaned = stripActors(before)
+              if (cleaned !== before) { block = replaceTag(block, 'desc', cleaned); stats.castRemoved++ }
+              const withoutCategories = block.replace(/\s*<category\b[^>]*>[\s\S]*?<\/category>/gi, '')
+              if (withoutCategories !== block) { block = withoutCategories; stats.categoriesRemoved++ }
+              parts[index] = block
+            }
+            fs.writeFileSync(guidePath, parts.join(''))
+            console.log(`[TMDB FINAL] candidates=${stats.candidates} episodic=${stats.episodic} matched=${stats.matched} ambiguous=${stats.ambiguous} noMatch=${stats.noMatch} castRemoved=${stats.castRemoved} categoriesRemoved=${stats.categoriesRemoved}`)
+          }
           main().catch(error => { console.error(error); process.exit(1) })
           EOF
 
