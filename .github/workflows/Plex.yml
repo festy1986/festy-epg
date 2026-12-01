@@ -1358,6 +1358,106 @@ jobs:
           console.log(`Curated source channels without matching logo metadata: ${[...xmltvIdBySiteId.values()].filter(id => !logos.has(id)).length}`)
           EOF
 
+      - name: Preserve curated Plex and Xumo channel logos
+        run: |
+          node <<'EOF'
+          const fs = require('fs')
+
+          const sourcePath = 'config/Plex Curated.xml'
+          const sourceChannelsPath = 'guides/plex.xml'
+          const xumoSourcePath = 'guides/xumo-master-channels.xml'
+          const guidePath = 'guides/Plex.xml'
+
+          function decodeXml(s) {
+            return String(s || '')
+              .replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&apos;/g, "'")
+              .replace(/&lt;/g, '<').replace(/&gt;/g, '>')
+          }
+
+          function escapeXml(s) {
+            return String(s || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;')
+              .replace(/</g, '&lt;').replace(/>/g, '&gt;')
+          }
+
+          function attr(attrs, name) {
+            const match = attrs.match(new RegExp(`(?:^|\\s)${name}="([^"]*)"`, 'i'))
+            return match ? decodeXml(match[1]).trim() : ''
+          }
+
+          function iconUrl(body) {
+            const match = String(body || '').match(/<icon\b[^>]*\bsrc="([^"]+)"[^>]*\/?\s*>/i)
+            return match ? decodeXml(match[1]).trim() : ''
+          }
+
+          for (const path of [sourcePath, sourceChannelsPath, xumoSourcePath, guidePath]) {
+            if (!fs.existsSync(path)) throw new Error(`Missing required logo source/output: ${path}`)
+          }
+
+          const curatedXml = fs.readFileSync(sourcePath, 'utf8')
+          const sourceXml = fs.readFileSync(sourceChannelsPath, 'utf8')
+          const xumoXml = fs.readFileSync(xumoSourcePath, 'utf8')
+          let guide = fs.readFileSync(guidePath, 'utf8')
+          const xmltvIdBySiteId = new Map()
+
+          for (const match of sourceXml.matchAll(/<channel\b([^>]*)>([\s\S]*?)<\/channel>/gi)) {
+            const xmltvId = attr(match[1], 'xmltv_id')
+            const siteId = attr(match[1], 'site_id')
+            if (xmltvId && siteId) xmltvIdBySiteId.set(siteId, xmltvId)
+          }
+
+          const logos = new Map()
+          for (const match of curatedXml.matchAll(/<channel\b([^>]*)>([\s\S]*?)<\/channel>/gi)) {
+            const attrs = match[1]
+            const logo = iconUrl(match[2])
+            if (!logo) continue
+            if (attr(attrs, 'site').toLowerCase() === 'plex.tv') {
+              const xmltvId = xmltvIdBySiteId.get(attr(attrs, 'site_id'))
+              if (xmltvId) logos.set(xmltvId, logo)
+              continue
+            }
+            const recordId = attr(attrs, 'id')
+            for (const [siteId, xmltvId] of xmltvIdBySiteId.entries()) {
+              if (recordId === siteId || recordId.endsWith(`-${siteId}`)) logos.set(xmltvId, logo)
+            }
+          }
+
+          for (const match of xumoXml.matchAll(/<channel\b([^>]*)>([\s\S]*?)<\/channel>/gi)) {
+            const attrs = match[1]
+            const xmltvId = attr(attrs, 'xmltv_id')
+            const siteId = attr(attrs, 'site_id')
+            const name = decodeXml(String(match[2]).replace(/<[^>]+>/g, '').trim())
+            const logo = iconUrl(match[2])
+            if (attr(attrs, 'site').toLowerCase() === 'xumo.tv' && xmltvId === 'Xumo.universal-monsters' && siteId === '50#99951264' && name === 'Universal Monsters' && logo) {
+              logos.set(xmltvId, logo)
+            }
+          }
+
+          let added = 0
+          let updated = 0
+          let matched = 0
+          guide = guide.replace(/<channel\b([^>]*)>([\s\S]*?)<\/channel>/gi, block => {
+            const attrs = block.match(/^<channel\b([^>]*)>/i)?.[1] || ''
+            const logo = logos.get(attr(attrs, 'id'))
+            if (!logo) return block
+            matched++
+            if (/<icon\b[^>]*\bsrc=/i.test(block)) {
+              const next = block.replace(/<icon\b[^>]*\/?>/i, `<icon src="${escapeXml(logo)}"/>`)
+              if (next !== block) updated++
+              return next
+            }
+            added++
+            return block.replace(/(<display-name\b[^>]*>[\s\S]*?<\/display-name>)/i, `$1\n    <icon src="${escapeXml(logo)}"/>`)
+          })
+
+          fs.writeFileSync(guidePath, guide)
+          console.log(`Curated channel logos found: ${logos.size}`)
+          console.log(`Plex guide channels matched: ${matched}`)
+          console.log(`Plex logos added: ${added}`)
+          console.log(`Plex logos updated: ${updated}`)
+          console.log(`Source channels without logo metadata: ${[...xmltvIdBySiteId.values()].filter(id => !logos.has(id)).length}`)
+          for (const id of ['filmrise-horror-2', 'Xumo.universal-monsters']) console.log(`${id}: ${logos.get(id) || 'NO LOGO FOUND'}`)
+          EOF
+
       - name: Clean movie titles, actor parentheticals, and known release years
         env:
           TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
