@@ -1,0 +1,163 @@
+name: Xumo Universal Monsters Diagnostic
+
+on:
+  workflow_dispatch:
+    inputs:
+      start_date:
+        description: "First date to check (YYYY-MM-DD). Leave blank for today UTC."
+        required: false
+        type: string
+        default: ""
+      days:
+        description: "Number of days to check"
+        required: true
+        type: number
+        default: 17
+
+permissions:
+  contents: read
+
+jobs:
+  test-xumo-guide:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check Xumo Universal Monsters schedule
+        env:
+          START_DATE: ${{ inputs.start_date }}
+          DAYS: ${{ inputs.days }}
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+          import sys
+          from datetime import date, datetime, timedelta, timezone
+          from urllib.error import HTTPError, URLError
+          from urllib.parse import urlencode
+          from urllib.request import Request, urlopen
+
+          CHANNEL_ID = "99951264"
+          REGION_ID = "10006"
+          OFFSET = "50"
+          BASE = "https://valencia-app-mds.xumo.com/v2"
+
+          raw_start = os.environ.get("START_DATE", "").strip()
+          try:
+              start_date = date.fromisoformat(raw_start) if raw_start else datetime.now(timezone.utc).date()
+          except ValueError:
+              raise SystemExit("START_DATE must use YYYY-MM-DD format.")
+
+          try:
+              days = int(os.environ.get("DAYS", "17"))
+          except ValueError:
+              raise SystemExit("DAYS must be a whole number.")
+          if not 1 <= days <= 31:
+              raise SystemExit("DAYS must be between 1 and 31.")
+
+          def fetch_json(url):
+              request = Request(url, headers={
+                  "User-Agent": "Mozilla/5.0 (compatible; EPG-Diagnostic/1.0)",
+                  "Accept": "application/json"
+              })
+              with urlopen(request, timeout=30) as response:
+                  return json.loads(response.read().decode("utf-8"))
+
+          print(f"Xumo Universal Monsters diagnostic")
+          print(f"Channel ID: {CHANNEL_ID}")
+          print(f"Checking {days} days from {start_date.isoformat()} (UTC dates)")
+          print("=" * 90)
+
+          all_programs = {}
+          successful_requests = 0
+          failed_requests = 0
+
+          for day_number in range(days):
+              current_date = start_date + timedelta(days=day_number)
+              date_key = current_date.strftime("%Y%m%d")
+              for page in range(4):
+                  params = urlencode([
+                      ("f", "asset.title"),
+                      ("f", "asset.descriptions"),
+                      ("limit", "50"),
+                      ("offset", OFFSET)
+                  ])
+                  url = f"{BASE}/epg/{REGION_ID}/{date_key}/{page}.json?{params}"
+                  try:
+                      data = fetch_json(url)
+                      successful_requests += 1
+                  except (HTTPError, URLError, TimeoutError, json.JSONDecodeError) as exc:
+                      failed_requests += 1
+                      print(f"[ERROR] {current_date} page {page}: {exc}")
+                      continue
+
+                  if not isinstance(data, dict):
+                      continue
+
+                  assets = data.get("assets") or {}
+                  channels = data.get("channels") or []
+                  channel_data = next(
+                      (item for item in channels
+                       if str(item.get("channelId")) == CHANNEL_ID),
+                      None
+                  )
+                  if not channel_data:
+                      continue
+
+                  for item in channel_data.get("schedule") or []:
+                      asset_id = item.get("assetId")
+                      asset = assets.get(str(asset_id), {}) if asset_id is not None else {}
+                      title = asset.get("title") or item.get("title") or "Untitled"
+                      start = item.get("start")
+                      stop = item.get("end")
+                      if not start or not stop:
+                          continue
+                      key = (str(start), str(stop), str(title))
+                      description = asset.get("descriptions") or {}
+                      if isinstance(description, dict):
+                          description = (
+                              description.get("medium")
+                              or description.get("small")
+                              or description.get("tiny")
+                              or ""
+                          )
+                      all_programs[key] = {
+                          "start": str(start),
+                          "stop": str(stop),
+                          "title": str(title),
+                          "description": str(description or "")
+                      }
+
+          print(f"Requests successful: {successful_requests}")
+          print(f"Requests failed: {failed_requests}")
+          print(f"Unique programme entries: {len(all_programs)}")
+          print("-" * 90)
+
+          def parse_time(value):
+              try:
+                  return datetime.fromisoformat(value.replace("Z", "+00:00"))
+              except Exception:
+                  return datetime.max.replace(tzinfo=timezone.utc)
+
+          ordered = sorted(all_programs.values(), key=lambda p: parse_time(p["start"]))
+          if not ordered:
+              print("NO PROGRAMMES FOUND for this channel in the requested date range.")
+          else:
+              for program in ordered:
+                  start = program["start"].replace("T", " ").replace("Z", " UTC")
+                  stop = program["stop"].replace("T", " ").replace("Z", " UTC")
+                  print(f"{start}  -  {stop}  |  {program['title']}")
+                  if program["description"]:
+                      print(f"    {program['description'][:300]}")
+
+          print("-" * 90)
+          print("RESULT:")
+          if ordered:
+              first = ordered[0]["start"]
+              last = ordered[-1]["stop"]
+              print(f"Xumo returned {len(ordered)} programme entries.")
+              print(f"First programme starts: {first}")
+              print(f"Last programme ends:    {last}")
+              print("Review the entries above to see how far actual listings extend.")
+          else:
+              print("Xumo did not return any matching programme entries.")
+          PY
