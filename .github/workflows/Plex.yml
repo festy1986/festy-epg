@@ -1314,7 +1314,10 @@ jobs:
             if (xmltvId && siteId) xmltvIdBySiteId.set(siteId, xmltvId)
           }
 
-          const logos = new Map()
+          const logos = new Map([
+            ['Xumo.universal-monsters', 'https://raw.githubusercontent.com/festy1986/festy-epg/main/logos/universalmonsters.png'],
+            ['filmrise-horror', 'https://raw.githubusercontent.com/festy1986/festy-epg/main/logos/filmrisehorror.png']
+          ])
           for (const match of curatedXml.matchAll(/<channel\b([^>]*)>([\s\S]*?)<\/channel>/gi)) {
             const attrs = match[1]
             if (attr(attrs, 'site').toLowerCase() === 'plex.tv') continue
@@ -1329,6 +1332,11 @@ jobs:
               }
             }
           }
+
+          // Pin these two channel identities to the supplied repository logos.
+          // The curated/master lists may omit them or carry an older asset.
+          logos.set('Xumo.universal-monsters', 'https://raw.githubusercontent.com/festy1986/festy-epg/main/logos/universalmonsters.png')
+          logos.set('filmrise-horror', 'https://raw.githubusercontent.com/festy1986/festy-epg/main/logos/filmrisehorror.png')
 
           let added = 0
           let updated = 0
@@ -1431,6 +1439,9 @@ jobs:
               logos.set(xmltvId, logo)
             }
           }
+
+          logos.set('Xumo.universal-monsters', 'https://raw.githubusercontent.com/festy1986/festy-epg/main/logos/universalmonsters.png')
+          logos.set('filmrise-horror', 'https://raw.githubusercontent.com/festy1986/festy-epg/main/logos/filmrisehorror.png')
 
           let added = 0
           let updated = 0
@@ -1682,13 +1693,22 @@ jobs:
           }
 
           function packSeriesDescription(description, episodeTitle, code) {
-            let body = cleanSpaces(description)
-            let resolvedTitle = episodeTitle
+            const original = cleanSpaces(description)
+            let body = original
+            let resolvedTitle = cleanSpaces(episodeTitle)
             const escapedCode = code.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 
-            // Some sources already pack the code before and after the episode title:
-            // "S1E1. Mike - S1E1. Synopsis". Treat that as one complete prefix.
+            // This is the canonical format. Do not rebuild it from separate XMLTV
+            // fields, because doing so is what previously damaged Creep Tapes and
+            // Bloody Bites after they had already been correctly packed.
             if (code) {
+              const canonical = body.match(new RegExp(`^(.+?)\\s*-\\s*${escapedCode}\\.\\s*`, 'i'))
+              if (canonical && !new RegExp(`^${escapedCode}\\.`, 'i').test(body)) {
+                return original
+              }
+
+              // Repair only the malformed duplicate-prefix form:
+              // "S1E1. Mike - S1E1. Synopsis" -> "Mike - S1E1. Synopsis".
               const codeBeforeTitle = body.match(new RegExp(`^${escapedCode}\\.\\s*(.+?)\\s*-\\s*${escapedCode}\\.\\s*`, 'i'))
               if (codeBeforeTitle) {
                 if (!resolvedTitle) resolvedTitle = cleanSpaces(codeBeforeTitle[1])
@@ -1696,22 +1716,13 @@ jobs:
               }
             }
 
-            if (!resolvedTitle && code) {
-              const titleBeforeCode = body.match(new RegExp(`^(.+?)\\s*-\\s*${escapedCode}\\.\\s*`, 'i'))
-              if (titleBeforeCode) {
-                resolvedTitle = cleanSpaces(titleBeforeCode[1])
-                body = body.slice(titleBeforeCode[0].length)
-              }
+            if (resolvedTitle) {
+              if (code) body = body.replace(new RegExp(`^${escapedCode}\\.\\s*`, 'i'), '')
+              const prefix = code ? `${resolvedTitle} - ${code}` : resolvedTitle
+              return removeRepeatedEpisodeCodes([prefix, body].filter(Boolean).join('. '))
             }
 
-            if (resolvedTitle) {
-              const escapedTitle = resolvedTitle.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-              body = body.replace(new RegExp(`^${escapedTitle}\\s*-\\s*${escapedCode}\\.\\s*`, 'i'), '')
-              body = body.replace(new RegExp(`^${escapedTitle}\\s*(?:[-–—.]\\s*)?`, 'i'), '')
-            }
-            if (code) body = body.replace(new RegExp(`^${escapedCode}\\.\\s*`, 'i'), '')
-            const prefix = resolvedTitle && code ? `${resolvedTitle} - ${code}` : (resolvedTitle || code)
-            return removeRepeatedEpisodeCodes([prefix, body].filter(Boolean).join('. '))
+            return removeRepeatedEpisodeCodes(original)
           }
 
           function episodeCode(block, description) {
