@@ -666,6 +666,59 @@ jobs:
 
           cd ..
 
+      - name: Diagnose Universal Monsters schedule in generated Plex XML
+        run: |
+          python3 <<'PYEOF'
+          import xml.etree.ElementTree as ET
+          from collections import defaultdict
+          from pathlib import Path
+
+          guide = Path("guides/Plex.xml")
+          if not guide.is_file():
+              raise SystemExit(f"Missing generated guide: {guide}")
+
+          try:
+              root = ET.parse(guide).getroot()
+          except Exception as exc:
+              raise SystemExit(f"Could not parse generated Plex XML: {exc}")
+
+          channel_id = "UniversalMonsters.pluto.tv"
+          programmes = [
+              item for item in root.findall("programme")
+              if item.get("channel") == channel_id
+          ]
+
+          print("============================================================")
+          print("UNIVERSAL MONSTERS - GENERATED PLEX XML DIAGNOSTIC")
+          print(f"Channel ID: {channel_id}")
+          print(f"Total programme entries: {len(programmes)}")
+          print("============================================================")
+
+          by_date = defaultdict(list)
+          for item in programmes:
+              start = item.get("start", "")
+              stop = item.get("stop", "")
+              date = start[:8] if len(start) >= 8 else "unknown-date"
+              title = item.findtext("title", default="").strip()
+              desc = item.findtext("desc", default="").strip()
+              by_date[date].append((start, stop, title, desc))
+
+          if not programmes:
+              print("No Universal Monsters programme entries found in guides/Plex.xml")
+
+          for date in sorted(by_date):
+              entries = by_date[date]
+              print(f"\nDate {date}: {len(entries)} programme(s)")
+              for start, stop, title, desc in entries:
+                  print(f"  START: {start}")
+                  print(f"  STOP:  {stop}")
+                  print(f"  TITLE: {title}")
+                  if desc:
+                      print(f"  DESC:  {desc}")
+
+          print("============================================================")
+          PYEOF
+
       - name: Fill missing Plex metadata from TVMaze
         run: |
           node <<'EOF'
