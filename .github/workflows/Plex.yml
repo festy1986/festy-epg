@@ -2125,8 +2125,9 @@ jobs:
           const forcedMovieIds = new Map([
             ['puppet master', 26953],
             ['puppet master 5', 26958],
-            ['puppet master trunk full of terror', 1068948]
-            ['troll', 33061]
+            ['puppet master trunk full of terror', 1068948],
+            ['troll', 33061],
+            ['murders in the rue morgue', 63512]
           ])
           let nextApiRequestAt = 0
           let omdbRequests = 0
