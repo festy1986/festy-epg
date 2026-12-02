@@ -1907,6 +1907,12 @@ jobs:
           const guidePath = 'guides/Plex.xml'
           const apiKey = process.env.TMDB_API_KEY || ''
           const cache = new Map()
+          const forcedMovieIds = new Map([
+            ['puppet master', 26953],
+            ['puppet master 5', 26958],
+            ['puppet master trunk full of terror', 1068948]
+          ])
+          let nextApiRequestAt = 0
           const stats = { candidates: 0, episodic: 0, matched: 0, ambiguous: 0, noMatch: 0, categoriesRemoved: 0, castRemoved: 0 }
 
           const decode = value => String(value || '').replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>')
@@ -2012,16 +2018,35 @@ jobs:
             const match = String(value || '').match(/^((?:19|20)\d{2})-(\d{2})-(\d{2})$/)
             return match ? `${match[2]}/${match[3]}/${match[1]}` : ''
           }
+          const sleep = milliseconds => new Promise(resolve => setTimeout(resolve, milliseconds))
           async function json(url) {
             if (cache.has(url)) return cache.get(url)
-            const response = await fetch(url)
-            const data = response.ok ? await response.json() : null
-            cache.set(url, data)
-            return data
+            // TMDb is queried for many guide entries. Pace requests and retry temporary
+            // throttling/server responses instead of permanently treating them as no match.
+            for (let attempt = 0; attempt < 5; attempt++) {
+              const wait = Math.max(0, nextApiRequestAt - Date.now())
+              if (wait) await sleep(wait)
+              nextApiRequestAt = Date.now() + 275
+              const response = await fetch(url)
+              if (response.ok) {
+                const data = await response.json()
+                cache.set(url, data)
+                return data
+              }
+              if (response.status !== 429 && response.status < 500) {
+                cache.set(url, null)
+                return null
+              }
+              const retryAfter = Number(response.headers.get('retry-after'))
+              await sleep(Number.isFinite(retryAfter) && retryAfter > 0 ? retryAfter * 1000 : 1000 * (attempt + 1))
+            }
+            return null
           }
           async function matchMovie(title, description, guideMinutes) {
-            if (key(title) === 'ice cream man') {
-              const details = await json(`https://api.themoviedb.org/3/movie/44470?api_key=${encodeURIComponent(apiKey)}&language=en-US&append_to_response=credits`)
+            const titleKey = key(title)
+            const forcedMovieId = forcedMovieIds.get(titleKey) || (titleKey === 'ice cream man' ? 44470 : 0)
+            if (forcedMovieId) {
+              const details = await json(`https://api.themoviedb.org/3/movie/${forcedMovieId}?api_key=${encodeURIComponent(apiKey)}&language=en-US&append_to_response=credits`)
               return details ? { details, score: 100 } : null
             }
             const searchTitles = searchTitleVariants(title)
@@ -2031,7 +2056,6 @@ jobs:
               results.push(...(data?.results || []))
             }
             const unique = [...new Map(results.map(movie => [movie.id, movie])).values()]
-            const titleKey = key(title)
             const candidates = unique.filter(movie => key(movie.title || movie.original_title || '') === titleKey)
             const sourceActors = actorNames(description)
             // A source year can be wrong, but the surrounding Plex synopsis remains
