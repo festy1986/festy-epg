@@ -688,6 +688,19 @@ jobs:
           const combinedUrl = 'https://raw.githubusercontent.com/festy1986/festy-epg/main/guides/combinedfast.xml.gz'
           const SLOT_TOLERANCE_MINUTES = 10
           const DURATION_TOLERANCE_MINUTES = 15
+          const RECEIPT_LIMIT = 300
+          // Only these confirmed movie/horror channels participate in Combined Fast.
+          const COMBINED_FAST_CHANNELS = new Set([
+            'mgm presents horror',
+            'filmrise horror',
+            'scream factory tv',
+            'screambox tv',
+            'scares by shudder',
+            'miramax movie channel',
+            'mgm presents',
+            'mgm presents action',
+            'universal monsters'
+          ])
 
           const decode = value => String(value || '').replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>')
           const escape = value => String(value || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
@@ -754,11 +767,19 @@ jobs:
 
             // A channel is mapped only by identical ID, or by one unambiguous normalized name.
             const channelMap = new Map()
+            const channelReceipt = []
             for (const channel of plexChannels) {
+              if (!COMBINED_FAST_CHANNELS.has(channel.normalizedName)) continue
               const byId = combinedById.get(channel.id)
               const byName = combinedByName.get(channel.normalizedName) || []
               const target = byId || (byName.length === 1 ? byName[0] : null)
-              if (target) channelMap.set(channel.id, target.id)
+              if (target) {
+                const method = byId ? 'ID' : 'NAME'
+                channelMap.set(channel.id, { combinedId: target.id, method, plexName: channel.name, combinedName: target.name })
+                channelReceipt.push({ status: 'MATCH', method, plexName: channel.name, combinedName: target.name })
+              } else {
+                channelReceipt.push({ status: 'NO MATCH', plexName: channel.name })
+              }
             }
 
             const combinedProgrammes = new Map()
@@ -771,8 +792,8 @@ jobs:
 
             // Only a unique Combined Fast movie identity is eligible to seed a later repeat.
             const movieIndex = new Map()
-            for (const [plexChannel, combinedChannel] of channelMap) {
-              for (const block of combinedProgrammes.get(combinedChannel) || []) {
+            for (const [, mapping] of channelMap) {
+              for (const block of combinedProgrammes.get(mapping.combinedId) || []) {
                 if (isEpisodic(block) || !movieKey(block)) continue
                 const key = movieKey(block)
                 const signature = `${key}|${tag(block, 'desc')}`
@@ -784,27 +805,50 @@ jobs:
 
             const parts = plexXml.split(/(<programme\b[\s\S]*?<\/programme>)/gi)
             const trusted = new Set()
+            const changes = []
+            const changeTotals = new Map()
+            const channelStats = new Map()
+            for (const [plexId, mapping] of channelMap) {
+              channelStats.set(plexId, { ...mapping, programmes: 0, directMovies: 0, repeatMovies: 0, tvInjected: 0, preservedPlexEpisodes: 0, leftAlone: 0, ambiguous: 0 })
+            }
+            const recordChange = (type, plex, title) => {
+              const channel = plexChannels.find(item => item.id === attr(plex, 'channel'))?.name || attr(plex, 'channel')
+              const start = attr(plex, 'start')
+              const key = `${channel}|${type}`
+              changeTotals.set(key, (changeTotals.get(key) || 0) + 1)
+              if (changes.length < RECEIPT_LIMIT) changes.push({ type, channel, start, title })
+            }
             const stats = { mappedChannels: channelMap.size, directMovies: 0, repeatMovies: 0, tvInjected: 0, ambiguous: 0 }
             for (let index = 0; index < parts.length; index++) {
               if (!/^<programme\b/i.test(parts[index])) continue
               let plex = parts[index]
-              const combinedChannel = channelMap.get(attr(plex, 'channel'))
-              if (!combinedChannel) continue
-              const candidates = (combinedProgrammes.get(combinedChannel) || []).filter(candidate => sameSlot(plex, candidate))
+              const mapping = channelMap.get(attr(plex, 'channel'))
+              if (!mapping) continue
+              const channelStat = channelStats.get(attr(plex, 'channel'))
+              channelStat.programmes++
+              const candidates = (combinedProgrammes.get(mapping.combinedId) || []).filter(candidate => sameSlot(plex, candidate))
               const direct = candidates.length === 1 ? candidates[0] : null
               const plexIsTv = isEpisodic(plex)
 
-              if (direct && !plexIsTv && !isEpisodic(direct)) {
+              if (plexIsTv) {
+                // A valid Plex episode identity is deliberately never overwritten.
+                channelStat.preservedPlexEpisodes++
+              } else if (direct && !isEpisodic(direct)) {
                 plex = copyTag(copyTag(plex, direct, 'title'), direct, 'desc')
                 trusted.add(programmeKey(plex))
                 stats.directMovies++
-              } else if (direct && !plexIsTv && isEpisodic(direct) && seriesName(plex) === seriesName(direct)) {
+                channelStat.directMovies++
+                recordChange('DIRECT MOVIE', plex, tag(plex, 'title'))
+              } else if (direct && isEpisodic(direct) && seriesName(plex) === seriesName(direct)) {
                 // Combined Fast fills a missing TV identity only; it never replaces Plex SxxExx.
                 for (const name of ['title', 'desc', 'sub-title', 'episode-num', 'date']) plex = copyTag(plex, direct, name)
                 trusted.add(programmeKey(plex))
                 stats.tvInjected++
+                channelStat.tvInjected++
+                recordChange('TV IDENTITY', plex, tag(plex, 'title'))
               } else if (candidates.length > 1) {
                 stats.ambiguous++
+                channelStat.ambiguous++
               } else if (!plexIsTv) {
                 const entries = movieIndex.get(movieKey(plex))
                 if (entries && entries.size === 1) {
@@ -813,14 +857,30 @@ jobs:
                     plex = copyTag(copyTag(plex, repeat, 'title'), repeat, 'desc')
                     trusted.add(programmeKey(plex))
                     stats.repeatMovies++
+                    channelStat.repeatMovies++
+                    recordChange('REPEAT MOVIE', plex, tag(plex, 'title'))
+                  } else {
+                    channelStat.leftAlone++
                   }
-                }
+                } else channelStat.leftAlone++
+              } else {
+                channelStat.leftAlone++
               }
               parts[index] = plex
             }
             fs.writeFileSync(guidePath, parts.join(''))
             fs.writeFileSync(trustPath, JSON.stringify({ trusted: [...trusted] }, null, 2))
-            console.log(`[COMBINED FAST] mappedChannels=${stats.mappedChannels} directMovies=${stats.directMovies} repeatMovies=${stats.repeatMovies} tvInjected=${stats.tvInjected} ambiguous=${stats.ambiguous} trusted=${trusted.size}`)
+            for (const item of channelReceipt) {
+              if (item.status === 'MATCH') console.log(`[COMBINED FAST] CHANNEL MATCH by ${item.method}: Plex "${item.plexName}" -> Combined Fast "${item.combinedName}"`)
+              else console.log(`[COMBINED FAST] CHANNEL NO MATCH: Plex "${item.plexName}"`)
+            }
+            for (const change of changes) console.log(`[COMBINED FAST] ${change.type}: ${change.channel} | ${change.start} | ${change.title}`)
+            if (stats.directMovies + stats.repeatMovies + stats.tvInjected > changes.length) console.log(`[COMBINED FAST] RECEIPT TRUNCATED after ${RECEIPT_LIMIT} programme changes; per-channel totals follow.`)
+            for (const [key, count] of [...changeTotals.entries()].sort()) console.log(`[COMBINED FAST] TOTAL ${key}: ${count}`)
+            for (const item of [...channelStats.values()].sort((a, b) => a.plexName.localeCompare(b.plexName))) {
+              console.log(`[COMBINED FAST] RECEIPT ${item.plexName}: programmes=${item.programmes} directMovies=${item.directMovies} repeatMovies=${item.repeatMovies} tvInjected=${item.tvInjected} preservedPlexEpisodes=${item.preservedPlexEpisodes} leftAlone=${item.leftAlone} ambiguous=${item.ambiguous}`)
+            }
+            console.log(`[COMBINED FAST] targetChannels=${COMBINED_FAST_CHANNELS.size} mappedChannels=${stats.mappedChannels} directMovies=${stats.directMovies} repeatMovies=${stats.repeatMovies} tvInjected=${stats.tvInjected} ambiguous=${stats.ambiguous} trusted=${trusted.size}`)
           }
 
           main().catch(error => { console.error(error); process.exit(1) })
@@ -1618,7 +1678,6 @@ jobs:
           node <<'EOF'
           const fs = require('fs')
           const guidePath = 'guides/Plex.xml'
-          const combinedTrustPath = 'guides/.combined-fast-plex.json'
           let xml = fs.readFileSync(guidePath, 'utf8')
 
           function decodeXml(s) {
@@ -1925,6 +1984,7 @@ jobs:
           node <<'EOF'
           const fs = require('fs')
           const guidePath = 'guides/Plex.xml'
+          const combinedTrustPath = 'guides/.combined-fast-plex.json'
           const apiKey = process.env.TMDB_API_KEY || ''
           const cache = new Map()
           const stats = { scanned: 0, episodicSkipped: 0, noMatch: 0, lowConfidence: 0, enriched: 0 }
