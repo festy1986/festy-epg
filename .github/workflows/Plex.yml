@@ -1464,20 +1464,12 @@ jobs:
           for (const id of ['filmrise-horror-2', 'Xumo.universal-monsters']) console.log(`${id}: ${logos.get(id) || 'NO LOGO FOUND'}`)
           EOF
 
-      - name: Clean movie titles, actor parentheticals, and known release years
-        env:
-          TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
+      - name: Clean movie titles and preserve source evidence for final matching
         run: |
           node <<'EOF'
           const fs = require('fs')
           const guidePath = 'guides/Plex.xml'
           let xml = fs.readFileSync(guidePath, 'utf8')
-
-          const yearOverrides = new Map([
-            ['dead man walking', 1995],
-            ['bull durham', 1988],
-            ['cadillac man', 1990]
-          ])
 
           function decodeXml(s) {
             return String(s || '')
@@ -1521,33 +1513,8 @@ jobs:
             return `${desc} (${year})`
           }
 
-          const stats = { programmes: 0, titlesCleaned: 0, descriptionsCleaned: 0, knownYearsCorrected: 0, tmdbYearCorrections: 0 }
-          const tmdbCache = new Map()
+          const stats = { programmes: 0, titlesCleaned: 0, descriptionsCleaned: 0, knownYearsCorrected: 0 }
           const blocks = xml.split(/(<programme\b[\s\S]*?<\/programme>)/gi)
-
-          async function tmdbYearFor(title) {
-            if (!process.env.TMDB_API_KEY) return null
-            const cacheKey = normalize(title)
-            if (tmdbCache.has(cacheKey)) return tmdbCache.get(cacheKey)
-            try {
-              const url = `https://api.themoviedb.org/3/search/movie?api_key=${encodeURIComponent(process.env.TMDB_API_KEY)}&query=${encodeURIComponent(title)}&include_adult=false&language=en-US&page=1`
-              const response = await fetch(url, { headers: { 'Accept': 'application/json' } })
-              if (!response.ok) return null
-              const data = await response.json()
-              const results = Array.isArray(data.results) ? data.results : []
-              const wanted = normalize(title)
-              const exact = results.find(item => normalize(item.title || item.original_title) === wanted)
-              const date = exact?.release_date || ''
-              const match = date.match(/^(19|20)\d{2}-\d{2}-\d{2}$/)
-              const year = match ? Number(date.slice(0, 4)) : null
-              tmdbCache.set(cacheKey, year)
-              return year
-            } catch (err) {
-              console.log(`[TMDB] Lookup failed for "${title}": ${err.message}`)
-              tmdbCache.set(cacheKey, null)
-              return null
-            }
-          }
 
           async function main() {
             for (let i = 0; i < blocks.length; i++) {
@@ -1568,40 +1535,6 @@ jobs:
                 stats.descriptionsCleaned++
               }
 
-              const key = normalize(title || originalTitle)
-              let year = yearOverrides.get(key) || null
-              if (year) {
-                const updatedDesc = setTrailingYear(getTag(block, 'desc'), year)
-                if (updatedDesc !== getTag(block, 'desc')) {
-                  block = replaceTag(block, 'desc', updatedDesc)
-                  stats.knownYearsCorrected++
-                }
-              } else if (process.env.TMDB_API_KEY && title) {
-                const categories = [...block.matchAll(/<category\b[^>]*>([\s\S]*?)<\/category>/gi)]
-                  .map(m => decodeXml(m[1].replace(/<[^>]+>/g, '').trim()).toLowerCase())
-                const startMatch = block.match(/\bstart="(\d{14})/)
-                const stopMatch = block.match(/\bstop="(\d{14})/)
-                const durationMinutes = startMatch && stopMatch
-                  ? (Date.UTC(Number(stopMatch[1].slice(0, 4)), Number(stopMatch[1].slice(4, 6)) - 1, Number(stopMatch[1].slice(6, 8)), Number(stopMatch[1].slice(8, 10)), Number(stopMatch[1].slice(10, 12))) - Date.UTC(Number(startMatch[1].slice(0, 4)), Number(startMatch[1].slice(4, 6)) - 1, Number(startMatch[1].slice(6, 8)), Number(startMatch[1].slice(8, 10)), Number(startMatch[1].slice(10, 12))) ) / 60000
-                  : 0
-                const hasEpisodeCode = /\bS\d{1,2}E\d{1,3}\b/i.test(getTag(block, 'desc'))
-                const looksLikeSeries = categories.some(c => /series|episode|miniseries|tv show|program/.test(c)) || hasEpisodeCode
-                const looksLikeMovie = categories.some(c => /^(movie|film|cinema)$/.test(c)) || (durationMinutes >= 75 && !looksLikeSeries)
-                if (!looksLikeMovie) {
-                  blocks[i] = block
-                  continue
-                }
-                // Only accept an exact normalized title match; do not guess on fuzzy results.
-                year = await tmdbYearFor(title)
-                if (year) {
-                  const currentDesc = getTag(block, 'desc')
-                  const updatedDesc = setTrailingYear(currentDesc, year)
-                  if (updatedDesc !== currentDesc) {
-                    block = replaceTag(block, 'desc', updatedDesc)
-                    stats.tmdbYearCorrections++
-                  }
-                }
-              }
               blocks[i] = block
             }
 
@@ -1611,8 +1544,7 @@ jobs:
             console.log(`[CLEANUP] titles cleaned: ${stats.titlesCleaned}`)
             console.log(`[CLEANUP] descriptions cleaned: ${stats.descriptionsCleaned}`)
             console.log(`[CLEANUP] known film years corrected: ${stats.knownYearsCorrected}`)
-            console.log(`[CLEANUP] TMDB years corrected: ${stats.tmdbYearCorrections}`)
-            if (!process.env.TMDB_API_KEY) console.log('[TMDB] TMDB_API_KEY is not configured; applied the explicit verified year corrections only.')
+            console.log('[CLEANUP] Source descriptions and dates retained for the final confidence-based TMDb pass.')
           }
 
           main().catch(err => { console.error(err); process.exit(1) })
@@ -1814,12 +1746,8 @@ jobs:
 
             const movieSignal = Boolean(elvira) || (!seriesSignal && (categories(block).some(value => /^(movie|film|cinema)$/.test(value)) || durationMinutes(block) >= 75))
             if (movieSignal) {
-              const knownYear = lookupYear(description)
-              const details = await movieDetails(title, knownYear)
-              if (details?.overview) {
-                description = setYear(cleanSpaces(details.overview), knownYear || String(details.release_date || '').slice(0, 4))
-                stats.movieDescriptions++
-              }
+              // Keep Plex's title, synopsis, and date as matching evidence. The later
+              // confidence pass is the only stage permitted to write movie metadata.
               block = replaceCategories(block, ['Movie'])
               stats.movies++
             }
@@ -2106,12 +2034,14 @@ jobs:
             const titleKey = key(title)
             const candidates = unique.filter(movie => key(movie.title || movie.original_title || '') === titleKey)
             const sourceActors = actorNames(description)
-            const suspiciousDate = /\((?:202[4-9])\)\s*$/.test(description)
+            // A source year can be wrong, but the surrounding Plex synopsis remains
+            // useful evidence for choosing among same-title movies and sequels.
+            const sourceSynopsis = clean(description).replace(/\s*\((?:19|20)\d{2}\)\s*$/, '').trim()
             const scored = []
             for (const candidate of candidates) {
               const details = await json(`https://api.themoviedb.org/3/movie/${candidate.id}?api_key=${encodeURIComponent(apiKey)}&language=en-US&append_to_response=credits`)
               if (!details?.overview || !releaseDate(details.release_date)) continue
-              const score = 45 + synopsisScore(description, details.overview, suspiciousDate) + actorScore(sourceActors, details.credits?.cast) + runtimeScore(guideMinutes, details.runtime) + Math.min(10, Math.round(Math.log10(Number(details.vote_count || 0) + 1) * 3))
+              const score = 45 + synopsisScore(sourceSynopsis, details.overview, false) + actorScore(sourceActors, details.credits?.cast) + runtimeScore(guideMinutes, details.runtime) + Math.min(10, Math.round(Math.log10(Number(details.vote_count || 0) + 1) * 3))
               scored.push({ details, score })
             }
             scored.sort((a, b) => b.score - a.score)
