@@ -677,6 +677,155 @@ jobs:
 
           cd ..
 
+      - name: Apply Combined Fast metadata baseline to Plex schedule
+        run: |
+          node <<'EOF'
+          const fs = require('fs')
+          const zlib = require('zlib')
+
+          const guidePath = 'guides/Plex.xml'
+          const trustPath = 'guides/.combined-fast-plex.json'
+          const combinedUrl = 'https://raw.githubusercontent.com/festy1986/festy-epg/main/guides/combinedfast.xml.gz'
+          const SLOT_TOLERANCE_MINUTES = 10
+          const DURATION_TOLERANCE_MINUTES = 15
+
+          const decode = value => String(value || '').replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>')
+          const escape = value => String(value || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+          const clean = value => decode(String(value || '').replace(/<[^>]+>/g, '')).replace(/\s+/g, ' ').trim()
+          const normalized = value => clean(value).toLowerCase().replace(/^the\s+/i, '').replace(/[^a-z0-9]+/g, ' ').trim()
+          const attr = (block, name) => (block.match(new RegExp(`\\b${name}="([^"]*)"`, 'i')) || [])[1] || ''
+          const tag = (block, name) => {
+            const match = block.match(new RegExp(`<${name}\\b[^>]*>([\\s\\S]*?)<\\/${name}>`, 'i'))
+            return match ? clean(match[1]) : ''
+          }
+          const tagBlock = (block, name) => (block.match(new RegExp(`<${name}\\b[^>]*>[\\s\\S]*?<\\/${name}>`, 'i')) || [])[0] || ''
+          const replaceTag = (block, name, value) => {
+            const replacement = `<${name} lang="en">${escape(value)}</${name}>`
+            const expression = new RegExp(`<${name}\\b[^>]*>[\\s\\S]*?<\\/${name}>`, 'i')
+            return expression.test(block) ? block.replace(expression, replacement) : block.replace(/<\/programme>\s*$/i, `  ${replacement}\n</programme>`)
+          }
+          const copyTag = (target, source, name) => {
+            const value = tag(source, name)
+            return value ? replaceTag(target, name, value) : target
+          }
+          const programmeKey = block => `${attr(block, 'channel')}|${attr(block, 'start')}|${attr(block, 'stop')}`
+          const parseMinutes = value => {
+            const digits = String(value || '').match(/^\d{12,14}/)?.[0]
+            if (!digits) return 0
+            return Date.UTC(+digits.slice(0, 4), +digits.slice(4, 6) - 1, +digits.slice(6, 8), +digits.slice(8, 10), +digits.slice(10, 12)) / 60000
+          }
+          const duration = block => Math.max(0, parseMinutes(attr(block, 'stop')) - parseMinutes(attr(block, 'start')))
+          const isEpisodic = block => /<episode-num\b|<sub-title\b/i.test(block) || /\bS\d{1,2}E\d{1,3}\b/i.test(tag(block, 'desc'))
+          const seriesName = block => normalized(tag(block, 'title').split(':')[0])
+          const sameSlot = (left, right) => Math.abs(parseMinutes(attr(left, 'start')) - parseMinutes(attr(right, 'start'))) <= SLOT_TOLERANCE_MINUTES && Math.abs(duration(left) - duration(right)) <= DURATION_TOLERANCE_MINUTES
+          const movieKey = block => normalized(tag(block, 'title'))
+
+          async function downloadCombined() {
+            const response = await fetch(combinedUrl, { headers: { Accept: 'application/gzip' } })
+            if (!response.ok) throw new Error(`Combined Fast download failed: HTTP ${response.status}`)
+            const compressed = Buffer.from(await response.arrayBuffer())
+            const xml = zlib.gunzipSync(compressed).toString('utf8')
+            if (!/<channel\b/i.test(xml) || !/<programme\b/i.test(xml)) throw new Error('Combined Fast guide is missing channels or programmes')
+            return xml
+          }
+
+          function channels(xml) {
+            const list = []
+            for (const block of xml.match(/<channel\b[\s\S]*?<\/channel>/gi) || []) {
+              const id = attr(block, 'id')
+              const name = tag(block, 'display-name')
+              if (id && name) list.push({ id, name, normalizedName: normalized(name) })
+            }
+            return list
+          }
+
+          async function main() {
+            const plexXml = fs.readFileSync(guidePath, 'utf8')
+            const combinedXml = await downloadCombined()
+            const plexChannels = channels(plexXml)
+            const combinedChannels = channels(combinedXml)
+            const combinedById = new Map(combinedChannels.map(channel => [channel.id, channel]))
+            const combinedByName = new Map()
+            for (const channel of combinedChannels) {
+              const matches = combinedByName.get(channel.normalizedName) || []
+              matches.push(channel)
+              combinedByName.set(channel.normalizedName, matches)
+            }
+
+            // A channel is mapped only by identical ID, or by one unambiguous normalized name.
+            const channelMap = new Map()
+            for (const channel of plexChannels) {
+              const byId = combinedById.get(channel.id)
+              const byName = combinedByName.get(channel.normalizedName) || []
+              const target = byId || (byName.length === 1 ? byName[0] : null)
+              if (target) channelMap.set(channel.id, target.id)
+            }
+
+            const combinedProgrammes = new Map()
+            for (const block of combinedXml.match(/<programme\b[\s\S]*?<\/programme>/gi) || []) {
+              const channel = attr(block, 'channel')
+              const list = combinedProgrammes.get(channel) || []
+              list.push(block)
+              combinedProgrammes.set(channel, list)
+            }
+
+            // Only a unique Combined Fast movie identity is eligible to seed a later repeat.
+            const movieIndex = new Map()
+            for (const [plexChannel, combinedChannel] of channelMap) {
+              for (const block of combinedProgrammes.get(combinedChannel) || []) {
+                if (isEpisodic(block) || !movieKey(block)) continue
+                const key = movieKey(block)
+                const signature = `${key}|${tag(block, 'desc')}`
+                const entries = movieIndex.get(key) || new Map()
+                entries.set(signature, block)
+                movieIndex.set(key, entries)
+              }
+            }
+
+            const parts = plexXml.split(/(<programme\b[\s\S]*?<\/programme>)/gi)
+            const trusted = new Set()
+            const stats = { mappedChannels: channelMap.size, directMovies: 0, repeatMovies: 0, tvInjected: 0, ambiguous: 0 }
+            for (let index = 0; index < parts.length; index++) {
+              if (!/^<programme\b/i.test(parts[index])) continue
+              let plex = parts[index]
+              const combinedChannel = channelMap.get(attr(plex, 'channel'))
+              if (!combinedChannel) continue
+              const candidates = (combinedProgrammes.get(combinedChannel) || []).filter(candidate => sameSlot(plex, candidate))
+              const direct = candidates.length === 1 ? candidates[0] : null
+              const plexIsTv = isEpisodic(plex)
+
+              if (direct && !plexIsTv && !isEpisodic(direct)) {
+                plex = copyTag(copyTag(plex, direct, 'title'), direct, 'desc')
+                trusted.add(programmeKey(plex))
+                stats.directMovies++
+              } else if (direct && !plexIsTv && isEpisodic(direct) && seriesName(plex) === seriesName(direct)) {
+                // Combined Fast fills a missing TV identity only; it never replaces Plex SxxExx.
+                for (const name of ['title', 'desc', 'sub-title', 'episode-num', 'date']) plex = copyTag(plex, direct, name)
+                trusted.add(programmeKey(plex))
+                stats.tvInjected++
+              } else if (candidates.length > 1) {
+                stats.ambiguous++
+              } else if (!plexIsTv) {
+                const entries = movieIndex.get(movieKey(plex))
+                if (entries && entries.size === 1) {
+                  const repeat = [...entries.values()][0]
+                  if (Math.abs(duration(plex) - duration(repeat)) <= DURATION_TOLERANCE_MINUTES) {
+                    plex = copyTag(copyTag(plex, repeat, 'title'), repeat, 'desc')
+                    trusted.add(programmeKey(plex))
+                    stats.repeatMovies++
+                  }
+                }
+              }
+              parts[index] = plex
+            }
+            fs.writeFileSync(guidePath, parts.join(''))
+            fs.writeFileSync(trustPath, JSON.stringify({ trusted: [...trusted] }, null, 2))
+            console.log(`[COMBINED FAST] mappedChannels=${stats.mappedChannels} directMovies=${stats.directMovies} repeatMovies=${stats.repeatMovies} tvInjected=${stats.tvInjected} ambiguous=${stats.ambiguous} trusted=${trusted.size}`)
+          }
+
+          main().catch(error => { console.error(error); process.exit(1) })
+          EOF
+
       - name: Fill missing Plex metadata from TVMaze
         run: |
           node <<'EOF'
@@ -1469,6 +1618,7 @@ jobs:
           node <<'EOF'
           const fs = require('fs')
           const guidePath = 'guides/Plex.xml'
+          const combinedTrustPath = 'guides/.combined-fast-plex.json'
           let xml = fs.readFileSync(guidePath, 'utf8')
 
           function decodeXml(s) {
@@ -1921,7 +2071,7 @@ jobs:
           let wikidataRequests = 0
           const OMDB_REQUESTS_PER_RUN = 200
           const WIKIDATA_REQUESTS_PER_RUN = 100
-          const stats = { candidates: 0, episodic: 0, matched: 0, tmdbMatched: 0, omdbMatched: 0, wikidataMatched: 0, ambiguous: 0, noMatch: 0, categoriesRemoved: 0, castRemoved: 0 }
+          const stats = { candidates: 0, episodic: 0, matched: 0, tmdbMatched: 0, omdbMatched: 0, wikidataMatched: 0, ambiguous: 0, noMatch: 0, untrustedPlexCleared: 0, categoriesRemoved: 0, castRemoved: 0 }
 
           const decode = value => String(value || '').replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>')
           const escape = value => String(value || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
@@ -1986,6 +2136,12 @@ jobs:
             if (!start || !stop) return 0
             const parse = value => Date.UTC(+value.slice(0, 4), +value.slice(4, 6) - 1, +value.slice(6, 8), +value.slice(8, 10), +value.slice(10, 12))
             return Math.max(0, Math.round((parse(stop) - parse(start)) / 60000))
+          }
+          function programmeKey(block) {
+            const channel = (block.match(/\bchannel="([^"]*)"/i) || [])[1] || ''
+            const start = (block.match(/\bstart="([^"]*)"/i) || [])[1] || ''
+            const stop = (block.match(/\bstop="([^"]*)"/i) || [])[1] || ''
+            return `${channel}|${start}|${stop}`
           }
           function isEpisodic(block, description) {
             return /<episode-num\b|<sub-title\b/i.test(block) || /\b(?:S\d{1,2}E\d{1,3}|S\d{1,2}|E\d{1,3})\b/i.test(description)
@@ -2210,12 +2366,22 @@ jobs:
           async function main() {
             if (!apiKey) throw new Error('TMDB_API_KEY is required for final movie matching')
             const xml = fs.readFileSync(guidePath, 'utf8')
+            let combinedTrusted = new Set()
+            if (fs.existsSync(combinedTrustPath)) {
+              try {
+                const data = JSON.parse(fs.readFileSync(combinedTrustPath, 'utf8'))
+                combinedTrusted = new Set(Array.isArray(data.trusted) ? data.trusted : [])
+              } catch (error) {
+                throw new Error(`Could not read Combined Fast trust data: ${error.message}`)
+              }
+            }
             const parts = xml.split(/(<programme\b[\s\S]*?<\/programme>)/gi)
             for (let index = 0; index < parts.length; index++) {
               if (!/^<programme\b/i.test(parts[index])) continue
               let block = parts[index]
               const title = tag(block, 'title')
               const originalDescription = tag(block, 'desc')
+              const hasCombinedBaseline = combinedTrusted.has(programmeKey(block))
               if (title && !isEpisodic(block, originalDescription)) {
                 stats.candidates++
                 const match = await matchMovie(title, originalDescription, duration(block))
@@ -2230,6 +2396,12 @@ jobs:
                   else stats.tmdbMatched++
                 } else if (match?.ambiguous) stats.ambiguous++
                 else stats.noMatch++
+                // Do not let Plex's unverified synopsis/year leak into the final guide
+                // when Combined Fast and the metadata services both have no clear match.
+                if (!match?.details && !hasCombinedBaseline) {
+                  block = replaceTag(block, 'desc', '')
+                  stats.untrustedPlexCleared++
+                }
               } else {
                 stats.episodic++
               }
@@ -2241,7 +2413,7 @@ jobs:
               parts[index] = block
             }
             fs.writeFileSync(guidePath, parts.join(''))
-            console.log(`[MOVIE FINAL] candidates=${stats.candidates} episodic=${stats.episodic} matched=${stats.matched} tmdbMatched=${stats.tmdbMatched} omdbMatched=${stats.omdbMatched} omdbRequests=${omdbRequests}/${OMDB_REQUESTS_PER_RUN} wikidataMatched=${stats.wikidataMatched} wikidataRequests=${wikidataRequests}/${WIKIDATA_REQUESTS_PER_RUN} ambiguous=${stats.ambiguous} noMatch=${stats.noMatch} castRemoved=${stats.castRemoved} categoriesRemoved=${stats.categoriesRemoved}`)
+            console.log(`[MOVIE FINAL] candidates=${stats.candidates} episodic=${stats.episodic} matched=${stats.matched} tmdbMatched=${stats.tmdbMatched} omdbMatched=${stats.omdbMatched} omdbRequests=${omdbRequests}/${OMDB_REQUESTS_PER_RUN} wikidataMatched=${stats.wikidataMatched} wikidataRequests=${wikidataRequests}/${WIKIDATA_REQUESTS_PER_RUN} ambiguous=${stats.ambiguous} noMatch=${stats.noMatch} untrustedPlexCleared=${stats.untrustedPlexCleared} castRemoved=${stats.castRemoved} categoriesRemoved=${stats.categoriesRemoved}`)
           }
           main().catch(error => { console.error(error); process.exit(1) })
           EOF
