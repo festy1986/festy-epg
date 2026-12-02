@@ -1983,8 +1983,16 @@ jobs:
             return /<episode-num\b|<sub-title\b/i.test(block) || /\b(?:S\d{1,2}E\d{1,3}|S\d{1,2}|E\d{1,3})\b/i.test(description)
           }
           function actorNames(description) {
-            const groups = [...String(description || '').matchAll(/\(([^)]*)\)/g)].map(match => match[1])
-            return groups.flatMap(group => group.split(/,|\band\b/i)).map(name => clean(name)).filter(name => /^[A-Z][A-Za-z'.’\-]+(?:\s+[A-Z][A-Za-z'.’\-]+){1,3}$/.test(name))
+            const source = clean(description)
+            const groups = [...source.matchAll(/\(([^)]*)\)/g)].map(match => match[1])
+            // Plex often writes cast names directly in a sentence rather than in a
+            // parenthetical: “Patrick Swayze, C. Thomas Howell and Lea Thompson…”.
+            // Keep those names only as temporary match evidence; final output still
+            // uses the TMDb overview and never carries the cast list forward.
+            const proseNames = source.match(/\b[A-Z][A-Za-z'.’\-]+(?:\s+[A-Z][A-Za-z'.’\-]+){1,3}\b/g) || []
+            return [...groups.flatMap(group => group.split(/,|\band\b/i)), ...proseNames]
+              .map(name => clean(name))
+              .filter(name => /^[A-Z][A-Za-z'.’\-]+(?:\s+[A-Z][A-Za-z'.’\-]+){1,3}$/.test(name))
           }
           function stripActors(description) {
             return clean(String(description || '')
