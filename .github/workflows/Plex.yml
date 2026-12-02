@@ -2116,6 +2116,7 @@ jobs:
           node <<'EOF'
           const fs = require('fs')
           const guidePath = 'guides/Plex.xml'
+          const combinedTrustPath = 'guides/.combined-fast-plex.json'
           const apiKey = process.env.TMDB_API_KEY || ''
           const omdbApiKey = process.env.OMDB_API_KEY || ''
           const cache = new Map()
