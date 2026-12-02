@@ -1901,19 +1901,24 @@ jobs:
       - name: Verify movies with TMDb and finalize guide text
         env:
           TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
+          OMDB_API_KEY: ${{ secrets.OMDB_API_KEY }}
         run: |
           node <<'EOF'
           const fs = require('fs')
           const guidePath = 'guides/Plex.xml'
           const apiKey = process.env.TMDB_API_KEY || ''
+          const omdbApiKey = process.env.OMDB_API_KEY || ''
           const cache = new Map()
+          const omdbCache = new Map()
           const forcedMovieIds = new Map([
             ['puppet master', 26953],
             ['puppet master 5', 26958],
             ['puppet master trunk full of terror', 1068948]
           ])
           let nextApiRequestAt = 0
-          const stats = { candidates: 0, episodic: 0, matched: 0, ambiguous: 0, noMatch: 0, categoriesRemoved: 0, castRemoved: 0 }
+          let omdbRequests = 0
+          const OMDB_REQUESTS_PER_RUN = 200
+          const stats = { candidates: 0, episodic: 0, matched: 0, tmdbMatched: 0, omdbMatched: 0, ambiguous: 0, noMatch: 0, categoriesRemoved: 0, castRemoved: 0 }
 
           const decode = value => String(value || '').replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>')
           const escape = value => String(value || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
@@ -2000,15 +2005,28 @@ jobs:
               .replace(/\s*\((?:[A-Z][A-Za-z'.’\-]+)(?:\s+[A-Z][A-Za-z'.’\-]+){1,3}\)\s*/g, ' ')
               .replace(/\s*\b(?:with|starring|featuring)\s+[A-Z][A-Za-z'.’\-]+(?:\s+[A-Z][A-Za-z'.’\-]+){1,3}(?:\s*,\s*[A-Z][A-Za-z'.’\-]+(?:\s+[A-Z][A-Za-z'.’\-]+){1,3})*/gi, ' '))
           }
+          const ignoredWords = new Set(['about','after','against','also','and','are','been','being','but','for','from','have','into','its','more','not','that','the','their','this','they','through','when','with','who','will'])
+          function synopsisWords(value) {
+            return (clean(value).toLowerCase().match(/[a-z0-9]{3,}/g) || []).filter(word => !ignoredWords.has(word))
+          }
           function tokens(value) {
-            const ignored = new Set(['about','after','against','also','and','are','been','being','but','for','from','have','into','its','more','not','that','the','their','this','they','through','when','with','who','will'])
-            return new Set((clean(value).toLowerCase().match(/[a-z0-9]{3,}/g) || []).filter(word => !ignored.has(word)))
+            return new Set(synopsisWords(value))
           }
           function synopsisScore(source, overview, untrusted) {
             if (untrusted) return 0
             const a = tokens(source), b = tokens(overview)
             if (a.size < 3 || b.size < 3) return 0
-            return Math.min(25, Math.round(([...a].filter(word => b.has(word)).length / Math.min(a.size, b.size)) * 25))
+            const tokenScore = Math.round(([...a].filter(word => b.has(word)).length / Math.min(a.size, b.size)) * 25)
+            const aWords = synopsisWords(source), bPhrases = new Set()
+            for (let index = 0; index + 1 < synopsisWords(overview).length; index++) {
+              const words = synopsisWords(overview)
+              bPhrases.add(`${words[index]} ${words[index + 1]}`)
+            }
+            let phraseHits = 0
+            for (let index = 0; index + 1 < aWords.length; index++) {
+              if (bPhrases.has(`${aWords[index]} ${aWords[index + 1]}`)) phraseHits++
+            }
+            return Math.min(35, tokenScore + Math.min(10, phraseHits * 5))
           }
           function actorScore(sourceActors, cast) {
             const tmdbActors = new Set((cast || []).map(person => key(person.name)))
@@ -2050,6 +2068,34 @@ jobs:
             }
             return null
           }
+          function omdbReleaseDate(value) {
+            const match = String(value || '').match(/^(\d{1,2})\s+([A-Za-z]{3})\s+((?:19|20)\d{2})$/)
+            if (!match) return ''
+            const month = { Jan: '01', Feb: '02', Mar: '03', Apr: '04', May: '05', Jun: '06', Jul: '07', Aug: '08', Sep: '09', Oct: '10', Nov: '11', Dec: '12' }[match[2]]
+            return month ? `${match[3]}-${month}-${match[1].padStart(2, '0')}` : ''
+          }
+          async function omdbMovie(title, description, guideMinutes) {
+            if (!omdbApiKey || omdbRequests >= OMDB_REQUESTS_PER_RUN) return null
+            const url = `https://www.omdbapi.com/?apikey=${encodeURIComponent(omdbApiKey)}&t=${encodeURIComponent(title)}&type=movie&plot=full`
+            let data = omdbCache.get(url)
+            if (data === undefined) {
+              omdbRequests++
+              try {
+                const response = await fetch(url)
+                data = response.ok ? await response.json() : null
+              } catch (_) {
+                data = null
+              }
+              omdbCache.set(url, data)
+            }
+            if (!data || data.Response !== 'True' || key(data.Title) !== key(title)) return null
+            const date = omdbReleaseDate(data.Released)
+            if (!date || !data.Plot || data.Plot === 'N/A') return null
+            const cast = String(data.Actors || '').split(',').map(name => ({ name: name.trim() }))
+            const sourceSynopsis = clean(description).replace(/\s*\((?:19|20)\d{2}\)\s*$/, '').trim()
+            const score = 45 + synopsisScore(sourceSynopsis, data.Plot, false) + actorScore(actorNames(description), cast) + runtimeScore(guideMinutes, Number(String(data.Runtime || '').match(/\d+/)?.[0] || 0))
+            return score >= 55 ? { details: { overview: data.Plot, release_date: date }, score, source: 'omdb' } : null
+          }
           async function matchMovie(title, description, guideMinutes) {
             const titleKey = key(title)
             const forcedMovieId = forcedMovieIds.get(titleKey) || (titleKey === 'ice cream man' ? 44470 : 0)
@@ -2077,9 +2123,14 @@ jobs:
               scored.push({ details, score })
             }
             scored.sort((a, b) => b.score - a.score)
-            if (!scored.length) return null
-            if (scored[0].score < 60 || (scored[1] && scored[0].score - scored[1].score < 8)) return { ambiguous: true }
-            return scored[0]
+            if (scored.length) {
+              const requiredScore = scored.length === 1 ? 52 : 60
+              const clearlyDominant = !scored[1] || scored[0].score - scored[1].score >= 8
+              if (scored[0].score >= requiredScore && clearlyDominant) return { ...scored[0], source: 'tmdb' }
+            }
+            const fallback = await omdbMovie(title, description, guideMinutes)
+            if (fallback) return fallback
+            return scored.length ? { ambiguous: true } : null
           }
           async function main() {
             if (!apiKey) throw new Error('TMDB_API_KEY is required for final movie matching')
@@ -2096,6 +2147,8 @@ jobs:
                 if (match?.details) {
                   block = replaceTag(block, 'desc', `${clean(match.details.overview)} (${releaseDate(match.details.release_date)})`)
                   stats.matched++
+                  if (match.source === 'omdb') stats.omdbMatched++
+                  else stats.tmdbMatched++
                 } else if (match?.ambiguous) stats.ambiguous++
                 else stats.noMatch++
               } else {
@@ -2109,7 +2162,7 @@ jobs:
               parts[index] = block
             }
             fs.writeFileSync(guidePath, parts.join(''))
-            console.log(`[TMDB FINAL] candidates=${stats.candidates} episodic=${stats.episodic} matched=${stats.matched} ambiguous=${stats.ambiguous} noMatch=${stats.noMatch} castRemoved=${stats.castRemoved} categoriesRemoved=${stats.categoriesRemoved}`)
+            console.log(`[MOVIE FINAL] candidates=${stats.candidates} episodic=${stats.episodic} matched=${stats.matched} tmdbMatched=${stats.tmdbMatched} omdbMatched=${stats.omdbMatched} omdbRequests=${omdbRequests}/${OMDB_REQUESTS_PER_RUN} ambiguous=${stats.ambiguous} noMatch=${stats.noMatch} castRemoved=${stats.castRemoved} categoriesRemoved=${stats.categoriesRemoved}`)
           }
           main().catch(error => { console.error(error); process.exit(1) })
           EOF
