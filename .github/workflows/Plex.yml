@@ -2119,14 +2119,28 @@ jobs:
             for (const candidate of candidates) {
               const details = await json(`https://api.themoviedb.org/3/movie/${candidate.id}?api_key=${encodeURIComponent(apiKey)}&language=en-US&append_to_response=credits`)
               if (!details?.overview || !releaseDate(details.release_date)) continue
-              const score = 45 + synopsisScore(sourceSynopsis, details.overview, false) + actorScore(sourceActors, details.credits?.cast) + runtimeScore(guideMinutes, details.runtime) + Math.min(10, Math.round(Math.log10(Number(details.vote_count || 0) + 1) * 3))
-              scored.push({ details, score })
+              const structuredScore = 45 + actorScore(sourceActors, details.credits?.cast) + runtimeScore(guideMinutes, details.runtime) + Math.min(10, Math.round(Math.log10(Number(details.vote_count || 0) + 1) * 3))
+              const recoveryScore = structuredScore + synopsisScore(sourceSynopsis, details.overview, false)
+              scored.push({ details, structuredScore, recoveryScore })
             }
-            scored.sort((a, b) => b.score - a.score)
             if (scored.length) {
-              const requiredScore = scored.length === 1 ? 52 : 60
-              const clearlyDominant = !scored[1] || scored[0].score - scored[1].score >= 8
-              if (scored[0].score >= requiredScore && clearlyDominant) return { ...scored[0], source: 'tmdb' }
+              // Normal matching never requires a synopsis: exact normalized title,
+              // sequel variants, cast, runtime, and popularity decide first.
+              scored.sort((a, b) => b.structuredScore - a.structuredScore)
+              const structuredLeader = scored[0]
+              const structuredDominant = !scored[1] || structuredLeader.structuredScore - scored[1].structuredScore >= 8
+              if ((scored.length === 1 && structuredLeader.structuredScore >= 50) || (structuredLeader.structuredScore >= 60 && structuredDominant)) {
+                return { ...structuredLeader, score: structuredLeader.structuredScore, source: 'tmdb' }
+              }
+
+              // Only when title-based matching is ambiguous do we consult the Plex
+              // synopsis as a recovery/tie-breaker signal.
+              scored.sort((a, b) => b.recoveryScore - a.recoveryScore)
+              const recoveryLeader = scored[0]
+              const recoveryDominant = !scored[1] || recoveryLeader.recoveryScore - scored[1].recoveryScore >= 8
+              if (recoveryLeader.recoveryScore >= 60 && recoveryDominant) {
+                return { ...recoveryLeader, score: recoveryLeader.recoveryScore, source: 'tmdb' }
+              }
             }
             const fallback = await omdbMovie(title, description, guideMinutes)
             if (fallback) return fallback
