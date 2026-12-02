@@ -1910,6 +1910,7 @@ jobs:
           const omdbApiKey = process.env.OMDB_API_KEY || ''
           const cache = new Map()
           const omdbCache = new Map()
+          const wikidataCache = new Map()
           const forcedMovieIds = new Map([
             ['puppet master', 26953],
             ['puppet master 5', 26958],
@@ -1917,8 +1918,10 @@ jobs:
           ])
           let nextApiRequestAt = 0
           let omdbRequests = 0
+          let wikidataRequests = 0
           const OMDB_REQUESTS_PER_RUN = 200
-          const stats = { candidates: 0, episodic: 0, matched: 0, tmdbMatched: 0, omdbMatched: 0, ambiguous: 0, noMatch: 0, categoriesRemoved: 0, castRemoved: 0 }
+          const WIKIDATA_REQUESTS_PER_RUN = 100
+          const stats = { candidates: 0, episodic: 0, matched: 0, tmdbMatched: 0, omdbMatched: 0, wikidataMatched: 0, ambiguous: 0, noMatch: 0, categoriesRemoved: 0, castRemoved: 0 }
 
           const decode = value => String(value || '').replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>')
           const escape = value => String(value || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
@@ -2096,6 +2099,55 @@ jobs:
             const score = 45 + synopsisScore(sourceSynopsis, data.Plot, false) + actorScore(actorNames(description), cast) + runtimeScore(guideMinutes, Number(String(data.Runtime || '').match(/\d+/)?.[0] || 0))
             return score >= 55 ? { details: { overview: data.Plot, release_date: date }, score, source: 'omdb' } : null
           }
+          function escapeSparql(value) {
+            return String(value || '').replace(/\\/g, '\\\\').replace(/"/g, '\\"')
+          }
+          function wikidataReleaseDate(value) {
+            const match = String(value || '').match(/^\+?((?:19|20)\d{2})-(\d{2})-(\d{2})T/)
+            return match ? `${match[1]}-${match[2]}-${match[3]}` : ''
+          }
+          async function wikidataMovie(title) {
+            // Last resort only: exact English title/alias, exactly one film entity,
+            // and a structured release date. Wikidata never supplies the synopsis.
+            if (wikidataRequests >= WIKIDATA_REQUESTS_PER_RUN) return null
+            const wantedTitle = clean(title)
+            const query = `
+              PREFIX wd: <http://www.wikidata.org/entity/>
+              PREFIX wdt: <http://www.wikidata.org/prop/direct/>
+              PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+              PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+              SELECT DISTINCT ?item ?date WHERE {
+                VALUES ?matchedLabel { "${escapeSparql(wantedTitle)}"@en }
+                { ?item rdfs:label ?matchedLabel } UNION { ?item skos:altLabel ?matchedLabel }
+                VALUES ?filmClass { wd:Q11424 wd:Q506240 }
+                ?item wdt:P31 ?filmClass ; wdt:P577 ?date .
+              }
+              ORDER BY ASC(?date)
+              LIMIT 10
+            `
+            const url = `https://query.wikidata.org/sparql?format=json&query=${encodeURIComponent(query)}`
+            let data = wikidataCache.get(url)
+            if (data === undefined) {
+              wikidataRequests++
+              try {
+                const response = await fetch(url, { headers: { Accept: 'application/sparql-results+json', 'User-Agent': 'festy-epg-metadata/1.0 (GitHub Actions)' } })
+                data = response.ok ? await response.json() : null
+              } catch (_) {
+                data = null
+              }
+              wikidataCache.set(url, data)
+            }
+            const rows = data?.results?.bindings || []
+            const entities = new Map()
+            for (const row of rows) {
+              const id = String(row.item?.value || '').replace(/^.*\//, '')
+              const date = wikidataReleaseDate(row.date?.value)
+              if (id && date) entities.set(id, date)
+            }
+            if (entities.size !== 1) return null
+            const date = [...entities.values()][0]
+            return { details: { overview: '', release_date: date }, score: 100, source: 'wikidata' }
+          }
           async function matchMovie(title, description, guideMinutes) {
             const titleKey = key(title)
             const forcedMovieId = forcedMovieIds.get(titleKey) || (titleKey === 'ice cream man' ? 44470 : 0)
@@ -2115,13 +2167,16 @@ jobs:
             // A source year can be wrong, but the surrounding Plex synopsis remains
             // useful evidence for choosing among same-title movies and sequels.
             const sourceSynopsis = clean(description).replace(/\s*\((?:19|20)\d{2}\)\s*$/, '').trim()
+            const sourceHasContext = tokens(sourceSynopsis).size >= 6
             const scored = []
             for (const candidate of candidates) {
               const details = await json(`https://api.themoviedb.org/3/movie/${candidate.id}?api_key=${encodeURIComponent(apiKey)}&language=en-US&append_to_response=credits`)
               if (!details?.overview || !releaseDate(details.release_date)) continue
-              const structuredScore = 45 + actorScore(sourceActors, details.credits?.cast) + runtimeScore(guideMinutes, details.runtime) + Math.min(10, Math.round(Math.log10(Number(details.vote_count || 0) + 1) * 3))
-              const recoveryScore = structuredScore + synopsisScore(sourceSynopsis, details.overview, false)
-              scored.push({ details, structuredScore, recoveryScore })
+              const castEvidence = actorScore(sourceActors, details.credits?.cast)
+              const synopsisEvidence = synopsisScore(sourceSynopsis, details.overview, false)
+              const structuredScore = 45 + castEvidence + runtimeScore(guideMinutes, details.runtime) + Math.min(10, Math.round(Math.log10(Number(details.vote_count || 0) + 1) * 3))
+              const recoveryScore = structuredScore + synopsisEvidence
+              scored.push({ details, structuredScore, recoveryScore, castEvidence, synopsisEvidence })
             }
             if (scored.length) {
               // Normal matching never requires a synopsis: exact normalized title,
@@ -2129,7 +2184,11 @@ jobs:
               scored.sort((a, b) => b.structuredScore - a.structuredScore)
               const structuredLeader = scored[0]
               const structuredDominant = !scored[1] || structuredLeader.structuredScore - scored[1].structuredScore >= 8
-              if ((scored.length === 1 && structuredLeader.structuredScore >= 50) || (structuredLeader.structuredScore >= 60 && structuredDominant)) {
+              // A popular remake must not win merely because it shares an exact title.
+              // When Plex supplied a real synopsis, require corroborating cast or a
+              // synopsis check before accepting a title-only structured result.
+              const titleResultValidated = !sourceHasContext || structuredLeader.castEvidence >= 15 || structuredLeader.synopsisEvidence >= 8
+              if (((scored.length === 1 && structuredLeader.structuredScore >= 50) || (structuredLeader.structuredScore >= 60 && structuredDominant)) && titleResultValidated) {
                 return { ...structuredLeader, score: structuredLeader.structuredScore, source: 'tmdb' }
               }
 
@@ -2144,6 +2203,8 @@ jobs:
             }
             const fallback = await omdbMovie(title, description, guideMinutes)
             if (fallback) return fallback
+            const wikidataFallback = await wikidataMovie(title)
+            if (wikidataFallback) return wikidataFallback
             return scored.length ? { ambiguous: true } : null
           }
           async function main() {
@@ -2159,9 +2220,13 @@ jobs:
                 stats.candidates++
                 const match = await matchMovie(title, originalDescription, duration(block))
                 if (match?.details) {
-                  block = replaceTag(block, 'desc', `${clean(match.details.overview)} (${releaseDate(match.details.release_date)})`)
+                  const date = releaseDate(match.details.release_date)
+                  const sourceText = clean(originalDescription).replace(/\s*\((?:(?:19|20)\d{2}|\d{2}\/\d{2}\/(?:19|20)\d{2})\)\s*$/, '').trim()
+                  const synopsis = match.source === 'wikidata' ? sourceText : clean(match.details.overview)
+                  block = replaceTag(block, 'desc', `${synopsis} (${date})`)
                   stats.matched++
                   if (match.source === 'omdb') stats.omdbMatched++
+                  else if (match.source === 'wikidata') stats.wikidataMatched++
                   else stats.tmdbMatched++
                 } else if (match?.ambiguous) stats.ambiguous++
                 else stats.noMatch++
@@ -2176,7 +2241,7 @@ jobs:
               parts[index] = block
             }
             fs.writeFileSync(guidePath, parts.join(''))
-            console.log(`[MOVIE FINAL] candidates=${stats.candidates} episodic=${stats.episodic} matched=${stats.matched} tmdbMatched=${stats.tmdbMatched} omdbMatched=${stats.omdbMatched} omdbRequests=${omdbRequests}/${OMDB_REQUESTS_PER_RUN} ambiguous=${stats.ambiguous} noMatch=${stats.noMatch} castRemoved=${stats.castRemoved} categoriesRemoved=${stats.categoriesRemoved}`)
+            console.log(`[MOVIE FINAL] candidates=${stats.candidates} episodic=${stats.episodic} matched=${stats.matched} tmdbMatched=${stats.tmdbMatched} omdbMatched=${stats.omdbMatched} omdbRequests=${omdbRequests}/${OMDB_REQUESTS_PER_RUN} wikidataMatched=${stats.wikidataMatched} wikidataRequests=${wikidataRequests}/${WIKIDATA_REQUESTS_PER_RUN} ambiguous=${stats.ambiguous} noMatch=${stats.noMatch} castRemoved=${stats.castRemoved} categoriesRemoved=${stats.categoriesRemoved}`)
           }
           main().catch(error => { console.error(error); process.exit(1) })
           EOF
