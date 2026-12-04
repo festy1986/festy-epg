@@ -222,7 +222,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
-          git add guides/Master.xml guides/Master.xml.gz
+          git add guides/Master.xml.gz
 
           if git diff --cached --quiet; then
             echo "Master guide is already up to date."
