@@ -227,4 +227,6 @@ jobs:
           if git diff --cached --quiet; then
             echo "Master guide is already up to date."
           else
-            git commit -m "Update master comb
+            git commit -m "Update master combined TV guide"
+            git push
+          fi
