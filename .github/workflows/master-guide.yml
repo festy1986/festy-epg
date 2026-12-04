@@ -1,0 +1,230 @@
+
+name: Master Combined TV Guide
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '*/12 * * * *'
+      timezone: "America/New_York"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: master-combined-tv-guide
+  cancel-in-progress: false
+
+jobs:
+  build-master-guide:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+        with:
+          fetch-depth: 1
+
+      - name: Combine all individual TV guides
+        run: |
+          python3 <<'PY'
+          import copy
+          import gzip
+          import os
+          import re
+          import xml.etree.ElementTree as ET
+          from collections import defaultdict
+
+          SOURCES = [
+              ("24-7", "guides/24-7.xml"),
+              ("OTA Locals", "guides/OTALocalsguide.xml.gz"),
+              ("FAST", "guides/FAST.xml.gz"),
+              ("UK", "guides/uk.xml.gz"),
+              ("TiviMate", "guides/tvguidetivimateguide.xml.gz"),
+              ("Sports 2", "guides/sports2.xml"),
+              ("Sports", "guides/sports.xml"),
+              ("Matched", "guides/matched.xml"),
+              ("Combined FAST", "guides/combinedfast.xml.gz"),
+              ("Canada", "guides/canada.xml.gz"),
+              ("TVPassport", "guides/TVPassport.xml.gz"),
+              ("Plex", "guides/Plex.xml"),
+          ]
+
+          OUTPUT = "guides/Master.xml"
+          OUTPUT_GZ = OUTPUT + ".gz"
+
+          def open_xml(path):
+              if path.endswith(".gz"):
+                  return gzip.open(path, "rb")
+              return open(path, "rb")
+
+          def local_name(tag):
+              return tag.rsplit("}", 1)[-1]
+
+          def clean_name(value):
+              return re.sub(r"\s+", " ", value or "").strip()
+
+          def channel_records(path):
+              with open_xml(path) as stream:
+                  for _, elem in ET.iterparse(stream, events=("end",)):
+                      kind = local_name(elem.tag)
+                      if kind == "channel":
+                          yield copy.deepcopy(elem)
+                          elem.clear()
+                      elif kind == "programme":
+                          elem.clear()
+
+          def programme_records(path):
+              with open_xml(path) as stream:
+                  for _, elem in ET.iterparse(stream, events=("end",)):
+                      if local_name(elem.tag) == "programme":
+                          yield elem
+                          elem.clear()
+
+          missing = [
+              path for _, path in SOURCES
+              if not os.path.isfile(path)
+          ]
+
+          if missing:
+              raise SystemExit(
+                  "Missing source guide(s): " + ", ".join(missing)
+              )
+
+          name_sources = defaultdict(set)
+          source_channels = []
+
+          for source_label, path in SOURCES:
+              records = list(channel_records(path))
+              source_channels.append((source_label, path, records))
+
+              for channel in records:
+                  for node in channel:
+                      if local_name(node.tag) == "display-name":
+                          name = clean_name(node.text)
+                          if name:
+                              name_sources[name.casefold()].add(
+                                  source_label
+                              )
+
+          os.makedirs("guides", exist_ok=True)
+
+          temp_output = OUTPUT + ".tmp"
+          channel_count = 0
+          programme_count = 0
+          id_maps = {}
+
+          with open(temp_output, "wb") as out:
+
+              out.write(
+                  b'<?xml version="1.0" encoding="UTF-8"?>\n'
+              )
+              out.write(
+                  b'<tv generator-info-name="Festy Master Combined TV Guide">\n'
+              )
+
+              for source_label, path, records in source_channels:
+
+                  prefix = re.sub(
+                      r"[^A-Za-z0-9]+",
+                      "-",
+                      source_label
+                  ).strip("-").lower()
+
+                  id_map = {}
+
+                  for channel in records:
+
+                      old_id = channel.get("id", "")
+                      new_id = f"{prefix}.{old_id}"
+
+                      id_map[old_id] = new_id
+                      channel.set("id", new_id)
+
+                      for node in channel:
+
+                          if (
+                              local_name(node.tag) == "display-name"
+                              and node.text
+                          ):
+
+                              original = clean_name(node.text)
+
+                              if len(
+                                  name_sources[original.casefold()]
+                              ) > 1:
+
+                                  node.text = (
+                                      f"{original} ({source_label})"
+                                  )
+
+                      out.write(
+                          ET.tostring(channel, encoding="utf-8")
+                      )
+                      out.write(b"\n")
+                      channel_count += 1
+
+                  id_maps[path] = id_map
+
+              for source_label, path in SOURCES:
+
+                  id_map = id_maps[path]
+
+                  for programme in programme_records(path):
+
+                      old_channel = programme.get("channel", "")
+
+                      if old_channel not in id_map:
+                          continue
+
+                      programme.set(
+                          "channel",
+                          id_map[old_channel]
+                      )
+
+                      out.write(
+                          ET.tostring(programme, encoding="utf-8")
+                      )
+                      out.write(b"\n")
+
+                      programme_count += 1
+
+              out.write(b"</tv>\n")
+
+          os.replace(temp_output, OUTPUT)
+
+          with open(OUTPUT, "rb") as source:
+              with gzip.open(
+                  OUTPUT_GZ + ".tmp",
+                  "wb",
+                  compresslevel=6
+              ) as target:
+
+                  while True:
+                      chunk = source.read(1024 * 1024)
+
+                      if not chunk:
+                          break
+
+                      target.write(chunk)
+
+          os.replace(OUTPUT_GZ + ".tmp", OUTPUT_GZ)
+
+          print(f"Master guide: {OUTPUT}")
+          print(f"Compressed guide: {OUTPUT_GZ}")
+          print(f"Channels: {channel_count}")
+          print(f"Programmes: {programme_count}")
+
+          PY
+
+      - name: Commit updated master guide
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git add guides/Master.xml guides/Master.xml.gz
+
+          if git diff --cached --quiet; then
+            echo "Master guide is already up to date."
+          else
+            git commit -m "Update master comb
