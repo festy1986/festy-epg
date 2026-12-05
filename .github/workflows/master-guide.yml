@@ -2,10 +2,28 @@
 name: Master Combined TV Guide
 
 on:
-  workflow_dispatch:
+  # Backup run every 30 minutes.
   schedule:
-    - cron: '*/12 * * * *'
-      timezone: "America/New_York"
+    - cron: "*/30 * * * *"
+
+  # Automatically rebuild when an individual source guide finishes.
+  workflow_run:
+    workflows:
+      - "24/7 Guide"
+      - "Festy TVGuide OTA"
+      - "TVguide-Tivimate"
+      - "Sports 2"
+      - "Sports Guide"
+      - "Matched Channel Guide"
+      - "Combined FAST"
+      - "Canada Guide"
+      - "TVPassport-TiviMate"
+      - "UK Guide"
+      - "Plex"
+    types:
+      - completed
+    branches:
+      - main
 
 permissions:
   contents: write
@@ -16,6 +34,7 @@ concurrency:
 
 jobs:
   build-master-guide:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     timeout-minutes: 30
 
