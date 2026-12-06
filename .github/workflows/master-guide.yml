@@ -241,11 +241,36 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
+          # Stage only the compressed master guide.
           git add guides/Master.xml.gz
 
           if git diff --cached --quiet; then
             echo "Master guide is already up to date."
-          else
-            git commit -m "Update master combined TV guide"
-            git push
+            exit 0
           fi
+
+          git commit -m "Update master combined TV guide"
+
+          # Retry if another workflow pushes before this one.
+          for attempt in 1 2 3 4 5; do
+            echo "Push attempt $attempt of 5"
+
+            git fetch origin main
+
+            if ! git rebase origin/main; then
+              echo "Rebase failed. Aborting."
+              git rebase --abort
+              exit 1
+            fi
+
+            if git push origin HEAD:main; then
+              echo "Master guide successfully published."
+              exit 0
+            fi
+
+            echo "Push rejected. Waiting before retrying..."
+            sleep 10
+          done
+
+          echo "Failed to push after 5 attempts."
+          exit 1
