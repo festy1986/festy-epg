@@ -1,4 +1,3 @@
-
 name: Master Combined TV Guide
 
 on:
@@ -236,41 +235,47 @@ jobs:
 
           PY
 
-      - name: Commit updated master guide
+      - name: Commit and publish master guide
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
-          # Stage only the compressed master guide.
-          git add guides/Master.xml.gz
+          # Save the newly generated master guide separately.
+          cp guides/Master.xml.gz "$RUNNER_TEMP/Master.xml.gz"
 
-          if git diff --cached --quiet; then
-            echo "Master guide is already up to date."
-            exit 0
-          fi
-
-          git commit -m "Update master combined TV guide"
-
-          # Retry if another workflow pushes before this one.
+          # Retry if another workflow updates the repository first.
           for attempt in 1 2 3 4 5; do
-            echo "Push attempt $attempt of 5"
+            echo "Publish attempt $attempt of 5"
 
+            # Get the latest repository changes.
             git fetch origin main
 
-            if ! git rebase origin/main; then
-              echo "Rebase failed. Aborting."
-              git rebase --abort
-              exit 1
+            # Start from the latest main without merging binary files.
+            git reset --hard origin/main
+
+            # Restore this run's newly generated master guide.
+            cp "$RUNNER_TEMP/Master.xml.gz" guides/Master.xml.gz
+
+            # Stage only the compressed master guide.
+            git add guides/Master.xml.gz
+
+            if git diff --cached --quiet; then
+              echo "Master guide is already up to date."
+              exit 0
             fi
 
+            # Create the commit on top of the latest main.
+            git commit -m "Update master combined TV guide"
+
+            # Attempt to publish.
             if git push origin HEAD:main; then
               echo "Master guide successfully published."
               exit 0
             fi
 
-            echo "Push rejected. Waiting before retrying..."
+            echo "Push rejected. Fetching latest changes and retrying..."
             sleep 10
           done
 
-          echo "Failed to push after 5 attempts."
+          echo "Failed to publish master guide after 5 attempts."
           exit 1
