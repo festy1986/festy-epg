@@ -1,3 +1,4 @@
+
 name: Master Combined TV Guide
 
 on:
@@ -30,6 +31,7 @@ permissions:
 concurrency:
   group: master-combined-tv-guide
   cancel-in-progress: false
+  queue: max
 
 jobs:
   build-master-guide:
