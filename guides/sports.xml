@@ -10,7 +10,7 @@
     <display-name>NO EVENT STREAMING NOW - | 8K EXCLUSIVE | GB: DAZN PPV 2</display-name>
   </channel>
   <channel id="1899999">
-    <display-name>Next | Gamebred FC - Miami | Gamebred Fighting Championship | 2026-12-12 | 02:00 (GMT) | 8K EXCLUSIVE | GB: DAZN PPV 3</display-name>
+    <display-name>NO EVENT STREAMING NOW - | 8K EXCLUSIVE | GB: DAZN PPV 3</display-name>
   </channel>
   <channel id="1899998">
     <display-name>Next | MLTT - Week 8: Florida Crocs vs. Los Angeles Spinners | Major League Table Tennis | 2026-12-12 | 03:30 (GMT) | 8K EXCLUSIVE | GB: DAZN PPV 4</display-name>
@@ -4616,13 +4616,13 @@
     <display-name>ENDED | HAUDENOSAUNEE VS. AUSTRALIA (W) | Fri 11 Dec 17:30 EST (US) | 8K EXCLUSIVE | US: ESPN+ PPV 21</display-name>
   </channel>
   <channel id="1924708">
-    <display-name>LIVE | DARTMOUTH VS. VERMONT | Fri 11 Dec 18:00 EST (US) | 8K EXCLUSIVE | US: ESPN+ PPV 22</display-name>
+    <display-name>ENDED | DARTMOUTH VS. VERMONT | Fri 11 Dec 18:00 EST (US) | 8K EXCLUSIVE | US: ESPN+ PPV 22</display-name>
   </channel>
   <channel id="1924707">
     <display-name>ENDED | HOWARD VS. ST. BONAVENTURE | Fri 11 Dec 18:01 EST (US) | 8K EXCLUSIVE | US: ESPN+ PPV 23</display-name>
   </channel>
   <channel id="1924706">
-    <display-name>LIVE | ST. PIUS X (MO) VS. KEARNEY (MO) | Fri 11 Dec 18:28 EST (US) | 8K EXCLUSIVE | US: ESPN+ PPV 24</display-name>
+    <display-name>ENDED | ST. PIUS X (MO) VS. KEARNEY (MO) | Fri 11 Dec 18:28 EST (US) | 8K EXCLUSIVE | US: ESPN+ PPV 24</display-name>
   </channel>
   <channel id="1924705">
     <display-name>ENDED | LOGAN-ROGERSVILLE (MO) VS. LEE'S SUMMIT WEST (MO) | Fri 11 Dec 18:30 EST (US) | 8K EXCLUSIVE | US: ESPN+ PPV 25</display-name>
@@ -7757,6 +7757,38 @@
   <channel id="1702613">
     <display-name>NHL On The Fly @ Dec 11 12:00 PM :Viaplay SE  06</display-name>
   </channel>
+  <channel id="1826002">
+    <display-name>NEXT | NHL DETROIT - FLORIDA | Sun 13 Dec 01:05 CET (SE) | 8K EXCLUSIVE | SE: VIAPLAY PPV 102</display-name>
+    <icon src="https://raw.githubusercontent.com/festy1986/festy-epg/main/sports-logos/NHL/Detroit_Red_Wings/Detroit_Red_Wings_vs_Florida_Panthers.png" />
+  </channel>
+  <channel id="1826001">
+    <display-name>NEXT | NHL OTTAWA - EDMONTON | Sun 13 Dec 01:05 CET (SE) | 8K EXCLUSIVE | SE: VIAPLAY PPV 103</display-name>
+    <icon src="https://raw.githubusercontent.com/festy1986/festy-epg/main/sports-logos/NHL/Ottawa_Senators/Ottawa_Senators_vs_Edmonton_Oilers.png" />
+  </channel>
+  <channel id="1826000">
+    <display-name>NEXT | NHL BUFFALO - ANAHEIM | Sun 13 Dec 01:05 CET (SE) | 8K EXCLUSIVE | SE: VIAPLAY PPV 104</display-name>
+    <icon src="https://raw.githubusercontent.com/festy1986/festy-epg/main/sports-logos/NHL/Buffalo_Sabres/Buffalo_Sabres_vs_Anaheim_Ducks.png" />
+  </channel>
+  <channel id="1825999">
+    <display-name>NEXT | NHL CHICAGO - UTAH | Sun 13 Dec 01:05 CET (SE) | 8K EXCLUSIVE | SE: VIAPLAY PPV 105</display-name>
+    <icon src="https://raw.githubusercontent.com/festy1986/festy-epg/main/sports-logos/NHL/Chicago_Blackhawks/Chicago_Blackhawks_vs_Utah_Mammoth.png" />
+  </channel>
+  <channel id="1825998">
+    <display-name>NEXT | NHL DALLAS - ST. LOUIS | Sun 13 Dec 02:05 CET (SE) | 8K EXCLUSIVE | SE: VIAPLAY PPV 106</display-name>
+    <icon src="https://raw.githubusercontent.com/festy1986/festy-epg/main/sports-logos/NHL/Dallas_Stars/Dallas_Stars_vs_St_Louis_Blues.png" />
+  </channel>
+  <channel id="1825996">
+    <display-name>NEXT | NHL COLORADO - WASHINGTON | Sun 13 Dec 03:05 CET (SE) | 8K EXCLUSIVE | SE: VIAPLAY PPV 108</display-name>
+    <icon src="https://raw.githubusercontent.com/festy1986/festy-epg/main/sports-logos/NHL/Colorado_Avalanche/Colorado_Avalanche_vs_Washington_Capitals.png" />
+  </channel>
+  <channel id="1825995">
+    <display-name>NEXT | NHL LOS ANGELES - VANCOUVER | Sun 13 Dec 04:05 CET (SE) | 8K EXCLUSIVE | SE: VIAPLAY PPV 109</display-name>
+    <icon src="https://raw.githubusercontent.com/festy1986/festy-epg/main/sports-logos/NHL/Los_Angeles_Kings/Los_Angeles_Kings_vs_Vancouver_Canucks.png" />
+  </channel>
+  <channel id="1825994">
+    <display-name>NEXT | NHL SEATTLE - NASHVILLE | Sun 13 Dec 04:05 CET (SE) | 8K EXCLUSIVE | SE: VIAPLAY PPV 110</display-name>
+    <icon src="https://raw.githubusercontent.com/festy1986/festy-epg/main/sports-logos/NHL/Seattle_Kraken/Seattle_Kraken_vs_Nashville_Predators.png" />
+  </channel>
   <channel id="1704102">
     <display-name>NHL: Philadelphia Flyers vs Calgary Flames @ Dec 12 01:05 :TeliaPlay SE  50</display-name>
     <icon src="https://raw.githubusercontent.com/festy1986/festy-epg/main/sports-logos/NHL/Calgary_Flames/Calgary_Flames_vs_Philadelphia_Flyers.png" />
@@ -7902,10 +7934,6 @@
   <channel id="1704223">
     <display-name>NHL: San Jose Sharks vs Los Angeles Kings @ Dec 12 05:05 :Telia FI  30</display-name>
     <icon src="https://raw.githubusercontent.com/festy1986/festy-epg/main/sports-logos/NHL/Los_Angeles_Kings/Los_Angeles_Kings_vs_San_Jose_Sharks.png" />
-  </channel>
-  <channel id="1863331">
-    <display-name>NEXT | NHL SEATTLE - NASHVILLE | Sun 13 Dec 04:05 CET (DK) | 8K EXCLUSIVE | DK: VIAPLAY PPV 102</display-name>
-    <icon src="https://raw.githubusercontent.com/festy1986/festy-epg/main/sports-logos/NHL/Seattle_Kraken/Seattle_Kraken_vs_Nashville_Predators.png" />
   </channel>
   <channel id="1863326">
     <display-name>ENDED | NHL NHL ON THE FLY | Fri 11 Dec 13:00 EET (FI) | 8K EXCLUSIVE | FI: VIAPLAY PPV 6</display-name>
@@ -8843,124 +8871,124 @@ Friday 12/11/2026</desc>
 Friday 12/11/2026</desc>
   </programme>
   <programme start="20261211000000 -0500" stop="20261211030000 -0500" channel="1899999">
-    <title>Gamebred FC - Miami | Gamebred Fighting Championship | 2026-12-12 | 02:00 (GMT) | 8K EXCLUSIVE | GB: DAZN PPV 3</title>
-    <desc>Gamebred FC - Miami | Gamebred Fighting Championship | 2026-12-12 | 02:00 (GMT) | 8K EXCLUSIVE | GB: DAZN PPV 3
-Saturday 12/12/2026</desc>
+    <title>8K EXCLUSIVE | GB: DAZN PPV 3</title>
+    <desc>8K EXCLUSIVE | GB: DAZN PPV 3
+Friday 12/11/2026</desc>
   </programme>
   <programme start="20261211030000 -0500" stop="20261211060000 -0500" channel="1899999">
-    <title>Gamebred FC - Miami | Gamebred Fighting Championship | 2026-12-12 | 02:00 (GMT) | 8K EXCLUSIVE | GB: DAZN PPV 3</title>
-    <desc>Gamebred FC - Miami | Gamebred Fighting Championship | 2026-12-12 | 02:00 (GMT) | 8K EXCLUSIVE | GB: DAZN PPV 3
-Saturday 12/12/2026</desc>
+    <title>8K EXCLUSIVE | GB: DAZN PPV 3</title>
+    <desc>8K EXCLUSIVE | GB: DAZN PPV 3
+Friday 12/11/2026</desc>
   </programme>
   <programme start="20261211060000 -0500" stop="20261211090000 -0500" channel="1899999">
-    <title>Gamebred FC - Miami | Gamebred Fighting Championship | 2026-12-12 | 02:00 (GMT) | 8K EXCLUSIVE | GB: DAZN PPV 3</title>
-    <desc>Gamebred FC - Miami | Gamebred Fighting Championship | 2026-12-12 | 02:00 (GMT) | 8K EXCLUSIVE | GB: DAZN PPV 3
-Saturday 12/12/2026</desc>
+    <title>8K EXCLUSIVE | GB: DAZN PPV 3</title>
+    <desc>8K EXCLUSIVE | GB: DAZN PPV 3
+Friday 12/11/2026</desc>
   </programme>
   <programme start="20261211090000 -0500" stop="20261211120000 -0500" channel="1899999">
-    <title>Gamebred FC - Miami | Gamebred Fighting Championship | 2026-12-12 | 02:00 (GMT) | 8K EXCLUSIVE | GB: DAZN PPV 3</title>
-    <desc>Gamebred FC - Miami | Gamebred Fighting Championship | 2026-12-12 | 02:00 (GMT) | 8K EXCLUSIVE | GB: DAZN PPV 3
-Saturday 12/12/2026</desc>
+    <title>8K EXCLUSIVE | GB: DAZN PPV 3</title>
+    <desc>8K EXCLUSIVE | GB: DAZN PPV 3
+Friday 12/11/2026</desc>
   </programme>
   <programme start="20261211120000 -0500" stop="20261211150000 -0500" channel="1899999">
-    <title>Gamebred FC - Miami | Gamebred Fighting Championship | 2026-12-12 | 02:00 (GMT) | 8K EXCLUSIVE | GB: DAZN PPV 3</title>
-    <desc>Gamebred FC - Miami | Gamebred Fighting Championship | 2026-12-12 | 02:00 (GMT) | 8K EXCLUSIVE | GB: DAZN PPV 3
-Saturday 12/12/2026</desc>
+    <title>8K EXCLUSIVE | GB: DAZN PPV 3</title>
+    <desc>8K EXCLUSIVE | GB: DAZN PPV 3
+Friday 12/11/2026</desc>
   </programme>
   <programme start="20261211150000 -0500" stop="20261211180000 -0500" channel="1899999">
-    <title>Gamebred FC - Miami | Gamebred Fighting Championship | 2026-12-12 | 02:00 (GMT) | 8K EXCLUSIVE | GB: DAZN PPV 3</title>
-    <desc>Gamebred FC - Miami | Gamebred Fighting Championship | 2026-12-12 | 02:00 (GMT) | 8K EXCLUSIVE | GB: DAZN PPV 3
-Saturday 12/12/2026</desc>
+    <title>8K EXCLUSIVE | GB: DAZN PPV 3</title>
+    <desc>8K EXCLUSIVE | GB: DAZN PPV 3
+Friday 12/11/2026</desc>
   </programme>
   <programme start="20261211180000 -0500" stop="20261211210000 -0500" channel="1899999">
-    <title>Gamebred FC - Miami | Gamebred Fighting Championship | 2026-12-12 | 02:00 (GMT) | 8K EXCLUSIVE | GB: DAZN PPV 3</title>
-    <desc>Gamebred FC - Miami | Gamebred Fighting Championship | 2026-12-12 | 02:00 (GMT) | 8K EXCLUSIVE | GB: DAZN PPV 3
-Saturday 12/12/2026</desc>
+    <title>8K EXCLUSIVE | GB: DAZN PPV 3</title>
+    <desc>8K EXCLUSIVE | GB: DAZN PPV 3
+Friday 12/11/2026</desc>
   </programme>
   <programme start="20261211210000 -0500" stop="20261212000000 -0500" channel="1899999">
-    <title>Gamebred FC - Miami | Gamebred Fighting Championship | 2026-12-12 | 02:00 (GMT) | 8K EXCLUSIVE | GB: DAZN PPV 3</title>
-    <desc>Gamebred FC - Miami | Gamebred Fighting Championship | 2026-12-12 | 02:00 (GMT) | 8K EXCLUSIVE | GB: DAZN PPV 3
-Saturday 12/12/2026</desc>
+    <title>8K EXCLUSIVE | GB: DAZN PPV 3</title>
+    <desc>8K EXCLUSIVE | GB: DAZN PPV 3
+Friday 12/11/2026</desc>
   </programme>
   <programme start="20261212000000 -0500" stop="20261212030000 -0500" channel="1899999">
-    <title>Gamebred FC - Miami | Gamebred Fighting Championship | 2026-12-12 | 02:00 (GMT) | 8K EXCLUSIVE | GB: DAZN PPV 3</title>
-    <desc>Gamebred FC - Miami | Gamebred Fighting Championship | 2026-12-12 | 02:00 (GMT) | 8K EXCLUSIVE | GB: DAZN PPV 3
-Saturday 12/12/2026</desc>
+    <title>8K EXCLUSIVE | GB: DAZN PPV 3</title>
+    <desc>8K EXCLUSIVE | GB: DAZN PPV 3
+Friday 12/11/2026</desc>
   </programme>
   <programme start="20261212030000 -0500" stop="20261212060000 -0500" channel="1899999">
-    <title>Gamebred FC - Miami | Gamebred Fighting Championship | 2026-12-12 | 02:00 (GMT) | 8K EXCLUSIVE | GB: DAZN PPV 3</title>
-    <desc>Gamebred FC - Miami | Gamebred Fighting Championship | 2026-12-12 | 02:00 (GMT) | 8K EXCLUSIVE | GB: DAZN PPV 3
-Saturday 12/12/2026</desc>
+    <title>8K EXCLUSIVE | GB: DAZN PPV 3</title>
+    <desc>8K EXCLUSIVE | GB: DAZN PPV 3
+Friday 12/11/2026</desc>
   </programme>
   <programme start="20261212060000 -0500" stop="20261212090000 -0500" channel="1899999">
-    <title>Gamebred FC - Miami | Gamebred Fighting Championship | 2026-12-12 | 02:00 (GMT) | 8K EXCLUSIVE | GB: DAZN PPV 3</title>
-    <desc>Gamebred FC - Miami | Gamebred Fighting Championship | 2026-12-12 | 02:00 (GMT) | 8K EXCLUSIVE | GB: DAZN PPV 3
-Saturday 12/12/2026</desc>
+    <title>8K EXCLUSIVE | GB: DAZN PPV 3</title>
+    <desc>8K EXCLUSIVE | GB: DAZN PPV 3
+Friday 12/11/2026</desc>
   </programme>
   <programme start="20261212090000 -0500" stop="20261212120000 -0500" channel="1899999">
-    <title>Gamebred FC - Miami | Gamebred Fighting Championship | 2026-12-12 | 02:00 (GMT) | 8K EXCLUSIVE | GB: DAZN PPV 3</title>
-    <desc>Gamebred FC - Miami | Gamebred Fighting Championship | 2026-12-12 | 02:00 (GMT) | 8K EXCLUSIVE | GB: DAZN PPV 3
-Saturday 12/12/2026</desc>
+    <title>8K EXCLUSIVE | GB: DAZN PPV 3</title>
+    <desc>8K EXCLUSIVE | GB: DAZN PPV 3
+Friday 12/11/2026</desc>
   </programme>
   <programme start="20261212120000 -0500" stop="20261212150000 -0500" channel="1899999">
-    <title>Gamebred FC - Miami | Gamebred Fighting Championship | 2026-12-12 | 02:00 (GMT) | 8K EXCLUSIVE | GB: DAZN PPV 3</title>
-    <desc>Gamebred FC - Miami | Gamebred Fighting Championship | 2026-12-12 | 02:00 (GMT) | 8K EXCLUSIVE | GB: DAZN PPV 3
-Saturday 12/12/2026</desc>
+    <title>8K EXCLUSIVE | GB: DAZN PPV 3</title>
+    <desc>8K EXCLUSIVE | GB: DAZN PPV 3
+Friday 12/11/2026</desc>
   </programme>
   <programme start="20261212150000 -0500" stop="20261212180000 -0500" channel="1899999">
-    <title>Gamebred FC - Miami | Gamebred Fighting Championship | 2026-12-12 | 02:00 (GMT) | 8K EXCLUSIVE | GB: DAZN PPV 3</title>
-    <desc>Gamebred FC - Miami | Gamebred Fighting Championship | 2026-12-12 | 02:00 (GMT) | 8K EXCLUSIVE | GB: DAZN PPV 3
-Saturday 12/12/2026</desc>
+    <title>8K EXCLUSIVE | GB: DAZN PPV 3</title>
+    <desc>8K EXCLUSIVE | GB: DAZN PPV 3
+Friday 12/11/2026</desc>
   </programme>
   <programme start="20261212180000 -0500" stop="20261212210000 -0500" channel="1899999">
-    <title>Gamebred FC - Miami | Gamebred Fighting Championship | 2026-12-12 | 02:00 (GMT) | 8K EXCLUSIVE | GB: DAZN PPV 3</title>
-    <desc>Gamebred FC - Miami | Gamebred Fighting Championship | 2026-12-12 | 02:00 (GMT) | 8K EXCLUSIVE | GB: DAZN PPV 3
-Saturday 12/12/2026</desc>
+    <title>8K EXCLUSIVE | GB: DAZN PPV 3</title>
+    <desc>8K EXCLUSIVE | GB: DAZN PPV 3
+Friday 12/11/2026</desc>
   </programme>
   <programme start="20261212210000 -0500" stop="20261213000000 -0500" channel="1899999">
-    <title>Gamebred FC - Miami | Gamebred Fighting Championship | 2026-12-12 | 02:00 (GMT) | 8K EXCLUSIVE | GB: DAZN PPV 3</title>
-    <desc>Gamebred FC - Miami | Gamebred Fighting Championship | 2026-12-12 | 02:00 (GMT) | 8K EXCLUSIVE | GB: DAZN PPV 3
-Saturday 12/12/2026</desc>
+    <title>8K EXCLUSIVE | GB: DAZN PPV 3</title>
+    <desc>8K EXCLUSIVE | GB: DAZN PPV 3
+Friday 12/11/2026</desc>
   </programme>
   <programme start="20261213000000 -0500" stop="20261213030000 -0500" channel="1899999">
-    <title>Gamebred FC - Miami | Gamebred Fighting Championship | 2026-12-12 | 02:00 (GMT) | 8K EXCLUSIVE | GB: DAZN PPV 3</title>
-    <desc>Gamebred FC - Miami | Gamebred Fighting Championship | 2026-12-12 | 02:00 (GMT) | 8K EXCLUSIVE | GB: DAZN PPV 3
-Saturday 12/12/2026</desc>
+    <title>8K EXCLUSIVE | GB: DAZN PPV 3</title>
+    <desc>8K EXCLUSIVE | GB: DAZN PPV 3
+Friday 12/11/2026</desc>
   </programme>
   <programme start="20261213030000 -0500" stop="20261213060000 -0500" channel="1899999">
-    <title>Gamebred FC - Miami | Gamebred Fighting Championship | 2026-12-12 | 02:00 (GMT) | 8K EXCLUSIVE | GB: DAZN PPV 3</title>
-    <desc>Gamebred FC - Miami | Gamebred Fighting Championship | 2026-12-12 | 02:00 (GMT) | 8K EXCLUSIVE | GB: DAZN PPV 3
-Saturday 12/12/2026</desc>
+    <title>8K EXCLUSIVE | GB: DAZN PPV 3</title>
+    <desc>8K EXCLUSIVE | GB: DAZN PPV 3
+Friday 12/11/2026</desc>
   </programme>
   <programme start="20261213060000 -0500" stop="20261213090000 -0500" channel="1899999">
-    <title>Gamebred FC - Miami | Gamebred Fighting Championship | 2026-12-12 | 02:00 (GMT) | 8K EXCLUSIVE | GB: DAZN PPV 3</title>
-    <desc>Gamebred FC - Miami | Gamebred Fighting Championship | 2026-12-12 | 02:00 (GMT) | 8K EXCLUSIVE | GB: DAZN PPV 3
-Saturday 12/12/2026</desc>
+    <title>8K EXCLUSIVE | GB: DAZN PPV 3</title>
+    <desc>8K EXCLUSIVE | GB: DAZN PPV 3
+Friday 12/11/2026</desc>
   </programme>
   <programme start="20261213090000 -0500" stop="20261213120000 -0500" channel="1899999">
-    <title>Gamebred FC - Miami | Gamebred Fighting Championship | 2026-12-12 | 02:00 (GMT) | 8K EXCLUSIVE | GB: DAZN PPV 3</title>
-    <desc>Gamebred FC - Miami | Gamebred Fighting Championship | 2026-12-12 | 02:00 (GMT) | 8K EXCLUSIVE | GB: DAZN PPV 3
-Saturday 12/12/2026</desc>
+    <title>8K EXCLUSIVE | GB: DAZN PPV 3</title>
+    <desc>8K EXCLUSIVE | GB: DAZN PPV 3
+Friday 12/11/2026</desc>
   </programme>
   <programme start="20261213120000 -0500" stop="20261213150000 -0500" channel="1899999">
-    <title>Gamebred FC - Miami | Gamebred Fighting Championship | 2026-12-12 | 02:00 (GMT) | 8K EXCLUSIVE | GB: DAZN PPV 3</title>
-    <desc>Gamebred FC - Miami | Gamebred Fighting Championship | 2026-12-12 | 02:00 (GMT) | 8K EXCLUSIVE | GB: DAZN PPV 3
-Saturday 12/12/2026</desc>
+    <title>8K EXCLUSIVE | GB: DAZN PPV 3</title>
+    <desc>8K EXCLUSIVE | GB: DAZN PPV 3
+Friday 12/11/2026</desc>
   </programme>
   <programme start="20261213150000 -0500" stop="20261213180000 -0500" channel="1899999">
-    <title>Gamebred FC - Miami | Gamebred Fighting Championship | 2026-12-12 | 02:00 (GMT) | 8K EXCLUSIVE | GB: DAZN PPV 3</title>
-    <desc>Gamebred FC - Miami | Gamebred Fighting Championship | 2026-12-12 | 02:00 (GMT) | 8K EXCLUSIVE | GB: DAZN PPV 3
-Saturday 12/12/2026</desc>
+    <title>8K EXCLUSIVE | GB: DAZN PPV 3</title>
+    <desc>8K EXCLUSIVE | GB: DAZN PPV 3
+Friday 12/11/2026</desc>
   </programme>
   <programme start="20261213180000 -0500" stop="20261213210000 -0500" channel="1899999">
-    <title>Gamebred FC - Miami | Gamebred Fighting Championship | 2026-12-12 | 02:00 (GMT) | 8K EXCLUSIVE | GB: DAZN PPV 3</title>
-    <desc>Gamebred FC - Miami | Gamebred Fighting Championship | 2026-12-12 | 02:00 (GMT) | 8K EXCLUSIVE | GB: DAZN PPV 3
-Saturday 12/12/2026</desc>
+    <title>8K EXCLUSIVE | GB: DAZN PPV 3</title>
+    <desc>8K EXCLUSIVE | GB: DAZN PPV 3
+Friday 12/11/2026</desc>
   </programme>
   <programme start="20261213210000 -0500" stop="20261214000000 -0500" channel="1899999">
-    <title>Gamebred FC - Miami | Gamebred Fighting Championship | 2026-12-12 | 02:00 (GMT) | 8K EXCLUSIVE | GB: DAZN PPV 3</title>
-    <desc>Gamebred FC - Miami | Gamebred Fighting Championship | 2026-12-12 | 02:00 (GMT) | 8K EXCLUSIVE | GB: DAZN PPV 3
-Saturday 12/12/2026</desc>
+    <title>8K EXCLUSIVE | GB: DAZN PPV 3</title>
+    <desc>8K EXCLUSIVE | GB: DAZN PPV 3
+Friday 12/11/2026</desc>
   </programme>
   <programme start="20261211000000 -0500" stop="20261211030000 -0500" channel="1899998">
     <title>MLTT - Week 8: Florida Crocs vs. Los Angeles Spinners | Major League Table Tennis | 2026-12-12 | 03:30 | 8K EXCLUSIVE | GB: DAZN PPV 4</title>
@@ -310417,6 +310445,966 @@ Friday 12/11/2026</desc>
     <desc>NHL On The Fly vs. Los Angeles Kings
 Friday 12/11/2026</desc>
   </programme>
+  <programme start="20261211000000 -0500" stop="20261211030000 -0500" channel="1826002">
+    <title>Detroit Red Wings vs. Florida Panthers</title>
+    <desc>Detroit Red Wings vs. Florida Panthers
+Tuesday 12/01/2026</desc>
+  </programme>
+  <programme start="20261211030000 -0500" stop="20261211060000 -0500" channel="1826002">
+    <title>Detroit Red Wings vs. Florida Panthers</title>
+    <desc>Detroit Red Wings vs. Florida Panthers
+Tuesday 12/01/2026</desc>
+  </programme>
+  <programme start="20261211060000 -0500" stop="20261211090000 -0500" channel="1826002">
+    <title>Detroit Red Wings vs. Florida Panthers</title>
+    <desc>Detroit Red Wings vs. Florida Panthers
+Tuesday 12/01/2026</desc>
+  </programme>
+  <programme start="20261211090000 -0500" stop="20261211120000 -0500" channel="1826002">
+    <title>Detroit Red Wings vs. Florida Panthers</title>
+    <desc>Detroit Red Wings vs. Florida Panthers
+Tuesday 12/01/2026</desc>
+  </programme>
+  <programme start="20261211120000 -0500" stop="20261211150000 -0500" channel="1826002">
+    <title>Detroit Red Wings vs. Florida Panthers</title>
+    <desc>Detroit Red Wings vs. Florida Panthers
+Tuesday 12/01/2026</desc>
+  </programme>
+  <programme start="20261211150000 -0500" stop="20261211180000 -0500" channel="1826002">
+    <title>Detroit Red Wings vs. Florida Panthers</title>
+    <desc>Detroit Red Wings vs. Florida Panthers
+Tuesday 12/01/2026</desc>
+  </programme>
+  <programme start="20261211180000 -0500" stop="20261211210000 -0500" channel="1826002">
+    <title>Detroit Red Wings vs. Florida Panthers</title>
+    <desc>Detroit Red Wings vs. Florida Panthers
+Tuesday 12/01/2026</desc>
+  </programme>
+  <programme start="20261211210000 -0500" stop="20261212000000 -0500" channel="1826002">
+    <title>Detroit Red Wings vs. Florida Panthers</title>
+    <desc>Detroit Red Wings vs. Florida Panthers
+Tuesday 12/01/2026</desc>
+  </programme>
+  <programme start="20261212000000 -0500" stop="20261212030000 -0500" channel="1826002">
+    <title>Detroit Red Wings vs. Florida Panthers</title>
+    <desc>Detroit Red Wings vs. Florida Panthers
+Tuesday 12/01/2026</desc>
+  </programme>
+  <programme start="20261212030000 -0500" stop="20261212060000 -0500" channel="1826002">
+    <title>Detroit Red Wings vs. Florida Panthers</title>
+    <desc>Detroit Red Wings vs. Florida Panthers
+Tuesday 12/01/2026</desc>
+  </programme>
+  <programme start="20261212060000 -0500" stop="20261212090000 -0500" channel="1826002">
+    <title>Detroit Red Wings vs. Florida Panthers</title>
+    <desc>Detroit Red Wings vs. Florida Panthers
+Tuesday 12/01/2026</desc>
+  </programme>
+  <programme start="20261212090000 -0500" stop="20261212120000 -0500" channel="1826002">
+    <title>Detroit Red Wings vs. Florida Panthers</title>
+    <desc>Detroit Red Wings vs. Florida Panthers
+Tuesday 12/01/2026</desc>
+  </programme>
+  <programme start="20261212120000 -0500" stop="20261212150000 -0500" channel="1826002">
+    <title>Detroit Red Wings vs. Florida Panthers</title>
+    <desc>Detroit Red Wings vs. Florida Panthers
+Tuesday 12/01/2026</desc>
+  </programme>
+  <programme start="20261212150000 -0500" stop="20261212180000 -0500" channel="1826002">
+    <title>Detroit Red Wings vs. Florida Panthers</title>
+    <desc>Detroit Red Wings vs. Florida Panthers
+Tuesday 12/01/2026</desc>
+  </programme>
+  <programme start="20261212180000 -0500" stop="20261212210000 -0500" channel="1826002">
+    <title>Detroit Red Wings vs. Florida Panthers</title>
+    <desc>Detroit Red Wings vs. Florida Panthers
+Tuesday 12/01/2026</desc>
+  </programme>
+  <programme start="20261212210000 -0500" stop="20261213000000 -0500" channel="1826002">
+    <title>Detroit Red Wings vs. Florida Panthers</title>
+    <desc>Detroit Red Wings vs. Florida Panthers
+Tuesday 12/01/2026</desc>
+  </programme>
+  <programme start="20261213000000 -0500" stop="20261213030000 -0500" channel="1826002">
+    <title>Detroit Red Wings vs. Florida Panthers</title>
+    <desc>Detroit Red Wings vs. Florida Panthers
+Tuesday 12/01/2026</desc>
+  </programme>
+  <programme start="20261213030000 -0500" stop="20261213060000 -0500" channel="1826002">
+    <title>Detroit Red Wings vs. Florida Panthers</title>
+    <desc>Detroit Red Wings vs. Florida Panthers
+Tuesday 12/01/2026</desc>
+  </programme>
+  <programme start="20261213060000 -0500" stop="20261213090000 -0500" channel="1826002">
+    <title>Detroit Red Wings vs. Florida Panthers</title>
+    <desc>Detroit Red Wings vs. Florida Panthers
+Tuesday 12/01/2026</desc>
+  </programme>
+  <programme start="20261213090000 -0500" stop="20261213120000 -0500" channel="1826002">
+    <title>Detroit Red Wings vs. Florida Panthers</title>
+    <desc>Detroit Red Wings vs. Florida Panthers
+Tuesday 12/01/2026</desc>
+  </programme>
+  <programme start="20261213120000 -0500" stop="20261213150000 -0500" channel="1826002">
+    <title>Detroit Red Wings vs. Florida Panthers</title>
+    <desc>Detroit Red Wings vs. Florida Panthers
+Tuesday 12/01/2026</desc>
+  </programme>
+  <programme start="20261213150000 -0500" stop="20261213180000 -0500" channel="1826002">
+    <title>Detroit Red Wings vs. Florida Panthers</title>
+    <desc>Detroit Red Wings vs. Florida Panthers
+Tuesday 12/01/2026</desc>
+  </programme>
+  <programme start="20261213180000 -0500" stop="20261213210000 -0500" channel="1826002">
+    <title>Detroit Red Wings vs. Florida Panthers</title>
+    <desc>Detroit Red Wings vs. Florida Panthers
+Tuesday 12/01/2026</desc>
+  </programme>
+  <programme start="20261213210000 -0500" stop="20261214000000 -0500" channel="1826002">
+    <title>Detroit Red Wings vs. Florida Panthers</title>
+    <desc>Detroit Red Wings vs. Florida Panthers
+Tuesday 12/01/2026</desc>
+  </programme>
+  <programme start="20261211000000 -0500" stop="20261211030000 -0500" channel="1826001">
+    <title>Ottawa Senators vs. Edmonton Oilers</title>
+    <desc>Ottawa Senators vs. Edmonton Oilers
+Tuesday 12/01/2026</desc>
+  </programme>
+  <programme start="20261211030000 -0500" stop="20261211060000 -0500" channel="1826001">
+    <title>Ottawa Senators vs. Edmonton Oilers</title>
+    <desc>Ottawa Senators vs. Edmonton Oilers
+Tuesday 12/01/2026</desc>
+  </programme>
+  <programme start="20261211060000 -0500" stop="20261211090000 -0500" channel="1826001">
+    <title>Ottawa Senators vs. Edmonton Oilers</title>
+    <desc>Ottawa Senators vs. Edmonton Oilers
+Tuesday 12/01/2026</desc>
+  </programme>
+  <programme start="20261211090000 -0500" stop="20261211120000 -0500" channel="1826001">
+    <title>Ottawa Senators vs. Edmonton Oilers</title>
+    <desc>Ottawa Senators vs. Edmonton Oilers
+Tuesday 12/01/2026</desc>
+  </programme>
+  <programme start="20261211120000 -0500" stop="20261211150000 -0500" channel="1826001">
+    <title>Ottawa Senators vs. Edmonton Oilers</title>
+    <desc>Ottawa Senators vs. Edmonton Oilers
+Tuesday 12/01/2026</desc>
+  </programme>
+  <programme start="20261211150000 -0500" stop="20261211180000 -0500" channel="1826001">
+    <title>Ottawa Senators vs. Edmonton Oilers</title>
+    <desc>Ottawa Senators vs. Edmonton Oilers
+Tuesday 12/01/2026</desc>
+  </programme>
+  <programme start="20261211180000 -0500" stop="20261211210000 -0500" channel="1826001">
+    <title>Ottawa Senators vs. Edmonton Oilers</title>
+    <desc>Ottawa Senators vs. Edmonton Oilers
+Tuesday 12/01/2026</desc>
+  </programme>
+  <programme start="20261211210000 -0500" stop="20261212000000 -0500" channel="1826001">
+    <title>Ottawa Senators vs. Edmonton Oilers</title>
+    <desc>Ottawa Senators vs. Edmonton Oilers
+Tuesday 12/01/2026</desc>
+  </programme>
+  <programme start="20261212000000 -0500" stop="20261212030000 -0500" channel="1826001">
+    <title>Ottawa Senators vs. Edmonton Oilers</title>
+    <desc>Ottawa Senators vs. Edmonton Oilers
+Tuesday 12/01/2026</desc>
+  </programme>
+  <programme start="20261212030000 -0500" stop="20261212060000 -0500" channel="1826001">
+    <title>Ottawa Senators vs. Edmonton Oilers</title>
+    <desc>Ottawa Senators vs. Edmonton Oilers
+Tuesday 12/01/2026</desc>
+  </programme>
+  <programme start="20261212060000 -0500" stop="20261212090000 -0500" channel="1826001">
+    <title>Ottawa Senators vs. Edmonton Oilers</title>
+    <desc>Ottawa Senators vs. Edmonton Oilers
+Tuesday 12/01/2026</desc>
+  </programme>
+  <programme start="20261212090000 -0500" stop="20261212120000 -0500" channel="1826001">
+    <title>Ottawa Senators vs. Edmonton Oilers</title>
+    <desc>Ottawa Senators vs. Edmonton Oilers
+Tuesday 12/01/2026</desc>
+  </programme>
+  <programme start="20261212120000 -0500" stop="20261212150000 -0500" channel="1826001">
+    <title>Ottawa Senators vs. Edmonton Oilers</title>
+    <desc>Ottawa Senators vs. Edmonton Oilers
+Tuesday 12/01/2026</desc>
+  </programme>
+  <programme start="20261212150000 -0500" stop="20261212180000 -0500" channel="1826001">
+    <title>Ottawa Senators vs. Edmonton Oilers</title>
+    <desc>Ottawa Senators vs. Edmonton Oilers
+Tuesday 12/01/2026</desc>
+  </programme>
+  <programme start="20261212180000 -0500" stop="20261212210000 -0500" channel="1826001">
+    <title>Ottawa Senators vs. Edmonton Oilers</title>
+    <desc>Ottawa Senators vs. Edmonton Oilers
+Tuesday 12/01/2026</desc>
+  </programme>
+  <programme start="20261212210000 -0500" stop="20261213000000 -0500" channel="1826001">
+    <title>Ottawa Senators vs. Edmonton Oilers</title>
+    <desc>Ottawa Senators vs. Edmonton Oilers
+Tuesday 12/01/2026</desc>
+  </programme>
+  <programme start="20261213000000 -0500" stop="20261213030000 -0500" channel="1826001">
+    <title>Ottawa Senators vs. Edmonton Oilers</title>
+    <desc>Ottawa Senators vs. Edmonton Oilers
+Tuesday 12/01/2026</desc>
+  </programme>
+  <programme start="20261213030000 -0500" stop="20261213060000 -0500" channel="1826001">
+    <title>Ottawa Senators vs. Edmonton Oilers</title>
+    <desc>Ottawa Senators vs. Edmonton Oilers
+Tuesday 12/01/2026</desc>
+  </programme>
+  <programme start="20261213060000 -0500" stop="20261213090000 -0500" channel="1826001">
+    <title>Ottawa Senators vs. Edmonton Oilers</title>
+    <desc>Ottawa Senators vs. Edmonton Oilers
+Tuesday 12/01/2026</desc>
+  </programme>
+  <programme start="20261213090000 -0500" stop="20261213120000 -0500" channel="1826001">
+    <title>Ottawa Senators vs. Edmonton Oilers</title>
+    <desc>Ottawa Senators vs. Edmonton Oilers
+Tuesday 12/01/2026</desc>
+  </programme>
+  <programme start="20261213120000 -0500" stop="20261213150000 -0500" channel="1826001">
+    <title>Ottawa Senators vs. Edmonton Oilers</title>
+    <desc>Ottawa Senators vs. Edmonton Oilers
+Tuesday 12/01/2026</desc>
+  </programme>
+  <programme start="20261213150000 -0500" stop="20261213180000 -0500" channel="1826001">
+    <title>Ottawa Senators vs. Edmonton Oilers</title>
+    <desc>Ottawa Senators vs. Edmonton Oilers
+Tuesday 12/01/2026</desc>
+  </programme>
+  <programme start="20261213180000 -0500" stop="20261213210000 -0500" channel="1826001">
+    <title>Ottawa Senators vs. Edmonton Oilers</title>
+    <desc>Ottawa Senators vs. Edmonton Oilers
+Tuesday 12/01/2026</desc>
+  </programme>
+  <programme start="20261213210000 -0500" stop="20261214000000 -0500" channel="1826001">
+    <title>Ottawa Senators vs. Edmonton Oilers</title>
+    <desc>Ottawa Senators vs. Edmonton Oilers
+Tuesday 12/01/2026</desc>
+  </programme>
+  <programme start="20261211000000 -0500" stop="20261211030000 -0500" channel="1826000">
+    <title>Buffalo Sabres vs. Anaheim Ducks</title>
+    <desc>Buffalo Sabres vs. Anaheim Ducks
+Tuesday 12/01/2026</desc>
+  </programme>
+  <programme start="20261211030000 -0500" stop="20261211060000 -0500" channel="1826000">
+    <title>Buffalo Sabres vs. Anaheim Ducks</title>
+    <desc>Buffalo Sabres vs. Anaheim Ducks
+Tuesday 12/01/2026</desc>
+  </programme>
+  <programme start="20261211060000 -0500" stop="20261211090000 -0500" channel="1826000">
+    <title>Buffalo Sabres vs. Anaheim Ducks</title>
+    <desc>Buffalo Sabres vs. Anaheim Ducks
+Tuesday 12/01/2026</desc>
+  </programme>
+  <programme start="20261211090000 -0500" stop="20261211120000 -0500" channel="1826000">
+    <title>Buffalo Sabres vs. Anaheim Ducks</title>
+    <desc>Buffalo Sabres vs. Anaheim Ducks
+Tuesday 12/01/2026</desc>
+  </programme>
+  <programme start="20261211120000 -0500" stop="20261211150000 -0500" channel="1826000">
+    <title>Buffalo Sabres vs. Anaheim Ducks</title>
+    <desc>Buffalo Sabres vs. Anaheim Ducks
+Tuesday 12/01/2026</desc>
+  </programme>
+  <programme start="20261211150000 -0500" stop="20261211180000 -0500" channel="1826000">
+    <title>Buffalo Sabres vs. Anaheim Ducks</title>
+    <desc>Buffalo Sabres vs. Anaheim Ducks
+Tuesday 12/01/2026</desc>
+  </programme>
+  <programme start="20261211180000 -0500" stop="20261211210000 -0500" channel="1826000">
+    <title>Buffalo Sabres vs. Anaheim Ducks</title>
+    <desc>Buffalo Sabres vs. Anaheim Ducks
+Tuesday 12/01/2026</desc>
+  </programme>
+  <programme start="20261211210000 -0500" stop="20261212000000 -0500" channel="1826000">
+    <title>Buffalo Sabres vs. Anaheim Ducks</title>
+    <desc>Buffalo Sabres vs. Anaheim Ducks
+Tuesday 12/01/2026</desc>
+  </programme>
+  <programme start="20261212000000 -0500" stop="20261212030000 -0500" channel="1826000">
+    <title>Buffalo Sabres vs. Anaheim Ducks</title>
+    <desc>Buffalo Sabres vs. Anaheim Ducks
+Tuesday 12/01/2026</desc>
+  </programme>
+  <programme start="20261212030000 -0500" stop="20261212060000 -0500" channel="1826000">
+    <title>Buffalo Sabres vs. Anaheim Ducks</title>
+    <desc>Buffalo Sabres vs. Anaheim Ducks
+Tuesday 12/01/2026</desc>
+  </programme>
+  <programme start="20261212060000 -0500" stop="20261212090000 -0500" channel="1826000">
+    <title>Buffalo Sabres vs. Anaheim Ducks</title>
+    <desc>Buffalo Sabres vs. Anaheim Ducks
+Tuesday 12/01/2026</desc>
+  </programme>
+  <programme start="20261212090000 -0500" stop="20261212120000 -0500" channel="1826000">
+    <title>Buffalo Sabres vs. Anaheim Ducks</title>
+    <desc>Buffalo Sabres vs. Anaheim Ducks
+Tuesday 12/01/2026</desc>
+  </programme>
+  <programme start="20261212120000 -0500" stop="20261212150000 -0500" channel="1826000">
+    <title>Buffalo Sabres vs. Anaheim Ducks</title>
+    <desc>Buffalo Sabres vs. Anaheim Ducks
+Tuesday 12/01/2026</desc>
+  </programme>
+  <programme start="20261212150000 -0500" stop="20261212180000 -0500" channel="1826000">
+    <title>Buffalo Sabres vs. Anaheim Ducks</title>
+    <desc>Buffalo Sabres vs. Anaheim Ducks
+Tuesday 12/01/2026</desc>
+  </programme>
+  <programme start="20261212180000 -0500" stop="20261212210000 -0500" channel="1826000">
+    <title>Buffalo Sabres vs. Anaheim Ducks</title>
+    <desc>Buffalo Sabres vs. Anaheim Ducks
+Tuesday 12/01/2026</desc>
+  </programme>
+  <programme start="20261212210000 -0500" stop="20261213000000 -0500" channel="1826000">
+    <title>Buffalo Sabres vs. Anaheim Ducks</title>
+    <desc>Buffalo Sabres vs. Anaheim Ducks
+Tuesday 12/01/2026</desc>
+  </programme>
+  <programme start="20261213000000 -0500" stop="20261213030000 -0500" channel="1826000">
+    <title>Buffalo Sabres vs. Anaheim Ducks</title>
+    <desc>Buffalo Sabres vs. Anaheim Ducks
+Tuesday 12/01/2026</desc>
+  </programme>
+  <programme start="20261213030000 -0500" stop="20261213060000 -0500" channel="1826000">
+    <title>Buffalo Sabres vs. Anaheim Ducks</title>
+    <desc>Buffalo Sabres vs. Anaheim Ducks
+Tuesday 12/01/2026</desc>
+  </programme>
+  <programme start="20261213060000 -0500" stop="20261213090000 -0500" channel="1826000">
+    <title>Buffalo Sabres vs. Anaheim Ducks</title>
+    <desc>Buffalo Sabres vs. Anaheim Ducks
+Tuesday 12/01/2026</desc>
+  </programme>
+  <programme start="20261213090000 -0500" stop="20261213120000 -0500" channel="1826000">
+    <title>Buffalo Sabres vs. Anaheim Ducks</title>
+    <desc>Buffalo Sabres vs. Anaheim Ducks
+Tuesday 12/01/2026</desc>
+  </programme>
+  <programme start="20261213120000 -0500" stop="20261213150000 -0500" channel="1826000">
+    <title>Buffalo Sabres vs. Anaheim Ducks</title>
+    <desc>Buffalo Sabres vs. Anaheim Ducks
+Tuesday 12/01/2026</desc>
+  </programme>
+  <programme start="20261213150000 -0500" stop="20261213180000 -0500" channel="1826000">
+    <title>Buffalo Sabres vs. Anaheim Ducks</title>
+    <desc>Buffalo Sabres vs. Anaheim Ducks
+Tuesday 12/01/2026</desc>
+  </programme>
+  <programme start="20261213180000 -0500" stop="20261213210000 -0500" channel="1826000">
+    <title>Buffalo Sabres vs. Anaheim Ducks</title>
+    <desc>Buffalo Sabres vs. Anaheim Ducks
+Tuesday 12/01/2026</desc>
+  </programme>
+  <programme start="20261213210000 -0500" stop="20261214000000 -0500" channel="1826000">
+    <title>Buffalo Sabres vs. Anaheim Ducks</title>
+    <desc>Buffalo Sabres vs. Anaheim Ducks
+Tuesday 12/01/2026</desc>
+  </programme>
+  <programme start="20261211000000 -0500" stop="20261211030000 -0500" channel="1825999">
+    <title>Chicago Blackhawks vs. Utah Mammoth</title>
+    <desc>Chicago Blackhawks vs. Utah Mammoth
+Tuesday 12/01/2026</desc>
+  </programme>
+  <programme start="20261211030000 -0500" stop="20261211060000 -0500" channel="1825999">
+    <title>Chicago Blackhawks vs. Utah Mammoth</title>
+    <desc>Chicago Blackhawks vs. Utah Mammoth
+Tuesday 12/01/2026</desc>
+  </programme>
+  <programme start="20261211060000 -0500" stop="20261211090000 -0500" channel="1825999">
+    <title>Chicago Blackhawks vs. Utah Mammoth</title>
+    <desc>Chicago Blackhawks vs. Utah Mammoth
+Tuesday 12/01/2026</desc>
+  </programme>
+  <programme start="20261211090000 -0500" stop="20261211120000 -0500" channel="1825999">
+    <title>Chicago Blackhawks vs. Utah Mammoth</title>
+    <desc>Chicago Blackhawks vs. Utah Mammoth
+Tuesday 12/01/2026</desc>
+  </programme>
+  <programme start="20261211120000 -0500" stop="20261211150000 -0500" channel="1825999">
+    <title>Chicago Blackhawks vs. Utah Mammoth</title>
+    <desc>Chicago Blackhawks vs. Utah Mammoth
+Tuesday 12/01/2026</desc>
+  </programme>
+  <programme start="20261211150000 -0500" stop="20261211180000 -0500" channel="1825999">
+    <title>Chicago Blackhawks vs. Utah Mammoth</title>
+    <desc>Chicago Blackhawks vs. Utah Mammoth
+Tuesday 12/01/2026</desc>
+  </programme>
+  <programme start="20261211180000 -0500" stop="20261211210000 -0500" channel="1825999">
+    <title>Chicago Blackhawks vs. Utah Mammoth</title>
+    <desc>Chicago Blackhawks vs. Utah Mammoth
+Tuesday 12/01/2026</desc>
+  </programme>
+  <programme start="20261211210000 -0500" stop="20261212000000 -0500" channel="1825999">
+    <title>Chicago Blackhawks vs. Utah Mammoth</title>
+    <desc>Chicago Blackhawks vs. Utah Mammoth
+Tuesday 12/01/2026</desc>
+  </programme>
+  <programme start="20261212000000 -0500" stop="20261212030000 -0500" channel="1825999">
+    <title>Chicago Blackhawks vs. Utah Mammoth</title>
+    <desc>Chicago Blackhawks vs. Utah Mammoth
+Tuesday 12/01/2026</desc>
+  </programme>
+  <programme start="20261212030000 -0500" stop="20261212060000 -0500" channel="1825999">
+    <title>Chicago Blackhawks vs. Utah Mammoth</title>
+    <desc>Chicago Blackhawks vs. Utah Mammoth
+Tuesday 12/01/2026</desc>
+  </programme>
+  <programme start="20261212060000 -0500" stop="20261212090000 -0500" channel="1825999">
+    <title>Chicago Blackhawks vs. Utah Mammoth</title>
+    <desc>Chicago Blackhawks vs. Utah Mammoth
+Tuesday 12/01/2026</desc>
+  </programme>
+  <programme start="20261212090000 -0500" stop="20261212120000 -0500" channel="1825999">
+    <title>Chicago Blackhawks vs. Utah Mammoth</title>
+    <desc>Chicago Blackhawks vs. Utah Mammoth
+Tuesday 12/01/2026</desc>
+  </programme>
+  <programme start="20261212120000 -0500" stop="20261212150000 -0500" channel="1825999">
+    <title>Chicago Blackhawks vs. Utah Mammoth</title>
+    <desc>Chicago Blackhawks vs. Utah Mammoth
+Tuesday 12/01/2026</desc>
+  </programme>
+  <programme start="20261212150000 -0500" stop="20261212180000 -0500" channel="1825999">
+    <title>Chicago Blackhawks vs. Utah Mammoth</title>
+    <desc>Chicago Blackhawks vs. Utah Mammoth
+Tuesday 12/01/2026</desc>
+  </programme>
+  <programme start="20261212180000 -0500" stop="20261212210000 -0500" channel="1825999">
+    <title>Chicago Blackhawks vs. Utah Mammoth</title>
+    <desc>Chicago Blackhawks vs. Utah Mammoth
+Tuesday 12/01/2026</desc>
+  </programme>
+  <programme start="20261212210000 -0500" stop="20261213000000 -0500" channel="1825999">
+    <title>Chicago Blackhawks vs. Utah Mammoth</title>
+    <desc>Chicago Blackhawks vs. Utah Mammoth
+Tuesday 12/01/2026</desc>
+  </programme>
+  <programme start="20261213000000 -0500" stop="20261213030000 -0500" channel="1825999">
+    <title>Chicago Blackhawks vs. Utah Mammoth</title>
+    <desc>Chicago Blackhawks vs. Utah Mammoth
+Tuesday 12/01/2026</desc>
+  </programme>
+  <programme start="20261213030000 -0500" stop="20261213060000 -0500" channel="1825999">
+    <title>Chicago Blackhawks vs. Utah Mammoth</title>
+    <desc>Chicago Blackhawks vs. Utah Mammoth
+Tuesday 12/01/2026</desc>
+  </programme>
+  <programme start="20261213060000 -0500" stop="20261213090000 -0500" channel="1825999">
+    <title>Chicago Blackhawks vs. Utah Mammoth</title>
+    <desc>Chicago Blackhawks vs. Utah Mammoth
+Tuesday 12/01/2026</desc>
+  </programme>
+  <programme start="20261213090000 -0500" stop="20261213120000 -0500" channel="1825999">
+    <title>Chicago Blackhawks vs. Utah Mammoth</title>
+    <desc>Chicago Blackhawks vs. Utah Mammoth
+Tuesday 12/01/2026</desc>
+  </programme>
+  <programme start="20261213120000 -0500" stop="20261213150000 -0500" channel="1825999">
+    <title>Chicago Blackhawks vs. Utah Mammoth</title>
+    <desc>Chicago Blackhawks vs. Utah Mammoth
+Tuesday 12/01/2026</desc>
+  </programme>
+  <programme start="20261213150000 -0500" stop="20261213180000 -0500" channel="1825999">
+    <title>Chicago Blackhawks vs. Utah Mammoth</title>
+    <desc>Chicago Blackhawks vs. Utah Mammoth
+Tuesday 12/01/2026</desc>
+  </programme>
+  <programme start="20261213180000 -0500" stop="20261213210000 -0500" channel="1825999">
+    <title>Chicago Blackhawks vs. Utah Mammoth</title>
+    <desc>Chicago Blackhawks vs. Utah Mammoth
+Tuesday 12/01/2026</desc>
+  </programme>
+  <programme start="20261213210000 -0500" stop="20261214000000 -0500" channel="1825999">
+    <title>Chicago Blackhawks vs. Utah Mammoth</title>
+    <desc>Chicago Blackhawks vs. Utah Mammoth
+Tuesday 12/01/2026</desc>
+  </programme>
+  <programme start="20261211000000 -0500" stop="20261211030000 -0500" channel="1825998">
+    <title>Dallas Stars vs. St. Louis Blues</title>
+    <desc>Dallas Stars vs. St. Louis Blues
+Wednesday 12/02/2026</desc>
+  </programme>
+  <programme start="20261211030000 -0500" stop="20261211060000 -0500" channel="1825998">
+    <title>Dallas Stars vs. St. Louis Blues</title>
+    <desc>Dallas Stars vs. St. Louis Blues
+Wednesday 12/02/2026</desc>
+  </programme>
+  <programme start="20261211060000 -0500" stop="20261211090000 -0500" channel="1825998">
+    <title>Dallas Stars vs. St. Louis Blues</title>
+    <desc>Dallas Stars vs. St. Louis Blues
+Wednesday 12/02/2026</desc>
+  </programme>
+  <programme start="20261211090000 -0500" stop="20261211120000 -0500" channel="1825998">
+    <title>Dallas Stars vs. St. Louis Blues</title>
+    <desc>Dallas Stars vs. St. Louis Blues
+Wednesday 12/02/2026</desc>
+  </programme>
+  <programme start="20261211120000 -0500" stop="20261211150000 -0500" channel="1825998">
+    <title>Dallas Stars vs. St. Louis Blues</title>
+    <desc>Dallas Stars vs. St. Louis Blues
+Wednesday 12/02/2026</desc>
+  </programme>
+  <programme start="20261211150000 -0500" stop="20261211180000 -0500" channel="1825998">
+    <title>Dallas Stars vs. St. Louis Blues</title>
+    <desc>Dallas Stars vs. St. Louis Blues
+Wednesday 12/02/2026</desc>
+  </programme>
+  <programme start="20261211180000 -0500" stop="20261211210000 -0500" channel="1825998">
+    <title>Dallas Stars vs. St. Louis Blues</title>
+    <desc>Dallas Stars vs. St. Louis Blues
+Wednesday 12/02/2026</desc>
+  </programme>
+  <programme start="20261211210000 -0500" stop="20261212000000 -0500" channel="1825998">
+    <title>Dallas Stars vs. St. Louis Blues</title>
+    <desc>Dallas Stars vs. St. Louis Blues
+Wednesday 12/02/2026</desc>
+  </programme>
+  <programme start="20261212000000 -0500" stop="20261212030000 -0500" channel="1825998">
+    <title>Dallas Stars vs. St. Louis Blues</title>
+    <desc>Dallas Stars vs. St. Louis Blues
+Wednesday 12/02/2026</desc>
+  </programme>
+  <programme start="20261212030000 -0500" stop="20261212060000 -0500" channel="1825998">
+    <title>Dallas Stars vs. St. Louis Blues</title>
+    <desc>Dallas Stars vs. St. Louis Blues
+Wednesday 12/02/2026</desc>
+  </programme>
+  <programme start="20261212060000 -0500" stop="20261212090000 -0500" channel="1825998">
+    <title>Dallas Stars vs. St. Louis Blues</title>
+    <desc>Dallas Stars vs. St. Louis Blues
+Wednesday 12/02/2026</desc>
+  </programme>
+  <programme start="20261212090000 -0500" stop="20261212120000 -0500" channel="1825998">
+    <title>Dallas Stars vs. St. Louis Blues</title>
+    <desc>Dallas Stars vs. St. Louis Blues
+Wednesday 12/02/2026</desc>
+  </programme>
+  <programme start="20261212120000 -0500" stop="20261212150000 -0500" channel="1825998">
+    <title>Dallas Stars vs. St. Louis Blues</title>
+    <desc>Dallas Stars vs. St. Louis Blues
+Wednesday 12/02/2026</desc>
+  </programme>
+  <programme start="20261212150000 -0500" stop="20261212180000 -0500" channel="1825998">
+    <title>Dallas Stars vs. St. Louis Blues</title>
+    <desc>Dallas Stars vs. St. Louis Blues
+Wednesday 12/02/2026</desc>
+  </programme>
+  <programme start="20261212180000 -0500" stop="20261212210000 -0500" channel="1825998">
+    <title>Dallas Stars vs. St. Louis Blues</title>
+    <desc>Dallas Stars vs. St. Louis Blues
+Wednesday 12/02/2026</desc>
+  </programme>
+  <programme start="20261212210000 -0500" stop="20261213000000 -0500" channel="1825998">
+    <title>Dallas Stars vs. St. Louis Blues</title>
+    <desc>Dallas Stars vs. St. Louis Blues
+Wednesday 12/02/2026</desc>
+  </programme>
+  <programme start="20261213000000 -0500" stop="20261213030000 -0500" channel="1825998">
+    <title>Dallas Stars vs. St. Louis Blues</title>
+    <desc>Dallas Stars vs. St. Louis Blues
+Wednesday 12/02/2026</desc>
+  </programme>
+  <programme start="20261213030000 -0500" stop="20261213060000 -0500" channel="1825998">
+    <title>Dallas Stars vs. St. Louis Blues</title>
+    <desc>Dallas Stars vs. St. Louis Blues
+Wednesday 12/02/2026</desc>
+  </programme>
+  <programme start="20261213060000 -0500" stop="20261213090000 -0500" channel="1825998">
+    <title>Dallas Stars vs. St. Louis Blues</title>
+    <desc>Dallas Stars vs. St. Louis Blues
+Wednesday 12/02/2026</desc>
+  </programme>
+  <programme start="20261213090000 -0500" stop="20261213120000 -0500" channel="1825998">
+    <title>Dallas Stars vs. St. Louis Blues</title>
+    <desc>Dallas Stars vs. St. Louis Blues
+Wednesday 12/02/2026</desc>
+  </programme>
+  <programme start="20261213120000 -0500" stop="20261213150000 -0500" channel="1825998">
+    <title>Dallas Stars vs. St. Louis Blues</title>
+    <desc>Dallas Stars vs. St. Louis Blues
+Wednesday 12/02/2026</desc>
+  </programme>
+  <programme start="20261213150000 -0500" stop="20261213180000 -0500" channel="1825998">
+    <title>Dallas Stars vs. St. Louis Blues</title>
+    <desc>Dallas Stars vs. St. Louis Blues
+Wednesday 12/02/2026</desc>
+  </programme>
+  <programme start="20261213180000 -0500" stop="20261213210000 -0500" channel="1825998">
+    <title>Dallas Stars vs. St. Louis Blues</title>
+    <desc>Dallas Stars vs. St. Louis Blues
+Wednesday 12/02/2026</desc>
+  </programme>
+  <programme start="20261213210000 -0500" stop="20261214000000 -0500" channel="1825998">
+    <title>Dallas Stars vs. St. Louis Blues</title>
+    <desc>Dallas Stars vs. St. Louis Blues
+Wednesday 12/02/2026</desc>
+  </programme>
+  <programme start="20261211000000 -0500" stop="20261211030000 -0500" channel="1825996">
+    <title>Colorado Avalanche vs. Washington Capitals</title>
+    <desc>Colorado Avalanche vs. Washington Capitals
+Thursday 12/03/2026</desc>
+  </programme>
+  <programme start="20261211030000 -0500" stop="20261211060000 -0500" channel="1825996">
+    <title>Colorado Avalanche vs. Washington Capitals</title>
+    <desc>Colorado Avalanche vs. Washington Capitals
+Thursday 12/03/2026</desc>
+  </programme>
+  <programme start="20261211060000 -0500" stop="20261211090000 -0500" channel="1825996">
+    <title>Colorado Avalanche vs. Washington Capitals</title>
+    <desc>Colorado Avalanche vs. Washington Capitals
+Thursday 12/03/2026</desc>
+  </programme>
+  <programme start="20261211090000 -0500" stop="20261211120000 -0500" channel="1825996">
+    <title>Colorado Avalanche vs. Washington Capitals</title>
+    <desc>Colorado Avalanche vs. Washington Capitals
+Thursday 12/03/2026</desc>
+  </programme>
+  <programme start="20261211120000 -0500" stop="20261211150000 -0500" channel="1825996">
+    <title>Colorado Avalanche vs. Washington Capitals</title>
+    <desc>Colorado Avalanche vs. Washington Capitals
+Thursday 12/03/2026</desc>
+  </programme>
+  <programme start="20261211150000 -0500" stop="20261211180000 -0500" channel="1825996">
+    <title>Colorado Avalanche vs. Washington Capitals</title>
+    <desc>Colorado Avalanche vs. Washington Capitals
+Thursday 12/03/2026</desc>
+  </programme>
+  <programme start="20261211180000 -0500" stop="20261211210000 -0500" channel="1825996">
+    <title>Colorado Avalanche vs. Washington Capitals</title>
+    <desc>Colorado Avalanche vs. Washington Capitals
+Thursday 12/03/2026</desc>
+  </programme>
+  <programme start="20261211210000 -0500" stop="20261212000000 -0500" channel="1825996">
+    <title>Colorado Avalanche vs. Washington Capitals</title>
+    <desc>Colorado Avalanche vs. Washington Capitals
+Thursday 12/03/2026</desc>
+  </programme>
+  <programme start="20261212000000 -0500" stop="20261212030000 -0500" channel="1825996">
+    <title>Colorado Avalanche vs. Washington Capitals</title>
+    <desc>Colorado Avalanche vs. Washington Capitals
+Thursday 12/03/2026</desc>
+  </programme>
+  <programme start="20261212030000 -0500" stop="20261212060000 -0500" channel="1825996">
+    <title>Colorado Avalanche vs. Washington Capitals</title>
+    <desc>Colorado Avalanche vs. Washington Capitals
+Thursday 12/03/2026</desc>
+  </programme>
+  <programme start="20261212060000 -0500" stop="20261212090000 -0500" channel="1825996">
+    <title>Colorado Avalanche vs. Washington Capitals</title>
+    <desc>Colorado Avalanche vs. Washington Capitals
+Thursday 12/03/2026</desc>
+  </programme>
+  <programme start="20261212090000 -0500" stop="20261212120000 -0500" channel="1825996">
+    <title>Colorado Avalanche vs. Washington Capitals</title>
+    <desc>Colorado Avalanche vs. Washington Capitals
+Thursday 12/03/2026</desc>
+  </programme>
+  <programme start="20261212120000 -0500" stop="20261212150000 -0500" channel="1825996">
+    <title>Colorado Avalanche vs. Washington Capitals</title>
+    <desc>Colorado Avalanche vs. Washington Capitals
+Thursday 12/03/2026</desc>
+  </programme>
+  <programme start="20261212150000 -0500" stop="20261212180000 -0500" channel="1825996">
+    <title>Colorado Avalanche vs. Washington Capitals</title>
+    <desc>Colorado Avalanche vs. Washington Capitals
+Thursday 12/03/2026</desc>
+  </programme>
+  <programme start="20261212180000 -0500" stop="20261212210000 -0500" channel="1825996">
+    <title>Colorado Avalanche vs. Washington Capitals</title>
+    <desc>Colorado Avalanche vs. Washington Capitals
+Thursday 12/03/2026</desc>
+  </programme>
+  <programme start="20261212210000 -0500" stop="20261213000000 -0500" channel="1825996">
+    <title>Colorado Avalanche vs. Washington Capitals</title>
+    <desc>Colorado Avalanche vs. Washington Capitals
+Thursday 12/03/2026</desc>
+  </programme>
+  <programme start="20261213000000 -0500" stop="20261213030000 -0500" channel="1825996">
+    <title>Colorado Avalanche vs. Washington Capitals</title>
+    <desc>Colorado Avalanche vs. Washington Capitals
+Thursday 12/03/2026</desc>
+  </programme>
+  <programme start="20261213030000 -0500" stop="20261213060000 -0500" channel="1825996">
+    <title>Colorado Avalanche vs. Washington Capitals</title>
+    <desc>Colorado Avalanche vs. Washington Capitals
+Thursday 12/03/2026</desc>
+  </programme>
+  <programme start="20261213060000 -0500" stop="20261213090000 -0500" channel="1825996">
+    <title>Colorado Avalanche vs. Washington Capitals</title>
+    <desc>Colorado Avalanche vs. Washington Capitals
+Thursday 12/03/2026</desc>
+  </programme>
+  <programme start="20261213090000 -0500" stop="20261213120000 -0500" channel="1825996">
+    <title>Colorado Avalanche vs. Washington Capitals</title>
+    <desc>Colorado Avalanche vs. Washington Capitals
+Thursday 12/03/2026</desc>
+  </programme>
+  <programme start="20261213120000 -0500" stop="20261213150000 -0500" channel="1825996">
+    <title>Colorado Avalanche vs. Washington Capitals</title>
+    <desc>Colorado Avalanche vs. Washington Capitals
+Thursday 12/03/2026</desc>
+  </programme>
+  <programme start="20261213150000 -0500" stop="20261213180000 -0500" channel="1825996">
+    <title>Colorado Avalanche vs. Washington Capitals</title>
+    <desc>Colorado Avalanche vs. Washington Capitals
+Thursday 12/03/2026</desc>
+  </programme>
+  <programme start="20261213180000 -0500" stop="20261213210000 -0500" channel="1825996">
+    <title>Colorado Avalanche vs. Washington Capitals</title>
+    <desc>Colorado Avalanche vs. Washington Capitals
+Thursday 12/03/2026</desc>
+  </programme>
+  <programme start="20261213210000 -0500" stop="20261214000000 -0500" channel="1825996">
+    <title>Colorado Avalanche vs. Washington Capitals</title>
+    <desc>Colorado Avalanche vs. Washington Capitals
+Thursday 12/03/2026</desc>
+  </programme>
+  <programme start="20261211000000 -0500" stop="20261211030000 -0500" channel="1825995">
+    <title>Los Angeles Kings vs. Vancouver Canucks</title>
+    <desc>Los Angeles Kings vs. Vancouver Canucks
+Friday 12/04/2026</desc>
+  </programme>
+  <programme start="20261211030000 -0500" stop="20261211060000 -0500" channel="1825995">
+    <title>Los Angeles Kings vs. Vancouver Canucks</title>
+    <desc>Los Angeles Kings vs. Vancouver Canucks
+Friday 12/04/2026</desc>
+  </programme>
+  <programme start="20261211060000 -0500" stop="20261211090000 -0500" channel="1825995">
+    <title>Los Angeles Kings vs. Vancouver Canucks</title>
+    <desc>Los Angeles Kings vs. Vancouver Canucks
+Friday 12/04/2026</desc>
+  </programme>
+  <programme start="20261211090000 -0500" stop="20261211120000 -0500" channel="1825995">
+    <title>Los Angeles Kings vs. Vancouver Canucks</title>
+    <desc>Los Angeles Kings vs. Vancouver Canucks
+Friday 12/04/2026</desc>
+  </programme>
+  <programme start="20261211120000 -0500" stop="20261211150000 -0500" channel="1825995">
+    <title>Los Angeles Kings vs. Vancouver Canucks</title>
+    <desc>Los Angeles Kings vs. Vancouver Canucks
+Friday 12/04/2026</desc>
+  </programme>
+  <programme start="20261211150000 -0500" stop="20261211180000 -0500" channel="1825995">
+    <title>Los Angeles Kings vs. Vancouver Canucks</title>
+    <desc>Los Angeles Kings vs. Vancouver Canucks
+Friday 12/04/2026</desc>
+  </programme>
+  <programme start="20261211180000 -0500" stop="20261211210000 -0500" channel="1825995">
+    <title>Los Angeles Kings vs. Vancouver Canucks</title>
+    <desc>Los Angeles Kings vs. Vancouver Canucks
+Friday 12/04/2026</desc>
+  </programme>
+  <programme start="20261211210000 -0500" stop="20261212000000 -0500" channel="1825995">
+    <title>Los Angeles Kings vs. Vancouver Canucks</title>
+    <desc>Los Angeles Kings vs. Vancouver Canucks
+Friday 12/04/2026</desc>
+  </programme>
+  <programme start="20261212000000 -0500" stop="20261212030000 -0500" channel="1825995">
+    <title>Los Angeles Kings vs. Vancouver Canucks</title>
+    <desc>Los Angeles Kings vs. Vancouver Canucks
+Friday 12/04/2026</desc>
+  </programme>
+  <programme start="20261212030000 -0500" stop="20261212060000 -0500" channel="1825995">
+    <title>Los Angeles Kings vs. Vancouver Canucks</title>
+    <desc>Los Angeles Kings vs. Vancouver Canucks
+Friday 12/04/2026</desc>
+  </programme>
+  <programme start="20261212060000 -0500" stop="20261212090000 -0500" channel="1825995">
+    <title>Los Angeles Kings vs. Vancouver Canucks</title>
+    <desc>Los Angeles Kings vs. Vancouver Canucks
+Friday 12/04/2026</desc>
+  </programme>
+  <programme start="20261212090000 -0500" stop="20261212120000 -0500" channel="1825995">
+    <title>Los Angeles Kings vs. Vancouver Canucks</title>
+    <desc>Los Angeles Kings vs. Vancouver Canucks
+Friday 12/04/2026</desc>
+  </programme>
+  <programme start="20261212120000 -0500" stop="20261212150000 -0500" channel="1825995">
+    <title>Los Angeles Kings vs. Vancouver Canucks</title>
+    <desc>Los Angeles Kings vs. Vancouver Canucks
+Friday 12/04/2026</desc>
+  </programme>
+  <programme start="20261212150000 -0500" stop="20261212180000 -0500" channel="1825995">
+    <title>Los Angeles Kings vs. Vancouver Canucks</title>
+    <desc>Los Angeles Kings vs. Vancouver Canucks
+Friday 12/04/2026</desc>
+  </programme>
+  <programme start="20261212180000 -0500" stop="20261212210000 -0500" channel="1825995">
+    <title>Los Angeles Kings vs. Vancouver Canucks</title>
+    <desc>Los Angeles Kings vs. Vancouver Canucks
+Friday 12/04/2026</desc>
+  </programme>
+  <programme start="20261212210000 -0500" stop="20261213000000 -0500" channel="1825995">
+    <title>Los Angeles Kings vs. Vancouver Canucks</title>
+    <desc>Los Angeles Kings vs. Vancouver Canucks
+Friday 12/04/2026</desc>
+  </programme>
+  <programme start="20261213000000 -0500" stop="20261213030000 -0500" channel="1825995">
+    <title>Los Angeles Kings vs. Vancouver Canucks</title>
+    <desc>Los Angeles Kings vs. Vancouver Canucks
+Friday 12/04/2026</desc>
+  </programme>
+  <programme start="20261213030000 -0500" stop="20261213060000 -0500" channel="1825995">
+    <title>Los Angeles Kings vs. Vancouver Canucks</title>
+    <desc>Los Angeles Kings vs. Vancouver Canucks
+Friday 12/04/2026</desc>
+  </programme>
+  <programme start="20261213060000 -0500" stop="20261213090000 -0500" channel="1825995">
+    <title>Los Angeles Kings vs. Vancouver Canucks</title>
+    <desc>Los Angeles Kings vs. Vancouver Canucks
+Friday 12/04/2026</desc>
+  </programme>
+  <programme start="20261213090000 -0500" stop="20261213120000 -0500" channel="1825995">
+    <title>Los Angeles Kings vs. Vancouver Canucks</title>
+    <desc>Los Angeles Kings vs. Vancouver Canucks
+Friday 12/04/2026</desc>
+  </programme>
+  <programme start="20261213120000 -0500" stop="20261213150000 -0500" channel="1825995">
+    <title>Los Angeles Kings vs. Vancouver Canucks</title>
+    <desc>Los Angeles Kings vs. Vancouver Canucks
+Friday 12/04/2026</desc>
+  </programme>
+  <programme start="20261213150000 -0500" stop="20261213180000 -0500" channel="1825995">
+    <title>Los Angeles Kings vs. Vancouver Canucks</title>
+    <desc>Los Angeles Kings vs. Vancouver Canucks
+Friday 12/04/2026</desc>
+  </programme>
+  <programme start="20261213180000 -0500" stop="20261213210000 -0500" channel="1825995">
+    <title>Los Angeles Kings vs. Vancouver Canucks</title>
+    <desc>Los Angeles Kings vs. Vancouver Canucks
+Friday 12/04/2026</desc>
+  </programme>
+  <programme start="20261213210000 -0500" stop="20261214000000 -0500" channel="1825995">
+    <title>Los Angeles Kings vs. Vancouver Canucks</title>
+    <desc>Los Angeles Kings vs. Vancouver Canucks
+Friday 12/04/2026</desc>
+  </programme>
+  <programme start="20261211000000 -0500" stop="20261211030000 -0500" channel="1825994">
+    <title>Seattle Kraken vs. Nashville Predators</title>
+    <desc>Seattle Kraken vs. Nashville Predators
+Friday 12/04/2026</desc>
+  </programme>
+  <programme start="20261211030000 -0500" stop="20261211060000 -0500" channel="1825994">
+    <title>Seattle Kraken vs. Nashville Predators</title>
+    <desc>Seattle Kraken vs. Nashville Predators
+Friday 12/04/2026</desc>
+  </programme>
+  <programme start="20261211060000 -0500" stop="20261211090000 -0500" channel="1825994">
+    <title>Seattle Kraken vs. Nashville Predators</title>
+    <desc>Seattle Kraken vs. Nashville Predators
+Friday 12/04/2026</desc>
+  </programme>
+  <programme start="20261211090000 -0500" stop="20261211120000 -0500" channel="1825994">
+    <title>Seattle Kraken vs. Nashville Predators</title>
+    <desc>Seattle Kraken vs. Nashville Predators
+Friday 12/04/2026</desc>
+  </programme>
+  <programme start="20261211120000 -0500" stop="20261211150000 -0500" channel="1825994">
+    <title>Seattle Kraken vs. Nashville Predators</title>
+    <desc>Seattle Kraken vs. Nashville Predators
+Friday 12/04/2026</desc>
+  </programme>
+  <programme start="20261211150000 -0500" stop="20261211180000 -0500" channel="1825994">
+    <title>Seattle Kraken vs. Nashville Predators</title>
+    <desc>Seattle Kraken vs. Nashville Predators
+Friday 12/04/2026</desc>
+  </programme>
+  <programme start="20261211180000 -0500" stop="20261211210000 -0500" channel="1825994">
+    <title>Seattle Kraken vs. Nashville Predators</title>
+    <desc>Seattle Kraken vs. Nashville Predators
+Friday 12/04/2026</desc>
+  </programme>
+  <programme start="20261211210000 -0500" stop="20261212000000 -0500" channel="1825994">
+    <title>Seattle Kraken vs. Nashville Predators</title>
+    <desc>Seattle Kraken vs. Nashville Predators
+Friday 12/04/2026</desc>
+  </programme>
+  <programme start="20261212000000 -0500" stop="20261212030000 -0500" channel="1825994">
+    <title>Seattle Kraken vs. Nashville Predators</title>
+    <desc>Seattle Kraken vs. Nashville Predators
+Friday 12/04/2026</desc>
+  </programme>
+  <programme start="20261212030000 -0500" stop="20261212060000 -0500" channel="1825994">
+    <title>Seattle Kraken vs. Nashville Predators</title>
+    <desc>Seattle Kraken vs. Nashville Predators
+Friday 12/04/2026</desc>
+  </programme>
+  <programme start="20261212060000 -0500" stop="20261212090000 -0500" channel="1825994">
+    <title>Seattle Kraken vs. Nashville Predators</title>
+    <desc>Seattle Kraken vs. Nashville Predators
+Friday 12/04/2026</desc>
+  </programme>
+  <programme start="20261212090000 -0500" stop="20261212120000 -0500" channel="1825994">
+    <title>Seattle Kraken vs. Nashville Predators</title>
+    <desc>Seattle Kraken vs. Nashville Predators
+Friday 12/04/2026</desc>
+  </programme>
+  <programme start="20261212120000 -0500" stop="20261212150000 -0500" channel="1825994">
+    <title>Seattle Kraken vs. Nashville Predators</title>
+    <desc>Seattle Kraken vs. Nashville Predators
+Friday 12/04/2026</desc>
+  </programme>
+  <programme start="20261212150000 -0500" stop="20261212180000 -0500" channel="1825994">
+    <title>Seattle Kraken vs. Nashville Predators</title>
+    <desc>Seattle Kraken vs. Nashville Predators
+Friday 12/04/2026</desc>
+  </programme>
+  <programme start="20261212180000 -0500" stop="20261212210000 -0500" channel="1825994">
+    <title>Seattle Kraken vs. Nashville Predators</title>
+    <desc>Seattle Kraken vs. Nashville Predators
+Friday 12/04/2026</desc>
+  </programme>
+  <programme start="20261212210000 -0500" stop="20261213000000 -0500" channel="1825994">
+    <title>Seattle Kraken vs. Nashville Predators</title>
+    <desc>Seattle Kraken vs. Nashville Predators
+Friday 12/04/2026</desc>
+  </programme>
+  <programme start="20261213000000 -0500" stop="20261213030000 -0500" channel="1825994">
+    <title>Seattle Kraken vs. Nashville Predators</title>
+    <desc>Seattle Kraken vs. Nashville Predators
+Friday 12/04/2026</desc>
+  </programme>
+  <programme start="20261213030000 -0500" stop="20261213060000 -0500" channel="1825994">
+    <title>Seattle Kraken vs. Nashville Predators</title>
+    <desc>Seattle Kraken vs. Nashville Predators
+Friday 12/04/2026</desc>
+  </programme>
+  <programme start="20261213060000 -0500" stop="20261213090000 -0500" channel="1825994">
+    <title>Seattle Kraken vs. Nashville Predators</title>
+    <desc>Seattle Kraken vs. Nashville Predators
+Friday 12/04/2026</desc>
+  </programme>
+  <programme start="20261213090000 -0500" stop="20261213120000 -0500" channel="1825994">
+    <title>Seattle Kraken vs. Nashville Predators</title>
+    <desc>Seattle Kraken vs. Nashville Predators
+Friday 12/04/2026</desc>
+  </programme>
+  <programme start="20261213120000 -0500" stop="20261213150000 -0500" channel="1825994">
+    <title>Seattle Kraken vs. Nashville Predators</title>
+    <desc>Seattle Kraken vs. Nashville Predators
+Friday 12/04/2026</desc>
+  </programme>
+  <programme start="20261213150000 -0500" stop="20261213180000 -0500" channel="1825994">
+    <title>Seattle Kraken vs. Nashville Predators</title>
+    <desc>Seattle Kraken vs. Nashville Predators
+Friday 12/04/2026</desc>
+  </programme>
+  <programme start="20261213180000 -0500" stop="20261213210000 -0500" channel="1825994">
+    <title>Seattle Kraken vs. Nashville Predators</title>
+    <desc>Seattle Kraken vs. Nashville Predators
+Friday 12/04/2026</desc>
+  </programme>
+  <programme start="20261213210000 -0500" stop="20261214000000 -0500" channel="1825994">
+    <title>Seattle Kraken vs. Nashville Predators</title>
+    <desc>Seattle Kraken vs. Nashville Predators
+Friday 12/04/2026</desc>
+  </programme>
   <programme start="20261211000000 -0500" stop="20261211030000 -0500" channel="1704102">
     <title>Upcoming: Calgary Flames vs. Philadelphia Flyers - 7:00 PM</title>
     <desc>Calgary Flames vs. Philadelphia Flyers
@@ -315016,126 +316004,6 @@ Friday 12/11/2026 - 10:00 PM</desc>
     <title>Post Game: Los Angeles Kings vs. San Jose Sharks - 10:00 PM</title>
     <desc>Los Angeles Kings vs. San Jose Sharks
 Friday 12/11/2026 - 10:00 PM</desc>
-  </programme>
-  <programme start="20261211000000 -0500" stop="20261211030000 -0500" channel="1863331">
-    <title>Seattle Kraken vs. Nashville Predators</title>
-    <desc>Seattle Kraken vs. Nashville Predators
-Friday 12/04/2026</desc>
-  </programme>
-  <programme start="20261211030000 -0500" stop="20261211060000 -0500" channel="1863331">
-    <title>Seattle Kraken vs. Nashville Predators</title>
-    <desc>Seattle Kraken vs. Nashville Predators
-Friday 12/04/2026</desc>
-  </programme>
-  <programme start="20261211060000 -0500" stop="20261211090000 -0500" channel="1863331">
-    <title>Seattle Kraken vs. Nashville Predators</title>
-    <desc>Seattle Kraken vs. Nashville Predators
-Friday 12/04/2026</desc>
-  </programme>
-  <programme start="20261211090000 -0500" stop="20261211120000 -0500" channel="1863331">
-    <title>Seattle Kraken vs. Nashville Predators</title>
-    <desc>Seattle Kraken vs. Nashville Predators
-Friday 12/04/2026</desc>
-  </programme>
-  <programme start="20261211120000 -0500" stop="20261211150000 -0500" channel="1863331">
-    <title>Seattle Kraken vs. Nashville Predators</title>
-    <desc>Seattle Kraken vs. Nashville Predators
-Friday 12/04/2026</desc>
-  </programme>
-  <programme start="20261211150000 -0500" stop="20261211180000 -0500" channel="1863331">
-    <title>Seattle Kraken vs. Nashville Predators</title>
-    <desc>Seattle Kraken vs. Nashville Predators
-Friday 12/04/2026</desc>
-  </programme>
-  <programme start="20261211180000 -0500" stop="20261211210000 -0500" channel="1863331">
-    <title>Seattle Kraken vs. Nashville Predators</title>
-    <desc>Seattle Kraken vs. Nashville Predators
-Friday 12/04/2026</desc>
-  </programme>
-  <programme start="20261211210000 -0500" stop="20261212000000 -0500" channel="1863331">
-    <title>Seattle Kraken vs. Nashville Predators</title>
-    <desc>Seattle Kraken vs. Nashville Predators
-Friday 12/04/2026</desc>
-  </programme>
-  <programme start="20261212000000 -0500" stop="20261212030000 -0500" channel="1863331">
-    <title>Seattle Kraken vs. Nashville Predators</title>
-    <desc>Seattle Kraken vs. Nashville Predators
-Friday 12/04/2026</desc>
-  </programme>
-  <programme start="20261212030000 -0500" stop="20261212060000 -0500" channel="1863331">
-    <title>Seattle Kraken vs. Nashville Predators</title>
-    <desc>Seattle Kraken vs. Nashville Predators
-Friday 12/04/2026</desc>
-  </programme>
-  <programme start="20261212060000 -0500" stop="20261212090000 -0500" channel="1863331">
-    <title>Seattle Kraken vs. Nashville Predators</title>
-    <desc>Seattle Kraken vs. Nashville Predators
-Friday 12/04/2026</desc>
-  </programme>
-  <programme start="20261212090000 -0500" stop="20261212120000 -0500" channel="1863331">
-    <title>Seattle Kraken vs. Nashville Predators</title>
-    <desc>Seattle Kraken vs. Nashville Predators
-Friday 12/04/2026</desc>
-  </programme>
-  <programme start="20261212120000 -0500" stop="20261212150000 -0500" channel="1863331">
-    <title>Seattle Kraken vs. Nashville Predators</title>
-    <desc>Seattle Kraken vs. Nashville Predators
-Friday 12/04/2026</desc>
-  </programme>
-  <programme start="20261212150000 -0500" stop="20261212180000 -0500" channel="1863331">
-    <title>Seattle Kraken vs. Nashville Predators</title>
-    <desc>Seattle Kraken vs. Nashville Predators
-Friday 12/04/2026</desc>
-  </programme>
-  <programme start="20261212180000 -0500" stop="20261212210000 -0500" channel="1863331">
-    <title>Seattle Kraken vs. Nashville Predators</title>
-    <desc>Seattle Kraken vs. Nashville Predators
-Friday 12/04/2026</desc>
-  </programme>
-  <programme start="20261212210000 -0500" stop="20261213000000 -0500" channel="1863331">
-    <title>Seattle Kraken vs. Nashville Predators</title>
-    <desc>Seattle Kraken vs. Nashville Predators
-Friday 12/04/2026</desc>
-  </programme>
-  <programme start="20261213000000 -0500" stop="20261213030000 -0500" channel="1863331">
-    <title>Seattle Kraken vs. Nashville Predators</title>
-    <desc>Seattle Kraken vs. Nashville Predators
-Friday 12/04/2026</desc>
-  </programme>
-  <programme start="20261213030000 -0500" stop="20261213060000 -0500" channel="1863331">
-    <title>Seattle Kraken vs. Nashville Predators</title>
-    <desc>Seattle Kraken vs. Nashville Predators
-Friday 12/04/2026</desc>
-  </programme>
-  <programme start="20261213060000 -0500" stop="20261213090000 -0500" channel="1863331">
-    <title>Seattle Kraken vs. Nashville Predators</title>
-    <desc>Seattle Kraken vs. Nashville Predators
-Friday 12/04/2026</desc>
-  </programme>
-  <programme start="20261213090000 -0500" stop="20261213120000 -0500" channel="1863331">
-    <title>Seattle Kraken vs. Nashville Predators</title>
-    <desc>Seattle Kraken vs. Nashville Predators
-Friday 12/04/2026</desc>
-  </programme>
-  <programme start="20261213120000 -0500" stop="20261213150000 -0500" channel="1863331">
-    <title>Seattle Kraken vs. Nashville Predators</title>
-    <desc>Seattle Kraken vs. Nashville Predators
-Friday 12/04/2026</desc>
-  </programme>
-  <programme start="20261213150000 -0500" stop="20261213180000 -0500" channel="1863331">
-    <title>Seattle Kraken vs. Nashville Predators</title>
-    <desc>Seattle Kraken vs. Nashville Predators
-Friday 12/04/2026</desc>
-  </programme>
-  <programme start="20261213180000 -0500" stop="20261213210000 -0500" channel="1863331">
-    <title>Seattle Kraken vs. Nashville Predators</title>
-    <desc>Seattle Kraken vs. Nashville Predators
-Friday 12/04/2026</desc>
-  </programme>
-  <programme start="20261213210000 -0500" stop="20261214000000 -0500" channel="1863331">
-    <title>Seattle Kraken vs. Nashville Predators</title>
-    <desc>Seattle Kraken vs. Nashville Predators
-Friday 12/04/2026</desc>
   </programme>
   <programme start="20261211000000 -0500" stop="20261211030000 -0500" channel="1863326">
     <title>NHL NHL ON THE FLY | Fri 11 Dec 13:00 EET (FI) | 8K EXCLUSIVE | FI: VIAPLAY PPV 6</title>
