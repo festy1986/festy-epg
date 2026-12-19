@@ -1204,7 +1204,7 @@ jobs:
           done
 
           cd ..
-                - name: Fill missing TiviMate metadata from TVMaze
+      - name: Fill missing TiviMate metadata from TVMaze
         run: |
           node <<'EOF'
           const fs = require('fs')
@@ -1956,7 +1956,7 @@ jobs:
             process.exit(1)
           })
           EOF
-                - name: Validate TiviMate output
+      - name: Validate TiviMate output
         run: |
           CH=$(grep -c '<channel ' guides/tvguidetivimateguide.xml || true)
           PR=$(grep -c '<programme ' guides/tvguidetivimateguide.xml || true)
