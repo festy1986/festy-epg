@@ -53,7 +53,7 @@ jobs:
           MAX_PROGRAMMES: ${{ inputs.max_programmes }}
           SEARCH_RESULTS: ${{ inputs.search_results }}
         run: |
-          cat > /tmp/tvguide-discovery.cjs <<'JAVASCRIPT'
+          cat > diagnostic-output/tvguide-discovery.cjs <<'JAVASCRIPT'
           const fs = require('fs');
           const path = require('path');
           const crypto = require('crypto');
@@ -752,7 +752,7 @@ jobs:
           });
           JAVASCRIPT
 
-          node /tmp/tvguide-discovery.cjs
+          node diagnostic-output/tvguide-discovery.cjs
 
       - name: Upload complete discovery results
         if: always()
