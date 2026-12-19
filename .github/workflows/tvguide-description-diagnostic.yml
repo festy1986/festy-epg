@@ -1,4 +1,4 @@
-name: TV Guide Description Diagnostic (24 Hours)
+name: TV Guide Full Metadata Discovery (48 Hours)
 
 on:
   workflow_dispatch:
@@ -9,86 +9,60 @@ permissions:
 jobs:
   diagnose:
     runs-on: ubuntu-latest
+    timeout-minutes: 60
+
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Compare TV Guide descriptions and locate alternate synopsis fields
+      - name: Pull all TV Guide metadata from four channels
         run: |
+          mkdir -p tvguide-full-metadata-discovery/raw
+
           node <<'NODE'
           const fs = require('fs')
+          const path = require('path')
+
           const workflow = fs.readFileSync('.github/workflows/festy-tvguide.yml', 'utf8')
           const keyMatch = workflow.match(/apiKey=([A-Za-z0-9_-]+)/)
-          if (!keyMatch) throw new Error('Could not locate the existing TV Guide API key in the production workflow.')
+          if (!keyMatch) throw new Error('Could not locate the existing TV Guide API key.')
+
           const apiKey = keyMatch[1]
-
-          // Audit downstream guide workflows too, so missing TV Guide fields can be
-          // traced to the enrichment stage that may later populate the final XML.
-          const sourceAudit = []
-          for (const file of fs.readdirSync('.github/workflows').filter(name => name.endsWith('.yml') || name.endsWith('.yaml'))) {
-            const fullPath = `.github/workflows/${file}`
-            const lines = fs.readFileSync(fullPath, 'utf8').split(/\\r?\\n/)
-            lines.forEach((line, index) => {
-              if (/(TVMAZE|TMDB|TVDB|IMDB|GRACENOTE|description|synopsis)/i.test(line) &&
-                  /(TVMAZE|TMDB|TVDB|IMDB|GRACENOTE|description|synopsis)/i.test(line)) {
-                if (/(TVMAZE|TMDB|TVDB|IMDB|GRACENOTE)/i.test(line)) {
-                  sourceAudit.push(`${fullPath}:${index + 1}: ${line.trim().slice(0, 240)}`)
-                }
-              }
-            })
-          }
-
           const providerId = '9100002976'
+          const durationMinutes = 48 * 60
+          const start = Math.floor(Date.now() / 1000)
+          const end = start + durationMinutes * 60
+
           const channels = [
             { name: 'Freeform', sourceId: '9200006942' },
+            { name: 'COMET', sourceId: '9200005724' },
+            { name: 'LAFF', sourceId: '9266073627' },
             { name: 'Magnolia Network', sourceId: '9200000664' }
           ]
-          const start = Math.floor(Date.now() / 1000)
-          const durationMinutes = 24 * 60
-          const end = start + durationMinutes * 60
+
+          const outputDir = 'tvguide-full-metadata-discovery'
+          const rawDir = path.join(outputDir, 'raw')
+
           const headers = {
             Referer: 'https://www.tvguide.com/',
             'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131.0.0.0 Safari/537.36'
           }
 
-          const clean = value => String(value || '').replace(/\s+/g, ' ').trim()
-          const iso = value => new Date(Number(value) * 1000).toISOString()
-          const addApiKey = value => {
-            const url = new URL(value, 'https://backend.tvguide.com')
-            url.searchParams.set('apiKey', apiKey)
-            return url.toString()
-          }
-          const fetchJson = async url => {
-            const response = await fetch(url, { headers })
-            if (!response.ok) throw new Error(`HTTP ${response.status}: ${url.split('?')[0]}`)
-            return response.json()
+          const clean = value => String(value ?? '').replace(/\s+/g, ' ').trim()
+          const iso = value => {
+            const n = Number(value)
+            return Number.isFinite(n) && n > 0
+              ? new Date(n * 1000).toISOString()
+              : String(value ?? '')
           }
 
-          function collectSynopsisCandidates(value, path = 'root', out = [], depth = 0) {
-            if (depth > 8 || value == null) return out
-            if (typeof value === 'string') {
-              const key = path.split('.').pop().toLowerCase()
-              if (/(desc|synopsis|summary|plot|overview|programinfo|longtext|shorttext)/i.test(key) && clean(value)) {
-                out.push({ path, length: clean(value).length, value: clean(value) })
-              }
-              return out
-            }
-            if (Array.isArray(value)) {
-              value.forEach((entry, index) => collectSynopsisCandidates(entry, `${path}[${index}]`, out, depth + 1))
-              return out
-            }
-            if (typeof value === 'object') {
-              for (const [key, entry] of Object.entries(value)) {
-                collectSynopsisCandidates(entry, `${path}.${key}`, out, depth + 1)
-              }
-            }
-            return out
-          }
+          const safeName = value =>
+            clean(value).replace(/[^a-z0-9]+/gi, '_').replace(/^_+|_+$/g, '').slice(0, 90) || 'untitled'
 
-          function safeUrl(value) {
+          const safeUrl = value => {
             if (!value) return ''
             try {
-              const url = new URL(value, 'https://backend.tvguide.com')
+              const url = new URL(value, 'https://www.tvguide.com')
               url.searchParams.delete('apiKey')
               return url.toString()
             } catch {
@@ -96,158 +70,801 @@ jobs:
             }
           }
 
+          function withApiKey(value) {
+            const url = new URL(value, 'https://backend.tvguide.com')
+            url.searchParams.set('apiKey', apiKey)
+            return url.toString()
+          }
+
+          async function fetchResponse(url, type = 'json') {
+            let lastError
+
+            for (let attempt = 1; attempt <= 4; attempt++) {
+              try {
+                const response = await fetch(url, {
+                  headers,
+                  signal: AbortSignal.timeout(30000)
+                })
+
+                const body = await response.text()
+
+                if (!response.ok) {
+                  throw new Error(`HTTP ${response.status}: ${body.slice(0, 300)}`)
+                }
+
+                if (type === 'json') {
+                  try {
+                    return { ok: true, status: response.status, data: JSON.parse(body), text: body }
+                  } catch {
+                    return { ok: true, status: response.status, data: null, text: body, parseError: 'Response was not valid JSON' }
+                  }
+                }
+
+                return { ok: true, status: response.status, text: body }
+              } catch (error) {
+                lastError = error
+                if (attempt < 4) {
+                  const delay = attempt * 1500
+                  console.log(`[RETRY] attempt ${attempt}/4; waiting ${delay}ms`)
+                  await new Promise(resolve => setTimeout(resolve, delay))
+                }
+              }
+            }
+
+            return { ok: false, error: String(lastError?.message || lastError) }
+          }
+
+          function getAllValues(value, pathName = 'root', out = [], depth = 0) {
+            if (depth > 20 || value == null) return out
+
+            if (Array.isArray(value)) {
+              value.forEach((entry, index) =>
+                getAllValues(entry, `${pathName}[${index}]`, out, depth + 1)
+              )
+              return out
+            }
+
+            if (typeof value !== 'object') {
+              out.push({
+                path: pathName,
+                type: typeof value,
+                value
+              })
+              return out
+            }
+
+            for (const [key, entry] of Object.entries(value)) {
+              getAllValues(entry, `${pathName}.${key}`, out, depth + 1)
+            }
+
+            return out
+          }
+
+          function collectNamedFields(value, pathName = 'root', out = [], depth = 0) {
+            if (depth > 20 || value == null) return out
+
+            if (Array.isArray(value)) {
+              value.forEach((entry, index) =>
+                collectNamedFields(entry, `${pathName}[${index}]`, out, depth + 1)
+              )
+              return out
+            }
+
+            if (typeof value !== 'object') return out
+
+            for (const [key, entry] of Object.entries(value)) {
+              const currentPath = `${pathName}.${key}`
+
+              if (typeof entry === 'string' && clean(entry)) {
+                out.push({
+                  path: currentPath,
+                  field: key,
+                  length: entry.length,
+                  value: entry
+                })
+              }
+
+              collectNamedFields(entry, currentPath, out, depth + 1)
+            }
+
+            return out
+          }
+
+          function collectSynopsisFields(value, pathName = 'root', out = [], depth = 0) {
+            if (depth > 20 || value == null) return out
+
+            if (Array.isArray(value)) {
+              value.forEach((entry, index) =>
+                collectSynopsisFields(entry, `${pathName}[${index}]`, out, depth + 1)
+              )
+              return out
+            }
+
+            if (typeof value !== 'object') return out
+
+            for (const [key, entry] of Object.entries(value)) {
+              const currentPath = `${pathName}.${key}`
+
+              if (
+                typeof entry === 'string' &&
+                clean(entry) &&
+                /(desc|synopsis|summary|plot|overview|abstract|longtext|shorttext|programinfo|editorial|copy|text)/i.test(key)
+              ) {
+                out.push({
+                  path: currentPath,
+                  field: key,
+                  length: entry.length,
+                  value: entry
+                })
+              }
+
+              collectSynopsisFields(entry, currentPath, out, depth + 1)
+            }
+
+            return out
+          }
+
+          function findValuesByKey(value, pattern, pathName = 'root', out = [], depth = 0) {
+            if (depth > 20 || value == null) return out
+
+            if (Array.isArray(value)) {
+              value.forEach((entry, index) =>
+                findValuesByKey(entry, pattern, `${pathName}[${index}]`, out, depth + 1)
+              )
+              return out
+            }
+
+            if (typeof value !== 'object') return out
+
+            for (const [key, entry] of Object.entries(value)) {
+              const currentPath = `${pathName}.${key}`
+
+              if (pattern.test(key) && entry !== null && entry !== undefined && entry !== '') {
+                out.push({ key, path: currentPath, value: entry })
+              }
+
+              findValuesByKey(entry, pattern, currentPath, out, depth + 1)
+            }
+
+            return out
+          }
+
+          function extractHtmlMetadata(html) {
+            const tags = []
+            const metaPattern = /<meta\b[^>]*>/gi
+            const attr = (tag, name) => {
+              const match = tag.match(new RegExp(`\\b${name}\\s*=\\s*(?:"([^"]*)"|'([^']*)'|([^\\s>]+))`, 'i'))
+              return match ? (match[1] ?? match[2] ?? match[3] ?? '') : ''
+            }
+
+            for (const match of html.matchAll(metaPattern)) {
+              const tag = match[0]
+              tags.push({
+                name: attr(tag, 'name'),
+                property: attr(tag, 'property'),
+                itemprop: attr(tag, 'itemprop'),
+                content: attr(tag, 'content')
+              })
+            }
+
+            const title = html.match(/<title\b[^>]*>([\s\S]*?)<\/title>/i)
+            const jsonLd = []
+
+            for (const match of html.matchAll(/<script\b[^>]*type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi)) {
+              const raw = match[1].trim()
+              try {
+                jsonLd.push({ parsed: JSON.parse(raw), raw })
+              } catch {
+                jsonLd.push({ raw, parseError: true })
+              }
+            }
+
+            const nuxtData = html.match(/<script[^>]*id=["']__NUXT_DATA__["'][^>]*>([\s\S]*?)<\/script>/i)
+
+            return {
+              pageTitle: title ? title[1].replace(/<[^>]+>/g, '').trim() : '',
+              metaTags: tags,
+              jsonLd,
+              hasNuxtData: Boolean(nuxtData),
+              nuxtDataLength: nuxtData?.[1]?.length || 0,
+              nuxtDataRaw: nuxtData?.[1] || ''
+            }
+          }
+
+          function findEpisodeInSeason(value, details) {
+            const wantedSeason = String(
+              details.seasonNumber ?? details.season ?? details.seasonNum ?? ''
+            )
+            const wantedEpisode = String(
+              details.episodeNumber ?? details.episode ?? details.episodeNum ?? ''
+            )
+            const wantedId = String(
+              details.episodeId ?? details.id ?? details.programId ?? ''
+            )
+            const wantedTitle = clean(
+              details.episodeTitle ?? details.subtitle ?? details.subTitle ?? details.title ?? ''
+            ).toLowerCase()
+
+            const matches = []
+
+            function walk(node, pathName = 'root', depth = 0) {
+              if (depth > 20 || node == null) return
+
+              if (Array.isArray(node)) {
+                node.forEach((entry, index) => walk(entry, `${pathName}[${index}]`, depth + 1))
+                return
+              }
+
+              if (typeof node !== 'object') return
+
+              const season = String(node.seasonNumber ?? node.season ?? '')
+              const episode = String(node.episodeNumber ?? node.episode ?? node.episodeNum ?? '')
+              const id = String(node.episodeId ?? node.id ?? node.programId ?? '')
+              const title = clean(
+                node.episodeTitle ?? node.title ?? node.name ?? ''
+              ).toLowerCase()
+
+              const idMatch = wantedId && id === wantedId
+              const numberMatch =
+                wantedSeason && wantedEpisode &&
+                season === wantedSeason && episode === wantedEpisode
+              const titleMatch = wantedTitle && title === wantedTitle
+
+              if (idMatch || numberMatch || titleMatch) {
+                matches.push({
+                  path: pathName,
+                  matchType: idMatch ? 'ID' : numberMatch ? 'season-and-episode' : 'title',
+                  item: node
+                })
+              }
+
+              for (const [key, entry] of Object.entries(node)) {
+                walk(entry, `${pathName}.${key}`, depth + 1)
+              }
+            }
+
+            walk(value)
+            return matches
+          }
+
+          function getCandidatePageUrls(details) {
+            const found = findValuesByKey(
+              details,
+              /(seoUrl|canonicalUrl|webUrl|pageUrl|url|href|link)/i
+            )
+
+            const urls = []
+
+            for (const entry of found) {
+              if (typeof entry.value !== 'string') continue
+
+              const value = entry.value.trim()
+              if (!value) continue
+
+              if (/^https?:\/\//i.test(value) || value.startsWith('/')) {
+                try {
+                  const url = new URL(value, 'https://www.tvguide.com')
+                  if (/tvguide\.com$/i.test(url.hostname) || url.hostname.endsWith('.tvguide.com')) {
+                    urls.push(url.toString())
+                  }
+                } catch {}
+              }
+            }
+
+            return [...new Set(urls)]
+          }
+
+          function getSeriesCandidates(details) {
+            const found = findValuesByKey(
+              details,
+              /(seriesId|showId|parentId|parentSeriesId|tvObjectId|programGroupId)/i
+            )
+
+            const ids = found
+              .filter(entry => typeof entry.value === 'string' || typeof entry.value === 'number')
+              .map(entry => String(entry.value).trim())
+              .filter(value => /^\d+$/.test(value))
+
+            return [...new Set(ids)]
+          }
+
+          function getSeasonCandidates(details) {
+            const found = findValuesByKey(
+              details,
+              /(seasonNumber|seasonNum|season)/i
+            )
+
+            const seasons = found
+              .filter(entry => typeof entry.value === 'string' || typeof entry.value === 'number')
+              .map(entry => String(entry.value).trim())
+              .filter(value => /^\d+$/.test(value))
+
+            return [...new Set(seasons)]
+          }
+
+          function saveJson(file, value) {
+            fs.writeFileSync(file, JSON.stringify(value, null, 2))
+          }
+
+          const seasonCache = new Map()
+          const pageCache = new Map()
+          const results = []
+          const failures = []
+
+          async function fetchSeason(seriesId, season) {
+            const cacheKey = `${seriesId}_${season}`
+            if (seasonCache.has(cacheKey)) return seasonCache.get(cacheKey)
+
+            const url = new URL(
+              `https://backend.tvguide.com/shows/tvguide/${seriesId}/seasons/${season}/web`
+            )
+            url.searchParams.set('componentName', 'tv-object-episodes')
+            url.searchParams.set('componentDisplayName', 'TV Object Episodes')
+            url.searchParams.set('componentType', 'TvObjectEpisodes')
+            url.searchParams.set('episodeDetails', 'true')
+            url.searchParams.set('apiKey', apiKey)
+
+            const result = await fetchResponse(url.toString(), 'json')
+            const record = {
+              requestedUrl: safeUrl(url.toString()),
+              status: result.ok ? result.status : 'failed',
+              error: result.error || '',
+              data: result.data ?? null,
+              rawText: result.text ?? ''
+            }
+
+            seasonCache.set(cacheKey, record)
+
+            const file = path.join(rawDir, `season_${safeName(cacheKey)}.json`)
+            saveJson(file, record)
+
+            return record
+          }
+
+          async function fetchPage(url) {
+            if (pageCache.has(url)) return pageCache.get(url)
+
+            const result = await fetchResponse(url, 'text')
+            const record = {
+              requestedUrl: safeUrl(url),
+              status: result.ok ? result.status : 'failed',
+              error: result.error || '',
+              html: result.text || '',
+              extracted: result.ok ? extractHtmlMetadata(result.text || '') : null
+            }
+
+            pageCache.set(url, record)
+
+            const file = path.join(rawDir, `page_${safeName(url)}.json`)
+            saveJson(file, record)
+
+            return record
+          }
+
+          async function inspectProgramme(channel, item, index) {
+            const title = clean(item.title || item.name || 'Untitled')
+            const programmeId = String(item.id ?? item.programId ?? item.mcoId ?? index)
+            const baseName = `${safeName(channel.name)}_${String(index + 1).padStart(4, '0')}_${safeName(title)}_${safeName(programmeId)}`
+            const programmeDir = path.join(rawDir, baseName)
+            fs.mkdirSync(programmeDir, { recursive: true })
+
+            const record = {
+              channel: channel.name,
+              sourceId: channel.sourceId,
+              programmeId,
+              scheduleItem: item,
+              scheduleItemKeys: Object.keys(item),
+              detailRequest: null,
+              details: null,
+              detailKeys: [],
+              detailAllFields: [],
+              synopsisCandidates: [],
+              pages: [],
+              seasonRequests: [],
+              episodeMatches: [],
+              errors: []
+            }
+
+            if (item.programDetails) {
+              const detailUrl = withApiKey(item.programDetails)
+              const detailResult = await fetchResponse(detailUrl, 'json')
+
+              record.detailRequest = {
+                url: safeUrl(detailUrl),
+                status: detailResult.ok ? detailResult.status : 'failed',
+                error: detailResult.error || '',
+                parseError: detailResult.parseError || ''
+              }
+
+              if (detailResult.ok) {
+                const detailPayload = detailResult.data
+                const details = detailPayload?.data?.item ?? detailPayload?.data ?? detailPayload ?? {}
+
+                record.details = details
+                record.detailPayload = detailPayload
+                record.detailKeys = Object.keys(details || {})
+                record.detailAllFields = getAllValues(details)
+                record.synopsisCandidates = collectSynopsisFields(details)
+
+                saveJson(path.join(programmeDir, 'program-details.json'), detailPayload)
+              } else {
+                record.errors.push(`Program details: ${detailResult.error}`)
+              }
+            } else {
+              record.errors.push('Schedule item did not contain programDetails URL.')
+            }
+
+            const details = record.details || {}
+
+            // Inspect every TV Guide page URL exposed in the details response.
+            // This includes movie pages and any episode/show page URLs returned by TV Guide.
+            const pageUrls = getCandidatePageUrls(details)
+
+            for (let i = 0; i < pageUrls.length; i++) {
+              const page = await fetchPage(pageUrls[i])
+              record.pages.push({
+                requestedUrl: page.requestedUrl,
+                status: page.status,
+                error: page.error,
+                extracted: page.extracted,
+                htmlFile: `page_${safeName(pageUrls[i])}.json`
+              })
+
+              saveJson(
+                path.join(programmeDir, `tvguide-page-${i + 1}.json`),
+                page
+              )
+            }
+
+            // TV episode endpoint: fetch every distinct series/show ID and season
+            // combination exposed by the full programme-details response.
+            const seriesIds = getSeriesCandidates(details)
+            const seasons = getSeasonCandidates(details)
+
+            for (const seriesId of seriesIds) {
+              for (const season of seasons) {
+                const seasonRecord = await fetchSeason(seriesId, season)
+
+                record.seasonRequests.push({
+                  seriesId,
+                  season,
+                  requestedUrl: seasonRecord.requestedUrl,
+                  status: seasonRecord.status,
+                  error: seasonRecord.error
+                })
+
+                if (seasonRecord.data) {
+                  const matches = findEpisodeInSeason(seasonRecord.data, details)
+
+                  record.episodeMatches.push(...matches.map(match => ({
+                    seriesId,
+                    season,
+                    path: match.path,
+                    matchType: match.matchType,
+                    episode: match.item
+                  })))
+
+                  saveJson(
+                    path.join(programmeDir, `season-${safeName(seriesId)}-${safeName(season)}.json`),
+                    seasonRecord
+                  )
+                }
+              }
+            }
+
+            // Capture all fields from any matching season episode, including fields
+            // that are not currently recognized as synopsis or metadata fields.
+            record.episodeMatchAllFields = record.episodeMatches.map(match => ({
+              seriesId: match.seriesId,
+              season: match.season,
+              matchType: match.matchType,
+              fields: getAllValues(match.episode),
+              synopsisCandidates: collectSynopsisFields(match.episode),
+              fullEpisode: match.episode
+            }))
+
+            saveJson(path.join(programmeDir, 'complete-record.json'), record)
+
+            const synopsisLengths = [
+              ...record.synopsisCandidates.map(x => x.length),
+              ...record.episodeMatchAllFields.flatMap(x => x.synopsisCandidates.map(y => y.length)),
+              ...record.pages.flatMap(page =>
+                (page.extracted?.metaTags || [])
+                  .filter(tag => /description|og:description|twitter:description/i.test(`${tag.name} ${tag.property}`))
+                  .map(tag => (tag.content || '').length)
+              )
+            ]
+
+            return {
+              channel: channel.name,
+              title,
+              programmeId,
+              start: iso(item.startTime),
+              end: iso(item.endTime),
+              scheduleDescription: clean(item.description),
+              scheduleDescriptionLength: clean(item.description).length,
+              detailStatus: record.detailRequest?.status || 'not-requested',
+              detailKeys: record.detailKeys,
+              synopsisCandidates: record.synopsisCandidates,
+              pageCount: record.pages.length,
+              pageUrls: record.pages.map(page => page.requestedUrl),
+              seasonRequests: record.seasonRequests,
+              episodeMatchCount: record.episodeMatches.length,
+              episodeMatches: record.episodeMatchAllFields,
+              longestSynopsisLength: Math.max(0, ...synopsisLengths),
+              errors: record.errors,
+              rawRecord: path.relative(outputDir, path.join(programmeDir, 'complete-record.json'))
+            }
+          }
+
+          async function runPool(items, worker, concurrency = 4) {
+            const output = new Array(items.length)
+            let next = 0
+
+            async function runWorker() {
+              while (true) {
+                const index = next++
+                if (index >= items.length) return
+
+                try {
+                  output[index] = await worker(items[index], index)
+                  console.log(`[DONE] ${index + 1}/${items.length} ${items[index].channel.name} | ${items[index].item.title || 'Untitled'}`)
+                } catch (error) {
+                  output[index] = {
+                    channel: items[index].channel.name,
+                    title: items[index].item.title || '',
+                    error: String(error?.stack || error)
+                  }
+                  failures.push(output[index])
+                  console.log(`[ERROR] ${index + 1}/${items.length} ${output[index].channel} | ${output[index].title}: ${error.message}`)
+                }
+              }
+            }
+
+            await Promise.all(
+              Array.from({ length: Math.min(concurrency, items.length) }, () => runWorker())
+            )
+
+            return output
+          }
+
           ;(async () => {
             const report = []
-            const allProgrammes = []
-            report.push('# TV Guide description diagnostic — 24-hour window')
+            const allWork = []
+            const channelStats = []
+
+            report.push('# TV Guide Full Metadata Discovery — 48 Hours')
             report.push('')
             report.push(`- Provider ID: ${providerId}`)
-            report.push(`- Window: ${iso(start)} through ${iso(end)}`)
-            report.push('- Channels: Freeform and Magnolia Network')
-            report.push('- Scope: schedule response, full programme-details response, and all nested fields whose names suggest description/synopsis/summary/plot text.')
+            report.push(`- Window start: ${iso(start)}`)
+            report.push(`- Window end: ${iso(end)}`)
+            report.push('- Duration: 48 hours')
+            report.push('- Channels: Freeform, COMET, LAFF, Magnolia Network')
+            report.push('- Data captured: full schedule items, complete programme-details payloads, all nested fields, synopsis-like fields, TV Guide page metadata, JSON-LD, Nuxt data, and matching TV season endpoint episodes.')
             report.push('')
-            report.push('This diagnostic does not modify or publish the production guide.')
+            report.push('This is a read-only diagnostic. It does not modify or publish the production guide.')
             report.push('')
-            report.push('## Downstream metadata-source audit')
+            report.push('## Channel source IDs')
             report.push('')
-            report.push('These are source-provider references found in the repository workflows. They help identify which later enrichment stages may supply descriptions when TV Guide has none; they do not by themselves prove which provider supplied a particular final XML description.')
-            report.push('')
-            report.push(...(sourceAudit.length ? sourceAudit.slice(0, 100) : ['No downstream metadata provider references found.']))
+            for (const channel of channels) {
+              report.push(`- ${channel.name}: ${providerId}#${channel.sourceId}`)
+            }
             report.push('')
 
-            for (const channelConfig of channels) {
-              const scheduleUrl = new URL(`https://backend.tvguide.com/tvschedules/tvguide/${providerId}/web`)
-              scheduleUrl.searchParams.set('start', String(start))
-              scheduleUrl.searchParams.set('duration', String(durationMinutes))
-              scheduleUrl.searchParams.set('channelSourceIds', channelConfig.sourceId)
-              scheduleUrl.searchParams.set('apiKey', apiKey)
+            for (const channel of channels) {
+              const url = new URL(`https://backend.tvguide.com/tvschedules/tvguide/${providerId}/web`)
+              url.searchParams.set('start', String(start))
+              url.searchParams.set('duration', String(durationMinutes))
+              url.searchParams.set('channelSourceIds', channel.sourceId)
+              url.searchParams.set('apiKey', apiKey)
 
-              report.push(`# Channel: ${channelConfig.name}`)
-              report.push('')
-              report.push(`- TV Guide source: ${providerId}#${channelConfig.sourceId}`)
+              console.log(`[SCHEDULE] Fetching ${channel.name}`)
 
-              const payload = await fetchJson(scheduleUrl.toString())
-              const items = payload?.data?.items || []
-              const channel = items.find(item =>
-                String(item.sourceId || item.channelSourceId || item.id || item.channel?.sourceId || '') === channelConfig.sourceId
-              )
-              if (!channel) {
-                report.push(`- Schedule lookup: channel source not present. Top-level item count: ${items.length}`)
+              const result = await fetchResponse(url.toString(), 'json')
+
+              if (!result.ok) {
+                const failure = {
+                  channel: channel.name,
+                  stage: 'schedule',
+                  error: result.error
+                }
+                failures.push(failure)
+                report.push(`## ${channel.name}`)
+                report.push('')
+                report.push(`Schedule request failed: ${result.error}`)
                 report.push('')
                 continue
               }
 
-              const schedules = channel.programSchedules || []
-              const selected = schedules.filter(item =>
-                Number(item.startTime || 0) < end && Number(item.endTime || 0) > start
+              const payload = result.data
+              saveJson(
+                path.join(rawDir, `schedule-${safeName(channel.name)}.json`),
+                payload
               )
+
+              const items = payload?.data?.items || []
+              const channelData = items.find(item =>
+                String(
+                  item.sourceId ??
+                  item.channelSourceId ??
+                  item.id ??
+                  item.channel?.sourceId ??
+                  ''
+                ) === channel.sourceId
+              )
+
+              const schedules = channelData?.programSchedules || []
+              const selected = schedules.filter(item =>
+                Number(item.startTime || 0) < end &&
+                Number(item.endTime || 0) > start
+              )
+
+              report.push(`## ${channel.name}`)
+              report.push('')
+              report.push(`- Schedule response items: ${items.length}`)
               report.push(`- Schedule entries returned: ${schedules.length}`)
-              report.push(`- Entries overlapping 24-hour window: ${selected.length}`)
+              report.push(`- Entries overlapping 48-hour window: ${selected.length}`)
               report.push('')
 
+              channelStats.push({
+                channel: channel.name,
+                sourceId: channel.sourceId,
+                scheduleItems: schedules.length,
+                selected: selected.length
+              })
+
               for (const item of selected) {
-                let details = {}
-                let detailsStatus = 'No programDetails URL on schedule item'
-                if (item.programDetails) {
-                  try {
-                    const detailsPayload = await fetchJson(addApiKey(item.programDetails))
-                    details = detailsPayload?.data?.item || {}
-                    detailsStatus = 'Details request succeeded'
-                  } catch (error) {
-                    detailsStatus = `Details request failed: ${error.message}`
-                  }
-                }
-
-                const scheduleDescription = clean(item.description)
-                const detailsDescription = clean(details.description)
-                const chosen = clean(details.description || item.description || '')
-                const chosenFrom = details.description ? 'details.description' : item.description ? 'item.description' : 'neither field'
-                const scheduleCandidates = collectSynopsisCandidates(item, 'scheduleItem')
-                const detailCandidates = collectSynopsisCandidates(details, 'details')
-                const title = item.title || details.title || '(untitled)'
-
-                report.push(`## ${title}`)
-                report.push('')
-                report.push(`- Start: ${iso(item.startTime)}`)
-                report.push(`- End: ${iso(item.endTime)}`)
-                report.push(`- Schedule item keys: ${Object.keys(item).join(', ') || '(none)'}`)
-                report.push(`- Details request: ${detailsStatus}`)
-                report.push(`- Programme-details URL (API key removed): ${safeUrl(item.programDetails) || '(none)'}`)
-                report.push(`- Details object keys: ${Object.keys(details).join(', ') || '(none)'}`)
-                report.push(`- Schedule item.description length: ${scheduleDescription.length}`)
-                report.push(`- Details description length: ${detailsDescription.length}`)
-                report.push(`- Current scraper would select: ${chosenFrom}`)
-                report.push('')
-                report.push('### Schedule item description')
-                report.push(scheduleDescription || '(empty)')
-                report.push('')
-                report.push('### Details description')
-                report.push(detailsDescription || '(empty)')
-                report.push('')
-                report.push('### Other synopsis-like fields in schedule item')
-                if (scheduleCandidates.length) {
-                  for (const candidate of scheduleCandidates) {
-                    report.push(`- ${candidate.path} (${candidate.length} chars): ${candidate.value}`)
-                  }
-                } else report.push('(none found)')
-                report.push('')
-                report.push('### Synopsis-like fields anywhere in programme-details response')
-                if (detailCandidates.length) {
-                  for (const candidate of detailCandidates) {
-                    report.push(`- ${candidate.path} (${candidate.length} chars): ${candidate.value}`)
-                  }
-                } else report.push('(none found)')
-                report.push('')
-                report.push('### Description selected by current scraper')
-                report.push(chosen || '(empty)')
-                report.push('')
-                report.push('---')
-                report.push('')
-
-                allProgrammes.push({
-                  channel: channelConfig.name,
-                  providerId,
-                  sourceId: channelConfig.sourceId,
-                  title,
-                  start: iso(item.startTime),
-                  end: iso(item.endTime),
-                  scheduleItemKeys: Object.keys(item),
-                  detailsStatus,
-                  programDetailsUrl: safeUrl(item.programDetails),
-                  detailsKeys: Object.keys(details),
-                  scheduleDescription,
-                  detailsDescription,
-                  scheduleSynopsisCandidates: scheduleCandidates,
-                  detailsSynopsisCandidates: detailCandidates,
-                  currentSelection: chosen,
-                  currentSelectionSource: chosenFrom
-                })
+                allWork.push({ channel, item })
               }
             }
 
-            const output = report.join('\n')
-            fs.writeFileSync('tvguide-description-diagnostic-24h.md', output)
-            fs.writeFileSync('tvguide-description-diagnostic-24h.json', JSON.stringify({
+            report.push('## Programme-by-programme metadata inspection')
+            report.push('')
+
+            const inspected = await runPool(
+              allWork,
+              async (work, index) => inspectProgramme(work.channel, work.item, index),
+              4
+            )
+
+            for (const result of inspected) {
+              if (!result) continue
+
+              report.push(`### ${result.channel} — ${result.title}`)
+              report.push('')
+              report.push(`- Programme ID: ${result.programmeId}`)
+              report.push(`- Start: ${result.start}`)
+              report.push(`- End: ${result.end}`)
+              report.push(`- Schedule description length: ${result.scheduleDescriptionLength}`)
+              report.push(`- Programme-details status: ${result.detailStatus}`)
+              report.push(`- Programme-details fields: ${result.detailKeys.join(', ') || '(none)'}`)
+              report.push(`- TV Guide page URLs inspected: ${result.pageCount}`)
+              report.push(`- TV season endpoint requests: ${result.seasonRequests.length}`)
+              report.push(`- Matching season episode records: ${result.episodeMatchCount}`)
+              report.push(`- Longest discovered synopsis-like field: ${result.longestSynopsisLength} characters`)
+              report.push(`- Raw record: ${result.rawRecord}`)
+
+              if (result.scheduleDescription) {
+                report.push('')
+                report.push('**Schedule description:**')
+                report.push('')
+                report.push(result.scheduleDescription)
+              }
+
+              if (result.synopsisCandidates.length) {
+                report.push('')
+                report.push('**Synopsis-like fields in programme details:**')
+                report.push('')
+                for (const field of result.synopsisCandidates) {
+                  report.push(`- ${field.path} (${field.length} chars): ${field.value}`)
+                }
+              }
+
+              if (result.episodeMatches.length) {
+                report.push('')
+                report.push('**Matching full season endpoint episode records:**')
+                report.push('')
+                for (const match of result.episodeMatches) {
+                  report.push(`- Match: ${match.matchType}; series ${match.seriesId}; season ${match.season}`)
+                  report.push(`- Fields: ${match.fields.map(field => field.path).join(', ')}`)
+                  for (const field of match.synopsisCandidates) {
+                    report.push(`- ${field.path} (${field.length} chars): ${field.value}`)
+                  }
+                }
+              }
+
+              if (result.seasonRequests.length) {
+                report.push('')
+                report.push('**Season endpoint requests:**')
+                report.push('')
+                for (const request of result.seasonRequests) {
+                  report.push(`- ${request.seriesId}, season ${request.season}: ${request.status} — ${request.requestedUrl}`)
+                }
+              }
+
+              if (result.pageUrls.length) {
+                report.push('')
+                report.push('**TV Guide page URLs inspected:**')
+                report.push('')
+                for (const url of result.pageUrls) report.push(`- ${url}`)
+              }
+
+              if (result.errors.length) {
+                report.push('')
+                report.push('**Warnings:**')
+                report.push('')
+                for (const error of result.errors) report.push(`- ${error}`)
+              }
+
+              report.push('')
+              report.push('---')
+              report.push('')
+            }
+
+            const summary = {
               providerId,
               windowStart: iso(start),
               windowEnd: iso(end),
+              durationHours: 48,
               channels,
-              programmes: allProgrammes
-            }, null, 2))
-            fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, output)
-            console.log(output)
+              channelStats,
+              totalScheduleEntries: allWork.length,
+              inspectedProgrammes: inspected.filter(Boolean).length,
+              failedProgrammes: failures.length,
+              seasonEndpointRequests: seasonCache.size,
+              tvGuidePagesFetched: pageCache.size,
+              failures,
+              programmes: inspected
+            }
+
+            saveJson(path.join(outputDir, 'report.json'), summary)
+
+            const markdown = report.join('\n')
+            fs.writeFileSync(path.join(outputDir, 'report.md'), markdown)
+
+            fs.writeFileSync(
+              path.join(outputDir, 'field-inventory.json'),
+              JSON.stringify(
+                inspected.filter(Boolean).map(programme => ({
+                  channel: programme.channel,
+                  title: programme.title,
+                  programmeId: programme.programmeId,
+                  detailKeys: programme.detailKeys,
+                  synopsisCandidates: programme.synopsisCandidates,
+                  seasonRequests: programme.seasonRequests,
+                  episodeMatches: programme.episodeMatches,
+                  pageUrls: programme.pageUrls
+                })),
+                null,
+                2
+              )
+            )
+
+            fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, markdown)
+
+            console.log('')
+            console.log('========== DISCOVERY TOTALS ==========')
+            console.log(`Schedule entries: ${allWork.length}`)
+            console.log(`Programmes inspected: ${summary.inspectedProgrammes}`)
+            console.log(`Programme failures: ${failures.length}`)
+            console.log(`Unique season endpoint requests: ${seasonCache.size}`)
+            console.log(`Unique TV Guide pages fetched: ${pageCache.size}`)
+            console.log('======================================')
+
+            if (!allWork.length) {
+              throw new Error('No programmes were found. Check the schedule responses and channel source IDs.')
+            }
           })().catch(error => {
             console.error(error)
             process.exit(1)
           })
           NODE
 
-      - name: Upload diagnostic report
+      - name: Upload complete metadata discovery
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: tvguide-description-diagnostic-24h
-          path: |
-            tvguide-description-diagnostic-24h.md
-            tvguide-description-diagnostic-24h.json
+          name: tvguide-full-metadata-discovery-48h
+          path: tvguide-full-metadata-discovery/
           if-no-files-found: warn
+          retention-days: 14
