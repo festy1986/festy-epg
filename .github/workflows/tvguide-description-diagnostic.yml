@@ -1,4 +1,4 @@
-name: TV Guide Description Diagnostic (6 Hours)
+name: TV Guide Description Diagnostic (24 Hours)
 
 on:
   workflow_dispatch:
@@ -13,7 +13,7 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Compare TV Guide schedule and details descriptions
+      - name: Compare TV Guide descriptions and locate alternate synopsis fields
         run: |
           node <<'NODE'
           const fs = require('fs')
@@ -22,12 +22,30 @@ jobs:
           if (!keyMatch) throw new Error('Could not locate the existing TV Guide API key in the production workflow.')
           const apiKey = keyMatch[1]
 
+          // Audit downstream guide workflows too, so missing TV Guide fields can be
+          // traced to the enrichment stage that may later populate the final XML.
+          const sourceAudit = []
+          for (const file of fs.readdirSync('.github/workflows').filter(name => name.endsWith('.yml') || name.endsWith('.yaml'))) {
+            const fullPath = `.github/workflows/${file}`
+            const lines = fs.readFileSync(fullPath, 'utf8').split(/\\r?\\n/)
+            lines.forEach((line, index) => {
+              if (/(TVMAZE|TMDB|TVDB|IMDB|GRACENOTE|description|synopsis)/i.test(line) &&
+                  /(TVMAZE|TMDB|TVDB|IMDB|GRACENOTE|description|synopsis)/i.test(line)) {
+                if (/(TVMAZE|TMDB|TVDB|IMDB|GRACENOTE)/i.test(line)) {
+                  sourceAudit.push(`${fullPath}:${index + 1}: ${line.trim().slice(0, 240)}`)
+                }
+              }
+            })
+          }
+
           const providerId = '9100002976'
-          const sourceId = '9200006942'
-          const channelName = 'Freeform'
+          const channels = [
+            { name: 'Freeform', sourceId: '9200006942' },
+            { name: 'Magnolia Network', sourceId: '9200000664' }
+          ]
           const start = Math.floor(Date.now() / 1000)
-          const duration = 6 * 60 * 60
-          const end = start + duration
+          const durationMinutes = 24 * 60
+          const end = start + durationMinutes * 60
           const headers = {
             Referer: 'https://www.tvguide.com/',
             'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131.0.0.0 Safari/537.36'
@@ -36,7 +54,7 @@ jobs:
           const clean = value => String(value || '').replace(/\s+/g, ' ').trim()
           const iso = value => new Date(Number(value) * 1000).toISOString()
           const addApiKey = value => {
-            const url = new URL(value)
+            const url = new URL(value, 'https://backend.tvguide.com')
             url.searchParams.set('apiKey', apiKey)
             return url.toString()
           }
@@ -46,100 +64,175 @@ jobs:
             return response.json()
           }
 
-          ;(async () => {
-            const scheduleUrl = new URL(`https://backend.tvguide.com/tvschedules/tvguide/${providerId}/web`)
-            scheduleUrl.searchParams.set('start', String(start))
-            scheduleUrl.searchParams.set('duration', String(duration / 60))
-            scheduleUrl.searchParams.set('channelSourceIds', sourceId)
-            scheduleUrl.searchParams.set('apiKey', apiKey)
-
-            const payload = await fetchJson(scheduleUrl.toString())
-            const items = payload?.data?.items || []
-            const channel = items.find(item =>
-              String(item.sourceId || item.channelSourceId || item.id || item.channel?.sourceId || '') === sourceId
-            )
-            if (!channel) {
-              throw new Error(`Freeform source ${sourceId} was not present in the schedule response. Top-level item count: ${items.length}`)
+          function collectSynopsisCandidates(value, path = 'root', out = [], depth = 0) {
+            if (depth > 8 || value == null) return out
+            if (typeof value === 'string') {
+              const key = path.split('.').pop().toLowerCase()
+              if (/(desc|synopsis|summary|plot|overview|programinfo|longtext|shorttext)/i.test(key) && clean(value)) {
+                out.push({ path, length: clean(value).length, value: clean(value) })
+              }
+              return out
             }
+            if (Array.isArray(value)) {
+              value.forEach((entry, index) => collectSynopsisCandidates(entry, `${path}[${index}]`, out, depth + 1))
+              return out
+            }
+            if (typeof value === 'object') {
+              for (const [key, entry] of Object.entries(value)) {
+                collectSynopsisCandidates(entry, `${path}.${key}`, out, depth + 1)
+              }
+            }
+            return out
+          }
 
-            const schedules = channel.programSchedules || []
-            const selected = schedules.filter(item =>
-              Number(item.startTime || 0) < end && Number(item.endTime || 0) > start
-            )
+          function safeUrl(value) {
+            if (!value) return ''
+            try {
+              const url = new URL(value, 'https://backend.tvguide.com')
+              url.searchParams.delete('apiKey')
+              return url.toString()
+            } catch {
+              return String(value)
+            }
+          }
 
+          ;(async () => {
             const report = []
-            const jsonProgrammes = []
-            report.push('# TV Guide description diagnostic — six-hour window')
+            const allProgrammes = []
+            report.push('# TV Guide description diagnostic — 24-hour window')
             report.push('')
-            report.push(`- Channel: ${channelName}`)
-            report.push(`- TV Guide source: ${providerId}#${sourceId}`)
+            report.push(`- Provider ID: ${providerId}`)
             report.push(`- Window: ${iso(start)} through ${iso(end)}`)
-            report.push(`- Schedule entries returned: ${schedules.length}`)
-            report.push(`- Entries overlapping window: ${selected.length}`)
+            report.push('- Channels: Freeform and Magnolia Network')
+            report.push('- Scope: schedule response, full programme-details response, and all nested fields whose names suggest description/synopsis/summary/plot text.')
             report.push('')
             report.push('This diagnostic does not modify or publish the production guide.')
             report.push('')
+            report.push('## Downstream metadata-source audit')
+            report.push('')
+            report.push('These are source-provider references found in the repository workflows. They help identify which later enrichment stages may supply descriptions when TV Guide has none; they do not by themselves prove which provider supplied a particular final XML description.')
+            report.push('')
+            report.push(...(sourceAudit.length ? sourceAudit.slice(0, 100) : ['No downstream metadata provider references found.']))
+            report.push('')
 
-            for (const item of selected) {
-              let details = {}
-              let detailsStatus = 'No programDetails URL on schedule item'
-              if (item.programDetails) {
-                try {
-                  const detailsPayload = await fetchJson(addApiKey(item.programDetails))
-                  details = detailsPayload?.data?.item || {}
-                  detailsStatus = 'Details request succeeded'
-                } catch (error) {
-                  detailsStatus = `Details request failed: ${error.message}`
-                }
+            for (const channelConfig of channels) {
+              const scheduleUrl = new URL(`https://backend.tvguide.com/tvschedules/tvguide/${providerId}/web`)
+              scheduleUrl.searchParams.set('start', String(start))
+              scheduleUrl.searchParams.set('duration', String(durationMinutes))
+              scheduleUrl.searchParams.set('channelSourceIds', channelConfig.sourceId)
+              scheduleUrl.searchParams.set('apiKey', apiKey)
+
+              report.push(`# Channel: ${channelConfig.name}`)
+              report.push('')
+              report.push(`- TV Guide source: ${providerId}#${channelConfig.sourceId}`)
+
+              const payload = await fetchJson(scheduleUrl.toString())
+              const items = payload?.data?.items || []
+              const channel = items.find(item =>
+                String(item.sourceId || item.channelSourceId || item.id || item.channel?.sourceId || '') === channelConfig.sourceId
+              )
+              if (!channel) {
+                report.push(`- Schedule lookup: channel source not present. Top-level item count: ${items.length}`)
+                report.push('')
+                continue
               }
 
-              const scheduleDescription = clean(item.description)
-              const detailsDescription = clean(details.description)
-              const chosen = clean(details.description || item.description || '')
-              const chosenFrom = details.description ? 'details.description' : item.description ? 'item.description' : 'neither field'
-
-              report.push(`## ${item.title || details.title || '(untitled)'}`)
-              report.push('')
-              report.push(`- Start: ${iso(item.startTime)}`)
-              report.push(`- End: ${iso(item.endTime)}`)
-              report.push(`- Schedule description length: ${scheduleDescription.length}`)
-              report.push(`- Details description length: ${detailsDescription.length}`)
-              report.push(`- Details request: ${detailsStatus}`)
-              report.push(`- Current scraper would select: ${chosenFrom}`)
-              report.push('')
-              report.push('### Raw schedule item.description')
-              report.push(scheduleDescription || '(empty)')
-              report.push('')
-              report.push('### Raw details.description')
-              report.push(detailsDescription || '(empty)')
-              report.push('')
-              report.push('### Description selected by current scraper')
-              report.push(chosen || '(empty)')
-              report.push('')
-              report.push('---')
+              const schedules = channel.programSchedules || []
+              const selected = schedules.filter(item =>
+                Number(item.startTime || 0) < end && Number(item.endTime || 0) > start
+              )
+              report.push(`- Schedule entries returned: ${schedules.length}`)
+              report.push(`- Entries overlapping 24-hour window: ${selected.length}`)
               report.push('')
 
-              jsonProgrammes.push({
-                title: item.title || details.title || '',
-                start: iso(item.startTime),
-                end: iso(item.endTime),
-                scheduleDescription,
-                detailsDescription,
-                currentSelection: chosen,
-                currentSelectionSource: chosenFrom,
-                detailsStatus
-              })
+              for (const item of selected) {
+                let details = {}
+                let detailsStatus = 'No programDetails URL on schedule item'
+                if (item.programDetails) {
+                  try {
+                    const detailsPayload = await fetchJson(addApiKey(item.programDetails))
+                    details = detailsPayload?.data?.item || {}
+                    detailsStatus = 'Details request succeeded'
+                  } catch (error) {
+                    detailsStatus = `Details request failed: ${error.message}`
+                  }
+                }
+
+                const scheduleDescription = clean(item.description)
+                const detailsDescription = clean(details.description)
+                const chosen = clean(details.description || item.description || '')
+                const chosenFrom = details.description ? 'details.description' : item.description ? 'item.description' : 'neither field'
+                const scheduleCandidates = collectSynopsisCandidates(item, 'scheduleItem')
+                const detailCandidates = collectSynopsisCandidates(details, 'details')
+                const title = item.title || details.title || '(untitled)'
+
+                report.push(`## ${title}`)
+                report.push('')
+                report.push(`- Start: ${iso(item.startTime)}`)
+                report.push(`- End: ${iso(item.endTime)}`)
+                report.push(`- Schedule item keys: ${Object.keys(item).join(', ') || '(none)'}`)
+                report.push(`- Details request: ${detailsStatus}`)
+                report.push(`- Programme-details URL (API key removed): ${safeUrl(item.programDetails) || '(none)'}`)
+                report.push(`- Details object keys: ${Object.keys(details).join(', ') || '(none)'}`)
+                report.push(`- Schedule item.description length: ${scheduleDescription.length}`)
+                report.push(`- Details description length: ${detailsDescription.length}`)
+                report.push(`- Current scraper would select: ${chosenFrom}`)
+                report.push('')
+                report.push('### Schedule item description')
+                report.push(scheduleDescription || '(empty)')
+                report.push('')
+                report.push('### Details description')
+                report.push(detailsDescription || '(empty)')
+                report.push('')
+                report.push('### Other synopsis-like fields in schedule item')
+                if (scheduleCandidates.length) {
+                  for (const candidate of scheduleCandidates) {
+                    report.push(`- ${candidate.path} (${candidate.length} chars): ${candidate.value}`)
+                  }
+                } else report.push('(none found)')
+                report.push('')
+                report.push('### Synopsis-like fields anywhere in programme-details response')
+                if (detailCandidates.length) {
+                  for (const candidate of detailCandidates) {
+                    report.push(`- ${candidate.path} (${candidate.length} chars): ${candidate.value}`)
+                  }
+                } else report.push('(none found)')
+                report.push('')
+                report.push('### Description selected by current scraper')
+                report.push(chosen || '(empty)')
+                report.push('')
+                report.push('---')
+                report.push('')
+
+                allProgrammes.push({
+                  channel: channelConfig.name,
+                  providerId,
+                  sourceId: channelConfig.sourceId,
+                  title,
+                  start: iso(item.startTime),
+                  end: iso(item.endTime),
+                  scheduleItemKeys: Object.keys(item),
+                  detailsStatus,
+                  programDetailsUrl: safeUrl(item.programDetails),
+                  detailsKeys: Object.keys(details),
+                  scheduleDescription,
+                  detailsDescription,
+                  scheduleSynopsisCandidates: scheduleCandidates,
+                  detailsSynopsisCandidates: detailCandidates,
+                  currentSelection: chosen,
+                  currentSelectionSource: chosenFrom
+                })
+              }
             }
 
             const output = report.join('\n')
-            fs.writeFileSync('tvguide-description-diagnostic.md', output)
-            fs.writeFileSync('tvguide-description-diagnostic.json', JSON.stringify({
-              channel: channelName,
+            fs.writeFileSync('tvguide-description-diagnostic-24h.md', output)
+            fs.writeFileSync('tvguide-description-diagnostic-24h.json', JSON.stringify({
               providerId,
-              sourceId,
               windowStart: iso(start),
               windowEnd: iso(end),
-              programmes: jsonProgrammes
+              channels,
+              programmes: allProgrammes
             }, null, 2))
             fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, output)
             console.log(output)
@@ -153,8 +246,8 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: tvguide-description-diagnostic
+          name: tvguide-description-diagnostic-24h
           path: |
-            tvguide-description-diagnostic.md
-            tvguide-description-diagnostic.json
+            tvguide-description-diagnostic-24h.md
+            tvguide-description-diagnostic-24h.json
           if-no-files-found: warn
