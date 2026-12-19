@@ -1,0 +1,412 @@
+
+name: TV Guide Full Synopsis Discovery
+
+on:
+  workflow_dispatch:
+    inputs:
+      page_urls:
+        description: "TV Guide page URLs to investigate, one per line"
+        required: false
+        type: string
+        default: "https://www.tvguide.com/search/?q=The%20700%20Club"
+      capture_seconds:
+        description: "Wait time after page load for additional requests"
+        required: false
+        type: number
+        default: 20
+
+permissions:
+  contents: read
+
+jobs:
+  discover:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install Playwright
+        run: |
+          npm init -y
+          npm install playwright
+          npx playwright install --with-deps chromium
+
+      - name: Capture and investigate TV Guide
+        env:
+          PAGE_URLS: ${{ inputs.page_urls }}
+          CAPTURE_SECONDS: ${{ inputs.capture_seconds }}
+        run: |
+          mkdir -p diagnostic-output
+
+          cat > discover.cjs <<'EOF'
+          const { chromium } = require('playwright');
+          const fs = require('fs');
+
+          const API_KEY = 'DI9elXhZ3bU6ujsA2gXEKOANyncXGUGc';
+          const BASE = 'https://backend.tvguide.com';
+
+          const PROGRAM_ID = '9002575156';
+          const SERIES_ID = '1030036999';
+
+          const pages = (process.env.PAGE_URLS || '')
+            .split(/\r?\n/)
+            .map(x => x.trim())
+            .filter(Boolean);
+
+          const waitSeconds = Math.max(
+            5,
+            Math.min(60, Number(process.env.CAPTURE_SECONDS || 20))
+          );
+
+          const traffic = [];
+          const responses = [];
+          const failures = [];
+
+          function safeUrl(url) {
+            return String(url || '').replace(
+              /([?&](?:apiKey|apikey|key)=)[^&]+/ig,
+              '$1[REDACTED]'
+            );
+          }
+
+          function clean(value) {
+            return String(value || '').replace(/\s+/g, ' ').trim();
+          }
+
+          function writeJson(name, value) {
+            fs.writeFileSync(
+              `diagnostic-output/${name}`,
+              JSON.stringify(value, null, 2)
+            );
+          }
+
+          function inspectObject(value, path = '', output = [], seen = new Set()) {
+            if (!value || typeof value !== 'object' || seen.has(value)) {
+              return output;
+            }
+
+            seen.add(value);
+
+            if (Array.isArray(value)) {
+              value.forEach((item, index) => {
+                inspectObject(item, `${path}[${index}]`, output, seen);
+              });
+              return output;
+            }
+
+            for (const [key, child] of Object.entries(value)) {
+              const childPath = path ? `${path}.${key}` : key;
+
+              if (typeof child === 'string') {
+                const text = clean(child);
+
+                if (
+                  /description|synopsis|summary|plot|overview|episode|title|name/i.test(key)
+                  || text.length > 200
+                ) {
+                  output.push({
+                    path: childPath,
+                    key,
+                    characters: text.length,
+                    text: text.slice(0, 5000)
+                  });
+                }
+              } else if (child && typeof child === 'object') {
+                inspectObject(child, childPath, output, seen);
+              }
+            }
+
+            return output;
+          }
+
+          async function main() {
+            const browser = await chromium.launch({ headless: true });
+
+            const context = await browser.newContext({
+              userAgent:
+                'Mozilla/5.0 (Windows NT 10.0; Win64; x64) ' +
+                'AppleWebKit/537.36 Chrome/131.0.0.0 Safari/537.36',
+
+              recordHar: {
+                path: 'diagnostic-output/tvguide-network.har',
+                mode: 'full',
+                content: 'embed'
+              }
+            });
+
+            const page = await context.newPage();
+
+            page.on('request', request => {
+              traffic.push({
+                type: 'request',
+                method: request.method(),
+                resourceType: request.resourceType(),
+                url: safeUrl(request.url()),
+                postData: request.postData()
+                  ? request.postData().slice(0, 4000)
+                  : null
+              });
+            });
+
+            page.on('requestfailed', request => {
+              failures.push({
+                url: safeUrl(request.url()),
+                error: request.failure()?.errorText || 'Request failed'
+              });
+            });
+
+            page.on('response', async response => {
+              const request = response.request();
+              const contentType =
+                response.headers()['content-type'] || '';
+
+              traffic.push({
+                type: 'response',
+                status: response.status(),
+                resourceType: request.resourceType(),
+                contentType,
+                url: safeUrl(response.url())
+              });
+
+              if (!/(json|javascript|html|text)/i.test(contentType)) {
+                return;
+              }
+
+              try {
+                const body = await response.text();
+
+                if (!body || body.length > 3000000) return;
+
+                responses.push({
+                  url: safeUrl(response.url()),
+                  status: response.status(),
+                  contentType,
+                  characters: body.length,
+                  body
+                });
+              } catch (error) {
+                failures.push({
+                  url: safeUrl(response.url()),
+                  error: 'Could not read response: ' + error.message
+                });
+              }
+            });
+
+            for (let index = 0; index < pages.length; index++) {
+              const url = pages[index];
+
+              try {
+                console.log(`[PAGE] ${url}`);
+
+                await page.goto(url, {
+                  waitUntil: 'domcontentloaded',
+                  timeout: 60000
+                });
+
+                await page.waitForTimeout(waitSeconds * 1000);
+
+                await page.evaluate(() => {
+                  window.scrollTo(0, document.body.scrollHeight);
+                });
+
+                await page.waitForTimeout(3000);
+
+                const pageInfo = await page.evaluate(() => ({
+                  title: document.title,
+                  url: location.href,
+                  canonical:
+                    document.querySelector('link[rel="canonical"]')?.href || '',
+                  visibleText:
+                    (document.body?.innerText || '').slice(0, 12000),
+                  scripts: [...document.scripts]
+                    .map(script => script.src)
+                    .filter(Boolean)
+                }));
+
+                writeJson(`page-${index + 1}.json`, pageInfo);
+
+              } catch (error) {
+                failures.push({
+                  url,
+                  error: 'Page navigation: ' + error.message
+                });
+              }
+            }
+
+            // Baseline requests. These are not assumed to contain
+            // the full episode synopsis.
+            const probes = [
+              {
+                name: 'program-details',
+                url:
+                  `${BASE}/tvschedules/tvguide/programdetails/` +
+                  `${PROGRAM_ID}/web?apiKey=${API_KEY}`
+              },
+              {
+                name: 'series-composer',
+                url:
+                  `${BASE}/composer/tvguide/pages/shows-seasons/` +
+                  `${SERIES_ID}/season/latest/web?contentOnly=true`
+              }
+            ];
+
+            for (const probe of probes) {
+              try {
+                const response = await context.request.get(probe.url, {
+                  timeout: 30000,
+                  headers: {
+                    Referer: 'https://www.tvguide.com/'
+                  }
+                });
+
+                const body = await response.text();
+
+                responses.push({
+                  label: probe.name,
+                  url: safeUrl(probe.url),
+                  status: response.status(),
+                  contentType:
+                    response.headers()['content-type'] || '',
+                  characters: body.length,
+                  body: body.slice(0, 3000000)
+                });
+
+              } catch (error) {
+                failures.push({
+                  url: safeUrl(probe.url),
+                  error: probe.name + ': ' + error.message
+                });
+              }
+            }
+
+            // Close the context to flush the HAR file.
+            await context.close();
+            await browser.close();
+
+            const findings = [];
+
+            for (const response of responses) {
+              let parsed = null;
+
+              try {
+                parsed = JSON.parse(response.body);
+              } catch {}
+
+              if (parsed) {
+                findings.push({
+                  url: response.url,
+                  label: response.label || '',
+                  status: response.status,
+                  responseCharacters: response.characters,
+                  fields: inspectObject(parsed)
+                });
+
+              } else if (
+                /(javascript|html|text)/i.test(response.contentType || '')
+              ) {
+                const matches = [
+                  ...response.body.matchAll(
+                    /(?:description|synopsis|summary|plot|episodeDetails|programdetails|loadPage)[^\n]{0,240}/ig
+                  )
+                ]
+                  .slice(0, 300)
+                  .map(match => match[0]);
+
+                if (matches.length) {
+                  findings.push({
+                    url: response.url,
+                    status: response.status,
+                    responseCharacters: response.characters,
+                    sourceMatches: matches
+                  });
+                }
+              }
+            }
+
+            writeJson('network-traffic.json', traffic);
+            writeJson('response-field-findings.json', findings);
+            writeJson('failures.json', failures);
+
+            const report = [
+              '# TV Guide Full Synopsis Discovery',
+              '',
+              '## Scope',
+              '- Diagnostic only; no production guide files changed.',
+              `- Pages inspected: ${pages.join(', ')}`,
+              `- Known program ID: ${PROGRAM_ID}`,
+              `- Known series ID: ${SERIES_ID}`,
+              '- HAR: tvguide-network.har',
+              '',
+              '## Capture summary',
+              `- Network records: ${traffic.length}`,
+              `- Response bodies inspected: ${responses.length}`,
+              `- Responses with candidate fields: ${findings.length}`,
+              `- Capture errors: ${failures.length}`,
+              '',
+              '## Candidate response data'
+            ];
+
+            for (const finding of findings) {
+              report.push(
+                '',
+                `### ${finding.url}`,
+                `HTTP status: ${finding.status}`,
+                `Response size: ${finding.responseCharacters}`
+              );
+
+              for (const field of (finding.fields || []).slice(0, 150)) {
+                report.push(
+                  `- ${field.path} (${field.characters} characters):`,
+                  `  ${field.text.slice(0, 1000)}`
+                );
+              }
+
+              for (const match of (finding.sourceMatches || []).slice(0, 80)) {
+                report.push(`- Source match: ${match}`);
+              }
+            }
+
+            report.push('', '## Errors');
+
+            for (const failure of failures) {
+              report.push(`- ${failure.url}: ${failure.error}`);
+            }
+
+            report.push(
+              '',
+              '## Important interpretation rules',
+              '- A response longer than 200 characters is only a candidate.',
+              '- The candidate must match the exact program and episode.',
+              '- The series biography is not an episode synopsis.',
+              '- The HAR records requests made by the pages actually visited.',
+              '- An episode page must be supplied to capture its own requests.'
+            );
+
+            fs.writeFileSync(
+              'diagnostic-output/report.md',
+              report.join('\n') + '\n'
+            );
+
+            console.log(report.join('\n'));
+          }
+
+          main().catch(error => {
+            console.error(error);
+            process.exit(1);
+          });
+          EOF
+
+          node discover.cjs
+
+      - name: Upload diagnostic evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: tvguide-full-synopsis-discovery
+          path: diagnostic-output/
+          if-no-files-found: warn
+          retention-days: 14
