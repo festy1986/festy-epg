@@ -5831,6 +5831,317 @@ guide_end = (
 
 
 # --------------------------------------------------
+# Load the previous published guide before replacing it.
+# The Sports Guide workflow commits guides/sports.xml after
+# each successful run, so it is the persistent source for
+# last-known NFL game metadata between GitHub Actions runs.
+# --------------------------------------------------
+
+previous_nfl_channel_names = {}
+previous_programmes_by_channel = {}
+previous_nfl_game_channels = set()
+previous_mnf_game_end = None
+
+if os.path.exists(OUTPUT_FILE):
+
+    try:
+
+        previous_root = ET.parse(OUTPUT_FILE).getroot()
+
+        for previous_channel in previous_root.findall("channel"):
+
+            previous_channel_id = previous_channel.get("id", "")
+
+            previous_display = previous_channel.findtext(
+                "display-name",
+                default=""
+            )
+
+            if previous_channel_id and re.search(
+                r"\bNFL\b",
+                previous_display,
+                flags=re.IGNORECASE
+            ):
+
+                previous_nfl_channel_names[
+                    previous_channel_id
+                ] = previous_display
+
+        for previous_programme in previous_root.findall("programme"):
+
+            previous_channel_id = previous_programme.get(
+                "channel",
+                ""
+            )
+
+            if previous_channel_id not in previous_nfl_channel_names:
+                continue
+
+            previous_start_text = previous_programme.get("start", "")
+            previous_stop_text = previous_programme.get("stop", "")
+
+            try:
+                previous_start = datetime.strptime(
+                    previous_start_text,
+                    "%Y%m%d%H%M%S %z"
+                )
+
+                previous_stop = datetime.strptime(
+                    previous_stop_text,
+                    "%Y%m%d%H%M%S %z"
+                )
+
+            except ValueError:
+                continue
+
+            previous_title = previous_programme.findtext(
+                "title",
+                default=""
+            )
+
+            previous_description = previous_programme.findtext(
+                "desc",
+                default=""
+            )
+
+            previous_programmes_by_channel.setdefault(
+                previous_channel_id,
+                []
+            ).append(
+                {
+                    "start": previous_start,
+                    "stop": previous_stop,
+                    "title": previous_title,
+                    "description": previous_description
+                }
+            )
+
+            previous_display = previous_nfl_channel_names.get(
+                previous_channel_id,
+                ""
+            )
+
+            if re.search(
+                r"\bvs\.?\b",
+                previous_title,
+                re.IGNORECASE
+            ):
+                previous_nfl_game_channels.add(
+                    previous_channel_id
+                )
+
+            if re.search(
+                r"\bvs\.?\b",
+                previous_title,
+                re.IGNORECASE
+            ):
+                # An NFL game whose original description identifies
+                # Monday is the Monday Night game. The description
+                # retains its kickoff even after the channel name has
+                # been cleared and the guide has rolled into Post Game.
+                kickoff_match = re.search(
+                    r"\bMonday\s+(\d{1,2}/\d{1,2}/\d{4})\s*-\s*(\d{1,2}:\d{2}\s*[AP]M)\b",
+                    previous_description,
+                    re.IGNORECASE
+                )
+
+                if kickoff_match:
+                    try:
+                        monday_kickoff = datetime.strptime(
+                            f"{kickoff_match.group(1)} {kickoff_match.group(2)}",
+                            "%m/%d/%Y %I:%M %p"
+                        ).replace(
+                            tzinfo=ZoneInfo("America/New_York")
+                        )
+
+                        candidate_mnf_end = monday_kickoff + timedelta(
+                            hours=3
+                        )
+
+                    except ValueError:
+                        candidate_mnf_end = previous_stop
+
+                elif (
+                    not previous_title.lower().startswith("upcoming:")
+                    and not previous_title.lower().startswith("post game:")
+                ):
+                    candidate_mnf_end = previous_stop
+
+                else:
+                    candidate_mnf_end = None
+
+                if (
+                    candidate_mnf_end is not None
+                    and (
+                        previous_mnf_game_end is None
+                        or candidate_mnf_end > previous_mnf_game_end
+                    )
+                ):
+                    previous_mnf_game_end = candidate_mnf_end
+
+        for programmes in previous_programmes_by_channel.values():
+            programmes.sort(
+                key=lambda item: item["start"]
+            )
+
+        print(
+            f"Loaded previous NFL game metadata for "
+            f"{len(previous_nfl_game_channels)} channel(s)."
+        )
+
+    except Exception as e:
+
+        print(
+            f"Could not read previous sports guide metadata: {e}"
+        )
+
+        previous_nfl_channel_names = {}
+        previous_programmes_by_channel = {}
+        previous_nfl_game_channels = set()
+        previous_mnf_game_end = None
+
+
+now_eastern_for_nfl_retention = datetime.now(
+    ZoneInfo("America/New_York")
+)
+
+this_monday = (
+    now_eastern_for_nfl_retention.date()
+    - timedelta(days=now_eastern_for_nfl_retention.weekday())
+)
+
+tuesday_six_am = datetime.combine(
+    this_monday + timedelta(days=1),
+    datetime.min.time(),
+    tzinfo=ZoneInfo("America/New_York")
+).replace(
+    hour=6
+)
+
+nfl_retention_cleanup_due = (
+    now_eastern_for_nfl_retention >= tuesday_six_am
+    and previous_mnf_game_end is not None
+    and now_eastern_for_nfl_retention >= previous_mnf_game_end
+)
+
+
+def emit_retained_nfl_programmes(channel_id):
+
+    """Reuse the last published NFL schedule, clipped to this guide window."""
+
+    previous_programmes = previous_programmes_by_channel.get(
+        channel_id,
+        []
+    )
+
+    emitted = 0
+    last_programme = None
+    coverage_end = guide_start
+
+    for previous_programme in previous_programmes:
+
+        clipped_start = max(
+            previous_programme["start"],
+            guide_start
+        )
+
+        clipped_stop = min(
+            previous_programme["stop"],
+            guide_end
+        )
+
+        if clipped_start >= clipped_stop:
+            if previous_programme["stop"] <= guide_start:
+                last_programme = previous_programme
+            continue
+
+        if clipped_start > coverage_end and last_programme is not None:
+            gap_stop = min(
+                clipped_start,
+                guide_end
+            )
+
+            if coverage_end < gap_stop:
+                gap_programme = ET.SubElement(
+                    tv,
+                    "programme",
+                    {
+                        "start": coverage_end.strftime("%Y%m%d%H%M%S %z"),
+                        "stop": gap_stop.strftime("%Y%m%d%H%M%S %z"),
+                        "channel": channel_id
+                    }
+                )
+
+                ET.SubElement(
+                    gap_programme,
+                    "title"
+                ).text = last_programme["title"]
+
+                ET.SubElement(
+                    gap_programme,
+                    "desc"
+                ).text = last_programme["description"]
+
+                emitted += 1
+                coverage_end = gap_stop
+
+        programme = ET.SubElement(
+            tv,
+            "programme",
+            {
+                "start": clipped_start.strftime("%Y%m%d%H%M%S %z"),
+                "stop": clipped_stop.strftime("%Y%m%d%H%M%S %z"),
+                "channel": channel_id
+            }
+        )
+
+        ET.SubElement(
+            programme,
+            "title"
+        ).text = previous_programme["title"]
+
+        ET.SubElement(
+            programme,
+            "desc"
+        ).text = previous_programme["description"]
+
+        emitted += 1
+        coverage_end = max(
+            coverage_end,
+            clipped_stop
+        )
+        last_programme = previous_programme
+
+    if (
+        coverage_end < guide_end
+        and last_programme is not None
+    ):
+        programme = ET.SubElement(
+            tv,
+            "programme",
+            {
+                "start": coverage_end.strftime("%Y%m%d%H%M%S %z"),
+                "stop": guide_end.strftime("%Y%m%d%H%M%S %z"),
+                "channel": channel_id
+            }
+        )
+
+        ET.SubElement(
+            programme,
+            "title"
+        ).text = last_programme["title"]
+
+        ET.SubElement(
+            programme,
+            "desc"
+        ).text = last_programme["description"]
+
+        emitted += 1
+
+    return emitted
+
+
+# --------------------------------------------------
 # Create XMLTV channels
 # --------------------------------------------------
 
@@ -6156,6 +6467,81 @@ for channel_id, requested_name in wanted.items():
 
         )
 
+
+    # --------------------------------------------------
+    # NFL provider-clear protection.
+    #
+    # A current provider matchup always wins. Only when the
+    # provider still identifies this as an NFL channel but
+    # has removed the matchup from its name do we reuse the
+    # previous published game schedule. This keeps the old
+    # Upcoming / live / Post Game blocks intact while the
+    # provider temporarily blanks the channel.
+    #
+    # Retention ends after the Monday Night game has actually
+    # finished and Tuesday 6:00 AM Eastern has arrived. A new
+    # matchup or date supplied by the provider is never replaced
+    # by retained metadata.
+    # --------------------------------------------------
+
+    retention_provider_name = clean_text(
+        rename_legacy_team_identity(
+            stream.get(
+                "name",
+                ""
+            )
+        )
+    )
+
+    if str(stream.get("stream_id", "")) == "1031379":
+        retention_provider_name = "NFL RED ZONE"
+
+    retention_league = detect_league(
+        retention_provider_name
+    )
+
+    if (
+        retention_league is None
+        and channel_id in previous_nfl_channel_names
+    ):
+        retention_league = "NFL"
+
+    retention_provider_event = extract_provider_matchup(
+        retention_provider_name
+    )
+
+    retention_canonical_matchup = canonicalize_matchup(
+        retention_provider_event,
+        retention_league
+    )
+
+    retention_has_current_matchup = (
+        retention_league == "NFL"
+        and len(
+            matchup_parts(
+                retention_canonical_matchup
+            )
+        ) == 2
+    )
+
+    if (
+        retention_league == "NFL"
+        and not retention_has_current_matchup
+        and channel_id in previous_nfl_game_channels
+        and not nfl_retention_cleanup_due
+    ):
+
+        retained_count = emit_retained_nfl_programmes(
+            channel_id
+        )
+
+        if retained_count:
+            print()
+            print(
+                f"[NFL RETAINED] {channel_id}: provider matchup is missing; "
+                f"reused {retained_count} previous programme block(s)."
+            )
+            continue
 
     # --------------------------------------------------
     # SPECIAL: ONE-CHANNEL DOUBLEHEADER
