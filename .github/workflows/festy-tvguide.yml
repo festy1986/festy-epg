@@ -814,8 +814,7 @@ jobs:
             return parsed.format('YYYYMMDD')
           }
           EOF
-                - name: Grab TiviMate guide with schedule recovery
-        run: |
+      - name: Grab TiviMate guide with schedule recovery        run: |
           cd epg
 
           rm -f ../guides/tvguidetivimateguide.xml
