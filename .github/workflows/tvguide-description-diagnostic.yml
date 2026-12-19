@@ -1,0 +1,160 @@
+name: TV Guide Description Diagnostic (6 Hours)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  diagnose:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Compare TV Guide schedule and details descriptions
+        run: |
+          node <<'NODE'
+          const fs = require('fs')
+          const workflow = fs.readFileSync('.github/workflows/festy-tvguide.yml', 'utf8')
+          const keyMatch = workflow.match(/apiKey=([A-Za-z0-9_-]+)/)
+          if (!keyMatch) throw new Error('Could not locate the existing TV Guide API key in the production workflow.')
+          const apiKey = keyMatch[1]
+
+          const providerId = '9100002976'
+          const sourceId = '9200006942'
+          const channelName = 'Freeform'
+          const start = Math.floor(Date.now() / 1000)
+          const duration = 6 * 60 * 60
+          const end = start + duration
+          const headers = {
+            Referer: 'https://www.tvguide.com/',
+            'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131.0.0.0 Safari/537.36'
+          }
+
+          const clean = value => String(value || '').replace(/\s+/g, ' ').trim()
+          const iso = value => new Date(Number(value) * 1000).toISOString()
+          const addApiKey = value => {
+            const url = new URL(value)
+            url.searchParams.set('apiKey', apiKey)
+            return url.toString()
+          }
+          const fetchJson = async url => {
+            const response = await fetch(url, { headers })
+            if (!response.ok) throw new Error(`HTTP ${response.status}: ${url.split('?')[0]}`)
+            return response.json()
+          }
+
+          ;(async () => {
+            const scheduleUrl = new URL(`https://backend.tvguide.com/tvschedules/tvguide/${providerId}/web`)
+            scheduleUrl.searchParams.set('start', String(start))
+            scheduleUrl.searchParams.set('duration', String(duration / 60))
+            scheduleUrl.searchParams.set('channelSourceIds', sourceId)
+            scheduleUrl.searchParams.set('apiKey', apiKey)
+
+            const payload = await fetchJson(scheduleUrl.toString())
+            const items = payload?.data?.items || []
+            const channel = items.find(item =>
+              String(item.sourceId || item.channelSourceId || item.id || item.channel?.sourceId || '') === sourceId
+            )
+            if (!channel) {
+              throw new Error(`Freeform source ${sourceId} was not present in the schedule response. Top-level item count: ${items.length}`)
+            }
+
+            const schedules = channel.programSchedules || []
+            const selected = schedules.filter(item =>
+              Number(item.startTime || 0) < end && Number(item.endTime || 0) > start
+            )
+
+            const report = []
+            const jsonProgrammes = []
+            report.push('# TV Guide description diagnostic — six-hour window')
+            report.push('')
+            report.push(`- Channel: ${channelName}`)
+            report.push(`- TV Guide source: ${providerId}#${sourceId}`)
+            report.push(`- Window: ${iso(start)} through ${iso(end)}`)
+            report.push(`- Schedule entries returned: ${schedules.length}`)
+            report.push(`- Entries overlapping window: ${selected.length}`)
+            report.push('')
+            report.push('This diagnostic does not modify or publish the production guide.')
+            report.push('')
+
+            for (const item of selected) {
+              let details = {}
+              let detailsStatus = 'No programDetails URL on schedule item'
+              if (item.programDetails) {
+                try {
+                  const detailsPayload = await fetchJson(addApiKey(item.programDetails))
+                  details = detailsPayload?.data?.item || {}
+                  detailsStatus = 'Details request succeeded'
+                } catch (error) {
+                  detailsStatus = `Details request failed: ${error.message}`
+                }
+              }
+
+              const scheduleDescription = clean(item.description)
+              const detailsDescription = clean(details.description)
+              const chosen = clean(details.description || item.description || '')
+              const chosenFrom = details.description ? 'details.description' : item.description ? 'item.description' : 'neither field'
+
+              report.push(`## ${item.title || details.title || '(untitled)'}`)
+              report.push('')
+              report.push(`- Start: ${iso(item.startTime)}`)
+              report.push(`- End: ${iso(item.endTime)}`)
+              report.push(`- Schedule description length: ${scheduleDescription.length}`)
+              report.push(`- Details description length: ${detailsDescription.length}`)
+              report.push(`- Details request: ${detailsStatus}`)
+              report.push(`- Current scraper would select: ${chosenFrom}`)
+              report.push('')
+              report.push('### Raw schedule item.description')
+              report.push(scheduleDescription || '(empty)')
+              report.push('')
+              report.push('### Raw details.description')
+              report.push(detailsDescription || '(empty)')
+              report.push('')
+              report.push('### Description selected by current scraper')
+              report.push(chosen || '(empty)')
+              report.push('')
+              report.push('---')
+              report.push('')
+
+              jsonProgrammes.push({
+                title: item.title || details.title || '',
+                start: iso(item.startTime),
+                end: iso(item.endTime),
+                scheduleDescription,
+                detailsDescription,
+                currentSelection: chosen,
+                currentSelectionSource: chosenFrom,
+                detailsStatus
+              })
+            }
+
+            const output = report.join('\n')
+            fs.writeFileSync('tvguide-description-diagnostic.md', output)
+            fs.writeFileSync('tvguide-description-diagnostic.json', JSON.stringify({
+              channel: channelName,
+              providerId,
+              sourceId,
+              windowStart: iso(start),
+              windowEnd: iso(end),
+              programmes: jsonProgrammes
+            }, null, 2))
+            fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, output)
+            console.log(output)
+          })().catch(error => {
+            console.error(error)
+            process.exit(1)
+          })
+          NODE
+
+      - name: Upload diagnostic report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: tvguide-description-diagnostic
+          path: |
+            tvguide-description-diagnostic.md
+            tvguide-description-diagnostic.json
+          if-no-files-found: warn
