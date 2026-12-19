@@ -1,0 +1,764 @@
+
+name: TV Guide - Recursive Synopsis Discovery
+
+on:
+  workflow_dispatch:
+    inputs:
+      max_programmes:
+        description: 'Maximum programmes to investigate (0 = all programmes)'
+        required: true
+        default: '0'
+        type: string
+      search_results:
+        description: 'Search results to inspect per programme'
+        required: true
+        default: '8'
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tvguide-recursive-synopsis-discovery
+  cancel-in-progress: false
+
+jobs:
+  investigate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install diagnostic dependencies
+        run: |
+          npm install fast-xml-parser playwright
+          npx playwright install --with-deps chromium
+
+      - name: Prepare diagnostic folders
+        run: |
+          mkdir -p diagnostic-output/pages
+          mkdir -p diagnostic-output/network
+          mkdir -p diagnostic-output/programmes
+          mkdir -p diagnostic-output/searches
+
+      - name: Investigate TV Guide synopsis sources
+        env:
+          MAX_PROGRAMMES: ${{ inputs.max_programmes }}
+          SEARCH_RESULTS: ${{ inputs.search_results }}
+        run: |
+          cat > /tmp/tvguide-discovery.cjs <<'JAVASCRIPT'
+          const fs = require('fs');
+          const path = require('path');
+          const crypto = require('crypto');
+          const { XMLParser } = require('fast-xml-parser');
+          const { chromium } = require('playwright');
+
+          const OUT = 'diagnostic-output';
+          const GUIDE = 'guides/tvguidetivimate.xml';
+          const MAX = Number(process.env.MAX_PROGRAMMES || 0);
+          const SEARCH_LIMIT = Math.max(1, Number(process.env.SEARCH_RESULTS || 8));
+
+          const parser = new XMLParser({
+            ignoreAttributes: false,
+            attributeNamePrefix: '@',
+            textNodeName: '#text',
+            trimValues: true,
+            parseTagValue: false,
+            parseAttributeValue: false
+          });
+
+          function writeJson(file, data) {
+            fs.writeFileSync(file, JSON.stringify(data, null, 2));
+          }
+
+          function safeName(value) {
+            return String(value || 'unknown')
+              .replace(/[^a-z0-9_-]+/gi, '_')
+              .slice(0, 100);
+          }
+
+          function textValue(value) {
+            if (value == null) return '';
+            if (Array.isArray(value)) return value.map(textValue).join(' ');
+            if (typeof value === 'object') {
+              if (value['#text'] != null) return String(value['#text']);
+              return Object.values(value).map(textValue).join(' ');
+            }
+            return String(value);
+          }
+
+          function clean(value) {
+            return textValue(value)
+              .replace(/<!\[CDATA\[|\]\]>/g, '')
+              .replace(/&amp;/g, '&')
+              .replace(/&quot;/g, '"')
+              .replace(/&#39;/g, "'")
+              .replace(/&lt;/g, '<')
+              .replace(/&gt;/g, '>')
+              .replace(/\s+/g, ' ')
+              .trim();
+          }
+
+          function normalize(value) {
+            return clean(value)
+              .toLowerCase()
+              .replace(/[^a-z0-9]+/g, ' ')
+              .trim();
+          }
+
+          function fingerprint(value) {
+            return crypto.createHash('sha256')
+              .update(normalize(value))
+              .digest('hex');
+          }
+
+          function getArray(value) {
+            if (value == null) return [];
+            return Array.isArray(value) ? value : [value];
+          }
+
+          function getEpisodeNumber(programme) {
+            const values = [];
+            for (const key of ['episode-num', 'sub-title']) {
+              if (programme[key] != null) {
+                values.push(clean(programme[key]));
+              }
+            }
+            return values.join(' | ');
+          }
+
+          function extractProgrammes() {
+            if (!fs.existsSync(GUIDE)) {
+              throw new Error(`Existing guide not found: ${GUIDE}`);
+            }
+
+            const xml = fs.readFileSync(GUIDE, 'utf8');
+            const parsed = parser.parse(xml);
+            const programmes = getArray(parsed.tv?.programme);
+
+            const records = programmes.map((p, index) => {
+              const title = clean(p.title);
+              const episodeTitle = clean(p['sub-title']);
+              const description = clean(p.desc);
+
+              return {
+                index,
+                channel: clean(p['@_channel']),
+                start: clean(p['@_start']),
+                stop: clean(p['@_stop']),
+                title,
+                episodeTitle,
+                episodeNumber: getEpisodeNumber(p),
+                description,
+                descriptionLength: description.length,
+                fingerprint: fingerprint(description),
+                programmeId: clean(p['@_id'] || ''),
+              };
+            }).filter(p => p.title);
+
+            return records;
+          }
+
+          function saveProgramme(record, extra) {
+            const filename =
+              `${String(record.index).padStart(6, '0')}-` +
+              `${safeName(record.title)}.json`;
+
+            writeJson(path.join(OUT, 'programmes', filename), {
+              baseline: record,
+              investigation: extra
+            });
+          }
+
+          function collectStrings(value, output, source, depth = 0) {
+            if (depth > 15 || value == null) return;
+
+            if (typeof value === 'string') {
+              const s = clean(value);
+              if (s.length >= 80) {
+                output.push({ text: s, source });
+              }
+              return;
+            }
+
+            if (Array.isArray(value)) {
+              for (const item of value) {
+                collectStrings(item, output, source, depth + 1);
+              }
+              return;
+            }
+
+            if (typeof value === 'object') {
+              for (const [key, child] of Object.entries(value)) {
+                collectStrings(child, output, `${source}.${key}`, depth + 1);
+              }
+            }
+          }
+
+          function compareText(baseline, candidates) {
+            const base = normalize(baseline);
+            if (!base || base.length < 25) return [];
+
+            const matches = [];
+            const seen = new Set();
+
+            for (const candidate of candidates) {
+              const candidateText = clean(candidate.text);
+              const normalizedCandidate = normalize(candidateText);
+
+              if (!normalizedCandidate || normalizedCandidate.length <= base.length) {
+                continue;
+              }
+
+              const exact =
+                normalizedCandidate.includes(base) ||
+                base.includes(normalizedCandidate);
+
+              // Also compare substantial matching word sequences. This catches
+              // punctuation and minor formatting differences in descriptions.
+              const words = base.split(' ').filter(Boolean);
+              const sample = words.slice(0, Math.min(words.length, 18)).join(' ');
+              const partial = sample.length >= 35 &&
+                normalizedCandidate.includes(sample);
+
+              if (!exact && !partial) continue;
+
+              const key = fingerprint(candidateText);
+              if (seen.has(key)) continue;
+              seen.add(key);
+
+              matches.push({
+                source: candidate.source,
+                length: candidateText.length,
+                baselineLength: clean(baseline).length,
+                exactFingerprintTextMatch: exact,
+                partialFingerprintTextMatch: partial,
+                text: candidateText
+              });
+            }
+
+            return matches.sort((a, b) => b.length - a.length);
+          }
+
+          function isTvGuideUrl(value) {
+            try {
+              const u = new URL(value);
+              return (
+                u.hostname === 'tvguide.com' ||
+                u.hostname.endsWith('.tvguide.com')
+              );
+            } catch {
+              return false;
+            }
+          }
+
+          function unique(values) {
+            return [...new Set(values.filter(Boolean))];
+          }
+
+          async function main() {
+            const allProgrammes = extractProgrammes();
+
+            // Keep every programme in the diagnostic. The optional limit is
+            // only for controlling the amount of live investigation.
+            const selected = MAX > 0
+              ? allProgrammes.slice(0, MAX)
+              : allProgrammes;
+
+            writeJson(`${OUT}/programme-baselines.json`, allProgrammes);
+
+            console.log(`Programmes in existing guide: ${allProgrammes.length}`);
+            console.log(`Programmes selected for investigation: ${selected.length}`);
+            console.log('Baseline descriptions are being preserved.');
+
+            const browser = await chromium.launch({
+              headless: true,
+              args: ['--no-sandbox']
+            });
+
+            const context = await browser.newContext({
+              userAgent:
+                'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 ' +
+                '(KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
+              viewport: { width: 1440, height: 1000 },
+              recordHar: {
+                path: `${OUT}/tvguide-discovery.har`,
+                content: 'embed',
+                mode: 'full'
+              }
+            });
+
+            const page = await context.newPage();
+
+            let networkCounter = 0;
+            const allResults = [];
+            const allMatches = [];
+
+            for (let i = 0; i < selected.length; i++) {
+              const programme = selected[i];
+
+              console.log(
+                `[${i + 1}/${selected.length}] ` +
+                `${programme.channel} | ${programme.title} | ` +
+                `${programme.episodeTitle}`
+              );
+
+              const slug = `${String(programme.index).padStart(6, '0')}-` +
+                safeName(programme.title);
+
+              const programmeDir = path.join(OUT, 'programmes', slug);
+              fs.mkdirSync(programmeDir, { recursive: true });
+
+              const network = [];
+              const candidates = [];
+              const discoveredUrls = new Set();
+              const pageErrors = [];
+
+              const responseHandler = async response => {
+                try {
+                  const request = response.request();
+                  const url = response.url();
+                  const headers = response.headers();
+                  const contentType = headers['content-type'] || '';
+
+                  if (!isTvGuideUrl(url)) return;
+
+                  const entry = {
+                    url,
+                    status: response.status(),
+                    contentType,
+                    method: request.method(),
+                    resourceType: request.resourceType()
+                  };
+
+                  network.push(entry);
+
+                  if (
+                    contentType.includes('json') ||
+                    /\/api\/|\/web(?:\?|$)|\/shows\/|\/episodes\/|\/seasons\//i.test(url)
+                  ) {
+                    try {
+                      const body = await response.text();
+                      const filename =
+                        `${String(++networkCounter).padStart(6, '0')}.txt`;
+
+                      fs.writeFileSync(
+                        path.join(OUT, 'network', filename),
+                        body.slice(0, 5000000)
+                      );
+
+                      entry.savedBody = `network/${filename}`;
+
+                      try {
+                        const json = JSON.parse(body);
+                        collectStrings(json, candidates, url);
+                      } catch {
+                        const matches = body.match(/.{0,100}(?:description|synopsis|episode).{0,300}/gi) || [];
+                        for (const match of matches) {
+                          candidates.push({ text: match, source: url });
+                        }
+                      }
+                    } catch (error) {
+                      entry.bodyError = String(error.message || error);
+                    }
+                  }
+                } catch (error) {
+                  pageErrors.push(String(error.message || error));
+                }
+              };
+
+              page.on('response', responseHandler);
+              page.on('pageerror', error => {
+                pageErrors.push(String(error.message || error));
+              });
+
+              const queryParts = [
+                `"${programme.title}"`,
+                programme.episodeTitle ? `"${programme.episodeTitle}"` : '',
+                'TV Guide'
+              ].filter(Boolean);
+
+              const query = queryParts.join(' ');
+              const searchUrl =
+                'https://html.duckduckgo.com/html/?q=' +
+                encodeURIComponent(`site:tvguide.com ${query}`);
+
+              const searchResult = {
+                query,
+                searchUrl,
+                results: [],
+                visitedPages: [],
+                network,
+                matches: [],
+                errors: pageErrors
+              };
+
+              try {
+                await page.goto(searchUrl, {
+                  waitUntil: 'domcontentloaded',
+                  timeout: 45000
+                });
+
+                await page.waitForTimeout(1500);
+
+                const searchHtml = await page.content();
+                fs.writeFileSync(
+                  path.join(OUT, 'searches', `${slug}.html`),
+                  searchHtml
+                );
+
+                const searchLinks = await page.locator('a').evaluateAll(anchors =>
+                  anchors.map(a => ({
+                    text: (a.innerText || a.textContent || '').trim(),
+                    href: a.href
+                  }))
+                );
+
+                const resultUrls = unique(
+                  searchLinks
+                    .filter(a =>
+                      a.href &&
+                      /tvguide\.com/i.test(a.href) &&
+                      !/duckduckgo\.com/i.test(a.href)
+                    )
+                    .map(a => {
+                      try {
+                        const u = new URL(a.href);
+                        return u.href;
+                      } catch {
+                        return '';
+                      }
+                    })
+                ).slice(0, SEARCH_LIMIT);
+
+                searchResult.results = resultUrls;
+                for (const url of resultUrls) discoveredUrls.add(url);
+
+                // Inspect every result URL found for this particular programme.
+                for (const url of resultUrls) {
+                  try {
+                    console.log(`  Inspecting ${url}`);
+
+                    await page.goto(url, {
+                      waitUntil: 'domcontentloaded',
+                      timeout: 45000
+                    });
+
+                    await page.waitForTimeout(1800);
+
+                    const finalUrl = page.url();
+                    if (!isTvGuideUrl(finalUrl)) continue;
+
+                    discoveredUrls.add(finalUrl);
+
+                    // Save the rendered page and its HTML.
+                    const html = await page.content();
+                    const pageName = crypto.createHash('sha1')
+                      .update(finalUrl)
+                      .digest('hex')
+                      .slice(0, 12);
+
+                    fs.writeFileSync(
+                      path.join(OUT, 'pages', `${pageName}.html`),
+                      html
+                    );
+
+                    const visibleText = await page.locator('body').innerText()
+                      .catch(() => '');
+
+                    candidates.push({
+                      text: visibleText,
+                      source: `${finalUrl} [rendered page text]`
+                    });
+
+                    // Read JSON embedded in script tags as well as network JSON.
+                    const embedded = await page.locator('script').evaluateAll(
+                      scripts => scripts.map(s => s.textContent || '')
+                    );
+
+                    for (let s = 0; s < embedded.length; s++) {
+                      const scriptText = embedded[s];
+                      if (!scriptText || scriptText.length < 80) continue;
+
+                      try {
+                        const jsonStart = scriptText.indexOf('{');
+                        const jsonEnd = scriptText.lastIndexOf('}');
+                        if (jsonStart >= 0 && jsonEnd > jsonStart) {
+                          const json = JSON.parse(
+                            scriptText.slice(jsonStart, jsonEnd + 1)
+                          );
+                          collectStrings(
+                            json,
+                            candidates,
+                            `${finalUrl} [embedded script ${s}]`
+                          );
+                        }
+                      } catch {
+                        const descriptions =
+                          scriptText.match(
+                            /"(?:description|synopsis|episodeDescription)"\s*:\s*"([^"]{50,})"/gi
+                          ) || [];
+
+                        for (const value of descriptions) {
+                          candidates.push({
+                            text: value,
+                            source: `${finalUrl} [embedded script ${s}]`
+                          });
+                        }
+                      }
+                    }
+
+                    // Record every TV Guide link exposed by the page.
+                    const links = await page.locator('a').evaluateAll(anchors =>
+                      anchors.map(a => ({
+                        text: (a.innerText || a.textContent || '').trim(),
+                        href: a.href
+                      }))
+                    );
+
+                    for (const link of links) {
+                      if (isTvGuideUrl(link.href)) {
+                        discoveredUrls.add(link.href);
+                      }
+                    }
+
+                    // Follow visible Read More / Show More controls. This is
+                    // automatic; no manual clicking is required.
+                    for (let click = 0; click < 12; click++) {
+                      const controls = page.locator(
+                        'button, a, [role="button"]'
+                      );
+
+                      const count = await controls.count();
+                      let clicked = false;
+
+                      for (let c = 0; c < count; c++) {
+                        const control = controls.nth(c);
+                        const label = (
+                          await control.innerText().catch(() => '')
+                        ).trim();
+
+                        if (
+                          /read more|show more|view more|full description|more details/i.test(label)
+                        ) {
+                          try {
+                            await control.click({ timeout: 2000 });
+                            await page.waitForTimeout(500);
+                            clicked = true;
+
+                            const expandedText = await page.locator('body')
+                              .innerText().catch(() => '');
+
+                            candidates.push({
+                              text: expandedText,
+                              source: `${finalUrl} [after clicking: ${label}]`
+                            });
+                            break;
+                          } catch {}
+                        }
+                      }
+
+                      if (!clicked) break;
+                    }
+
+                    // Save the post-expansion page too.
+                    const expandedHtml = await page.content();
+                    fs.writeFileSync(
+                      path.join(OUT, 'pages', `${pageName}-expanded.html`),
+                      expandedHtml
+                    );
+
+                    const expandedText = await page.locator('body')
+                      .innerText().catch(() => '');
+
+                    candidates.push({
+                      text: expandedText,
+                      source: `${finalUrl} [expanded rendered page]`
+                    });
+
+                    searchResult.visitedPages.push(finalUrl);
+                  } catch (error) {
+                    searchResult.errors.push(
+                      `${url}: ${String(error.message || error)}`
+                    );
+                  }
+                }
+
+                // Compare the original guide synopsis against all text found
+                // in pages, embedded data, and captured network responses.
+                searchResult.matches = compareText(
+                  programme.description,
+                  candidates
+                );
+
+                for (const match of searchResult.matches) {
+                  allMatches.push({
+                    channel: programme.channel,
+                    programme: programme.title,
+                    episode: programme.episodeTitle,
+                    baselineLength: programme.descriptionLength,
+                    ...match
+                  });
+                }
+
+                searchResult.discoveredTvGuideUrls =
+                  [...discoveredUrls].sort();
+
+                searchResult.candidateCount = candidates.length;
+                searchResult.networkRequestCount = network.length;
+
+                writeJson(
+                  path.join(programmeDir, 'investigation.json'),
+                  searchResult
+                );
+
+                saveProgramme(programme, {
+                  discoveredTvGuideUrls: searchResult.discoveredTvGuideUrls,
+                  candidateCount: candidates.length,
+                  matches: searchResult.matches
+                });
+
+                allResults.push({
+                  index: programme.index,
+                  channel: programme.channel,
+                  title: programme.title,
+                  episode: programme.episodeTitle,
+                  baselineLength: programme.descriptionLength,
+                  candidateCount: candidates.length,
+                  networkRequests: network.length,
+                  pagesVisited: searchResult.visitedPages.length,
+                  longerSynopsisMatches: searchResult.matches.length,
+                  bestMatchLength: searchResult.matches[0]?.length || 0,
+                  resultFile: `programmes/${slug}/investigation.json`
+                });
+
+              } catch (error) {
+                const failure = {
+                  programme,
+                  error: String(error.stack || error),
+                  network,
+                  discoveredTvGuideUrls: [...discoveredUrls]
+                };
+
+                writeJson(
+                  path.join(programmeDir, 'ERROR.json'),
+                  failure
+                );
+
+                allResults.push({
+                  index: programme.index,
+                  channel: programme.channel,
+                  title: programme.title,
+                  error: failure.error
+                });
+              } finally {
+                page.removeListener('response', responseHandler);
+              }
+
+              // Save progress throughout the run so a later failure does not
+              // erase the investigations already completed.
+              writeJson(`${OUT}/progress.json`, {
+                completed: i + 1,
+                total: selected.length,
+                results: allResults,
+                matches: allMatches
+              });
+            }
+
+            await context.close();
+            await browser.close();
+
+            writeJson(`${OUT}/results.json`, allResults);
+            writeJson(`${OUT}/synopsis-matches.json`, allMatches);
+
+            const matched = allResults.filter(
+              r => r.longerSynopsisMatches > 0
+            );
+
+            const lines = [
+              '# TV Guide Recursive Synopsis Discovery',
+              '',
+              `Programmes in guide: ${allProgrammes.length}`,
+              `Programmes investigated: ${selected.length}`,
+              `Programmes with longer synopsis matches: ${matched.length}`,
+              `Total longer synopsis matches: ${allMatches.length}`,
+              '',
+              '## Programme results',
+              '',
+              '| Channel | Programme | Episode | Baseline | Best match | Matches |',
+              '|---|---|---|---:|---:|---:|'
+            ];
+
+            for (const result of allResults) {
+              lines.push(
+                `| ${String(result.channel || '').replace(/\|/g, '/')} ` +
+                `| ${String(result.title || '').replace(/\|/g, '/')} ` +
+                `| ${String(result.episode || '').replace(/\|/g, '/')} ` +
+                `| ${result.baselineLength ?? ''} ` +
+                `| ${result.bestMatchLength ?? ''} ` +
+                `| ${result.longerSynopsisMatches ?? 0} |`
+              );
+            }
+
+            lines.push(
+              '',
+              '## Interpretation',
+              '',
+              '- Baseline descriptions came from the existing TiviMate XML.',
+              '- TV Guide search results were inspected for each programme.',
+              '- Discovered TV Guide pages were opened and their HTML saved.',
+              '- Browser network requests were captured in the HAR file.',
+              '- JSON responses and embedded JSON were searched recursively.',
+              '- Read More / Show More controls were clicked automatically.',
+              '- Longer text was matched against the original synopsis fingerprint.',
+              '',
+              'A match identifies the page or network source where text resembling',
+              'the original synopsis was found. A missing match does not prove that',
+              'TV Guide has no longer description; it means this investigation did',
+              'not locate it through the pages and links discovered in this run.',
+              '',
+              '## Important files',
+              '',
+              '- `programme-baselines.json`: every original programme and synopsis.',
+              '- `synopsis-matches.json`: longer synopsis matches and their source URLs.',
+              '- `results.json`: per-programme investigation summary.',
+              '- `tvguide-discovery.har`: browser network capture.',
+              '- `network/`: captured response bodies.',
+              '- `pages/`: saved TV Guide page HTML.',
+              '- `programmes/`: individual programme investigation records.',
+              '- `searches/`: search-result HTML.'
+            );
+
+            fs.writeFileSync(
+              `${OUT}/report.md`,
+              lines.join('\n')
+            );
+
+            console.log('Investigation completed.');
+            console.log(`Programmes investigated: ${selected.length}`);
+            console.log(`Longer synopsis matches: ${allMatches.length}`);
+          }
+
+          main().catch(error => {
+            console.error(error);
+            process.exitCode = 1;
+          });
+          JAVASCRIPT
+
+          node /tmp/tvguide-discovery.cjs
+
+      - name: Upload complete discovery results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: tvguide-recursive-synopsis-discovery
+          path: diagnostic-output/
+          if-no-files-found: warn
+          retention-days: 14
