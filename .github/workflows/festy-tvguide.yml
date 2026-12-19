@@ -285,23 +285,25 @@ jobs:
                 const results = await Promise.all(
                   batch.map(async item => {
                     const details = await loadProgramDetails(item, channel)
+                    const seasonEpisode = await loadSeasonEpisodeMetadata(item, details, channel)
+                    const mergedDetails = { ...details, ...seasonEpisode }
 
-                    const title = cleanTitle(item.title || details.title || '')
-                    const episodeTitle = cleanSpaces(details.episodeTitle || details.subtitle || details.subTitle || '')
-                    const description = cleanSpaces(details.description || item.description || '')
+                    const title = cleanTitle(item.title || mergedDetails.title || '')
+                    const episodeTitle = cleanSpaces(mergedDetails.episodeTitle || mergedDetails.subtitle || mergedDetails.subTitle || '')
+                    const description = cleanSpaces(mergedDetails.description || details.description || item.description || '')
 
-                    const seasonNumber = details.seasonNumber || details.season || ''
-                    const episodeNumber = details.episodeNumber || details.episode || ''
+                    const seasonNumber = mergedDetails.seasonNumber || mergedDetails.season || ''
+                    const episodeNumber = mergedDetails.episodeNumber || mergedDetails.episode || ''
                     const episodeCode = buildEpisodeCode(seasonNumber, episodeNumber)
 
-                    const releaseYear = details.releaseYear || details.year || ''
+                    const releaseYear = mergedDetails.releaseYear || mergedDetails.year || ''
                     const airDate =
-                      formatTVGuideDate(details.originalAirDate || details.airDate || details.episodeAirDate) ||
-                      formatUnixDate(details.originalAirTime || details.firstAired)
+                      formatTVGuideDate(mergedDetails.originalAirDate || mergedDetails.airDate || mergedDetails.episodeAirDate) ||
+                      formatUnixDate(mergedDetails.originalAirTime || mergedDetails.firstAired)
 
                     const programType = classifyProgramType({
                       item,
-                      details,
+                      details: mergedDetails,
                       episodeTitle,
                       seasonNumber,
                       episodeNumber,
@@ -314,7 +316,7 @@ jobs:
                       description,
                       programType,
                       item,
-                      details,
+                      details: mergedDetails,
                       airDate
                     })
 
@@ -473,6 +475,129 @@ jobs:
 
             console.log(`[DETAIL FINAL MISS] ${channelName} | ${title} | no details after fast + backup + micro`)
             return {}
+          }
+
+          // Recover complete episode metadata from TV Guide's season endpoint.
+          // Requests are cached per series/season and retried conservatively.
+          const tvGuideSeasonCache = new Map()
+
+          function firstValue(objects, keys) {
+            for (const obj of objects) {
+              for (const key of keys) {
+                const value = obj?.[key]
+                if (value !== undefined && value !== null && String(value).trim() !== '') return value
+              }
+            }
+            return ''
+          }
+
+          function collectEpisodeObjects(value, out = [], seen = new Set()) {
+            if (!value || typeof value !== 'object' || seen.has(value)) return out
+            seen.add(value)
+            if (Array.isArray(value)) {
+              for (const item of value) collectEpisodeObjects(item, out, seen)
+              return out
+            }
+            const keys = Object.keys(value).map(key => key.toLowerCase())
+            const hasText = keys.some(key => ['description', 'synopsis', 'shortdescription', 'longdescription'].includes(key))
+            const hasIdentity = keys.some(key => ['episodenumber', 'episode', 'number', 'episodetitle', 'episodename'].includes(key))
+            if (hasText && hasIdentity) out.push(value)
+            for (const child of Object.values(value)) collectEpisodeObjects(child, out, seen)
+            return out
+          }
+
+          function normalizeEpisodeMatch(value) {
+            return cleanSpaces(String(value || '').replace(/<[^>]+>/g, ' ')).toLowerCase()
+              .replace(/[^a-z0-9]+/g, ' ').trim()
+          }
+
+          function extractSeasonEpisodeRecord(payload, requestedSeason, requestedEpisode, requestedTitle) {
+            const wantedSeason = Number(requestedSeason)
+            const wantedEpisode = Number(requestedEpisode)
+            const wantedTitle = normalizeEpisodeMatch(requestedTitle)
+
+            for (const obj of collectEpisodeObjects(payload)) {
+              const season = Number(firstValue([obj], ['seasonNumber', 'season', 'seasonNum']))
+              const episode = Number(firstValue([obj], ['episodeNumber', 'episode', 'number', 'episodeNum']))
+              const title = firstValue([obj], ['episodeTitle', 'episodeName', 'title', 'name', 'subtitle', 'subTitle'])
+
+              const numberMatch = Number.isInteger(wantedSeason) && wantedSeason > 0 &&
+                Number.isInteger(wantedEpisode) && wantedEpisode > 0 &&
+                season === wantedSeason && episode === wantedEpisode
+              const titleMatch = Boolean(wantedTitle && normalizeEpisodeMatch(title) === wantedTitle)
+
+              if (!numberMatch && !titleMatch) continue
+
+              const description = cleanSpaces(firstValue([obj], ['longDescription', 'description', 'synopsis', 'shortDescription']))
+              if (!description) continue
+
+              return {
+                episodeTitle: cleanSpaces(title || ''),
+                seasonNumber: Number.isInteger(season) && season > 0 ? season : '',
+                episodeNumber: Number.isInteger(episode) && episode > 0 ? episode : '',
+                description
+              }
+            }
+
+            return {}
+          }
+
+          async function loadSeasonEpisodeMetadata(item, details, channel) {
+            const season = Number(details.seasonNumber || details.season || '')
+            const episode = Number(details.episodeNumber || details.episode || '')
+            const episodeTitle = details.episodeTitle || details.subtitle || details.subTitle || ''
+
+            // TV Guide's detail object often exposes the parent series through parentId.
+            const seriesId = firstValue(
+              [details, item],
+              ['seriesId', 'parentId', 'parentID', 'showId', 'programSeriesId', 'tvSeriesId']
+            )
+
+            if (!seriesId || !Number.isInteger(season) || season < 1) return {}
+
+            const cacheKey = `${seriesId}:${season}`
+            let payload = tvGuideSeasonCache.get(cacheKey)
+
+            if (!payload) {
+              const url = `https://backend.tvguide.com/shows/tvguide/${encodeURIComponent(seriesId)}/seasons/${season}/web?componentName=tv-object-episodes&componentDisplayName=TV+Object+Episodes&componentType=TvObjectEpisodes&episodeDetails=true&apiKey=DI9elXhZ3bU6ujsA2gXEKOANyncXGUGc`
+
+              for (let attempt = 1; attempt <= 3; attempt++) {
+                try {
+                  await sleep(150 * attempt)
+
+                  const response = await axios.get(url, {
+                    timeout: 12000,
+                    headers: {
+                      Referer: 'https://www.tvguide.com/',
+                      'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131.0.0.0 Safari/537.36'
+                    }
+                  })
+
+                  payload = response.data
+                  tvGuideSeasonCache.set(cacheKey, payload)
+                  break
+                } catch (err) {
+                  const status = err.response?.status || err.code || err.message || 'unknown'
+
+                  if (attempt === 3 || !isRetryableDetailError(err)) {
+                    console.log(`[SEASON ENDPOINT MISS] ${channel?.name || 'Unknown channel'} | ${item.title || 'Unknown title'} | series=${seriesId} season=${season} | ${status}`)
+                    tvGuideSeasonCache.set(cacheKey, null)
+                  } else {
+                    await sleep(500 * attempt)
+                  }
+                }
+              }
+            }
+
+            if (!payload) return {}
+
+            const match = extractSeasonEpisodeRecord(payload, season, episode, episodeTitle)
+
+            if (match.description) {
+              console.log(`[SEASON EPISODE MATCH] ${channel?.name || 'Unknown channel'} | ${item.title || 'Unknown title'} | ${match.episodeTitle || episodeTitle} | description=${match.description.length} chars`)
+            }
+
+            return match
           }
 
           function classifyProgramType({ item, details, episodeTitle, seasonNumber, episodeNumber, airDate, releaseYear }) {
@@ -637,13 +762,12 @@ jobs:
           }
 
           function buildEpisodeCode(seasonNumber, episodeNumber) {
-            const s = String(seasonNumber || '').trim()
-            const e = String(episodeNumber || '').trim()
+            const s = Number(String(seasonNumber || '').trim())
+            const e = Number(String(episodeNumber || '').trim())
 
-            if (!s && !e) return ''
-            if (s && e) return `S${s}E${e}`
-            if (e) return `E${e}`
-            return `S${s}`
+            // Only publish a real season + positive episode pair. Never emit S-only or E0 codes.
+            if (!Number.isInteger(s) || s < 1 || !Number.isInteger(e) || e < 1) return ''
+            return `S${s}E${e}`
           }
 
           function cleanTitle(value) {
@@ -690,8 +814,7 @@ jobs:
             return parsed.format('YYYYMMDD')
           }
           EOF
-
-      - name: Grab TiviMate guide with schedule recovery
+                - name: Grab TiviMate guide with schedule recovery
         run: |
           cd epg
 
@@ -966,9 +1089,8 @@ jobs:
             const desc = getTag(block, 'desc')
             if (!desc) return true
 
-            // Strict rule: TVMaze may only fill fields TVGuide did not find.
-            // It must not rebuild descriptions because an episode title/code is missing.
-            // The only packed-desc edit allowed after TVGuide is appending a missing airdate.
+            // TVMaze is a final fallback only. A TV Guide synopsis that appears
+            // complete is left alone; TVMaze must not overwrite it.
             const hasPackedDisplayDate = /\((\d{1,2}\/\d{1,2}\/\d{4}|\d{4})\)\s*$/.test(desc)
             if (!hasPackedDisplayDate) return true
 
@@ -1187,10 +1309,7 @@ jobs:
             if (!desc || !displayDate) return false
             return desc.includes(`(${displayDate})`) || desc.includes(displayDate)
           }
-
-
-
-          function shouldSuppressTvmazeDisplayDate(block, airdate) {
+                    function shouldSuppressTvmazeDisplayDate(block, airdate) {
             if (!airdate) return false
 
             const title = getTag(block, 'title')
@@ -1217,6 +1336,7 @@ jobs:
             // and similar listings, suppress dates when TVMaze only found the current airing date.
             return Math.abs(scheduleDate.getTime() - parsedAirDate.getTime()) / 86400000 <= 45
           }
+
           function cleanPackedTvmazeDescription(value) {
             return String(value || '')
               .replace(/\s+/g, ' ')
@@ -1461,8 +1581,7 @@ jobs:
             process.exit(1)
           })
           EOF
-
-      - name: Validate TiviMate output
+                - name: Validate TiviMate output
         run: |
           CH=$(grep -c '<channel ' guides/tvguidetivimateguide.xml || true)
           PR=$(grep -c '<programme ' guides/tvguidetivimateguide.xml || true)
