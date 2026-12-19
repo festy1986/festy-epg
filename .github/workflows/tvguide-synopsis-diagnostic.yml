@@ -1,1435 +1,1000 @@
 
-name: TV Guide - Complete Synopsis Discovery
+const fs = require('fs')
+const path = require('path')
+const zlib = require('zlib')
+const crypto = require('crypto')
 
-on:
-  workflow_dispatch:
+const ROOT = path.resolve('diagnostic-output')
+const NETWORK = path.join(ROOT, 'network')
+const BASELINES = path.join(ROOT, 'baselines')
+const RESOURCE_DIR = path.join(ROOT, 'discovered-resources')
+const REPORT_DIR = path.join(ROOT, 'reports')
 
-permissions:
-  contents: read
+const API_KEY = process.env.TVGUIDE_DIAG_API_KEY || ''
+const MAX_CONCURRENT = 6
+const REQUEST_TIMEOUT = 30000
+const USER_AGENT =
+  'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131.0.0.0 Safari/537.36'
 
-concurrency:
-  group: tvguide-synopsis-diagnostic
-  cancel-in-progress: false
+for (const dir of [RESOURCE_DIR, REPORT_DIR]) {
+  fs.mkdirSync(dir, { recursive: true })
+}
 
-jobs:
-  diagnose:
-    runs-on: ubuntu-latest
-    timeout-minutes: 360
+const sleep = ms => new Promise(resolve => setTimeout(resolve, ms))
 
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-        with:
-          fetch-depth: 1
+function hash(value) {
+  return crypto.createHash('sha256')
+    .update(String(value))
+    .digest('hex')
+    .slice(0, 24)
+}
 
-      - name: Clone EPG engine
-        run: git clone --depth 1 https://github.com/iptv-org/epg.git epg
+function normalize(value) {
+  return String(value ?? '')
+    .replace(/<[^>]*>/g, ' ')
+    .replace(/&amp;/gi, '&')
+    .replace(/&quot;/gi, '"')
+    .replace(/&#39;|&apos;/gi, "'")
+    .replace(/&lt;/gi, '<')
+    .replace(/&gt;/gi, '>')
+    .replace(/&#(\d+);/g, (_, n) => String.fromCharCode(Number(n)))
+    .replace(/&#x([0-9a-f]+);/gi, (_, n) =>
+      String.fromCharCode(parseInt(n, 16))
+    )
+    .replace(/\s+/g, ' ')
+    .trim()
+}
 
-      - name: Set up Node
-        uses: actions/setup-node@v4
-        with:
-          node-version: 20
-          cache: npm
-          cache-dependency-path: epg/package-lock.json
+function normId(value) {
+  if (value === null || value === undefined) return ''
+  const result = String(value).trim()
+  if (!result || result === '0' || result === 'null') return ''
+  return result
+}
 
-      - name: Install EPG dependencies
-        working-directory: epg
-        run: npm ci
+function decodeBody(file) {
+  let body = fs.readFileSync(file)
 
-      - name: Prepare diagnostic directories
-        run: |
-          mkdir -p diagnostic-output/{baselines,network,resources,reports,passes}
-          mkdir -p epg/sites/tvguide.com
+  // The captured responses may be gzip-compressed even when
+  // the metadata does not retain Content-Encoding.
+  if (body.length >= 2 && body[0] === 0x1f && body[1] === 0x8b) {
+    body = zlib.gunzipSync(body)
+  }
 
-      - name: Extract production channel builder and TVGuide configuration
-        shell: bash
-        run: |
-          node <<'NODE'
-          const fs = require('fs')
-          const path = require('path')
+  return body.toString('utf8')
+}
 
-          const workflowDir = '.github/workflows'
-          const files = fs.readdirSync(workflowDir)
-            .filter(f => /\.(yml|yaml)$/i.test(f))
-            .map(f => path.join(workflowDir, f))
+function parseJson(text) {
+  try {
+    return JSON.parse(text)
+  } catch {
+    return null
+  }
+}
 
-          let source = null
+function readBaselines() {
+  if (!fs.existsSync(BASELINES)) {
+    throw new Error(`Missing baseline directory: ${BASELINES}`)
+  }
 
-          for (const file of files) {
-            const text = fs.readFileSync(file, 'utf8')
-            if (
-              text.includes('Build TiviMate channel source from curated list plus raw IDs') &&
-              text.includes('Write enriched TVGuide config') &&
-              text.includes('tvguide.com.config.js')
-            ) {
-              source = { file, text }
-              break
-            }
+  const files = fs.readdirSync(BASELINES)
+    .filter(file => file.endsWith('.json'))
+
+  const output = []
+
+  for (const file of files) {
+    const value = JSON.parse(
+      fs.readFileSync(path.join(BASELINES, file), 'utf8')
+    )
+
+    if (Array.isArray(value)) {
+      output.push(...value)
+    } else if (Array.isArray(value.programmes)) {
+      output.push(...value.programmes)
+    } else if (Array.isArray(value.programs)) {
+      output.push(...value.programs)
+    } else {
+      output.push(value)
+    }
+  }
+
+  return output.flat(Infinity).filter(Boolean)
+}
+
+function readCapturedResources() {
+  if (!fs.existsSync(NETWORK)) {
+    throw new Error(`Missing captured network directory: ${NETWORK}`)
+  }
+
+  const files = fs.readdirSync(NETWORK)
+    .filter(file => file.endsWith('.json'))
+
+  const resources = []
+
+  for (const file of files) {
+    try {
+      const metadata = JSON.parse(
+        fs.readFileSync(path.join(NETWORK, file), 'utf8')
+      )
+
+      const bodyFile = metadata.bodyFile
+      if (!bodyFile) continue
+
+      const bodyPath = path.join(NETWORK, bodyFile)
+      if (!fs.existsSync(bodyPath)) continue
+
+      const body = decodeBody(bodyPath)
+
+      resources.push({
+        url: metadata.url || metadata.requestUrl || '',
+        status: metadata.status || null,
+        contentType: metadata.contentType || metadata.mimeType || '',
+        body,
+        json: parseJson(body),
+        source: 'original-scrape',
+        file
+      })
+    } catch (error) {
+      console.log(`[CAPTURE ERROR] ${file}: ${error.message}`)
+    }
+  }
+
+  return resources
+}
+
+function isTVGuideUrl(value, baseUrl) {
+  try {
+    const url = new URL(value, baseUrl || 'https://www.tvguide.com')
+
+    const host = url.hostname.toLowerCase()
+
+    return (
+      host === 'tvguide.com' ||
+      host.endsWith('.tvguide.com')
+    )
+  } catch {
+    return false
+  }
+}
+
+function canonicalUrl(value, baseUrl) {
+  try {
+    const url = new URL(value, baseUrl || 'https://www.tvguide.com')
+
+    if (!isTVGuideUrl(url.href)) return null
+
+    url.hash = ''
+
+    // Keep the API key for requests, but remove it from the
+    // identity key so the same resource is not fetched twice.
+    const identity = new URL(url.href)
+    identity.searchParams.delete('apiKey')
+
+    return {
+      requestUrl: url.href,
+      identityUrl: identity.href
+    }
+  } catch {
+    return null
+  }
+}
+
+function addApiKey(value) {
+  const url = new URL(value)
+
+  if (API_KEY && !url.searchParams.has('apiKey')) {
+    url.searchParams.set('apiKey', API_KEY)
+  }
+
+  return url.href
+}
+
+function isFetchableResourceUrl(value) {
+  try {
+    const url = new URL(value)
+    const pathname = url.pathname.toLowerCase()
+
+    if (/\.(?:jpg|jpeg|png|gif|webp|svg|ico|woff2?|ttf|mp4|mp3|css)$/i.test(pathname)) {
+      return false
+    }
+
+    return true
+  } catch {
+    return false
+  }
+}
+
+function walk(value, callback, pointer = '$', seen = new Set()) {
+  if (!value || typeof value !== 'object' || seen.has(value)) return
+
+  seen.add(value)
+  callback(value, pointer)
+
+  if (Array.isArray(value)) {
+    value.forEach((entry, index) => {
+      walk(entry, callback, `${pointer}[${index}]`, seen)
+    })
+  } else {
+    for (const [key, entry] of Object.entries(value)) {
+      if (entry && typeof entry === 'object') {
+        walk(entry, callback, `${pointer}.${key}`, seen)
+      }
+    }
+  }
+}
+
+function collectStrings(value, output = [], seen = new Set()) {
+  if (value === null || value === undefined) return output
+
+  if (typeof value === 'string') {
+    output.push(value)
+    return output
+  }
+
+  if (typeof value !== 'object' || seen.has(value)) return output
+  seen.add(value)
+
+  if (Array.isArray(value)) {
+    for (const item of value) collectStrings(item, output, seen)
+  } else {
+    for (const item of Object.values(value)) {
+      collectStrings(item, output, seen)
+    }
+  }
+
+  return output
+}
+
+function extractUrls(resource) {
+  const found = new Map()
+
+  function add(value) {
+    if (typeof value !== 'string') return
+
+    const text = value.trim()
+    if (!text) return
+
+    const candidates = []
+
+    if (/^https?:\/\//i.test(text) || text.startsWith('/')) {
+      candidates.push(text)
+    }
+
+    // URLs can also be embedded inside scripts, text, JSON strings,
+    // HTML attributes, or escaped response data.
+    const matches = text.match(
+      /https?:\\?\/\\?\/[a-z0-9.-]*tvguide\.com[^\s"'<>\\]+|\/(?:shows|tvschedules|programs|episodes|seasons|series|news|movies|tv)[a-zA-Z0-9_./?&=%#:+-]*/gi
+    ) || []
+
+    candidates.push(...matches)
+
+    for (let candidate of candidates) {
+      candidate = candidate
+        .replace(/\\u0026/g, '&')
+        .replace(/\\\//g, '/')
+        .replace(/&amp;/g, '&')
+        .replace(/[),.;]+$/, '')
+
+      const resolved = canonicalUrl(candidate, resource.url)
+      if (!resolved) continue
+      if (!isFetchableResourceUrl(resolved.requestUrl)) continue
+
+      found.set(resolved.identityUrl, resolved)
+    }
+  }
+
+  collectStrings(resource.json || resource.body, []).forEach(add)
+
+  if (resource.url) add(resource.url)
+
+  return [...found.values()]
+}
+
+const ID_KEY = /(?:^|_)(?:id|ids|mcoid|parentid|showid|seriesid|seasonid|episodeid|programid|contentid|entityid|objectid|providerid|sourceid)$/i
+
+function collectIdentity(object) {
+  const ids = new Set()
+  const named = {}
+
+  walk(object, value => {
+    for (const [key, entry] of Object.entries(value)) {
+      if (entry === null || entry === undefined) continue
+
+      if (
+        typeof entry === 'string' ||
+        typeof entry === 'number'
+      ) {
+        if (ID_KEY.test(key)) {
+          const id = normId(entry)
+          if (id) {
+            ids.add(id)
+            if (!named[key]) named[key] = new Set()
+            named[key].add(id)
           }
-
-          if (!source) {
-            throw new Error('Could not locate the production TVguide-Tivimate workflow.')
-          }
-
-          function extractStep(stepName, nextStepName, command) {
-            const start = source.text.indexOf(`- name: ${stepName}`)
-            if (start < 0) throw new Error(`Missing production step: ${stepName}`)
-
-            const next = source.text.indexOf(`- name: ${nextStepName}`, start + 1)
-            const block = source.text.slice(start, next < 0 ? undefined : next)
-            const match = block.match(command)
-
-            if (!match) throw new Error(`Could not extract heredoc from: ${stepName}`)
-
-            return match[1]
-              .split('\n')
-              .map(line => line.startsWith('          ') ? line.slice(10) : line)
-              .join('\n')
-              .replace(/\n+$/, '') + '\n'
-          }
-
-          const channelBuilder = extractStep(
-            'Build TiviMate channel source from curated list plus raw IDs',
-            'Write enriched TVGuide config',
-            /node <<'EOF'\n([\s\S]*?)\n\s{10}EOF/
-          )
-
-          const config = extractStep(
-            'Write enriched TVGuide config',
-            'Grab TiviMate guide with schedule recovery',
-            /cat > epg\/sites\/tvguide\.com\/tvguide\.com\.config\.js <<'EOF'\n([\s\S]*?)\n\s{10}EOF/
-          )
-
-          fs.writeFileSync('/tmp/build-tivimate-channels.cjs', channelBuilder)
-          fs.writeFileSync('/tmp/production-tvguide.config.js', config)
-
-          console.log(`Production workflow source: ${source.file}`)
-          console.log('Original channel builder extracted.')
-          console.log('Original TVGuide configuration extracted.')
-          NODE
-
-      - name: Build the original curated channel list
-        run: |
-          node /tmp/build-tivimate-channels.cjs
-          test -s epg/sites/tvguide.com/festy-tivimate.channels.xml
-
-          echo "Curated channel count:"
-          grep -c '<channel ' epg/sites/tvguide.com/festy-tivimate.channels.xml
-
-      - name: Install diagnostic baseline recorder
-        shell: bash
-        run: |
-          cat > diagnostic-output/diagnostic-helper.cjs <<'NODE'
-          const fs = require('fs')
-          const path = require('path')
-          const crypto = require('crypto')
-
-          const passDir = process.env.TVGUIDE_DIAG_PASS_DIR
-
-          if (!passDir) throw new Error('TVGUIDE_DIAG_PASS_DIR is missing.')
-
-          const baselineDir = path.join(passDir, 'baselines')
-          fs.mkdirSync(baselineDir, { recursive: true })
-
-          function hash(value) {
-            return crypto.createHash('sha256')
-              .update(String(value))
-              .digest('hex')
-              .slice(0, 24)
-          }
-
-          function record(data) {
-            const item = data.item || {}
-            const details = data.details || {}
-            const description = String(data.description || '')
-
-            const id = hash([
-              data.channelId,
-              data.channelName,
-              item.startTime,
-              item.endTime,
-              item.programId,
-              item.id,
-              item.title,
-              description
-            ].join('|'))
-
-            const entry = {
-              id,
-              channel: data.channelName || '',
-              channelId: data.channelId || '',
-              date: data.date || '',
-              title: item.title || details.title || '',
-              startTime: item.startTime || null,
-              endTime: item.endTime || null,
-              baselineSynopsis: description,
-              baselineLength: description.length,
-              item,
-              details,
-              programDetailsUrl: item.programDetails || '',
-              recordedAt: new Date().toISOString()
-            }
-
-            fs.writeFileSync(
-              path.join(baselineDir, `${id}.json`),
-              JSON.stringify(entry, null, 2)
-            )
-          }
-
-          module.exports = { record }
-          NODE
-
-          node --check diagnostic-output/diagnostic-helper.cjs
-
-      - name: Install TVGuide network capture
-        shell: bash
-        run: |
-          cat > diagnostic-output/http-capture.cjs <<'NODE'
-          const fs = require('fs')
-          const path = require('path')
-          const http = require('http')
-          const https = require('https')
-          const crypto = require('crypto')
-
-          const root = process.env.GITHUB_WORKSPACE || process.cwd()
-          const networkDir = path.join(root, 'diagnostic-output', 'network')
-          fs.mkdirSync(networkDir, { recursive: true })
-
-          function allowed(value) {
-            try {
-              const host = new URL(value).hostname.toLowerCase()
-              return host === 'tvguide.com' || host.endsWith('.tvguide.com')
-            } catch {
-              return false
-            }
-          }
-
-          function redact(value) {
-            try {
-              const url = new URL(value)
-              for (const key of [...url.searchParams.keys()]) {
-                if (/key|token|secret|auth/i.test(key)) {
-                  url.searchParams.set(key, '[REDACTED]')
-                }
-              }
-              return url.href
-            } catch {
-              return String(value || '')
-            }
-          }
-
-          function save(url, method, status, headers, body, protocol) {
-            const id = crypto.randomUUID()
-            const bodyFile = `${id}.body`
-
-            fs.writeFileSync(path.join(networkDir, bodyFile), body)
-
-            fs.writeFileSync(
-              path.join(networkDir, `${id}.json`),
-              JSON.stringify({
-                id,
-                protocol,
-                url: redact(url),
-                method: method || 'GET',
-                status,
-                headers,
-                bytes: body.length,
-                bodyFile,
-                capturedAt: new Date().toISOString()
-              }, null, 2)
-            )
-          }
-
-          function getRequestUrl(args) {
-            const first = args[0]
-            const second = args[1]
-
-            try {
-              if (typeof first === 'string' || first instanceof URL) {
-                const base = second?.protocol && second?.host
-                  ? `${second.protocol}//${second.host}`
-                  : undefined
-                return new URL(String(first), base).href
-              }
-
-              if (first && typeof first === 'object') {
-                const protocol = first.protocol || 'https:'
-                const host = first.hostname || first.host
-                const port = first.port ? `:${first.port}` : ''
-                const requestPath = first.path || first.pathname || '/'
-                if (host) return `${protocol}//${host}${port}${requestPath}`
-              }
-            } catch {}
-
-            return ''
-          }
-
-          function patchHttp(module, protocol) {
-            const original = module.request
-
-            module.request = function (...args) {
-              const url = getRequestUrl(args)
-              const req = original.apply(this, args)
-
-              if (!allowed(url)) return req
-
-              req.once('response', response => {
-                const chunks = []
-
-                response.on('data', chunk => chunks.push(Buffer.from(chunk)))
-
-                response.on('end', () => {
-                  try {
-                    save(
-                      url,
-                      req.method,
-                      response.statusCode,
-                      response.headers,
-                      Buffer.concat(chunks),
-                      protocol
-                    )
-                  } catch (error) {
-                    console.error('[CAPTURE] Save failed:', error.message)
-                  }
-                })
-              })
-
-              return req
-            }
-          }
-
-          patchHttp(http, 'http')
-          patchHttp(https, 'https')
-
-          if (typeof globalThis.fetch === 'function') {
-            const originalFetch = globalThis.fetch
-
-            globalThis.fetch = async function (...args) {
-              const response = await originalFetch.apply(this, args)
-
-              let url = ''
-              try {
-                url = response.url ||
-                  (typeof args[0] === 'string' ? args[0] : args[0]?.url || '')
-              } catch {}
-
-              if (allowed(url)) {
-                try {
-                  const clone = response.clone()
-                  const body = Buffer.from(await clone.arrayBuffer())
-
-                  save(
-                    url,
-                    args[1]?.method || args[0]?.method || 'GET',
-                    response.status,
-                    Object.fromEntries(response.headers.entries()),
-                    body,
-                    'fetch'
-                  )
-                } catch (error) {
-                  console.error('[CAPTURE] Fetch save failed:', error.message)
-                }
-              }
-
-              return response
-            }
-          }
-
-          console.log('[DIAGNOSTIC] TVGuide HTTP, HTTPS and fetch capture enabled.')
-          NODE
-
-          node --check diagnostic-output/http-capture.cjs
-
-      - name: Create 24-hour diagnostic configuration
-        shell: bash
-        env:
-          TVGUIDE_DIAG_API_KEY: ${{ secrets.TVGUIDE_DIAG_API_KEY }}
-        run: |
-          if [ -z "$TVGUIDE_DIAG_API_KEY" ]; then
-            echo "::error::TVGUIDE_DIAG_API_KEY repository secret is missing."
-            exit 1
-          fi
-
-          cp /tmp/production-tvguide.config.js \
-            epg/sites/tvguide.com/tvguide.com.config.js
-
-          node <<'NODE'
-          const fs = require('fs')
-
-          const file = 'epg/sites/tvguide.com/tvguide.com.config.js'
-          let source = fs.readFileSync(file, 'utf8')
-
-          if (!source.includes('days: 14')) {
-            throw new Error('Expected original days: 14 setting was not found.')
-          }
-
-          source = source.replace('days: 14', 'days: 1')
-
-          // Use the repository secret instead of the key embedded in the
-          // production workflow's generated configuration.
-          const secret = process.env.TVGUIDE_DIAG_API_KEY
-          if (!secret) throw new Error('TVGuide API secret is unavailable.')
-
-          source = source.replace(
-            /apiKey=[^&'"\s`]+/gi,
-            () => `apiKey=${encodeURIComponent(secret)}`
-          )
-
-          const original =
-            "const description = cleanSpaces(details.description || item.description || '')"
-
-          if (!source.includes(original)) {
-            throw new Error('Could not locate the original synopsis selection statement.')
-          }
-
-          source = source.replace(
-            original,
-            `${original}
-                  if (process.env.TVGUIDE_DIAG_HELPER) {
-                    require(process.env.TVGUIDE_DIAG_HELPER).record({
-                      channelName: channel.name,
-                      channelId: channel.site_id,
-                      date: date.format('YYYY-MM-DD'),
-                      item,
-                      details,
-                      description
-                    })
-                  }`
-          )
-
-          fs.writeFileSync(file, source)
-
-          console.log('Original TVGuide configuration retained.')
-          console.log('Schedule window changed to 24 hours.')
-          console.log('Diagnostic baseline recorder installed.')
-          console.log('API authentication configured from repository secret.')
-          NODE
-
-      - name: Run original schedule recovery passes
-        shell: bash
-        env:
-          NODE_OPTIONS: --require=${{ github.workspace }}/diagnostic-output/http-capture.cjs
-          TVGUIDE_DIAG_HELPER: ${{ github.workspace }}/diagnostic-output/diagnostic-helper.cjs
-          TVGUIDE_DIAG_API_KEY: ${{ secrets.TVGUIDE_DIAG_API_KEY }}
-        run: |
-          set -uo pipefail
-
-          cd epg
-          mkdir -p ../diagnostic-output/passes
-
-          run_pass() {
-            PASS_NAME="$1"
-            MAX_CONNECTIONS="$2"
-            SCHEDULE_TIMEOUT="$3"
-
-            PASS_DIR="$GITHUB_WORKSPACE/diagnostic-output/passes/$PASS_NAME"
-            mkdir -p "$PASS_DIR"
-
-            echo ""
-            echo "============================================================"
-            echo "Starting $PASS_NAME"
-            echo "maxConnections=$MAX_CONNECTIONS"
-            echo "TVGUIDE_SCHEDULE_TIMEOUT=$SCHEDULE_TIMEOUT"
-            echo "============================================================"
-
-            export TVGUIDE_SCHEDULE_TIMEOUT="$SCHEDULE_TIMEOUT"
-            export TVGUIDE_DIAG_PASS_DIR="$PASS_DIR"
-
-            set +e
-            npm run grab -- \
-              --channels=sites/tvguide.com/festy-tivimate.channels.xml \
-              --output="../diagnostic-output/passes/${PASS_NAME}.xml" \
-              --days=1 \
-              --maxConnections="$MAX_CONNECTIONS" \
-              2>&1 | tee "../diagnostic-output/passes/${PASS_NAME}.log"
-
-            STATUS=${PIPESTATUS[0]}
-            set -e
-
-            echo "$STATUS" > "../diagnostic-output/passes/${PASS_NAME}.exit-status"
-
-            XML="../diagnostic-output/passes/${PASS_NAME}.xml"
-            LOG="../diagnostic-output/passes/${PASS_NAME}.log"
-
-            if [ ! -s "$XML" ]; then
-              echo 0 > "../diagnostic-output/passes/${PASS_NAME}.programmes.count"
-              echo 0 > "../diagnostic-output/passes/${PASS_NAME}.descriptions.count"
-              echo 999999 > "../diagnostic-output/passes/${PASS_NAME}.issues.count"
-              return 0
-            fi
-
-            PR=$(grep -c '<programme ' "$XML" || true)
-            DESC=$(grep -c '<desc ' "$XML" || true)
-
-            ISSUE_COUNT=$(grep -Eic \
-              'ERR:|timeout|programs=0|ECONNABORTED|ETIMEDOUT|ECONNRESET|ENOTFOUND|EAI_AGAIN| 408 | 429 | 500 | 502 | 503 | 504 ' \
-              "$LOG" || true)
-
-            echo "$PR" > "../diagnostic-output/passes/${PASS_NAME}.programmes.count"
-            echo "$DESC" > "../diagnostic-output/passes/${PASS_NAME}.descriptions.count"
-            echo "$ISSUE_COUNT" > "../diagnostic-output/passes/${PASS_NAME}.issues.count"
-
-            echo "$PASS_NAME programmes: $PR"
-            echo "$PASS_NAME descriptions: $DESC"
-            echo "$PASS_NAME possible issues: $ISSUE_COUNT"
-            echo "$PASS_NAME baseline records: $(find "$PASS_DIR/baselines" -type f -name '*.json' 2>/dev/null | wc -l)"
-            return 0
-          }
-
-          run_pass pass1-fast 10 8000
-
-          PASS1_ISSUES=$(cat ../diagnostic-output/passes/pass1-fast.issues.count)
-
-          if [ "$PASS1_ISSUES" -gt 0 ]; then
-            run_pass pass2-backup 5 15000
-          fi
-
-          BEST_ISSUES=$(cat ../diagnostic-output/passes/pass1-fast.issues.count)
-
-          if [ -f ../diagnostic-output/passes/pass2-backup.issues.count ]; then
-            PASS2_ISSUES=$(cat ../diagnostic-output/passes/pass2-backup.issues.count)
-            if [ "$PASS2_ISSUES" -lt "$BEST_ISSUES" ]; then
-              BEST_ISSUES="$PASS2_ISSUES"
-            fi
-          fi
-
-          if [ "$BEST_ISSUES" -gt 0 ]; then
-            run_pass pass3-micro 2 30000
-          fi
-
-          BEST_PASS="pass1-fast"
-          BEST_PR=$(cat ../diagnostic-output/passes/pass1-fast.programmes.count)
-          BEST_DESC=$(cat ../diagnostic-output/passes/pass1-fast.descriptions.count)
-          BEST_ISSUES=$(cat ../diagnostic-output/passes/pass1-fast.issues.count)
-
-          for PASS in pass2-backup pass3-micro; do
-            if [ -f "../diagnostic-output/passes/${PASS}.programmes.count" ]; then
-              C_PR=$(cat "../diagnostic-output/passes/${PASS}.programmes.count")
-              C_DESC=$(cat "../diagnostic-output/passes/${PASS}.descriptions.count")
-              C_ISSUES=$(cat "../diagnostic-output/passes/${PASS}.issues.count")
-
-              if [ "$C_PR" -gt "$BEST_PR" ] ||
-                 { [ "$C_PR" -eq "$BEST_PR" ] && [ "$C_DESC" -gt "$BEST_DESC" ]; } ||
-                 { [ "$C_PR" -eq "$BEST_PR" ] && [ "$C_DESC" -eq "$BEST_DESC" ] && [ "$C_ISSUES" -lt "$BEST_ISSUES" ]; }; then
-                BEST_PASS="$PASS"
-                BEST_PR="$C_PR"
-                BEST_DESC="$C_DESC"
-                BEST_ISSUES="$C_ISSUES"
-              fi
-            fi
-          done
-
-          echo "$BEST_PASS" > ../diagnostic-output/passes/selected-pass.txt
-
-          echo ""
-          echo "Selected baseline pass: $BEST_PASS"
-          echo "Programmes: $BEST_PR"
-          echo "Descriptions: $BEST_DESC"
-          echo "Possible issues: $BEST_ISSUES"
-
-          SELECTED_BASELINES="../diagnostic-output/passes/$BEST_PASS/baselines"
-
-          if [ -d "$SELECTED_BASELINES" ]; then
-            cp "$SELECTED_BASELINES"/*.json ../diagnostic-output/baselines/ 2>/dev/null || true
-          fi
-
-          BASELINE_COUNT=$(find ../diagnostic-output/baselines -type f -name '*.json' | wc -l)
-
-          echo "Selected-pass baseline records: $BASELINE_COUNT"
-
-          if [ "$BEST_PR" -eq 0 ] || [ "$BASELINE_COUNT" -eq 0 ]; then
-            echo "::error::The scraper produced no usable programme baselines."
-            exit 1
-          fi
-
-      - name: Map TVGuide resources and find complete synopses
-        shell: bash
-        env:
-          TVGUIDE_DIAG_API_KEY: ${{ secrets.TVGUIDE_DIAG_API_KEY }}
-        run: |
-          cat > diagnostic-output/discover.cjs <<'NODE'
-          const fs = require('fs')
-          const path = require('path')
-          const crypto = require('crypto')
-
-          const ROOT = path.join(process.env.GITHUB_WORKSPACE || process.cwd(), 'diagnostic-output')
-          const BASE = path.join(ROOT, 'baselines')
-          const NET = path.join(ROOT, 'network')
-          const RES = path.join(ROOT, 'resources')
-          const REPORT = path.join(ROOT, 'reports')
-
-          fs.mkdirSync(RES, { recursive: true })
-          fs.mkdirSync(REPORT, { recursive: true })
-
-          const API_KEY = process.env.TVGUIDE_DIAG_API_KEY || ''
-          const sleep = ms => new Promise(resolve => setTimeout(resolve, ms))
-
-          const hash = value => crypto.createHash('sha256')
-            .update(String(value))
-            .digest('hex')
-            .slice(0, 24)
-
-          function normalize(value) {
-            return String(value || '')
-              .replace(/<[^>]*>/g, ' ')
-              .replace(/&amp;/gi, '&')
-              .replace(/&quot;/gi, '"')
-              .replace(/&#39;|&apos;/gi, "'")
-              .replace(/&lt;/gi, '<')
-              .replace(/&gt;/gi, '>')
-              .replace(/&#(\d+);/g, (_, n) => String.fromCharCode(Number(n)))
-              .replace(/&#x([0-9a-f]+);/gi, (_, n) => String.fromCharCode(parseInt(n, 16)))
-              .replace(/\s+/g, ' ')
-              .trim()
-          }
-
-          function normalizeIdentity(value) {
-            return normalize(value)
-              .toLowerCase()
-              .replace(/&/g, 'and')
-              .replace(/[^a-z0-9]+/g, ' ')
-              .trim()
-          }
-
-          function isTvGuideUrl(value) {
-            try {
-              const host = new URL(value).hostname.toLowerCase()
-              return host === 'tvguide.com' || host.endsWith('.tvguide.com')
-            } catch {
-              return false
-            }
-          }
-
-          function redact(value) {
-            try {
-              const url = new URL(value)
-              for (const key of [...url.searchParams.keys()]) {
-                if (/key|token|secret|auth/i.test(key)) {
-                  url.searchParams.set(key, '[REDACTED]')
-                }
-              }
-              return url.href
-            } catch {
-              return String(value || '')
-            }
-          }
-
-          function canonicalUrl(value) {
-            try {
-              const url = new URL(value)
-              for (const key of [...url.searchParams.keys()]) {
-                if (/key|token|secret|auth/i.test(key)) url.searchParams.delete(key)
-              }
-              url.hash = ''
-              return url.href
-            } catch {
-              return String(value || '')
-            }
-          }
-
-          function authenticatedUrl(value) {
-            try {
-              const url = new URL(value)
-              if (
-                url.hostname.toLowerCase() === 'backend.tvguide.com' &&
-                API_KEY
-              ) {
-                url.searchParams.set('apiKey', API_KEY)
-              }
-              return url.href
-            } catch {
-              return value
-            }
-          }
-
-          function parseJson(text) {
-            try {
-              return JSON.parse(text)
-            } catch {
-              return null
-            }
-          }
-
-          function parseHtml(text) {
-            const records = []
-
-            const scripts = /<script\b([^>]*)>([\s\S]*?)<\/script>/gi
-            let match
-            let index = 0
-
-            while ((match = scripts.exec(text)) !== null) {
-              const scriptText = match[2] || ''
-              const parsed = parseJson(scriptText.trim())
-
-              if (parsed !== null) {
-                records.push({
-                  kind: 'embedded-json',
-                  index,
-                  value: parsed
-                })
-              }
-
-              index++
-            }
-
-            const metas = /<meta\b[^>]*>/gi
-
-            while ((match = metas.exec(text)) !== null) {
-              const tag = match[0]
-              const name = (tag.match(/\b(?:name|property)=["']([^"']+)/i) || [])[1] || ''
-              const content = (tag.match(/\bcontent=["']([^"']*)["']/i) || [])[1] || ''
-
-              if (/description|og:description|twitter:description/i.test(name) && content) {
-                records.push({
-                  kind: 'meta-description',
-                  field: name,
-                  value: content
-                })
-              }
-            }
-
-            return records
-          }
-
-          function walkObjects(value, callback, pointer = '$', ancestors = [], seen = new Set()) {
-            if (!value || typeof value !== 'object' || seen.has(value)) return
-            seen.add(value)
-
-            callback(value, pointer, ancestors)
-
-            if (Array.isArray(value)) {
-              value.forEach((entry, index) => {
-                walkObjects(entry, callback, `${pointer}[${index}]`, [...ancestors, value], seen)
-              })
-            } else {
-              for (const [key, entry] of Object.entries(value)) {
-                if (entry && typeof entry === 'object') {
-                  walkObjects(entry, callback, `${pointer}.${key}`, [...ancestors, value], seen)
-                }
-              }
-            }
-          }
-
-          function identityValues(object) {
-            const values = []
-            const idKeys = /^(id|programid|program_id|episodeid|episode_id|seriesid|series_id|contentid|content_id|sourceid|source_id)$/i
-            const titleKeys = /^(title|programtitle|program_title|episodetitle|episode_title|name)$/i
-
-            function inspect(value, depth = 0) {
-              if (!value || typeof value !== 'object' || depth > 2) return
-
-              for (const [key, entry] of Object.entries(value)) {
-                if (typeof entry === 'string' || typeof entry === 'number') {
-                  if (idKeys.test(key) || titleKeys.test(key)) {
-                    values.push({
-                      key,
-                      value: normalizeIdentity(entry),
-                      kind: idKeys.test(key) ? 'id' : 'title'
-                    })
-                  }
-                } else if (entry && typeof entry === 'object') {
-                  inspect(entry, depth + 1)
-                }
-              }
-            }
-
-            inspect(object)
-            return values.filter(x => x.value)
-          }
-
-          const synopsisKeys = /^(description|synopsis|summary|longdescription|long_description|shortdescription|short_description|overview|programdescription|program_description|episodedescription|episode_description|plot|abstract)$/i
-
-          function collectSynopsisFields(object, pointer) {
-            const fields = []
-
-            function inspect(value, currentPointer, depth = 0) {
-              if (!value || typeof value !== 'object' || depth > 2) return
-
-              for (const [key, entry] of Object.entries(value)) {
-                const nextPointer = `${currentPointer}.${key}`
-
-                if (typeof entry === 'string' && synopsisKeys.test(key)) {
-                  fields.push({
-                    field: key,
-                    pointer: nextPointer,
-                    text: normalize(entry)
-                  })
-                } else if (entry && typeof entry === 'object') {
-                  inspect(entry, nextPointer, depth + 1)
-                }
-              }
-            }
-
-            inspect(object, pointer)
-            return fields.filter(x => x.text.length > 0)
-          }
-
-          function readNetwork() {
-            if (!fs.existsSync(NET)) return []
-
-            return fs.readdirSync(NET)
-              .filter(file => file.endsWith('.json'))
-              .map(file => {
-                try {
-                  const metadata = JSON.parse(fs.readFileSync(path.join(NET, file), 'utf8'))
-                  const bodyPath = path.join(NET, metadata.bodyFile)
-                  if (!fs.existsSync(bodyPath)) return null
-
-                  return {
-                    url: metadata.url,
-                    canonical: canonicalUrl(metadata.url),
-                    status: metadata.status,
-                    headers: metadata.headers || {},
-                    body: fs.readFileSync(bodyPath, 'utf8'),
-                    bodyFile: metadata.bodyFile,
-                    source: 'original-scrape'
-                  }
-                } catch {
-                  return null
-                }
-              })
-              .filter(Boolean)
-          }
-
-          function extractUrls(text, baseUrl) {
-            const found = new Set()
-            const patterns = [
-              /https?:\/\/[^\s"'<>\\]+/g,
-              /(?:href|src|action)\s*=\s*["']([^"']+)["']/gi,
-              /["'](\/[A-Za-z0-9_./?=&%#-]{3,})["']/g
-            ]
-
-            for (const pattern of patterns) {
-              for (const match of text.matchAll(pattern)) {
-                const candidate = (match[1] || match[0]).replace(/[),.;}\]]+$/, '')
-
-                try {
-                  const url = new URL(candidate, baseUrl)
-                  if (!isTvGuideUrl(url.href)) continue
-
-                  // Do not spend time downloading static images, fonts or stylesheets.
-                  if (/\.(?:png|jpe?g|gif|webp|svg|ico|woff2?|ttf|css)(?:$|\?)/i.test(url.pathname)) {
-                    continue
-                  }
-
-                  found.add(url.href)
-                } catch {}
-              }
-            }
-
-            return [...found]
-          }
-
-          function readCapturedResourceBodies(network) {
-            return network.map(item => ({
-              ...item,
-              json: parseJson(item.body),
-              htmlRecords: parseHtml(item.body)
-            }))
-          }
-
-          async function fetchResource(value) {
-            const url = authenticatedUrl(value)
-            const controller = new AbortController()
-            const timer = setTimeout(() => controller.abort(), 25000)
-
-            try {
-              const response = await fetch(url, {
-                signal: controller.signal,
-                redirect: 'follow',
-                headers: {
-                  Referer: 'https://www.tvguide.com/',
-                  'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131.0.0.0 Safari/537.36',
-                  Accept: 'application/json,text/html,application/xhtml+xml,*/*'
-                }
-              })
-
-              const body = Buffer.from(await response.arrayBuffer())
-
-              return {
-                requestedUrl: url,
-                finalUrl: response.url || url,
-                status: response.status,
-                headers: Object.fromEntries(response.headers.entries()),
-                body,
-                text: body.toString('utf8')
-              }
-            } finally {
-              clearTimeout(timer)
-            }
-          }
-
-          async function mapAllResources(network) {
-            const captured = readCapturedResourceBodies(network)
-            const known = new Set(network.map(x => x.canonical))
-            const queued = new Set()
-            const visited = new Set()
-            const queue = []
-            const failures = []
-            const newResources = []
-
-            function enqueue(url, parent, reason) {
-              if (!isTvGuideUrl(url)) return
-
-              const key = canonicalUrl(url)
-              if (known.has(key) || queued.has(key) || visited.has(key)) return
-
-              queued.add(key)
-              queue.push({ url, parent, reason })
-            }
-
-            // Index every original response once and discover all TVGuide URLs
-            // that those responses actually expose.
-            for (const resource of captured) {
-              for (const url of extractUrls(resource.body, resource.url)) {
-                enqueue(url, resource.url, 'URL exposed in original scrape response')
-              }
-
-              if (resource.json !== null) {
-                const serialized = JSON.stringify(resource.json)
-                for (const url of extractUrls(serialized, resource.url)) {
-                  enqueue(url, resource.url, 'URL exposed in original JSON response')
-                }
-              }
-            }
-
-            console.log(`[MAP] Original captured responses: ${captured.length}`)
-            console.log(`[MAP] Newly discovered TVGuide resources queued: ${queue.length}`)
-
-            let completed = 0
-            const concurrency = 6
-
-            async function worker() {
-              while (queue.length) {
-                const current = queue.shift()
-                if (!current) return
-
-                const key = canonicalUrl(current.url)
-                if (visited.has(key)) continue
-                visited.add(key)
-
-                try {
-                  const response = await fetchResource(current.url)
-                  const resourceId = hash(key)
-                  const resourceDir = path.join(RES, 'global')
-                  fs.mkdirSync(resourceDir, { recursive: true })
-
-                  const bodyFile = `${resourceId}.body`
-                  const metadataFile = `${resourceId}.json`
-
-                  fs.writeFileSync(path.join(resourceDir, bodyFile), response.body)
-
-                  const metadata = {
-                    id: resourceId,
-                    url: redact(response.finalUrl),
-                    requestedUrl: redact(current.url),
-                    discoveredFrom: redact(current.parent),
-                    discoveryReason: current.reason,
-                    status: response.status,
-                    headers: response.headers,
-                    bytes: response.body.length,
-                    bodyFile,
-                    capturedAt: new Date().toISOString()
-                  }
-
-                  fs.writeFileSync(
-                    path.join(resourceDir, metadataFile),
-                    JSON.stringify(metadata, null, 2)
-                  )
-
-                  const item = {
-                    url: redact(response.finalUrl),
-                    canonical: canonicalUrl(response.finalUrl),
-                    status: response.status,
-                    headers: response.headers,
-                    body: response.text,
-                    bodyFile: path.join('resources', 'global', bodyFile),
-                    source: 'discovered-resource',
-                    json: parseJson(response.text),
-                    htmlRecords: parseHtml(response.text)
-                  }
-
-                  newResources.push(item)
-
-                  // Only follow references actually exposed by this response.
-                  for (const url of extractUrls(response.text, response.finalUrl)) {
-                    enqueue(url, response.finalUrl, 'URL exposed in recursively fetched resource')
-                  }
-
-                  completed++
-
-                  if (completed % 25 === 0) {
-                    console.log(`[MAP] Additional resources fetched: ${completed}; queued: ${queue.length}`)
-                  }
-
-                  await sleep(100)
-                } catch (error) {
-                  failures.push({
-                    url: redact(current.url),
-                    discoveredFrom: redact(current.parent),
-                    error: String(error.message || error)
-                  })
-                }
-              }
-            }
-
-            await Promise.all(
-              Array.from({ length: concurrency }, () => worker())
-            )
-
-            console.log(`[MAP] Additional resources successfully fetched: ${newResources.length}`)
-            console.log(`[MAP] Additional resources failed: ${failures.length}`)
-            console.log(`[MAP] Unique discovered URLs attempted: ${visited.size}`)
-
-            return {
-              captured,
-              newResources,
-              failures,
-              discoveredCount: visited.size
-            }
-          }
-
-          function programmeIds(program) {
-            const values = [
-              program.item?.programId,
-              program.item?.id,
-              program.details?.programId,
-              program.details?.id
-            ]
-
-            return new Set(
-              values.filter(x => x !== null && x !== undefined)
-                .map(x => normalizeIdentity(x))
-                .filter(Boolean)
-            )
-          }
-
-          function programmeTitle(program) {
-            return normalizeIdentity(program.title)
-          }
-
-          function programmeIsTruncated(value) {
-            const text = normalize(value)
-
-            if (!text) return { value: false, reason: 'empty synopsis' }
-            if (/(?:\.{3}|…)\s*$/.test(text)) {
-              return { value: true, reason: 'ends in ellipsis' }
-            }
-
-            if (/\b(?:and|or|but|because|with|including|which|that|who|when|where|while|as|to|of|for|from|by|in|on|the)\s*$/i.test(text)) {
-              return { value: true, reason: 'ends with incomplete phrase' }
-            }
-
-            if (text.length >= 180 && !/[.!?]["')\]]?$/.test(text)) {
-              return { value: true, reason: 'long synopsis ends without sentence punctuation' }
-            }
-
-            return { value: false, reason: 'no obvious truncation indicator' }
-          }
-
-          function identityMatches(program, identities, resourceUrl) {
-            const ids = programmeIds(program)
-            const title = programmeTitle(program)
-
-            const identityIds = identities
-              .filter(x => x.kind === 'id')
-              .map(x => x.value)
-
-            if (ids.size && identityIds.some(id => ids.has(id))) {
-              return { matched: true, method: 'programme identifier' }
-            }
-
-            const identityTitles = identities
-              .filter(x => x.kind === 'title')
-              .map(x => x.value)
-
-            if (title && identityTitles.includes(title)) {
-              return { matched: true, method: 'exact programme title in same record' }
-            }
-
-            const urlText = normalizeIdentity(resourceUrl)
-
-            if (ids.size && [...ids].some(id => id.length >= 5 && urlText.includes(id))) {
-              return { matched: true, method: 'programme identifier in resource URL' }
-            }
-
-            return { matched: false, method: null }
-          }
-
-          function buildSynopsisIndex(resources) {
-            const index = []
-            let objectsExamined = 0
-            let synopsisFieldsExamined = 0
-
-            function addObject(object, pointer, resource) {
-              const identities = identityValues(object)
-              const fields = collectSynopsisFields(object, pointer)
-
-              objectsExamined++
-              synopsisFieldsExamined += fields.length
-
-              if (!fields.length) return
-
-              index.push({
-                url: resource.url,
-                source: resource.source,
-                bodyFile: resource.bodyFile || null,
-                identities,
-                fields
-              })
-            }
-
-            for (const resource of resources) {
-              if (resource.json !== null) {
-                walkObjects(resource.json, (object, pointer) => {
-                  addObject(object, pointer, resource)
-                })
-              }
-
-              for (const record of resource.htmlRecords || []) {
-                if (record.value && typeof record.value === 'object') {
-                  walkObjects(record.value, (object, pointer) => {
-                    addObject(object, `$.html.${record.kind}[${record.index}]${pointer.slice(1)}`, resource)
-                  })
-                } else if (record.kind === 'meta-description' && record.value) {
-                  index.push({
-                    url: resource.url,
-                    source: resource.source,
-                    bodyFile: resource.bodyFile || null,
-                    identities: [],
-                    fields: [{
-                      field: record.field,
-                      pointer: `$.html.meta.${record.field}`,
-                      text: normalize(record.value)
-                    }]
-                  })
-                }
-              }
-            }
-
-            return {
-              index,
-              objectsExamined,
-              synopsisFieldsExamined
-            }
-          }
-
-          function findProgrammeMatches(program, index) {
-            const baseline = normalize(program.baselineSynopsis)
-            const matches = []
-
-            for (const record of index) {
-              const identity = identityMatches(program, record.identities, record.url)
-              if (!identity.matched) continue
-
-              for (const field of record.fields) {
-                if (
-                  field.text.length > baseline.length &&
-                  field.text.includes(baseline)
-                ) {
-                  matches.push({
-                    text: field.text,
-                    url: record.url,
-                    fieldPath: field.pointer,
-                    fieldName: field.field,
-                    resourceType: record.source,
-                    rawFile: record.bodyFile,
-                    identityMatch: identity.method,
-                    length: field.text.length
-                  })
-                }
-              }
-            }
-
-            matches.sort((a, b) => a.length - b.length)
-            return matches
-          }
-
-          function readBaselines() {
-            return fs.readdirSync(BASE)
-              .filter(file => file.endsWith('.json'))
-              .map(file => JSON.parse(fs.readFileSync(path.join(BASE, file), 'utf8')))
-          }
-
-          async function main() {
-            if (!API_KEY) {
-              throw new Error('TVGUIDE_DIAG_API_KEY secret was not supplied.')
-            }
-
-            const programs = readBaselines()
-            if (!programs.length) throw new Error('No programme baselines were recorded.')
-
-            const network = readNetwork()
-            console.log(`Baseline programmes recorded: ${programs.length}`)
-            console.log(`Original TVGuide network responses captured: ${network.length}`)
-
-            // Stage 1: crawl all newly exposed TVGuide resources once.
-            const mapped = await mapAllResources(network)
-
-            // Stage 2: build one reusable structured synopsis index.
-            const allResources = [
-              ...readCapturedResourceBodies(network),
-              ...mapped.newResources
-            ]
-
-            const built = buildSynopsisIndex(allResources)
-            console.log(`[INDEX] Structured objects examined: ${built.objectsExamined}`)
-            console.log(`[INDEX] Synopsis fields indexed: ${built.synopsisFieldsExamined}`)
-            console.log(`[INDEX] Resources represented: ${allResources.length}`)
-
-            // Programme lookup now checks only indexed records that identify
-            // the programme, never every raw response body for every programme.
-            const results = []
-
-            for (let i = 0; i < programs.length; i++) {
-              const program = programs[i]
-              const assessment = programmeIsTruncated(program.baselineSynopsis)
-
-              const result = {
-                id: program.id,
-                channel: program.channel,
-                channelId: program.channelId,
-                title: program.title,
-                startTime: program.startTime,
-                baselineSynopsis: program.baselineSynopsis,
-                baselineLength: program.baselineLength,
-                truncationAssessment: assessment,
-                status: 'not-investigated',
-                indexedRecordsChecked: 0,
-                fullSynopsis: null,
-                source: null,
-                alternativeMatches: []
-              }
-
-              if (!assessment.value) {
-                result.status = 'baseline-not-obviously-truncated'
-                results.push(result)
-                continue
-              }
-
-              const matches = findProgrammeMatches(program, built.index)
-              result.indexedRecordsChecked = built.index.length
-
-              if (matches.length) {
-                const best = matches[0]
-                result.status = 'complete-synopsis-found'
-                result.fullSynopsis = best.text
-                result.source = {
-                  url: best.url,
-                  fieldPath: best.fieldPath,
-                  fieldName: best.fieldName,
-                  resourceType: best.resourceType,
-                  rawFile: best.rawFile,
-                  identityMatch: best.identityMatch
-                }
-                result.alternativeMatches = matches.slice(1, 6).map(match => ({
-                  url: match.url,
-                  fieldPath: match.fieldPath,
-                  fieldName: match.fieldName,
-                  length: match.length,
-                  identityMatch: match.identityMatch
-                }))
-              } else {
-                result.status = 'unresolved-after-indexed-resources'
-              }
-
-              results.push(result)
-
-              console.log(
-                `[${i + 1}/${programs.length}] ${program.channel} | ${program.title} | ${result.status} | indexed records: ${result.indexedRecordsChecked}`
-              )
-            }
-
-            const found = results.filter(x => x.status === 'complete-synopsis-found').length
-            const unresolved = results.filter(x => x.status === 'unresolved-after-indexed-resources').length
-            const skipped = results.filter(x => x.status === 'baseline-not-obviously-truncated').length
-
-            const grouped = {}
-
-            for (const result of results) {
-              const channel = result.channel || 'Unknown channel'
-              if (!grouped[channel]) grouped[channel] = []
-              grouped[channel].push(result)
-            }
-
-            const report = {
-              generatedAt: new Date().toISOString(),
-              scope: {
-                scheduleWindow: '24 hours',
-                channelSource: 'original curated TiviMate channel list',
-                domains: 'TVGuide.com and its subdomains only',
-                authentication: 'TVGUIDE_DIAG_API_KEY GitHub Actions secret',
-                resourceStrategy: 'Captured responses indexed once; newly exposed TVGuide resources crawled once; programme matching uses structured identity and synopsis fields.',
-                synopsisMatch: 'Candidate must be longer than and contain the complete normalized baseline in a structured synopsis field, with programme identity verified.'
-              },
-              totals: {
-                programmes: results.length,
-                completeSynopsisFound: found,
-                unresolvedTruncationCandidates: unresolved,
-                noTruncationIndicator: skipped,
-                originalNetworkResponses: network.length,
-                additionalResourcesDiscovered: mapped.discoveredCount,
-                additionalResourcesFetched: mapped.newResources.length,
-                additionalResourceFailures: mapped.failures.length,
-                indexedResources: allResources.length,
-                structuredObjectsExamined: built.objectsExamined,
-                synopsisFieldsIndexed: built.synopsisFieldsExamined
-              },
-              resourceFailures: mapped.failures,
-              channels: grouped,
-              results
-            }
-
-            fs.writeFileSync(
-              path.join(REPORT, 'synopsis-discovery-report.json'),
-              JSON.stringify(report, null, 2)
-            )
-
-            const markdown = [
-              '# TV Guide Complete Synopsis Discovery',
-              '',
-              `Generated: ${report.generatedAt}`,
-              '',
-              '## Summary',
-              '',
-              `- Programmes examined: ${results.length}`,
-              `- Complete synopses found: ${found}`,
-              `- Unresolved truncation candidates: ${unresolved}`,
-              `- No truncation indicator: ${skipped}`,
-              `- Original network responses: ${network.length}`,
-              `- Additional resources discovered: ${mapped.discoveredCount}`,
-              `- Additional resources fetched: ${mapped.newResources.length}`,
-              `- Additional resource failures: ${mapped.failures.length}`,
-              `- Structured synopsis fields indexed: ${built.synopsisFieldsExamined}`,
-              '',
-              '## Programme findings',
-              ''
-            ]
-
-            for (const [channel, entries] of Object.entries(grouped)) {
-              markdown.push(`### ${channel}`, '')
-
-              for (const result of entries) {
-                markdown.push(
-                  `#### ${result.title}`,
-                  '',
-                  `- Status: ${result.status}`,
-                  `- Baseline length: ${result.baselineLength}`,
-                  `- Truncation assessment: ${result.truncationAssessment.reason}`,
-                  `- Indexed records checked: ${result.indexedRecordsChecked}`
-                )
-
-                if (result.source) {
-                  markdown.push(
-                    `- Source URL: ${result.source.url}`,
-                    `- Exact field path: \`${result.source.fieldPath}\``,
-                    `- Field name: ${result.source.fieldName}`,
-                    `- Identity validation: ${result.source.identityMatch}`,
-                    '',
-                    '**Complete synopsis:**',
-                    '',
-                    result.fullSynopsis
-                  )
-                }
-
-                markdown.push('')
-              }
-            }
-
-            markdown.push(
-              '## Resource failures',
-              '',
-              ...mapped.failures.map(x => `- ${x.url} — ${x.error}`)
-            )
-
-            fs.writeFileSync(
-              path.join(REPORT, 'synopsis-discovery-report.md'),
-              markdown.join('\n')
-            )
-
-            fs.writeFileSync(
-              path.join(REPORT, 'resource-map.json'),
-              JSON.stringify({
-                discovered: mapped.discoveredCount,
-                fetched: mapped.newResources.length,
-                failures: mapped.failures,
-                resources: allResources.map(x => ({
-                  url: x.url,
-                  source: x.source,
-                  status: x.status || null,
-                  bodyFile: x.bodyFile || null
-                }))
-              }, null, 2)
-            )
-
-            console.log('')
-            console.log('============================================================')
-            console.log(`Programmes examined: ${results.length}`)
-            console.log(`Complete synopses found: ${found}`)
-            console.log(`Unresolved: ${unresolved}`)
-            console.log(`No truncation indicator: ${skipped}`)
-            console.log(`Additional resources fetched: ${mapped.newResources.length}`)
-            console.log(`Resource failures: ${mapped.failures.length}`)
-            console.log('============================================================')
-          }
-
-          main().catch(error => {
-            console.error(error)
-            process.exit(1)
+        }
+      }
+    }
+  })
+
+  return {
+    ids: [...ids],
+    named: Object.fromEntries(
+      Object.entries(named).map(([key, values]) => [
+        key,
+        [...values]
+      ])
+    )
+  }
+}
+
+function getField(object, names) {
+  if (!object || typeof object !== 'object') return ''
+
+  for (const name of names) {
+    const value = object[name]
+    if (value !== null && value !== undefined && value !== '') {
+      return value
+    }
+  }
+
+  return ''
+}
+
+function getProgrammeIdentity(program) {
+  const objects = [
+    program,
+    program.details,
+    program.item,
+    program.program,
+    program.metadata
+  ].filter(Boolean)
+
+  const identity = new Set()
+  const fields = {}
+
+  for (const object of objects) {
+    const found = collectIdentity(object)
+
+    for (const id of found.ids) identity.add(id)
+
+    for (const [key, values] of Object.entries(found.named)) {
+      if (!fields[key]) fields[key] = new Set()
+      values.forEach(value => fields[key].add(value))
+    }
+  }
+
+  const details = program.details || program.item || program
+
+  const programmeId = normId(getField(details, [
+    'programId', 'episodeId', 'id'
+  ]))
+
+  const showId = normId(getField(details, [
+    'showId', 'seriesId', 'mcoId', 'parentId'
+  ]))
+
+  const seasonId = normId(getField(details, [
+    'seasonId'
+  ]))
+
+  const episodeId = normId(getField(details, [
+    'episodeId', 'programId', 'id'
+  ]))
+
+  const seasonNumber = normId(getField(details, [
+    'seasonNumber', 'season'
+  ]))
+
+  const episodeNumber = normId(getField(details, [
+    'episodeNumber', 'episode'
+  ]))
+
+  const episodeTitle = normalize(getField(details, [
+    'episodeTitle', 'subtitle', 'subTitle'
+  ]))
+
+  return {
+    ids: [...identity],
+    fields: Object.fromEntries(
+      Object.entries(fields).map(([key, values]) => [
+        key,
+        [...values]
+      ])
+    ),
+    programmeId,
+    showId,
+    seasonId,
+    episodeId,
+    seasonNumber,
+    episodeNumber,
+    episodeTitle
+  }
+}
+
+function getBaseline(program) {
+  return normalize(
+    program.baselineSynopsis ||
+    program.description ||
+    program.synopsis ||
+    program.details?.description ||
+    program.item?.description ||
+    ''
+  )
+}
+
+function getProgrammeTitle(program) {
+  return normalize(
+    program.title ||
+    program.name ||
+    program.details?.title ||
+    program.item?.title ||
+    ''
+  )
+}
+
+function isTruncated(description) {
+  const value = normalize(description)
+
+  if (!value) return false
+
+  return (
+    /(?:\.{3}|…)\s*$/.test(value) ||
+    /\b(?:and|or|but|because|with|including|which|that|who|when|where|while|as|to|of|for|from|by|in|on|the)\s*$/i.test(value) ||
+    (value.length >= 180 && !/[.!?]["')\]]?$/.test(value))
+  )
+}
+
+function objectHasId(object, wantedIds) {
+  if (!wantedIds.size) return false
+
+  const found = collectIdentity(object)
+
+  return found.ids.some(id => wantedIds.has(id))
+}
+
+function resourceMatchesIds(resource, wantedIds) {
+  if (!wantedIds.size) return false
+
+  if (resource.url) {
+    for (const id of wantedIds) {
+      if (resource.url.includes(encodeURIComponent(id))) return true
+      if (resource.url.includes(id)) return true
+    }
+  }
+
+  if (resource.json) {
+    let matched = false
+
+    walk(resource.json, object => {
+      if (!matched && objectHasId(object, wantedIds)) {
+        matched = true
+      }
+    })
+
+    if (matched) return true
+  }
+
+  const body = resource.body || ''
+
+  for (const id of wantedIds) {
+    if (id.length >= 3 && body.includes(id)) return true
+  }
+
+  return false
+}
+
+function extractDescriptionFields(resource) {
+  const fields = []
+
+  if (resource.json) {
+    walk(resource.json, (object, pointer) => {
+      for (const [key, value] of Object.entries(object)) {
+        if (typeof value !== 'string' || !value.trim()) continue
+
+        if (
+          /^(description|synopsis|summary|plot|longDescription|fullDescription|episodeDescription|programDescription)$/i.test(key)
+        ) {
+          fields.push({
+            pointer: `${pointer}.${key}`,
+            value: normalize(value),
+            rawValue: value,
+            parent: object,
+            field: key
           })
-          NODE
+        }
+      }
+    })
+  }
 
-          node --check diagnostic-output/discover.cjs
-          node diagnostic-output/discover.cjs
+  // Also inspect HTML and embedded JSON/text where a response is not
+  // a clean JSON object.
+  if (!resource.json && resource.body) {
+    const patterns = [
+      /"description"\s*:\s*"((?:\\.|[^"\\])*)"/gi,
+      /"synopsis"\s*:\s*"((?:\\.|[^"\\])*)"/gi,
+      /"summary"\s*:\s*"((?:\\.|[^"\\])*)"/gi,
+      /"plot"\s*:\s*"((?:\\.|[^"\\])*)"/gi
+    ]
 
-      - name: Create complete raw diagnostic archive
-        if: always()
-        run: |
-          mkdir -p diagnostic-output/reports
+    for (const pattern of patterns) {
+      for (const match of resource.body.matchAll(pattern)) {
+        let value = match[1]
 
-          cat > diagnostic-output/reports/README.txt <<'EOF'
-          TV GUIDE COMPLETE SYNOPSIS DISCOVERY
+        try {
+          value = JSON.parse(`"${value}"`)
+        } catch {}
 
-          Diagnostic-only workflow.
-          The production guide was not published or modified.
+        fields.push({
+          pointer: `raw-text@${match.index}`,
+          value: normalize(value),
+          rawValue: value,
+          parent: null,
+          field: 'embedded-text'
+        })
+      }
+    }
+  }
 
-          baselines/
-            Exact synopsis and programme/detail objects from the selected
-            original scraper recovery pass.
+  return fields
+}
 
-          network/
-            Original TVGuide HTTP, HTTPS and fetch response bodies,
-            with authentication values redacted from metadata URLs.
+function matchEpisode(program, resource, field) {
+  const baseline = getBaseline(program)
+  if (!baseline || !field.value) return null
 
-          resources/global/
-            Raw bodies and metadata for additional TVGuide resources
-            discovered from the original captured responses.
+  if (field.value.length <= baseline.length) return null
 
-          reports/
-            Programme-by-programme JSON and Markdown findings.
-            Resource map and resource failure information.
+  // The full version must contain the entire baseline, not just a
+  // similar opening sentence.
+  if (!field.value.includes(baseline)) return null
 
-          passes/
-            Original recovery-pass XML, logs, counts and baselines.
+  const identity = getProgrammeIdentity(program)
+  const parent = field.parent || {}
 
-          Resource discovery is performed once, not once per programme.
-          Programme matching uses structured synopsis fields and programme
-          identity. Arbitrary raw response text is not accepted as a synopsis.
+  const parentMatches = objectHasId(parent, new Set(identity.ids))
 
-          Only TVGuide.com and its subdomains are accessed.
-          No guessed endpoint paths are generated.
-          No TVMaze requests are made.
-          EOF
+  // Require an identity relationship in the resource. An ID in the
+  // resource URL also counts as a relationship, provided the resource
+  // belongs to the TV Guide domain.
+  const resourceIdMatch = resourceMatchesIds(
+    resource,
+    new Set(identity.ids)
+  )
 
-          tar -czf diagnostic-output.tar.gz diagnostic-output
+  if (!parentMatches && !resourceIdMatch) return null
 
-      - name: Upload diagnostic report and raw evidence
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: tvguide-complete-synopsis-diagnostic
-          path: |
-            diagnostic-output/
-            diagnostic-output.tar.gz
-          if-no-files-found: warn
-          retention-days: 14
+  return {
+    fullSynopsis: field.rawValue,
+    normalizedSynopsis: field.value,
+    fieldPath: field.pointer,
+    resourceUrl: resource.url,
+    resourceFile: resource.savedFile || resource.file || null,
+    identityIds: identity.ids,
+    identityMatch: parentMatches
+      ? 'episode object contains a matching programme identity ID'
+      : 'TV Guide resource contains a matching programme identity ID',
+    synopsisLength: field.value.length,
+    baselineLength: baseline.length
+  }
+}
+
+async function fetchResource(url) {
+  const requestUrl = addApiKey(url)
+  const controller = new AbortController()
+  const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT)
+
+  try {
+    const response = await fetch(requestUrl, {
+      redirect: 'follow',
+      signal: controller.signal,
+      headers: {
+        Referer: 'https://www.tvguide.com/',
+        'User-Agent': USER_AGENT,
+        Accept: 'application/json,text/html,application/xhtml+xml,*/*'
+      }
+    })
+
+    const body = await response.text()
+
+    const resource = {
+      url: response.url || url,
+      status: response.status,
+      contentType: response.headers.get('content-type') || '',
+      body,
+      json: parseJson(body),
+      source: 'discovered'
+    }
+
+    const id = hash(url)
+    const folder = path.join(RESOURCE_DIR, id.slice(0, 2))
+    fs.mkdirSync(folder, { recursive: true })
+
+    const bodyName = `${id}.body`
+    const metaName = `${id}.metadata.json`
+
+    fs.writeFileSync(path.join(folder, bodyName), body)
+
+    fs.writeFileSync(
+      path.join(folder, metaName),
+      JSON.stringify({
+        requestedUrl: url,
+        finalUrl: resource.url,
+        status: response.status,
+        contentType: resource.contentType,
+        bodyFile: bodyName,
+        fetchedAt: new Date().toISOString()
+      }, null, 2)
+    )
+
+    resource.savedFile = path.join(
+      'discovered-resources',
+      id.slice(0, 2),
+      bodyName
+    )
+
+    return resource
+  } finally {
+    clearTimeout(timer)
+  }
+}
+
+async function runQueue(initialResources) {
+  const visited = new Set()
+  const queue = []
+  const resources = [...initialResources]
+  const failures = []
+
+  function enqueue(url) {
+    const canonical = canonicalUrl(url)
+    if (!canonical) return
+
+    if (visited.has(canonical.identityUrl)) return
+
+    visited.add(canonical.identityUrl)
+    queue.push(canonical)
+  }
+
+  // Start with every TV Guide resource URL already exposed by the
+  // original scraper's captured responses.
+  for (const resource of initialResources) {
+    for (const link of extractUrls(resource)) {
+      enqueue(link.requestUrl)
+    }
+  }
+
+  let fetched = 0
+  let lastQueueSize = -1
+
+  while (queue.length > 0) {
+    const batch = queue.splice(0, MAX_CONCURRENT)
+
+    const results = await Promise.all(
+      batch.map(async item => {
+        try {
+          return await fetchResource(item.requestUrl)
+        } catch (error) {
+          failures.push({
+            url: item.identityUrl,
+            error: String(error.message || error)
+          })
+
+          return null
+        }
+      })
+    )
+
+    for (const resource of results) {
+      if (!resource) continue
+
+      resources.push(resource)
+      fetched++
+
+      // Every newly fetched page/file/API response can reveal
+      // further TV Guide resources. Keep following those references.
+      for (const link of extractUrls(resource)) {
+        enqueue(link.requestUrl)
+      }
+    }
+
+    if (queue.length !== lastQueueSize) {
+      console.log(
+        `[CRAWL] fetched=${fetched} | queued=${queue.length} | total-resources=${resources.length}`
+      )
+      lastQueueSize = queue.length
+    }
+
+    await sleep(100)
+  }
+
+  return {
+    resources,
+    failures,
+    fetched,
+    visited: visited.size
+  }
+}
+
+function buildResourceIdIndex(resources) {
+  const index = new Map()
+  let objectsExamined = 0
+
+  for (let resourceIndex = 0; resourceIndex < resources.length; resourceIndex++) {
+    const resource = resources[resourceIndex]
+
+    if (!resource.json) continue
+
+    walk(resource.json, (object, pointer) => {
+      objectsExamined++
+
+      const identity = collectIdentity(object)
+
+      for (const id of identity.ids) {
+        if (!index.has(id)) index.set(id, [])
+
+        index.get(id).push({
+          resourceIndex,
+          pointer,
+          object
+        })
+      }
+    })
+  }
+
+  return { index, objectsExamined }
+}
+
+function buildProgrammeResourceSet(program, resources, idIndex) {
+  const identity = getProgrammeIdentity(program)
+  const wantedIds = new Set(identity.ids)
+  const resourceIndexes = new Set()
+
+  // Directly index every response containing any programme/show/
+  // season/episode ID, including IDs nested in unrelated objects.
+  for (const id of wantedIds) {
+    for (const entry of idIndex.index.get(id) || []) {
+      resourceIndexes.add(entry.resourceIndex)
+    }
+  }
+
+  // Also match IDs in resource URLs and plain response text.
+  for (let i = 0; i < resources.length; i++) {
+    const resource = resources[i]
+
+    if (resourceMatchesIds(resource, wantedIds)) {
+      resourceIndexes.add(i)
+    }
+  }
+
+  return {
+    identity,
+    resourceIndexes: [...resourceIndexes]
+  }
+}
+
+function createReport(programs, resources, crawl, idIndex) {
+  const results = []
+  const skipped = []
+
+  for (let i = 0; i < programs.length; i++) {
+    const program = programs[i]
+    const baseline = getBaseline(program)
+
+    if (!baseline || !isTruncated(baseline)) {
+      skipped.push({
+        title: getProgrammeTitle(program),
+        reason: 'Synopsis is not identified as truncated'
+      })
+      continue
+    }
+
+    const resourceSet = buildProgrammeResourceSet(
+      program,
+      resources,
+      idIndex
+    )
+
+    const candidates = []
+    const seenFields = new Set()
+
+    for (const resourceIndex of resourceSet.resourceIndexes) {
+      const resource = resources[resourceIndex]
+
+      for (const field of extractDescriptionFields(resource)) {
+        const key = `${resourceIndex}|${field.pointer}|${field.value}`
+
+        if (seenFields.has(key)) continue
+        seenFields.add(key)
+
+        const match = matchEpisode(program, resource, field)
+
+        if (match) candidates.push(match)
+      }
+    }
+
+    candidates.sort(
+      (a, b) => b.synopsisLength - a.synopsisLength
+    )
+
+    const identity = resourceSet.identity
+
+    results.push({
+      channel: program.channel || program.channelName || '',
+      channelId: program.channelId || '',
+      title: getProgrammeTitle(program),
+      programmeId: identity.programmeId,
+      showId: identity.showId,
+      seasonId: identity.seasonId,
+      episodeId: identity.episodeId,
+      seasonNumber: identity.seasonNumber,
+      episodeNumber: identity.episodeNumber,
+      episodeTitle: identity.episodeTitle,
+      allDiscoveredIds: identity.ids,
+      baselineSynopsis: baseline,
+      baselineLength: baseline.length,
+      resourcesContainingProgrammeIds: resourceSet.resourceIndexes.length,
+      matchingFullDescriptions: candidates.length,
+      status: candidates.length
+        ? 'COMPLETE SYNOPSIS FOUND'
+        : 'NOT FOUND IN DISCOVERED TV GUIDE RESOURCES',
+      matches: candidates
+    })
+
+    console.log(
+      `[PROGRAMME ${i + 1}/${programs.length}] ${getProgrammeTitle(program)} | IDs=${identity.ids.length} | resources=${resourceSet.resourceIndexes.length} | matches=${candidates.length}`
+    )
+  }
+
+  return {
+    generatedAt: new Date().toISOString(),
+    method: {
+      source: 'Original TV Guide scraper network captures',
+      identityDiscovery: 'All programme, episode, show, series, parent, season, content, entity and object IDs found in captured TV Guide responses',
+      search: 'All captured resources plus recursively discovered TV Guide URLs, pages, files and API resources',
+      traversal: 'Every newly discovered TV Guide URL is queued once; newly fetched resources are searched for further TV Guide URLs',
+      matching: 'A longer description must contain the complete normalized original synopsis and have a matching programme identity in the resource or resource URL',
+      endpointAssumptions: 'No single season endpoint is assumed; resources are discovered from actual TV Guide references',
+      externalProviders: 'Not used',
+      productionGuideModified: false
+    },
+    totals: {
+      baselineProgrammes: programs.length,
+      truncatedProgrammesInvestigated: results.length,
+      programmesSkipped: skipped.length,
+      originalCapturedResources: resources.filter(x => x.source === 'original-scrape').length,
+      additionalResourcesFetched: crawl.fetched,
+      totalResourcesIndexed: resources.length,
+      crawlUrlsVisited: crawl.visited,
+      crawlFailures: crawl.failures.length,
+      jsonObjectsExamined: idIndex.objectsExamined,
+      distinctIdsIndexed: idIndex.index.size,
+      programmesWithFullSynopsis: results.filter(x => x.matches.length).length,
+      unresolvedProgrammes: results.filter(x => !x.matches.length).length
+    },
+    crawlFailures: crawl.failures,
+    skipped,
+    programmes: results
+  }
+}
+
+async function main() {
+  console.log('Reading original TV Guide programme baselines...')
+  const programs = readBaselines()
+
+  if (!programs.length) {
+    throw new Error('No programme baselines found.')
+  }
+
+  console.log(`Baseline programmes: ${programs.length}`)
+
+  console.log('Reading and decompressing original TV Guide captures...')
+  const originalResources = readCapturedResources()
+
+  console.log(`Original captured resources: ${originalResources.length}`)
+
+  console.log('Following every TV Guide resource reference...')
+  const crawl = await runQueue(originalResources)
+
+  console.log(`Additional resources fetched: ${crawl.fetched}`)
+  console.log(`Total TV Guide resources: ${crawl.resources.length}`)
+
+  console.log('Building the global ID index...')
+  const idIndex = buildResourceIdIndex(crawl.resources)
+
+  console.log(`JSON objects indexed: ${idIndex.objectsExamined}`)
+  console.log(`Distinct IDs indexed: ${idIndex.index.size}`)
+
+  console.log('Matching complete episode descriptions...')
+  const report = createReport(
+    programs,
+    crawl.resources,
+    crawl,
+    idIndex
+  )
+
+  fs.writeFileSync(
+    path.join(REPORT_DIR, 'synopsis-discovery-report.json'),
+    JSON.stringify(report, null, 2)
+  )
+
+  const lines = [
+    '# TV Guide Full Synopsis Discovery',
+    '',
+    `Generated: ${report.generatedAt}`,
+    '',
+    '## Results',
+    '',
+    `- Baseline programmes: ${report.totals.baselineProgrammes}`,
+    `- Truncated programmes investigated: ${report.totals.truncatedProgrammesInvestigated}`,
+    `- Original captured resources: ${report.totals.originalCapturedResources}`,
+    `- Additional resources fetched: ${report.totals.additionalResourcesFetched}`,
+    `- Total resources indexed: ${report.totals.totalResourcesIndexed}`,
+    `- JSON objects examined: ${report.totals.jsonObjectsExamined}`,
+    `- Distinct IDs indexed: ${report.totals.distinctIdsIndexed}`,
+    `- Full synopses found: ${report.totals.programmesWithFullSynopsis}`,
+    `- Unresolved: ${report.totals.unresolvedProgrammes}`,
+    `- Crawl failures: ${report.totals.crawlFailures}`,
+    ''
+  ]
+
+  for (const result of report.programmes) {
+    lines.push(
+      `## ${result.channel} — ${result.title}`,
+      '',
+      `- Status: ${result.status}`,
+      `- Programme ID: ${result.programmeId || 'not found'}`,
+      `- Show ID: ${result.showId || 'not found'}`,
+      `- Season ID: ${result.seasonId || 'not found'}`,
+      `- Episode ID: ${result.episodeId || 'not found'}`,
+      `- Season number: ${result.seasonNumber || 'not found'}`,
+      `- Episode number: ${result.episodeNumber || 'not found'}`,
+      `- Episode title: ${result.episodeTitle || 'not found'}`,
+      `- IDs discovered: ${result.allDiscoveredIds.join(', ') || 'none'}`,
+      `- Related resources searched: ${result.resourcesContainingProgrammeIds}`,
+      ''
+    )
+
+    for (const match of result.matches) {
+      lines.push(
+        '### Complete synopsis match',
+        '',
+        `- Resource: ${match.resourceUrl}`,
+        `- Exact field: \`${match.fieldPath}\``,
+        `- Identity validation: ${match.identityMatch}`,
+        `- Baseline length: ${match.baselineLength}`,
+        `- Full synopsis length: ${match.synopsisLength}`,
+        `- Saved response: ${match.resourceFile || 'not saved'}`,
+        '',
+        match.fullSynopsis,
+        ''
+      )
+    }
+
+    lines.push('---', '')
+  }
+
+  lines.push('## Crawl failures', '')
+
+  for (const failure of report.crawlFailures) {
+    lines.push(`- ${failure.url}: ${failure.error}`)
+  }
+
+  fs.writeFileSync(
+    path.join(REPORT_DIR, 'synopsis-discovery-report.md'),
+    lines.join('\n')
+  )
+
+  console.log('')
+  console.log('==============================================')
+  console.log('TV GUIDE SYNOPSIS DISCOVERY FINISHED')
+  console.log(`Programmes investigated: ${report.totals.truncatedProgrammesInvestigated}`)
+  console.log(`Resources indexed: ${report.totals.totalResourcesIndexed}`)
+  console.log(`IDs indexed: ${report.totals.distinctIdsIndexed}`)
+  console.log(`Full synopses found: ${report.totals.programmesWithFullSynopsis}`)
+  console.log(`Unresolved: ${report.totals.unresolvedProgrammes}`)
+  console.log('==============================================')
+}
+
+main().catch(error => {
+  console.error(error)
+  process.exit(1)
+})
