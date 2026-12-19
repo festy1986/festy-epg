@@ -1,4 +1,3 @@
-```yaml
 name: TV Guide - Complete 700 Club Episode Investigation
 
 on:
@@ -581,4 +580,3 @@ jobs:
           path: diagnostic-output/700-club/
           if-no-files-found: warn
           retention-days: 30
-```
