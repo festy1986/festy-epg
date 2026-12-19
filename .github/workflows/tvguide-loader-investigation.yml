@@ -1,5 +1,5 @@
 
-name: TV Guide Loader Investigation
+name: TV Guide Loader and Channel Header Investigation
 
 on:
   workflow_dispatch:
@@ -12,149 +12,503 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Inspect TV Guide JavaScript and discover season API
+      - name: Download TV Guide scripts and inspect loaders and channel fields
+        shell: bash
         run: |
           python - <<'PY'
-          import re
           import os
+          import re
           import urllib.request
           from urllib.parse import urljoin
           from concurrent.futures import ThreadPoolExecutor, as_completed
+          from collections import defaultdict
 
           MAIN = "https://www.tvguide.com/a/neutron/nodev4/_nuxt4/byB_z2h0.js"
+          SHOW_PAGE = "https://www.tvguide.com/tvshows/the-700-club/episodes/1030036999/"
 
           HEADERS = {
-              "User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/130 Safari/537.36"
+              "User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/130 Safari/537.36",
+              "Accept": "*/*"
           }
-
-          TERMS = [
-              "shows-seasons",
-              "season/latest",
-              "loadPage",
-              "episodeDetails",
-              "programdetails",
-              "componentName",
-              "apiKey",
-              "useFetch",
-              "$fetch",
-              "ofetch"
-          ]
 
           def download(url):
               try:
-                  req = urllib.request.Request(url, headers=HEADERS)
-                  with urllib.request.urlopen(req, timeout=30) as response:
-                      return response.read().decode("utf-8", errors="replace")
-              except Exception as exc:
-                  print(f"DOWNLOAD FAILED: {url} — {exc}")
+                  request = urllib.request.Request(url, headers=HEADERS)
+                  with urllib.request.urlopen(request, timeout=35) as response:
+                      return {
+                          "status": response.status,
+                          "content_type": response.headers.get("Content-Type", ""),
+                          "headers": dict(response.headers.items()),
+                          "text": response.read().decode("utf-8", errors="replace")
+                      }
+              except Exception as error:
+                  print(f"DOWNLOAD FAILED: {url} — {error}")
                   return None
 
-          print("Downloading main TV Guide bundle...")
-          main_source = download(MAIN)
+          print("Downloading main TV Guide JavaScript bundle...")
 
-          if not main_source:
+          main_result = download(MAIN)
+
+          if not main_result:
               raise SystemExit("Could not download the main JavaScript bundle.")
 
-          # Discover JavaScript chunks referenced by the main bundle.
-          paths = sorted(set(re.findall(
+          main_source = main_result["text"]
+
+          chunks = sorted(set(re.findall(
               r'["\'](\./[^"\']+\.js)["\']',
               main_source
           )))
 
-          print(f"Discovered {len(paths)} JavaScript chunks.")
+          print(f"Discovered {len(chunks)} JavaScript chunks.")
 
           files = {"byB_z2h0.js": main_source}
 
           def fetch_chunk(path):
               return path, download(urljoin(MAIN, path))
 
-          with ThreadPoolExecutor(max_workers=12) as pool:
-              futures = [pool.submit(fetch_chunk, path) for path in paths]
+          with ThreadPoolExecutor(max_workers=14) as pool:
+              futures = [pool.submit(fetch_chunk, path) for path in chunks]
+
               for future in as_completed(futures):
-                  path, content = future.result()
-                  if content:
-                      files[path] = content
+                  path, result = future.result()
+
+                  if result:
+                      files[path.removeprefix("./")] = result["text"]
 
           print(f"Successfully downloaded {len(files)} JavaScript files.")
 
-          results = []
+          page_result = download(SHOW_PAGE)
+          page_source = page_result["text"] if page_result else ""
+
+          report = [
+              "# TV Guide Loader and Channel Header Investigation",
+              "",
+              f"- Main bundle: `{MAIN}`",
+              f"- Show page: `{SHOW_PAGE}`",
+              f"- Discovered chunks: {len(chunks)}",
+              f"- Successfully downloaded files: {len(files)}",
+              f"- Show page downloaded: {'Yes' if page_source else 'No'}",
+              ""
+          ]
+
+          # --------------------------------------------------
+          # 1. EPISODE AND PAGE LOADER INVESTIGATION
+          # --------------------------------------------------
+
+          report += [
+              "## 1. Episode and page loader investigation",
+              "",
+              "Searching all downloaded scripts for the actual page-data "
+              "request implementation and episode metadata loaders.",
+              ""
+          ]
+
+          loader_terms = [
+              "loadPage",
+              "fetchPage",
+              "fetchPageData",
+              "getPageData",
+              "getPageById",
+              "requiredComponents",
+              "pageType",
+              "useAsyncData",
+              "useFetch",
+              "$fetch",
+              "ofetch",
+              "fetch(",
+              "fetcher",
+              "request(",
+              "baseURL",
+              "baseUrl",
+              "componentName",
+              "componentDisplayName",
+              "componentType",
+              "episodeDetails",
+              "seasonNumber",
+              "episodeNumber",
+              "episodeTitle",
+              "programdetails",
+              "graphql"
+          ]
+
+          matches = []
 
           for filename, content in files.items():
-              for term in TERMS:
+              for term in loader_terms:
                   start = 0
+                  found = 0
+
                   while True:
-                      position = content.find(term, start)
-                      if position < 0:
+                      pos = content.find(term, start)
+
+                      if pos < 0:
                           break
 
-                      snippet = content[
-                          max(0, position - 400):
-                          min(len(content), position + 900)
+                      excerpt = content[
+                          max(0, pos - 700):
+                          min(len(content), pos + 1700)
                       ]
 
-                      results.append((filename, term, snippet))
-                      start = position + len(term)
+                      priority = 0 if filename == "OnVeXezQ.js" else 1
 
-          # Also identify literal API-like paths in the downloaded code.
-          api_paths = set()
+                      matches.append((
+                          priority,
+                          filename,
+                          term,
+                          pos,
+                          excerpt
+                      ))
+
+                      start = pos + len(term)
+                      found += 1
+
+                      if found >= 12:
+                          break
+
+          matches.sort(key=lambda x: (x[0], x[1], x[2], x[3]))
+
+          seen = set()
+          count = 0
+
+          for _, filename, term, pos, excerpt in matches:
+              key = (filename, term, pos)
+
+              if key in seen:
+                  continue
+
+              seen.add(key)
+
+              report += [
+                  f"### {term} — {filename} — position {pos}",
+                  "```javascript",
+                  excerpt,
+                  "```",
+                  ""
+              ]
+
+              count += 1
+
+              if count >= 100:
+                  break
+
+          # --------------------------------------------------
+          # 2. API ROUTES AND URL DISCOVERY
+          # --------------------------------------------------
+
+          report += [
+              "## 2. API routes and URL discovery",
+              "",
+              "Searching for backend routes, season endpoints, episode "
+              "endpoints, channel endpoints, and page-data endpoints.",
+              ""
+          ]
+
+          route_pattern = re.compile(
+              r'["\']([^"\']{1,250}(?:/api/|/web|/shows?|/seasons?|'
+              r'/episodes?|/channels?|/schedule|/programdetails|'
+              r'graphql)[^"\']{0,250})["\']',
+              re.I
+          )
+
+          url_pattern = re.compile(
+              r'https?://[^"\'` ]{1,250}',
+              re.I
+          )
+
+          routes = set()
+          urls = set()
 
           for filename, content in files.items():
-              for match in re.findall(
-                  r'["\']([^"\']{0,180}(?:/api/|/shows-seasons/|/seasons/|/episodes/)[^"\']{0,180})["\']',
-                  content,
-                  re.I
-              ):
-                  api_paths.add((filename, match))
 
-          report = []
-          report.append("# TV Guide Loader Investigation")
-          report.append("")
-          report.append(f"- Main bundle: `{MAIN}`")
-          report.append(f"- Chunks discovered: {len(paths)}")
-          report.append(f"- Files downloaded: {len(files)}")
-          report.append(f"- Keyword matches: {len(results)}")
-          report.append(f"- API-like paths: {len(api_paths)}")
-          report.append("")
+              for route in route_pattern.findall(content):
+                  routes.add((filename, route))
 
-          report.append("## API-like paths")
-          for filename, path in sorted(api_paths):
-              report.append(f"- **{filename}**: `{path}`")
+              for url in url_pattern.findall(content):
+                  if "tvguide" in url.lower() or "backend" in url.lower():
+                      urls.add((filename, url.rstrip(");,")))
 
-          report.append("")
-          report.append("## Relevant JavaScript matches")
+          report.append("### Discovered routes")
 
-          # Prioritize loader and endpoint references.
-          priority = {
-              "shows-seasons": 0,
-              "season/latest": 1,
-              "loadPage": 2,
-              "episodeDetails": 3,
-              "programdetails": 4,
-              "componentName": 5,
-              "apiKey": 6,
-              "useFetch": 7,
-              "$fetch": 8,
-              "ofetch": 9
-          }
+          for filename, route in sorted(routes):
+              report.append(f"- `{filename}`: `{route}`")
 
-          results.sort(key=lambda item: priority.get(item[1], 99))
+          if not routes:
+              report.append("- No literal API routes discovered.")
 
-          for filename, term, snippet in results[:100]:
+          report += ["", "### Absolute TV Guide URLs"]
+
+          for filename, url in sorted(urls):
+              report.append(f"- `{filename}`: `{url}`")
+
+          if not urls:
+              report.append("- No absolute TV Guide URLs discovered.")
+
+          # --------------------------------------------------
+          # 3. CHANNEL HEADER / METADATA INVENTORY
+          # --------------------------------------------------
+
+          report += [
+              "",
+              "## 3. Channel header and metadata inventory",
+              "",
+              "Scanning every downloaded JavaScript file for channel "
+              "objects, station properties, provider fields, and "
+              "channel identification information.",
+              ""
+          ]
+
+          channel_terms = [
+              "channel",
+              "channels",
+              "channelSourceIds",
+              "sourceId",
+              "callSign",
+              "callsign",
+              "channelNumber",
+              "channelName",
+              "network",
+              "networkName",
+              "affiliate",
+              "logo",
+              "logoUrl",
+              "station",
+              "stationId",
+              "provider",
+              "providerId",
+              "lineup",
+              "programSchedules",
+              "schedule"
+          ]
+
+          property_pattern = re.compile(
+              r'\b[A-Za-z_$][A-Za-z0-9_$]*(?:channel|station|network|'
+              r'affiliate|lineup|logo|provider|source|callSign|callsign)'
+              r'[A-Za-z0-9_$]*\b',
+              re.I
+          )
+
+          field_inventory = defaultdict(set)
+          channel_contexts = []
+
+          for filename, content in files.items():
+
+              for term in channel_terms:
+
+                  start = 0
+                  found = 0
+
+                  while True:
+                      pos = content.lower().find(term.lower(), start)
+
+                      if pos < 0:
+                          break
+
+                      excerpt = content[
+                          max(0, pos - 600):
+                          min(len(content), pos + 1200)
+                      ]
+
+                      channel_contexts.append((
+                          filename,
+                          term,
+                          pos,
+                          excerpt
+                      ))
+
+                      for field in property_pattern.findall(excerpt):
+                          field_inventory[filename].add(field)
+
+                      start = pos + len(term)
+                      found += 1
+
+                      if found >= 20:
+                          break
+
+          report.append("### Candidate channel fields by JavaScript file")
+
+          for filename in sorted(field_inventory):
+              fields = sorted(field_inventory[filename], key=str.lower)
+
               report.append("")
-              report.append(f"### `{term}` — `{filename}`")
-              report.append("```javascript")
-              report.append(snippet)
-              report.append("```")
+              report.append(f"#### {filename}")
 
-          if len(results) > 100:
+              for field in fields:
+                  report.append(f"- `{field}`")
+
+          report += [
+              "",
+              "### Channel-related source code",
+              ""
+          ]
+
+          channel_contexts.sort(
+              key=lambda x: (
+                  0 if x[0] in ("CRsYrMYZ.js", "OnVeXezQ.js") else 1,
+                  x[0],
+                  x[1],
+                  x[2]
+              )
+          )
+
+          seen = set()
+          count = 0
+
+          for filename, term, pos, excerpt in channel_contexts:
+
+              key = (filename, term, pos)
+
+              if key in seen:
+                  continue
+
+              seen.add(key)
+
+              report += [
+                  f"#### {term} — {filename} — position {pos}",
+                  "```javascript",
+                  excerpt,
+                  "```",
+                  ""
+              ]
+
+              count += 1
+
+              if count >= 90:
+                  break
+
+          # --------------------------------------------------
+          # 4. EXISTING SCHEDULE API
+          # --------------------------------------------------
+
+          report += [
+              "",
+              "## 4. Existing schedule API implementation",
+              "",
+              "Inspecting the known schedule API module for channel "
+              "and programme data structures.",
+              ""
+          ]
+
+          if "CRsYrMYZ.js" in files:
+
+              content = files["CRsYrMYZ.js"]
+
+              for term in [
+                  "fetchSchedule",
+                  "fetchChannelSchedule",
+                  "fetchProgramDetail",
+                  "fetchTonightSchedule",
+                  "channelSourceIds",
+                  "programdetails"
+              ]:
+
+                  start = 0
+                  found = 0
+
+                  while True:
+                      pos = content.find(term, start)
+
+                      if pos < 0:
+                          break
+
+                      report += [
+                          f"### {term} — position {pos}",
+                          "```javascript",
+                          content[
+                              max(0, pos - 900):
+                              min(len(content), pos + 1900)
+                          ],
+                          "```",
+                          ""
+                      ]
+
+                      start = pos + len(term)
+                      found += 1
+
+                      if found >= 5:
+                          break
+
+          else:
+              report.append("CRsYrMYZ.js was not found in downloaded chunks.")
+
+          # --------------------------------------------------
+          # 5. PAGE RESPONSE INFORMATION
+          # --------------------------------------------------
+
+          report += [
+              "",
+              "## 5. TV Guide page response information",
+              ""
+          ]
+
+          if page_result:
+
+              report.append(f"- HTTP status: `{page_result['status']}`")
+              report.append(f"- Content type: `{page_result['content_type']}`")
+
+              for key, value in sorted(page_result["headers"].items()):
+
+                  if key.lower() in [
+                      "server",
+                      "content-type",
+                      "x-powered-by",
+                      "x-upstream-version",
+                      "cache-control",
+                      "last-modified",
+                      "etag"
+                  ]:
+                      report.append(f"- `{key}`: `{value}`")
+
               report.append("")
-              report.append(f"Additional matches omitted: {len(results) - 100}")
+              report.append("### Page channel-related term counts")
+
+              for term in channel_terms:
+
+                  occurrences = len(re.findall(
+                      re.escape(term),
+                      page_source,
+                      re.I
+                  ))
+
+                  if occurrences:
+                      report.append(f"- `{term}`: {occurrences}")
+
+          else:
+              report.append("Could not retrieve the show page.")
+
+          # --------------------------------------------------
+          # 6. SUMMARY
+          # --------------------------------------------------
+
+          report += [
+              "",
+              "## 6. Investigation summary",
+              "",
+              f"- JavaScript files scanned: {len(files)}",
+              f"- Loader matches collected: {len(matches)}",
+              f"- API-like routes discovered: {len(routes)}",
+              f"- Absolute TV Guide URLs discovered: {len(urls)}",
+              f"- Files containing candidate channel fields: {len(field_inventory)}",
+              "",
+              "### Important",
+              "",
+              "This workflow is diagnostic only. It does not modify "
+              "production workflows, guide XML, channel mappings, or "
+              "published guide files.",
+              "",
+              "The goal is to identify the real TV Guide page-data "
+              "loader and inventory all available channel metadata "
+              "before making any integration changes."
+          ]
 
           output = "\n".join(report)
 
-          print("\n" + output)
-
-          with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as summary:
+          with open(
+              os.environ["GITHUB_STEP_SUMMARY"],
+              "a",
+              encoding="utf-8"
+          ) as summary:
               summary.write(output)
+
+          print(output)
 
           PY
