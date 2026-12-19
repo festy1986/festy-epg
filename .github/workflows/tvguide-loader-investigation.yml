@@ -1,0 +1,160 @@
+
+name: TV Guide Loader Investigation
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  investigate:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Inspect TV Guide JavaScript and discover season API
+        run: |
+          python - <<'PY'
+          import re
+          import os
+          import urllib.request
+          from urllib.parse import urljoin
+          from concurrent.futures import ThreadPoolExecutor, as_completed
+
+          MAIN = "https://www.tvguide.com/a/neutron/nodev4/_nuxt4/byB_z2h0.js"
+
+          HEADERS = {
+              "User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/130 Safari/537.36"
+          }
+
+          TERMS = [
+              "shows-seasons",
+              "season/latest",
+              "loadPage",
+              "episodeDetails",
+              "programdetails",
+              "componentName",
+              "apiKey",
+              "useFetch",
+              "$fetch",
+              "ofetch"
+          ]
+
+          def download(url):
+              try:
+                  req = urllib.request.Request(url, headers=HEADERS)
+                  with urllib.request.urlopen(req, timeout=30) as response:
+                      return response.read().decode("utf-8", errors="replace")
+              except Exception as exc:
+                  print(f"DOWNLOAD FAILED: {url} — {exc}")
+                  return None
+
+          print("Downloading main TV Guide bundle...")
+          main_source = download(MAIN)
+
+          if not main_source:
+              raise SystemExit("Could not download the main JavaScript bundle.")
+
+          # Discover JavaScript chunks referenced by the main bundle.
+          paths = sorted(set(re.findall(
+              r'["\'](\./[^"\']+\.js)["\']',
+              main_source
+          )))
+
+          print(f"Discovered {len(paths)} JavaScript chunks.")
+
+          files = {"byB_z2h0.js": main_source}
+
+          def fetch_chunk(path):
+              return path, download(urljoin(MAIN, path))
+
+          with ThreadPoolExecutor(max_workers=12) as pool:
+              futures = [pool.submit(fetch_chunk, path) for path in paths]
+              for future in as_completed(futures):
+                  path, content = future.result()
+                  if content:
+                      files[path] = content
+
+          print(f"Successfully downloaded {len(files)} JavaScript files.")
+
+          results = []
+
+          for filename, content in files.items():
+              for term in TERMS:
+                  start = 0
+                  while True:
+                      position = content.find(term, start)
+                      if position < 0:
+                          break
+
+                      snippet = content[
+                          max(0, position - 400):
+                          min(len(content), position + 900)
+                      ]
+
+                      results.append((filename, term, snippet))
+                      start = position + len(term)
+
+          # Also identify literal API-like paths in the downloaded code.
+          api_paths = set()
+
+          for filename, content in files.items():
+              for match in re.findall(
+                  r'["\']([^"\']{0,180}(?:/api/|/shows-seasons/|/seasons/|/episodes/)[^"\']{0,180})["\']',
+                  content,
+                  re.I
+              ):
+                  api_paths.add((filename, match))
+
+          report = []
+          report.append("# TV Guide Loader Investigation")
+          report.append("")
+          report.append(f"- Main bundle: `{MAIN}`")
+          report.append(f"- Chunks discovered: {len(paths)}")
+          report.append(f"- Files downloaded: {len(files)}")
+          report.append(f"- Keyword matches: {len(results)}")
+          report.append(f"- API-like paths: {len(api_paths)}")
+          report.append("")
+
+          report.append("## API-like paths")
+          for filename, path in sorted(api_paths):
+              report.append(f"- **{filename}**: `{path}`")
+
+          report.append("")
+          report.append("## Relevant JavaScript matches")
+
+          # Prioritize loader and endpoint references.
+          priority = {
+              "shows-seasons": 0,
+              "season/latest": 1,
+              "loadPage": 2,
+              "episodeDetails": 3,
+              "programdetails": 4,
+              "componentName": 5,
+              "apiKey": 6,
+              "useFetch": 7,
+              "$fetch": 8,
+              "ofetch": 9
+          }
+
+          results.sort(key=lambda item: priority.get(item[1], 99))
+
+          for filename, term, snippet in results[:100]:
+              report.append("")
+              report.append(f"### `{term}` — `{filename}`")
+              report.append("```javascript")
+              report.append(snippet)
+              report.append("```")
+
+          if len(results) > 100:
+              report.append("")
+              report.append(f"Additional matches omitted: {len(results) - 100}")
+
+          output = "\n".join(report)
+
+          print("\n" + output)
+
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as summary:
+              summary.write(output)
+
+          PY
