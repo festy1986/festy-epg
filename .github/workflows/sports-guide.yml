@@ -69,13 +69,32 @@ jobs:
         run: |
           python -m pip install requests
 
-      - name: Generate sports guide
+      - name: Generate sports guide with retry protection
         env:
           XTREAM_URL: ${{ secrets.XTREAM_URL }}
           XTREAM_USERNAME: ${{ secrets.XTREAM_USERNAME }}
           XTREAM_PASSWORD: ${{ secrets.XTREAM_PASSWORD }}
         run: |
-          python config/generate_sports.py
+          set -euo pipefail
+
+          for attempt in 1 2 3 4 5; do
+            echo "Sports guide generation attempt $attempt/5"
+
+            if python config/generate_sports.py; then
+              echo "Sports guide generation succeeded"
+              exit 0
+            fi
+
+            echo "Sports guide generation failed on attempt $attempt"
+
+            if [ "$attempt" -lt 5 ]; then
+              echo "Waiting 10 seconds before retrying..."
+              sleep 10
+            fi
+          done
+
+          echo "Sports guide generation failed after 5 attempts"
+          exit 1
 
       - name: Package generated files for publishing
         run: |
