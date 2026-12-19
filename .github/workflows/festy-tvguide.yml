@@ -856,7 +856,7 @@ jobs:
               echo "$PASS_NAME did not create an XML file"
               echo "0" > "../guides/tvguidetivimateguide.${PASS_NAME}.programmes.count"
               echo "0" > "../guides/tvguidetivimateguide.${PASS_NAME}.descriptions.count"
-              echo "999999" > "../guides/tvguidetivimaguid e.${PASS_NAME}.issues.count"
+              echo "999999" > "../guides/tvguidetivimateguide.${PASS_NAME}.issues.count"
               return 0
             fi
 
@@ -933,7 +933,7 @@ jobs:
             if [ -f "../guides/tvguidetivimateguide.${PASS}.programmes.count" ]; then
               CANDIDATE_PR=$(cat "../guides/tvguidetivimateguide.${PASS}.programmes.count")
               CANDIDATE_DESC=$(cat "../guides/tvguidetivimateguide.${PASS}.descriptions.count")
-              CANDIDATE_ISSUES=$(cat "../guides/tvguidetivimag uide.${PASS}.issues.count")
+              CANDIDATE_ISSUES=$(cat "../guides/tvguidetivimateguide.${PASS}.issues.count")
 
               if [ "$CANDIDATE_PR" -gt "$BEST_PR" ]; then
                 BEST_PASS="$PASS"
