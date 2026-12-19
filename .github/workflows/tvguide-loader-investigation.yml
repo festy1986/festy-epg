@@ -1,5 +1,5 @@
 
-name: TV Guide Loader and Channel Header Investigation
+name: TV Guide Final Synopsis and Channel Investigation
 
 on:
   workflow_dispatch:
@@ -12,45 +12,139 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Download TV Guide scripts and inspect loaders and channel fields
+      - name: Find and test TV Guide synopsis and channel endpoints
         shell: bash
         run: |
           python - <<'PY'
           import os
           import re
+          import json
           import urllib.request
-          from urllib.parse import urljoin
+          import urllib.error
+          from urllib.parse import urljoin, urlencode
           from concurrent.futures import ThreadPoolExecutor, as_completed
-          from collections import defaultdict
 
           MAIN = "https://www.tvguide.com/a/neutron/nodev4/_nuxt4/byB_z2h0.js"
-          SHOW_PAGE = "https://www.tvguide.com/tvshows/the-700-club/episodes/1030036999/"
+          PAGE = "https://www.tvguide.com/tvshows/the-700-club/episodes/1030036999/"
+
+          SHOW_ID = "1030036999"
+          PROGRAM_ID = "9002575156"
+          SEASON = "60"
+          EPISODE = "252"
 
           HEADERS = {
               "User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/130 Safari/537.36",
-              "Accept": "*/*"
+              "Accept": "application/json, text/plain, */*"
           }
 
-          def download(url):
+          report = []
+          results = {}
+
+          def add(text=""):
+              report.append(str(text))
+
+          def get(url, timeout=30):
+              request = urllib.request.Request(url, headers=HEADERS)
               try:
-                  request = urllib.request.Request(url, headers=HEADERS)
-                  with urllib.request.urlopen(request, timeout=35) as response:
+                  with urllib.request.urlopen(request, timeout=timeout) as response:
+                      body = response.read().decode("utf-8", errors="replace")
                       return {
+                          "url": url,
                           "status": response.status,
                           "content_type": response.headers.get("Content-Type", ""),
-                          "headers": dict(response.headers.items()),
-                          "text": response.read().decode("utf-8", errors="replace")
+                          "text": body
                       }
+              except urllib.error.HTTPError as error:
+                  body = error.read().decode("utf-8", errors="replace")
+                  return {
+                      "url": url,
+                      "status": error.code,
+                      "content_type": error.headers.get("Content-Type", ""),
+                      "text": body
+                  }
               except Exception as error:
-                  print(f"DOWNLOAD FAILED: {url} — {error}")
+                  return {
+                      "url": url,
+                      "status": 0,
+                      "content_type": "",
+                      "text": str(error)
+                  }
+
+          def excerpt(content, term, before=700, after=1800, limit=5):
+              output = []
+              start = 0
+              count = 0
+
+              while True:
+                  pos = content.lower().find(term.lower(), start)
+                  if pos < 0:
+                      break
+
+                  output.append(content[max(0, pos-before):pos+after])
+                  start = pos + len(term)
+                  count += 1
+
+                  if count >= limit:
+                      break
+
+              return output
+
+          def parse_json(text):
+              try:
+                  return json.loads(text)
+              except Exception:
                   return None
 
-          print("Downloading main TV Guide JavaScript bundle...")
+          def inspect_data(value, path="$", found=None):
+              if found is None:
+                  found = []
 
-          main_result = download(MAIN)
+              if isinstance(value, dict):
+                  for key, child in value.items():
+                      child_path = f"{path}.{key}"
 
-          if not main_result:
-              raise SystemExit("Could not download the main JavaScript bundle.")
+                      if re.search(
+                          r"synopsis|description|summary|overview|episode.?title|"
+                          r"long.?description|short.?description|plot",
+                          key,
+                          re.I
+                      ):
+                          if isinstance(child, str):
+                              found.append({
+                                  "path": child_path,
+                                  "length": len(child),
+                                  "value": child
+                              })
+
+                      inspect_data(child, child_path, found)
+
+              elif isinstance(value, list):
+                  for index, child in enumerate(value[:100]):
+                      inspect_data(child, f"{path}[{index}]", found)
+
+              return found
+
+          add("# TV Guide Final Synopsis and Channel Investigation")
+          add()
+          add(f"- Show: The 700 Club")
+          add(f"- Show ID: `{SHOW_ID}`")
+          add(f"- Season: `{SEASON}`")
+          add(f"- Episode: `{EPISODE}`")
+          add(f"- Programme ID: `{PROGRAM_ID}`")
+          add()
+
+          # --------------------------------------------------
+          # 1. DOWNLOAD ALL FRONTEND SCRIPTS
+          # --------------------------------------------------
+
+          print("Downloading TV Guide frontend scripts...")
+
+          main_result = get(MAIN)
+
+          if main_result["status"] != 200:
+              raise SystemExit(
+                  f"Could not download main bundle: HTTP {main_result['status']}"
+              )
 
           main_source = main_result["text"]
 
@@ -59,456 +153,441 @@ jobs:
               main_source
           )))
 
-          print(f"Discovered {len(chunks)} JavaScript chunks.")
-
           files = {"byB_z2h0.js": main_source}
 
           def fetch_chunk(path):
-              return path, download(urljoin(MAIN, path))
+              return path, get(urljoin(MAIN, path))
 
           with ThreadPoolExecutor(max_workers=14) as pool:
               futures = [pool.submit(fetch_chunk, path) for path in chunks]
 
               for future in as_completed(futures):
                   path, result = future.result()
-
-                  if result:
+                  if result["status"] == 200:
                       files[path.removeprefix("./")] = result["text"]
 
-          print(f"Successfully downloaded {len(files)} JavaScript files.")
+          print(f"Downloaded {len(files)} JavaScript files.")
 
-          page_result = download(SHOW_PAGE)
-          page_source = page_result["text"] if page_result else ""
-
-          report = [
-              "# TV Guide Loader and Channel Header Investigation",
-              "",
-              f"- Main bundle: `{MAIN}`",
-              f"- Show page: `{SHOW_PAGE}`",
-              f"- Discovered chunks: {len(chunks)}",
-              f"- Successfully downloaded files: {len(files)}",
-              f"- Show page downloaded: {'Yes' if page_source else 'No'}",
-              ""
-          ]
+          add("## 1. Frontend scan")
+          add(f"- JavaScript chunks discovered: {len(chunks)}")
+          add(f"- JavaScript files downloaded: {len(files)}")
+          add()
 
           # --------------------------------------------------
-          # 1. EPISODE AND PAGE LOADER INVESTIGATION
+          # 2. FIND THE REAL RUNTIME API CONFIGURATION
           # --------------------------------------------------
 
-          report += [
-              "## 1. Episode and page loader investigation",
-              "",
-              "Searching all downloaded scripts for the actual page-data "
-              "request implementation and episode metadata loaders.",
-              ""
-          ]
+          page_result = get(PAGE)
+          page_source = page_result["text"] if page_result["status"] == 200 else ""
 
-          loader_terms = [
-              "loadPage",
-              "fetchPage",
-              "fetchPageData",
-              "getPageData",
-              "getPageById",
-              "requiredComponents",
-              "pageType",
-              "useAsyncData",
-              "useFetch",
-              "$fetch",
-              "ofetch",
-              "fetch(",
-              "fetcher",
-              "request(",
+          config_terms = [
+              "apiBaseHost",
+              "apiBasePath",
+              "baseHost",
               "baseURL",
               "baseUrl",
-              "componentName",
-              "componentDisplayName",
-              "componentType",
-              "episodeDetails",
-              "seasonNumber",
-              "episodeNumber",
-              "episodeTitle",
-              "programdetails",
-              "graphql"
+              "backend.tvguide.com",
+              "composer/"
           ]
 
-          matches = []
+          add("## 2. Runtime API configuration")
+          add()
+
+          config_contexts = []
 
           for filename, content in files.items():
-              for term in loader_terms:
-                  start = 0
-                  found = 0
+              for term in config_terms:
+                  for item in excerpt(content, term, 500, 1200, 3):
+                      config_contexts.append((filename, term, item))
 
-                  while True:
-                      pos = content.find(term, start)
+          if page_source:
+              for term in config_terms:
+                  for item in excerpt(page_source, term, 400, 900, 3):
+                      config_contexts.append(("show-page HTML", term, item))
 
-                      if pos < 0:
-                          break
+          for filename, term, item in config_contexts[:45]:
+              add(f"### `{term}` in `{filename}`")
+              add("```text")
+              add(item)
+              add("```")
+              add()
 
-                      excerpt = content[
-                          max(0, pos - 700):
-                          min(len(content), pos + 1700)
-                      ]
+          # Find candidate backend hosts from the downloaded code and page.
+          all_source = "\n".join(files.values()) + "\n" + page_source
 
-                      priority = 0 if filename == "OnVeXezQ.js" else 1
+          hosts = set(re.findall(
+              r'https?://[A-Za-z0-9.-]*tvguide\.com',
+              all_source,
+              re.I
+          ))
 
-                      matches.append((
-                          priority,
-                          filename,
-                          term,
-                          pos,
-                          excerpt
-                      ))
+          # This is the backend host used by the known schedule endpoint.
+          hosts.add("https://backend.tvguide.com")
 
-                      start = pos + len(term)
-                      found += 1
+          add("### Candidate API hosts")
+          for host in sorted(hosts):
+              add(f"- `{host}`")
+          add()
 
-                      if found >= 12:
-                          break
+          # --------------------------------------------------
+          # 3. TEST THE KNOWN PROGRAMME-DETAILS ENDPOINT
+          # --------------------------------------------------
 
-          matches.sort(key=lambda x: (x[0], x[1], x[2], x[3]))
+          add("## 3. Direct programme-details endpoint")
+          add()
+          add("Testing the exact programme-details endpoint already found "
+              "in the TV Guide schedule data.")
+          add()
 
-          seen = set()
-          count = 0
+          detail_url = (
+              "https://backend.tvguide.com/tvschedules/tvguide/"
+              f"programdetails/{PROGRAM_ID}/web"
+          )
 
-          for _, filename, term, pos, excerpt in matches:
-              key = (filename, term, pos)
+          detail_result = get(detail_url)
+          results["programme_details"] = {
+              "url": detail_url,
+              "status": detail_result["status"],
+              "content_type": detail_result["content_type"]
+          }
 
-              if key in seen:
-                  continue
+          add(f"- URL: `{detail_url}`")
+          add(f"- HTTP status: `{detail_result['status']}`")
+          add(f"- Content type: `{detail_result['content_type']}`")
 
-              seen.add(key)
+          detail_json = parse_json(detail_result["text"])
+          detail_fields = []
 
-              report += [
-                  f"### {term} — {filename} — position {pos}",
-                  "```javascript",
-                  excerpt,
-                  "```",
-                  ""
+          if detail_json is not None:
+              detail_fields = inspect_data(detail_json)
+
+              add()
+              add("### Description and synopsis fields returned")
+
+              if detail_fields:
+                  for field in detail_fields:
+                      add(f"#### `{field['path']}` — {field['length']} characters")
+                      add("```text")
+                      add(field["value"])
+                      add("```")
+                      add()
+              else:
+                  add("- No matching description/synopsis fields found.")
+
+              results["programme_details"]["fields"] = detail_fields
+
+              # Also preserve the returned item structure for inspection.
+              item = detail_json.get("data", {}).get("item", {})
+              if isinstance(item, dict):
+                  results["programme_details"]["item_keys"] = sorted(item.keys())
+                  add("### Programme item fields")
+                  for key in sorted(item.keys()):
+                      value = item[key]
+                      if isinstance(value, (str, int, float, bool)) or value is None:
+                          add(f"- `{key}`: `{str(value)[:250]}`")
+                      else:
+                          add(f"- `{key}`: `{type(value).__name__}`")
+          else:
+              add()
+              add("Response was not valid JSON.")
+              add("```text")
+              add(detail_result["text"][:3000])
+              add("```")
+
+          add()
+
+          # --------------------------------------------------
+          # 4. TEST THE ACTUAL COMPOSER PAGE ENDPOINT
+          # --------------------------------------------------
+
+          add("## 4. Composer season-page endpoint tests")
+          add()
+          add("The frontend constructs page requests using:")
+          add()
+          add("```text")
+          add("{baseHost}/composer/{basePath}/pages/{pageType}/{pageId}/web")
+          add("```")
+          add()
+          add("Testing the latest-season and known Season 60 page requests "
+              "against discovered TV Guide hosts and likely API base paths.")
+          add()
+
+          base_paths = [
+              "",
+              "/tvschedules/tvguide",
+              "/tvguide",
+              "/api",
+              "/api/tvschedules/tvguide"
+          ]
+
+          page_ids = [
+              f"{SHOW_ID}/season/latest",
+              f"{SHOW_ID}/season/{SEASON}"
+          ]
+
+          composer_tests = []
+
+          for host in sorted(hosts):
+              for base_path in base_paths:
+                  for page_id in page_ids:
+                      path = (
+                          f"{host}/composer{base_path}/pages/"
+                          f"shows-seasons/{page_id}/web"
+                      )
+
+                      query = urlencode({"contentOnly": "true"})
+                      url = f"{path}?{query}"
+
+                      composer_tests.append(url)
+
+          def test_composer(url):
+              return get(url, timeout=25)
+
+          composer_results = []
+
+          with ThreadPoolExecutor(max_workers=8) as pool:
+              futures = [
+                  pool.submit(test_composer, url)
+                  for url in composer_tests
               ]
 
-              count += 1
+              for future in as_completed(futures):
+                  result = future.result()
+                  composer_results.append(result)
 
-              if count >= 100:
-                  break
-
-          # --------------------------------------------------
-          # 2. API ROUTES AND URL DISCOVERY
-          # --------------------------------------------------
-
-          report += [
-              "## 2. API routes and URL discovery",
-              "",
-              "Searching for backend routes, season endpoints, episode "
-              "endpoints, channel endpoints, and page-data endpoints.",
-              ""
-          ]
-
-          route_pattern = re.compile(
-              r'["\']([^"\']{1,250}(?:/api/|/web|/shows?|/seasons?|'
-              r'/episodes?|/channels?|/schedule|/programdetails|'
-              r'graphql)[^"\']{0,250})["\']',
-              re.I
-          )
-
-          url_pattern = re.compile(
-              r'https?://[^"\'` ]{1,250}',
-              re.I
-          )
-
-          routes = set()
-          urls = set()
-
-          for filename, content in files.items():
-
-              for route in route_pattern.findall(content):
-                  routes.add((filename, route))
-
-              for url in url_pattern.findall(content):
-                  if "tvguide" in url.lower() or "backend" in url.lower():
-                      urls.add((filename, url.rstrip(");,")))
-
-          report.append("### Discovered routes")
-
-          for filename, route in sorted(routes):
-              report.append(f"- `{filename}`: `{route}`")
-
-          if not routes:
-              report.append("- No literal API routes discovered.")
-
-          report += ["", "### Absolute TV Guide URLs"]
-
-          for filename, url in sorted(urls):
-              report.append(f"- `{filename}`: `{url}`")
-
-          if not urls:
-              report.append("- No absolute TV Guide URLs discovered.")
-
-          # --------------------------------------------------
-          # 3. CHANNEL HEADER / METADATA INVENTORY
-          # --------------------------------------------------
-
-          report += [
-              "",
-              "## 3. Channel header and metadata inventory",
-              "",
-              "Scanning every downloaded JavaScript file for channel "
-              "objects, station properties, provider fields, and "
-              "channel identification information.",
-              ""
-          ]
-
-          channel_terms = [
-              "channel",
-              "channels",
-              "channelSourceIds",
-              "sourceId",
-              "callSign",
-              "callsign",
-              "channelNumber",
-              "channelName",
-              "network",
-              "networkName",
-              "affiliate",
-              "logo",
-              "logoUrl",
-              "station",
-              "stationId",
-              "provider",
-              "providerId",
-              "lineup",
-              "programSchedules",
-              "schedule"
-          ]
-
-          property_pattern = re.compile(
-              r'\b[A-Za-z_$][A-Za-z0-9_$]*(?:channel|station|network|'
-              r'affiliate|lineup|logo|provider|source|callSign|callsign)'
-              r'[A-Za-z0-9_$]*\b',
-              re.I
-          )
-
-          field_inventory = defaultdict(set)
-          channel_contexts = []
-
-          for filename, content in files.items():
-
-              for term in channel_terms:
-
-                  start = 0
-                  found = 0
-
-                  while True:
-                      pos = content.lower().find(term.lower(), start)
-
-                      if pos < 0:
-                          break
-
-                      excerpt = content[
-                          max(0, pos - 600):
-                          min(len(content), pos + 1200)
-                      ]
-
-                      channel_contexts.append((
-                          filename,
-                          term,
-                          pos,
-                          excerpt
-                      ))
-
-                      for field in property_pattern.findall(excerpt):
-                          field_inventory[filename].add(field)
-
-                      start = pos + len(term)
-                      found += 1
-
-                      if found >= 20:
-                          break
-
-          report.append("### Candidate channel fields by JavaScript file")
-
-          for filename in sorted(field_inventory):
-              fields = sorted(field_inventory[filename], key=str.lower)
-
-              report.append("")
-              report.append(f"#### {filename}")
-
-              for field in fields:
-                  report.append(f"- `{field}`")
-
-          report += [
-              "",
-              "### Channel-related source code",
-              ""
-          ]
-
-          channel_contexts.sort(
+          composer_results.sort(
               key=lambda x: (
-                  0 if x[0] in ("CRsYrMYZ.js", "OnVeXezQ.js") else 1,
-                  x[0],
-                  x[1],
-                  x[2]
+                  0 if x["status"] == 200 else 1,
+                  x["url"]
               )
           )
 
-          seen = set()
-          count = 0
+          successful_composer = []
 
-          for filename, term, pos, excerpt in channel_contexts:
+          for result in composer_results:
+              status = result["status"]
+              url = result["url"]
 
-              key = (filename, term, pos)
+              add(f"- HTTP `{status}` — `{url}`")
 
-              if key in seen:
-                  continue
+              if status == 200:
+                  successful_composer.append(result)
 
-              seen.add(key)
+                  data = parse_json(result["text"])
 
-              report += [
-                  f"#### {term} — {filename} — position {pos}",
-                  "```javascript",
-                  excerpt,
-                  "```",
-                  ""
-              ]
+                  if data is not None:
+                      fields = inspect_data(data)
 
-              count += 1
+                      add()
+                      add(f"### Returned metadata from successful request")
+                      add(f"- URL: `{url}`")
 
-              if count >= 90:
-                  break
+                      if fields:
+                          for field in fields:
+                              add(
+                                  f"- `{field['path']}` "
+                                  f"({field['length']} characters)"
+                              )
+                              add("```text")
+                              add(field["value"])
+                              add("```")
+                      else:
+                          add("- No synopsis/description keys detected.")
+
+                      results.setdefault("composer_successes", []).append({
+                          "url": url,
+                          "status": status,
+                          "fields": fields,
+                          "top_level_keys": (
+                              sorted(data.keys())
+                              if isinstance(data, dict) else []
+                          )
+                      })
+
+                  else:
+                      add("Response was not JSON:")
+                      add("```text")
+                      add(result["text"][:2500])
+                      add("```")
+
+          results["composer_test_count"] = len(composer_results)
+          results["composer_success_count"] = len(successful_composer)
+
+          if not successful_composer:
+              add()
+              add("**No composer URL tested returned HTTP 200.**")
+              add("The runtime configuration excerpts above are included "
+                  "to identify the exact host and base path rather than "
+                  "guessing another endpoint.")
+
+          add()
 
           # --------------------------------------------------
-          # 4. EXISTING SCHEDULE API
+          # 5. EXTRACT PROVIDER AND CHANNEL API IMPLEMENTATIONS
           # --------------------------------------------------
 
-          report += [
-              "",
-              "## 4. Existing schedule API implementation",
-              "",
-              "Inspecting the known schedule API module for channel "
-              "and programme data structures.",
-              ""
+          add("## 5. Provider and channel API investigation")
+          add()
+          add("Extracting the actual provider/channel functions and their "
+              "request construction from the frontend.")
+          add()
+
+          provider_terms = [
+              "fetchProviderChannels",
+              "fetchProvidersByZip",
+              "fetchProvidersByCountry",
+              "fetchNationalProviders",
+              "fetchProvider",
+              "service_provider_id",
+              "service_provider_name",
+              "tvg_provider_id",
+              "tvgSourceId",
+              "a_channels"
           ]
 
-          if "CRsYrMYZ.js" in files:
-
-              content = files["CRsYrMYZ.js"]
-
-              for term in [
-                  "fetchSchedule",
-                  "fetchChannelSchedule",
-                  "fetchProgramDetail",
-                  "fetchTonightSchedule",
-                  "channelSourceIds",
-                  "programdetails"
-              ]:
-
-                  start = 0
-                  found = 0
-
-                  while True:
-                      pos = content.find(term, start)
-
-                      if pos < 0:
-                          break
-
-                      report += [
-                          f"### {term} — position {pos}",
-                          "```javascript",
-                          content[
-                              max(0, pos - 900):
-                              min(len(content), pos + 1900)
-                          ],
-                          "```",
-                          ""
-                      ]
-
-                      start = pos + len(term)
-                      found += 1
-
-                      if found >= 5:
-                          break
-
-          else:
-              report.append("CRsYrMYZ.js was not found in downloaded chunks.")
-
-          # --------------------------------------------------
-          # 5. PAGE RESPONSE INFORMATION
-          # --------------------------------------------------
-
-          report += [
-              "",
-              "## 5. TV Guide page response information",
-              ""
+          channel_terms = [
+              "sourceId",
+              "fullName",
+              "networkId",
+              "networkName",
+              "filterNumber",
+              "channelNumber",
+              "callSign",
+              "callsign",
+              "logo",
+              "affiliate",
+              "stationId"
           ]
 
-          if page_result:
+          provider_matches = []
 
-              report.append(f"- HTTP status: `{page_result['status']}`")
-              report.append(f"- Content type: `{page_result['content_type']}`")
+          for filename, content in files.items():
+              for term in provider_terms:
+                  for item in excerpt(content, term, 900, 2200, 4):
+                      provider_matches.append((filename, term, item))
 
-              for key, value in sorted(page_result["headers"].items()):
+          for filename, term, item in provider_matches[:65]:
+              add(f"### `{term}` — `{filename}`")
+              add("```javascript")
+              add(item)
+              add("```")
+              add()
 
-                  if key.lower() in [
-                      "server",
-                      "content-type",
-                      "x-powered-by",
-                      "x-upstream-version",
-                      "cache-control",
-                      "last-modified",
-                      "etag"
-                  ]:
-                      report.append(f"- `{key}`: `{value}`")
+          add("### Channel field references")
+          add()
 
-              report.append("")
-              report.append("### Page channel-related term counts")
+          for filename, content in files.items():
+              found = []
 
               for term in channel_terms:
+                  if term.lower() in content.lower():
+                      found.append(term)
 
-                  occurrences = len(re.findall(
-                      re.escape(term),
-                      page_source,
-                      re.I
+              if found:
+                  add(f"- `{filename}`: " + ", ".join(
+                      f"`{term}`" for term in found
                   ))
 
-                  if occurrences:
-                      report.append(f"- `{term}`: {occurrences}")
+          add()
 
+          # --------------------------------------------------
+          # 6. SCHEDULE API COMPARISON
+          # --------------------------------------------------
+
+          add("## 6. Existing schedule API comparison")
+          add()
+
+          schedule_file = files.get("CRsYrMYZ.js", "")
+
+          for term in [
+              "fetchSchedule",
+              "fetchChannelSchedule",
+              "fetchProgramDetail",
+              "fetchTonightSchedule"
+          ]:
+              contexts = excerpt(schedule_file, term, 700, 1800, 3)
+
+              for item in contexts:
+                  add(f"### `{term}`")
+                  add("```javascript")
+                  add(item)
+                  add("```")
+                  add()
+
+          # --------------------------------------------------
+          # 7. FINAL ANSWER-ORIENTED SUMMARY
+          # --------------------------------------------------
+
+          add("## 7. Final synopsis findings")
+          add()
+
+          if detail_fields:
+              lengths = [
+                  field["length"]
+                  for field in detail_fields
+                  if re.search(
+                      r"synopsis|description|summary|overview|plot",
+                      field["path"],
+                      re.I
+                  )
+              ]
+
+              if lengths:
+                  add(f"- Programme-details endpoint returned description "
+                      f"field(s) with lengths: {lengths}.")
+                  if max(lengths) <= 200:
+                      add("- The returned description appears capped at "
+                          "200 characters; this endpoint alone does not "
+                          "provide a longer synopsis.")
+                  else:
+                      add("- At least one description field exceeds "
+                          "200 characters.")
           else:
-              report.append("Could not retrieve the show page.")
+              add("- No description fields were extracted from the "
+                  "programme-details response.")
+
+          if successful_composer:
+              add("- At least one composer season-page request returned "
+                  "HTTP 200. Inspect its metadata fields above.")
+          else:
+              add("- No tested composer URL returned HTTP 200.")
+
+          add()
+          add("### Required conclusion")
+          add()
+          add("The purpose of this run is to establish whether TV Guide's "
+              "composer page provides a longer episode synopsis than the "
+              "schedule programme-details endpoint, and to expose the "
+              "provider/channel API structure.")
+          add()
+          add("No production guide, workflow, channel mapping, or XML file "
+              "was modified.")
 
           # --------------------------------------------------
-          # 6. SUMMARY
+          # 8. SAVE FULL REPORT AND ARTIFACT
           # --------------------------------------------------
-
-          report += [
-              "",
-              "## 6. Investigation summary",
-              "",
-              f"- JavaScript files scanned: {len(files)}",
-              f"- Loader matches collected: {len(matches)}",
-              f"- API-like routes discovered: {len(routes)}",
-              f"- Absolute TV Guide URLs discovered: {len(urls)}",
-              f"- Files containing candidate channel fields: {len(field_inventory)}",
-              "",
-              "### Important",
-              "",
-              "This workflow is diagnostic only. It does not modify "
-              "production workflows, guide XML, channel mappings, or "
-              "published guide files.",
-              "",
-              "The goal is to identify the real TV Guide page-data "
-              "loader and inventory all available channel metadata "
-              "before making any integration changes."
-          ]
 
           output = "\n".join(report)
 
-          with open(
-              os.environ["GITHUB_STEP_SUMMARY"],
-              "a",
-              encoding="utf-8"
-          ) as summary:
-              summary.write(output)
+          with open("tvguide-final-investigation.md", "w", encoding="utf-8") as f:
+              f.write(output)
+
+          with open("tvguide-final-investigation.json", "w", encoding="utf-8") as f:
+              json.dump(results, f, indent=2, ensure_ascii=False)
+
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as f:
+              f.write(output)
 
           print(output)
 
           PY
+
+      - name: Upload final investigation reports
+        uses: actions/upload-artifact@v4
+        with:
+          name: tvguide-final-investigation
+          path: |
+            tvguide-final-investigation.md
+            tvguide-final-investigation.json
+          if-no-files-found: error
+          retention-days: 14
