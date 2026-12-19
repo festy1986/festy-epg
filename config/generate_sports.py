@@ -1486,53 +1486,74 @@ def get_server_timezone():
     )
 
 
-    response = session.get(
-        url,
-        timeout=60
-    )
+    # Retry the timezone request itself for intermittent provider
+    # failures (including temporary HTTP 403 responses).
+    for attempt in range(1, 6):
 
+        try:
 
-    response.raise_for_status()
+            print(
+                f"Getting provider timezone (attempt {attempt}/5)..."
+            )
 
+            response = session.get(
+                url,
+                timeout=60
+            )
 
-    data = response.json()
+            response.raise_for_status()
 
+            data = response.json()
 
-    server_info = data.get(
-        "server_info",
-        {}
-    )
+            server_info = data.get(
+                "server_info",
+                {}
+            )
 
+            timezone_name = server_info.get(
+                "timezone"
+            )
 
-    timezone_name = server_info.get(
-        "timezone"
-    )
+            if not timezone_name:
 
+                print(
+                    "Provider did not return a timezone."
+                )
 
-    if not timezone_name:
+                print(
+                    "Using UTC."
+                )
 
-        print(
-            "Provider did not return a timezone."
-        )
+                return "UTC"
 
+            print(
+                f"Provider timezone: "
+                f"{timezone_name}"
+            )
 
-        print(
-            "Using UTC."
-        )
+            return timezone_name
 
+        except Exception as e:
 
-        return "UTC"
+            print(
+                f"Provider timezone request failed on attempt {attempt}/5: {e}"
+            )
 
+            if attempt < 5:
 
-    print(
-        f"Provider timezone: "
-        f"{timezone_name}"
-    )
+                print(
+                    "Waiting 10 seconds before retrying timezone request..."
+                )
 
+                time.sleep(10)
 
-    return timezone_name
+            else:
 
+                print(
+                    "Provider timezone request failed after 5 attempts."
+                )
 
+                raise
 # --------------------------------------------------
 # Convert provider time to Eastern Time
 # --------------------------------------------------
