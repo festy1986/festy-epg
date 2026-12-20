@@ -27,7 +27,7 @@ jobs:
       TZ: America/New_York
       PYTHONUNBUFFERED: "1"
       OUTPUT_FILE: /tmp/gracenote-test.xml
-      MAX_NEW_SERIES: "150"
+      MAX_NEW_SERIES: "0"
     steps:
       - name: Checkout only the curated TVGuide channel list
         uses: actions/checkout@v4
@@ -118,6 +118,7 @@ jobs:
           from gracenote2epg.parser.guide import GuideParser
           from gracenote2epg.downloader.series import SeriesDownloader
           from gracenote2epg.__main__ import main
+          from gracenote2epg.xmltv.descriptions import DescriptionsMixin
 
           aliases = json.loads(r'''{"MS.NOW.us":["MSNBC"],"ESPN.NEWS.us":["ESPNEWS"],"CBS.SPORTS.NETWORK.us":["CBSSN"],"USA.NETWORK.us":["USA"],"PARAMOUNT.NETWORK.us":["PAR","PARMT","PARAMOUNT"],"COMEDY.CENTRAL.us":["COM"],"BBC.AMERICA.us":["BBCA"],"FOOD.NETWORK.us":["FOOD"],"TRAVEL.CHANNEL.us":["TRAV"],"DISCOVERY.LIFE.us":["DLIF","DLIFE"],"DISCOVERY.FAMILY.us":["DFC","DISCFAM"],"DISCOVERY.SCIENCE.us":["SCI","SCIENCE","SCIENCE CHANNEL"],"INVESTIGATION.DISCOVERY.us":["ID","IDHD"],"ANIMAL.PLANET.us":["AP","APL"],"NATIONAL.GEOGRAPHIC.us":["NATGEO","NGC"],"NAT.GEO.WILD.us":["NGWILD","NATGEOWILD"],"SMITHSONIAN.CHANNEL.us":["SMITH","SMITHSONIAN"],"THE.WEATHER.CHANNEL.us":["TWC","WEATHER CHANNEL"],"WE.us":["WETV","WE TV"],"OXYGEN.us":["OXY"],"LIFETIME.us":["LIFE"],"LMN.us":["LIFETIME MOVIE NETWORK"],"POP.us":["POPTV"],"VICE.us":["VICELAND","VICE TV"],"GREAT.AMERICAN.FAMILY.us":["GAF","GREAT AMERICAN FAMILY"],"DISNEY.CHANNEL.us":["DISN","DISNEY"],"CARTOON.NETWORK.us":["TOON","CN"],"NICKELODEON.us":["NICK"],"HALLMARK.CHANNEL.us":["HALL","HALLMARK"],"HALLMARK.MYSTERY.us":["HMM","HALLMARK MOVIES AND MYSTERIES"],"GAME.SHOW.NETWORK.us":["GSN"],"COOKING.CHANNEL.us":["COOK"],"OUTDOOR.CHANNEL.us":["OUTD"],"AMERICAN.HEROES.CHANNEL.us":["AHC"],"CRIME.AND.INVESTIGATION.us":["CI","CRIME INVESTIGATION NETWORK"],"CINEMAX.us":["MAX"],"PARAMOUNTPLUS.WITH.SHOWTIME.us":["SHOW","SHOWTIME","PARAMOUNT+ SHOWTIME"],"SHOWTIME.2.us":["SHO2"],"SHOWTIME.EXTREME.us":["SHOX"],"SHOWTIME.FAMILY.ZONE.us":["SHOF"],"SHOWTIME.NEXT.us":["SHON"],"SHOWTIME.WOMEN.us":["SHOWOM"],"SHOWTIME.SHOWCASE.us":["SHOC"],"THE.MOVIE.CHANNEL.us":["TMC"],"TMC.XTRA.us":["TMCX"],"STARZ.EDGE.us":["STZED"],"STARZ.CINEMA.us":["STZCI"],"STARZ.COMEDY.us":["STZCO"],"STARZ.ENCORE.us":["ENCORE","STZEN"],"STARZ.ENCORE.ACTION.us":["STZEA","ENCAC"],"STARZ.ENCORE.BLACK.us":["STZEB","ENCBK"],"STARZ.ENCORE.CLASSIC.us":["STZEC","ENCCL"],"STARZ.ENCORE.SUSPENSE.us":["STZES","ENCSU"],"STARZ.ENCORE.FAMILY.us":["STZEF","ENCFA"],"STARZ.INBLACK.us":["STZIB"],"STARZ.KIDS.And.FAMILY.us":["STZKF","STARZ KIDS FAMILY"],"MGM+.us":["MGMPLUS","EPIX"],"MGMPLUS.HITS.us":["MGMH","EPIX HITS"],"MGMPLUS.MARQUEE.us":["MGMM","EPIX2"],"MGMPLUS.DRIVE.IN.us":["MGMD","EPIX DRIVE IN"],"MOVIEPLEX.us":["Mplex"],"INDIEPLEX.us":["IPLEX"],"RETRPLEXHD.us":["RPLEX","RETROPLEX"],"NECN.us":["NEW ENGLAND CABLE NEWS"],"FS1.us":["FOX SPORTS 1"],"FS2.us":["FOX SPORTS 2"],"A&E.us":["AETV","A AND E","A&E"],"FX.MOVIE.CHANNEL.us":["FXM"],"MAGNOLIA.NETWORK.us":["MAGN","MAGNOLIA"],"DESTINATION.AMERICA.us":["DA","DESTAM"],"FOX.NEWS.CHANNEL.us":["FNC","FOX NEWS"],"HALLMARK.DRAMA.us":["HALLMARK FAMILY","HALLDR","HALLFAM"],"UPTV.us":["UP","UP TV"],"HBO.HITS.us":["HBO2"],"HBO.DRAMA.us":["HBOSIG","HBO SIGNATURE"],"HBO.COMEDY.us":["HBOC"],"CINEMAX.HITS.us":["MOMAX","MOREMAX"],"CINEMAX.ACTION.us":["AMAX","ACTIONMAX"],"SHOXBET.us":["SHOBET","SHOWTIME BET"],"NESN.PLUS.us":["NESN+"],"NBC.SPORTS.BOSTON.us":["NBCSB","NBC SPORTS BOSTON"],"NFL.NETWORK.us":["NFLN"],"NHL.NETWORK.us":["NHLN"],"MLB.NETWORK.us":["MLBN"],"NBA.TV.us":["NBATV"],"TV.LAND.us":["TVLAND"],"DISCOVERY.CHANNEL.us":["DISC","DSC","DISCOVERY"],"FREEFRM.us":["FREEFORM","FREEFRM"],"FYIHD.us":["FYI"],"HIST.us":["HISTORY","HISTORY CHANNEL"],"CINESONY.us":["CINE SONY"],"WPXT-DT2.us":["WPXTDT2"]}''')
           source = Path(os.environ["GITHUB_WORKSPACE"]) / "guides/tvguidetivimate.xml"
@@ -147,10 +148,16 @@ jobs:
           print(f"[FILTER] Wanted TVGuide channels: {len(channels)}", flush=True)
           seen_stations = set()
           matched_ids = set()
+          raw_stations = {}
+          raw_descriptions = {}
+          long_alternatives = {}
 
           def filter_station(self, station_data):
               call = str(station_data.get("callSign") or "")
               affiliate = str(station_data.get("affiliateName") or "")
+              sid = str(station_data.get("channelId") or call)
+              number = str(station_data.get("channelNo") or "")
+              raw_stations[(sid, number)] = (call, affiliate)
               # Never treat explicitly labeled western feeds as eastern feeds.
               if re.search(r"\b(?:west|pacific)\b", call + " " + affiliate, re.I):
                   return False
@@ -178,6 +185,39 @@ jobs:
 
           GuideParser._should_process_station = filter_station
 
+          # Record the original grid variants without changing the scraper's episode parser.
+          original_parse_episode = GuideParser._parse_single_episode
+          def track_grid_descriptions(self, episode):
+              p = episode.get("program", {})
+              key = str(p.get("tmsId") or p.get("id") or "")
+              if key:
+                  raw_descriptions[key] = (
+                      str(p.get("shortDesc") or "").strip(),
+                      str(p.get("longDesc") or p.get("longDescription") or "").strip(),
+                  )
+              return original_parse_episode(self, episode)
+          GuideParser._parse_single_episode = track_grid_descriptions
+
+          # The destination TVGuide XML already owns every year, date, rating and episode
+          # number. For this diagnostic output, omit the donor's extra bullet suffix.
+          def body_only(self, base_desc, episode_data, language, include_season_episode=False):
+              return base_desc
+          DescriptionsMixin._add_enhanced_info_to_basic_desc = body_only
+
+          original_prepare = DescriptionsMixin._prepare_description
+          def compare_description(self, episode_data, detected_language, use_extended_desc, use_extended_details):
+              result = original_prepare(self, episode_data, detected_language, use_extended_desc, use_extended_details)
+              title = str(episode_data.get("epshow") or "")
+              if result and (len(result) > 400 or title.casefold() == "elf"):
+                  episode = str(episode_data.get("eptitle") or "")
+                  tms = str(episode_data.get("epid") or "")
+                  short, long = raw_descriptions.get(tms, ("", ""))
+                  extended = str(episode_data.get("epseriesdesc") or "").strip()
+                  key = (title, episode, tms, result)
+                  long_alternatives[key] = (short, long, extended)
+              return result
+          DescriptionsMixin._prepare_description = compare_description
+
           # Limit only NEW details. Already cached series remain available for all airings.
           original_identify = SeriesDownloader._identify_series_to_download
           def limited_identify(self, unique_series):
@@ -198,6 +238,19 @@ jobs:
           finally:
               print(f"[FILTER] Matched {len(matched_ids)}/{len(channels)} curated TVGuide channels; {len(seen_stations)} Gracenote stations.", flush=True)
               print("[FILTER] Unmatched TVGuide IDs: " + ", ".join(sorted(set(channels)-matched_ids)), flush=True)
+              print("=== ALL GRACENOTE STATIONS BEFORE FILTERING ===", flush=True)
+              print(f"Unique raw station/number pairs: {len(raw_stations)}", flush=True)
+              for (sid, number), (call, affiliate) in sorted(raw_stations.items(), key=lambda x: (x[1][0], x[0][1])):
+                  state = "MATCH" if sid in seen_stations else "UNMATCHED"
+                  print(f"{state} | {sid} | {number} | {call} | {affiliate}", flush=True)
+              print("=== END RAW STATIONS ===", flush=True)
+
+              print("=== DESCRIPTION VARIANTS OVER 400 CHARACTERS OR ELF ===", flush=True)
+              for (title, episode, tms, result), alternatives in sorted(long_alternatives.items(), key=lambda x: -len(x[0][3])):
+                  print(f"{title} | {episode or '(no episode title)'} | {tms} | selected {len(result)} characters", flush=True)
+                  for label, desc in zip(("Grid short", "Grid long", "Cached extended"), alternatives):
+                      print(f"  {label}: {len(desc)} characters" + (f" | {desc}" if desc and len(desc) <= 400 else ""), flush=True)
+              print("=== END DESCRIPTION VARIANTS ===", flush=True)
           sys.exit(status)
           PY
 
@@ -239,15 +292,6 @@ jobs:
                   os.killpg(p.pid, signal.SIGKILL)
                   p.wait()
           PY
-
-      - name: Save completed Gracenote detail cache
-        if: always() && inputs.scraper == 'gracenote2epg'
-        uses: actions/cache/save@v4
-        with:
-          path: |
-            ~/gracenote2epg/cache/series
-            ~/gracenote2epg/cache/movies
-          key: gracenote-spectrum-v2-filtered-${{ github.run_id }}-${{ github.run_attempt }}
 
       - name: Inspect generated XMLTV
         if: always()
