@@ -572,6 +572,17 @@ jobs:
           const response = await fetchJson(url, `TVGuide show ${show} season ${season}`)
           const item = unwrapTvGuideItem(response)
 
+          const decodedEpisodes = getBackendEpisodes(item)
+          const seasonAudit = {
+            phase: probeMode ? 'known-probe' : 'enrichment', show, season,
+            returnedItem: Boolean(item), declaredEpisodes: item?.numberOfEpisodes ?? null,
+            rawEpisodeCount: Array.isArray(item?.episodes) ? item.episodes.length : null,
+            episodesState: item?.episodes === null ? 'null' : Array.isArray(item?.episodes) ? 'array' : typeof item?.episodes,
+            parsedEpisodes: decodedEpisodes.length,
+            populatedDescriptions: decodedEpisodes.filter(e => usableDescription(getBackendEpisodeDescription(e))).length
+          }
+          trace.note('season-parsing', seasonAudit)
+          console.log('[SEASON PARSE] ' + JSON.stringify(seasonAudit))
           tvGuideSeasonCache.set(key, item)
           return item
         }
@@ -689,6 +700,12 @@ jobs:
                 for (const episode of value) {
                   if (episode && typeof episode === 'object' &&
                     (episode.episodeNumber != null || episode.episodeTitle || episode.episodeId ||
+                     // Actual TVGuide season payload: scalar season/episode and
+                     // nested entertainmentProduct.id/name/type, not episodeNumber.
+                     (episode.entertainmentProduct?.id != null &&
+                      (String(episode.entertainmentProduct?.type || '').toLowerCase() === 'episode' ||
+                       Number(episode.entertainmentProduct?.typeId) === 6 ||
+                       (explicitNumber(episode.episode) !== '' && explicitNumber(episode.season) !== ''))) ||
                      episode.episode?.episodeNumber != null || episode.entertainmentProduct?.episodeNumber != null ||
                      episode.entertainmentProductId || ((episode.title || episode.name) && (episode.originalAirDate || episode.airDate || episode.originalAirTime)))) {
                     candidates.push({ ...episode.entertainmentProduct, ...episode.episode, ...episode })
@@ -722,12 +739,23 @@ jobs:
         }
 
         function getBackendEpisodeDescription(episode) {
-          return cleanDescription(
+          const original = cleanDescription(
             episode?.description ||
             episode?.synopsis ||
             episode?.summary ||
             ''
           )
+          const alternate = cleanDescription(episode?.seasonDescription || '')
+          if (!usableDescription(original)) return alternate || original
+          // The seasonDescription is an alternate source for the same record,
+          // not permission to substitute unrelated wording for a valid synopsis.
+          const prefix = normalizeSynopsisForPrefix(original)
+          const full = normalizeSynopsisForPrefix(alternate)
+          if (prefix && full.length > prefix.length && full.startsWith(prefix) &&
+              isCappedSynopsis(original) && usableDescription(alternate) && !isCappedSynopsis(alternate)) {
+            return alternate
+          }
+          return original
         }
 
         function explicitNumber(...values) {
@@ -744,7 +772,7 @@ jobs:
         }
 
         function getBackendEpisodeDate(episode) {
-          return normalizeDate(episode?.originalAirDate || episode?.airDate || episode?.episodeAirDate || episode?.firstAired || episode?.originalAirTime)
+          return normalizeDate(episode?.originalAirDate || episode?.airDate || episode?.episodeAirDate || episode?.firstAired || episode?.originalAirTime || episode?.entertainmentProduct?.premiered || episode?.premiered)
         }
 
         function getBackendEpisodeIds(episode) {
@@ -1906,7 +1934,8 @@ jobs:
             ['How the Grinch Stole Christmas','movie','2000037758'],
             ['Celebrity Family Feud','show','1000222714'],
             ['Celebrity Family Feud S9','season','1000222714','9'],
-            ['Celebrity Family Feud S10','season','1000222714','10']
+            ['Celebrity Family Feud S10','season','1000222714','10'],
+            ['Maine Cabin Masters S9','season','1000904316','9']
           ]
           for (const [name,type,id,season] of ids) {
             const item=type==='movie'?await getTvGuideMovie(id):type==='show'?await getTvGuideShow(id):await getTvGuideSeason(id,season)
@@ -1915,6 +1944,7 @@ jobs:
             const info={name,type,id,season:season||null,found:!!item,returnedId:item?.id??null,
               returnedTitle:item?.title??item?.name??null,year:item?.premiereYear??item?.releaseYear??null,
               descriptionLength:desc.length,episodeCount:episodes.length,
+              declaredEpisodes:item?.numberOfEpisodes??null,rawEpisodeCount:Array.isArray(item?.episodes)?item.episodes.length:null,
               populatedEpisodeDescriptions:episodes.filter(e=>!!getBackendEpisodeDescription(e)).length,
               itemKeys:item&&typeof item==='object'?Object.keys(item).slice(0,60):[]}
             trace.note('known-probes',info)
@@ -2797,11 +2827,20 @@ jobs:
             for k,n in sorted(collections.Counter(e.get('itemState','n/a') for e in a if e['result']=='json').items()): out.append(f'- JSON item {k}: {n}')
             for k,n in sorted(collections.Counter(e.get('descriptionState','n/a') for e in a if e.get('itemState')=='object').items()): out.append(f'- structured item description {k}: {n}')
             out.append('')
+        out.append('## Season episode extraction')
+        season_rows=rows('season-parsing')
+        for phase in ['known-probe','enrichment']:
+            sr=[x for x in season_rows if x['phase']==phase]
+            out.append(f"- {phase}: {len(sr)} season responses examined; {sum(x['returnedItem'] for x in sr)} returned an item; {sum((x['rawEpisodeCount'] or 0) for x in sr)} raw episode array entries; {sum(x['parsedEpisodes'] for x in sr)} parsed episode records; {sum(x['populatedDescriptions'] for x in sr)} populated usable episode descriptions.")
+            zero=[x for x in sr if (x['rawEpisodeCount'] or 0)>0 and x['parsedEpisodes']==0]
+            out.append(f"- Nonempty episode arrays with zero extracted records: {len(zero)}")
+            for x in zero:out.append(f"  - Show {x['show']}, season {x['season']}: {x['rawEpisodeCount']} records received, 0 extracted.")
+        out.append('')
         out.append('## ID handoff by channel')
         for channel in sorted({x['channel'] for x in ids}):
             r=[x for x in ids if x['channel']==channel]
             missing=[x for x in r if not (x['movieIds'] if x['classifiedAs']=='movie' else x['showIds'])]
-            out.append(f"- {channel}: {len(r)} programmes; {sum(x['sourceMetadataPresent'] for x in r)} with source metadata; {len(missing)} with missing selected ID; {sum(x['classifiedAs']=='non-movie' and not x['showIds'] and bool(x['movieIds']) for x in r)} non-movie records with movie ID candidates but no show ID.")
+            out.append(f"- {channel}: {len(r)} programmes; {sum(x['sourceMetadataPresent'] for x in r)} with source metadata; {len(missing)} with missing selected ID; {sum(x['classifiedAs']=='non-movie' and not x['showIds'] and bool(x['movieIds']) for x in r)} non-movie records with other ID candidates but no show ID (these can be programme IDs, not movie IDs).")
         out+=['','## Missing selected IDs (by title/type)']
         missing=[x for x in ids if not (x['movieIds'] if x['classifiedAs']=='movie' else x['showIds'])]
         for (title,typ),n in collections.Counter((x['title'],x['classifiedAs']) for x in missing).most_common(100):out.append(f'- {title} ({typ}): {n}')
@@ -2827,6 +2866,7 @@ jobs:
           ${{ runner.temp }}/tvguide-test/summary.md
           ${{ runner.temp }}/tvguide-test/known-probes.jsonl
           ${{ runner.temp }}/tvguide-test/requests.jsonl
+          ${{ runner.temp }}/tvguide-test/season-parsing.jsonl
           ${{ runner.temp }}/tvguide-test/id-audit.jsonl
         if-no-files-found: warn
         retention-days: 7
