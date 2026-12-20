@@ -1,0 +1,2283 @@
+name: TVGuide Gracenote Cached Synopsis Test
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-tvguide-tivimate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      TVGUIDE_CACHE_DIR: ${{ github.workspace }}/.cache/festy-synopsis-v3
+      TVGUIDE_BACKEND_LIMIT: "450"
+      TVGUIDE_BACKEND_WORKERS: "4"
+
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          fetch-tags: false
+
+      - name: Restore persistent programme, catalogue, synopsis and TVMaze caches
+        uses: actions/cache/restore@v4
+        continue-on-error: true
+        with:
+          path: .cache/festy-synopsis-v3
+          key: festy-synopsis-v3-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            festy-synopsis-v3-
+
+      - name: Clone IPTV-org EPG engine
+        run: |
+          rm -rf epg
+          git clone --depth 1 https://github.com/iptv-org/epg.git epg
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: epg/package-lock.json
+
+      - name: Install EPG dependencies
+        run: |
+          cd epg
+          npm ci
+
+      - name: Build TiviMate channel source from curated list plus raw IDs
+        run: |
+          mkdir -p epg/sites/tvguide.com
+
+          node <<'EOF'
+          const fs = require('fs')
+
+          const sourcePath = 'guides/tvguidetivimate.xml'
+          const rawPath = 'guides/tvguide.xml'
+          const outputPath = 'epg/sites/tvguide.com/festy-tivimate.channels.xml'
+
+          const aliases = {
+            'MS.NOW.us': ['MSNBC.us'],
+            'ESPN.NEWS.us': ['ESPN.NEWS.us', 'ESPNEWS.us'],
+            'CBS.SPORTS.NETWORK.us': ['CBS.SPORTS.NETWORK.us', 'CBSSN.us'],
+            'USA.NETWORK.us': ['USA.NETWORK.us', 'USA.us'],
+            'PARAMOUNT.NETWORK.us': ['PARAMOUNT.NETWORK.us'],
+            'COMEDY.CENTRAL.us': ['COMEDY.CENTRAL.us'],
+            'BBC.AMERICA.us': ['BBC.AMERICA.us'],
+            'FOOD.NETWORK.us': ['FOOD.NETWORK.us'],
+            'TRAVEL.CHANNEL.us': ['TRAVEL.CHANNEL.us'],
+            'DISCOVERY.LIFE.us': ['DISCOVERY.LIFE.us'],
+            'DISCOVERY.FAMILY.us': ['DISCOVERY.FAMILY.us'],
+            'DISCOVERY.SCIENCE.us': ['DISCOVERY.SCIENCE.us'],
+            'INVESTIGATION.DISCOVERY.us': ['INVESTIGATION.DISCOVERY.us'],
+            'ANIMAL.PLANET.us': ['ANIMAL.PLANET.us'],
+            'NATIONAL.GEOGRAPHIC.us': ['NATIONAL.GEOGRAPHIC.us'],
+            'NAT.GEO.WILD.us': ['NAT.GEO.WILD.us'],
+            'SMITHSONIAN.CHANNEL.us': ['SMITHSONIAN.CHANNEL.us'],
+            'THE.WEATHER.CHANNEL.us': ['THE.WEATHER.CHANNEL.us'],
+            'GREAT.AMERICAN.FAMILY.us': ['GREAT.AMERICAN.FAMILY.us'],
+            'DISNEY.CHANNEL.us': ['DISNEY.CHANNEL.us'],
+            'CARTOON.NETWORK.us': ['CARTOON.NETWORK.us'],
+            'HALLMARK.CHANNEL.us': ['HALLMARK.CHANNEL.us'],
+            'HALLMARK.MYSTERY.us': ['HALLMARK.MYSTERY.us'],
+            'GAME.SHOW.NETWORK.us': ['GAME.SHOW.NETWORK.us'],
+            'COOKING.CHANNEL.us': ['COOKING.CHANNEL.us'],
+            'OUTDOOR.CHANNEL.us': ['OUTDOOR.CHANNEL.us'],
+            'AMERICAN.HEROES.CHANNEL.us': ['AMERICAN.HEROES.CHANNEL.us'],
+            'CRIME.AND.INVESTIGATION.us': ['CRIME.AND.INVESTIGATION.us'],
+            'PARAMOUNTPLUS.WITH.SHOWTIME.us': ['PARAMOUNTPLUS.WITH.SHOWTIME.us'],
+            'SHOWTIME.2.us': ['SHOWTIME.2.us'],
+            'SHOWTIME.EXTREME.us': ['SHOWTIME.EXTREME.us'],
+            'SHOWTIME.FAMILY.ZONE.us': ['SHOWTIME.FAMILY.ZONE.us'],
+            'SHOWTIME.NEXT.us': ['SHOWTIME.NEXT.us'],
+            'SHOWTIME.WOMEN.us': ['SHOWTIME.WOMEN.us'],
+            'SHOWTIME.SHOWCASE.us': ['SHOWTIME.SHOWCASE.us'],
+            'THE.MOVIE.CHANNEL.us': ['THE.MOVIE.CHANNEL.us'],
+            'TMC.XTRA.us': ['TMC.XTRA.us'],
+            'STARZ.EDGE.us': ['STARZ.EDGE.us'],
+            'STARZ.CINEMA.us': ['STARZ.CINEMA.us'],
+            'STARZ.COMEDY.us': ['STARZ.COMEDY.us'],
+            'STARZ.ENCORE.us': ['STARZ.ENCORE.us'],
+            'STARZ.ENCORE.ACTION.us': ['STARZ.ENCORE.ACTION.us'],
+            'STARZ.ENCORE.BLACK.us': ['STARZ.ENCORE.BLACK.us'],
+            'STARZ.ENCORE.CLASSIC.us': ['STARZ.ENCORE.CLASSIC.us'],
+            'STARZ.ENCORE.SUSPENSE.us': ['STARZ.ENCORE.SUSPENSE.us'],
+            'STARZ.ENCORE.FAMILY.us': ['STARZ.ENCORE.FAMILY.us'],
+            'STARZ.INBLACK.us': ['STARZ.INBLACK.us'],
+            'MGMPLUS.HITS.us': ['MGMPLUS.HITS.us'],
+            'MGMPLUS.MARQUEE.us': ['MGMPLUS.MARQUEE.us'],
+            'MGMPLUS.DRIVE.IN.us': ['MGMPLUS.DRIVE.IN.us']
+          }
+
+          function decodeXml(s) {
+            return String(s || '')
+              .replace(/&amp;/g, '&')
+              .replace(/&quot;/g, '"')
+              .replace(/&apos;/g, "'")
+              .replace(/&lt;/g, '<')
+              .replace(/&gt;/g, '>')
+          }
+
+          function escapeXml(s) {
+            return String(s || '')
+              .replace(/&/g, '&amp;')
+              .replace(/"/g, '&quot;')
+              .replace(/</g, '&lt;')
+              .replace(/>/g, '&gt;')
+          }
+
+          function attr(attrs, name) {
+            const m = attrs.match(new RegExp(`${name}="([^"]*)"`, 'i'))
+            return m ? decodeXml(m[1]).trim() : ''
+          }
+
+          function cleanBody(body) {
+            const display = body.match(/<display-name[^>]*>([\s\S]*?)<\/display-name>/i)
+            if (display) return decodeXml(display[1].replace(/<[^>]+>/g, '').trim())
+            return decodeXml(body.replace(/<url>[\s\S]*?<\/url>/gi, '').replace(/<[^>]+>/g, '').trim())
+          }
+
+          function norm(s) {
+            return decodeXml(s)
+              .replace(/\.us$/i, '')
+              .replace(/&/g, 'AND')
+              .replace(/\+/g, 'PLUS')
+              .replace(/[^A-Z0-9]+/gi, '.')
+              .replace(/^\.+|\.+$/g, '')
+              .toUpperCase()
+          }
+
+          function parseChannels(xml) {
+            return [...xml.matchAll(/<channel\b([^>]*)>([\s\S]*?)<\/channel>/gi)].map(m => {
+              const attrs = m[1]
+              const body = m[2]
+              return {
+                id: attr(attrs, 'id') || attr(attrs, 'xmltv_id'),
+                xmltv_id: attr(attrs, 'xmltv_id') || attr(attrs, 'id'),
+                site_id: attr(attrs, 'site_id') || attr(attrs, 'site-id'),
+                name: cleanBody(body)
+              }
+            })
+          }
+
+          if (!fs.existsSync(sourcePath)) {
+            console.error(`Missing ${sourcePath}`)
+            process.exit(1)
+          }
+
+          if (!fs.existsSync(rawPath)) {
+            console.error(`Missing ${rawPath}`)
+            process.exit(1)
+          }
+
+          const sourceChannels = parseChannels(fs.readFileSync(sourcePath, 'utf8'))
+          const rawChannels = parseChannels(fs.readFileSync(rawPath, 'utf8'))
+
+          const rawById = new Map()
+          const rawByName = new Map()
+
+          for (const ch of rawChannels) {
+            if (ch.xmltv_id && ch.site_id) rawById.set(norm(ch.xmltv_id), ch)
+            if (ch.name && ch.site_id) rawByName.set(norm(ch.name), ch)
+          }
+
+          const out = []
+          const missing = []
+          const seen = new Set()
+
+          for (const src of sourceChannels) {
+            const wantedId = src.id || src.xmltv_id
+            const wantedName = src.name || wantedId
+
+            let siteId = src.site_id
+            let match = null
+
+            if (!siteId) {
+              const keys = [wantedId, wantedName, ...(aliases[wantedId] || [])].map(norm)
+
+              for (const key of keys) {
+                match = rawById.get(key) || rawByName.get(key)
+                if (match) break
+              }
+
+              if (match) siteId = match.site_id
+            }
+
+            if (!wantedId || !siteId) {
+              missing.push(`${wantedId || '(no id)'} (${wantedName})`)
+              continue
+            }
+
+            const key = `${wantedId}|${siteId}`
+            if (seen.has(key)) continue
+            seen.add(key)
+
+            out.push(
+              `  <channel site="tvguide.com" lang="en" xmltv_id="${escapeXml(wantedId)}" site_id="${escapeXml(siteId)}">${escapeXml(wantedName)}</channel>`
+            )
+          }
+
+          console.log(`Source channels: ${sourceChannels.length}`)
+          console.log(`Raw channels: ${rawChannels.length}`)
+          console.log(`Built channels: ${out.length}`)
+          console.log(`Missing site_id after raw lookup: ${missing.length}`)
+
+          if (missing.length) {
+            console.log('\nMissing site_id:')
+            missing.forEach(x => console.log(`- ${x}`))
+            process.exit(1)
+          }
+
+          if (out.length < 123) {
+            console.error(`Refusing to run: expected at least 123 channels, built ${out.length}`)
+            process.exit(1)
+          }
+
+          fs.writeFileSync(
+            outputPath,
+            `<?xml version="1.0" encoding="UTF-8"?>\n<channels>\n${out.join('\n')}\n</channels>\n`
+          )
+          EOF
+
+      - name: Write enriched TVGuide config
+        run: |
+          cat > epg/sites/tvguide.com/tvguide.com.config.js <<'EOF'
+          const axios = require('axios')
+          const dayjs = require('dayjs')
+          const fs = require('fs')
+
+          const path = require('path')
+          const programmePending = new Map()
+          const programmeCache = path.join(process.env.TVGUIDE_CACHE_DIR || '/tmp/festy-synopsis-v3','programmes')
+          fs.mkdirSync(programmeCache,{recursive:true})
+          let programmeHits = 0, programmeFetches = 0
+          async function loadProgramDetails(item, channel) {
+            const id = String(item.programDetails || '').match(/programdetails\/(?:tvguide\/)?(\d+)/i)?.[1]
+            if (!id) return loadProgramDetailsNetwork(item,channel)
+            if (programmePending.has(id)) return programmePending.get(id)
+            const work = (async () => {
+              const file = path.join(programmeCache,id+'.json')
+              try {
+                const row = JSON.parse(fs.readFileSync(file,'utf8'))
+                if (Date.now()-row.at < 7*86400000 && row.data && Object.keys(row.data).length) {
+                  programmeHits++
+                  if (programmeHits%250===0) console.log('[PROGRAMME CACHE] hits='+programmeHits+' fetched='+programmeFetches)
+                  return row.data
+                }
+              } catch {}
+              programmeFetches++
+              if (programmeFetches%250===0) console.log('[PROGRAMME CACHE] hits='+programmeHits+' fetched='+programmeFetches)
+              const data = await loadProgramDetailsNetwork(item,channel)
+              if (data && Object.keys(data).length) {
+                const tmp=file+'.'+process.pid+'.tmp'
+                fs.writeFileSync(tmp,JSON.stringify({at:Date.now(),data}))
+                fs.renameSync(tmp,file)
+              }
+              return data
+            })()
+            programmePending.set(id,work)
+            return work
+          }
+
+          const SCHEDULE_TIMEOUT = Number(process.env.TVGUIDE_SCHEDULE_TIMEOUT || 8000)
+
+          module.exports = {
+            site: 'tvguide.com',
+            delay: 200,
+            days: 1,
+
+            url({ date, channel }) {
+              const [providerId, sourceId] = String(channel.site_id).split('#')
+              return `https://backend.tvguide.com/tvschedules/tvguide/${providerId}/web?start=${date.startOf('d').unix()}&duration=1440&channelSourceIds=${sourceId}&apiKey=DI9elXhZ3bU6ujsA2gXEKOANyncXGUGc`
+            },
+
+            request: {
+              method: 'GET',
+              timeout: SCHEDULE_TIMEOUT,
+              cache: { ttl: 60 * 60 * 1000 },
+              headers() {
+                return {
+                  Referer: 'https://www.tvguide.com/',
+                  'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131.0.0.0 Safari/537.36'
+                }
+              }
+            },
+
+            async parser({ content, channel, date }) {
+              const data = JSON.parse(content)
+              const items = data?.data?.items || []
+              const sourceId = String(channel.site_id).split('#').pop()
+
+              const match = items.find(item =>
+                String(item.sourceId || item.channelSourceId || item.id || item.channel?.sourceId || '') === sourceId
+              )
+
+              const schedules = match?.programSchedules || []
+
+              console.log(`[PULL] ${channel.name} | ${date.format('YYYY-MM-DD')} | programs=${schedules.length}`)
+
+              const programs = []
+              const batchSize = 10
+
+              for (let i = 0; i < schedules.length; i += batchSize) {
+                const batch = schedules.slice(i, i + batchSize)
+
+                const results = await Promise.all(
+                  batch.map(async item => {
+                    const details = await loadProgramDetails(item, channel)
+
+                    const title = cleanTitle(item.title || details.title || '')
+                    const episodeTitle = cleanSpaces(details.episodeTitle || details.subtitle || details.subTitle || '')
+                    const originalRawSynopsis = String(details.description || item.description || '').trim()
+                    const rawSynopsis = cleanSpaces(originalRawSynopsis)
+                    const description = stripActorParentheticals(rawSynopsis)
+
+                    const seasonNumber = details.seasonNumber || details.season || ''
+                    const episodeNumber = details.episodeNumber || details.episode || ''
+                    const episodeCode = buildEpisodeCode(seasonNumber, episodeNumber)
+
+                    const releaseYear = details.releaseYear || details.year || ''
+                    const airDate =
+                      formatTVGuideDate(details.originalAirDate || details.airDate || details.episodeAirDate) ||
+                      formatUnixDate(details.originalAirTime || details.firstAired)
+
+                    const programType = classifyProgramType({
+                      item,
+                      details,
+                      episodeTitle,
+                      seasonNumber,
+                      episodeNumber,
+                      airDate,
+                      releaseYear
+                    })
+
+                    const suppressDisplayDate = shouldSuppressDisplayDate({
+                      title,
+                      description,
+                      programType,
+                      item,
+                      details,
+                      airDate
+                    })
+
+                    const finalDescription = buildPackedDescription({
+                      programType,
+                      episodeTitle,
+                      episodeCode,
+                      description,
+                      airDate,
+                      releaseYear,
+                      suppressDisplayDate
+                    })
+
+                    // Record the exact TVGuide metadata separately, not in the XML.
+                    // A placeholder lets the synopsis be replaced without guessing where an episode title ends.
+                    const template = buildPackedDescription({
+                      programType, episodeTitle, episodeCode,
+                      description: '__FESTY_SYNOPSIS__',
+                      airDate, releaseYear, suppressDisplayDate
+                    })
+                    fs.appendFileSync(process.env.TVGUIDE_METADATA_PATH || '/tmp/tvguide-tivimate-episode-titles.jsonl', JSON.stringify({
+                      channel: channel.xmltv_id || '',
+                      title,
+                      start: Number(item.startTime) * 1000,
+                      desc: finalDescription,
+                      rawSynopsis: originalRawSynopsis,
+                      programType, seasonNumber, episodeNumber, airDate, releaseYear, suppressDisplayDate,
+                      showIds: collectShowIds(item, details),
+                      movieIds: [...new Set([details.parentId,details.mcoId,item.parentId,item.mcoId].map(String).filter(x=>/^20\d{8}$/.test(x)))],
+                      sportsEvent: Boolean(details.isSportsEvent || item.isSportsEvent),
+                      sourceType: String(details.type || item.type || ''),
+                      programmeId: String(item.programDetails || '').match(/programdetails\/(\d+)/i)?.[1] || '',
+                      episodeIds: [details.episodeId, item.episodeId, details.entertainmentProduct?.id, item.entertainmentProduct?.id].filter(Boolean).map(String),
+                      synopsis: description,
+                      template,
+                      episodeTitle: (programType === 'series' || programType === 'miniseries') ? episodeTitle : '',
+                      episodeCode: (programType === 'series' || programType === 'miniseries') ? episodeCode : ''
+                    }) + '\n')
+
+                    const program = {
+                      title,
+                      description: finalDescription,
+                      start: dayjs.unix(item.startTime),
+                      stop: dayjs.unix(item.endTime),
+                      category: buildCategories(programType)
+                    }
+
+                    // Keep TiviMate display clean: title-only row, all episode/date metadata packed in <desc>.
+                    // Do not emit separate sub-title, episode-num, or date fields here, because TiviMate
+                    // may use them to rebuild/duplicate display text outside the packed description.
+
+                    return program
+                  })
+                )
+
+                programs.push(...results)
+              }
+
+              return programs
+            }
+          }
+
+          function sleep(ms) {
+            return new Promise(resolve => setTimeout(resolve, ms))
+          }
+
+          function isRetryableDetailError(err) {
+            const status = err.response?.status
+            const code = err.code
+            const message = String(err.message || '')
+
+            if ([408, 429, 500, 502, 503, 504].includes(status)) return true
+            if (['ECONNABORTED', 'ETIMEDOUT', 'ECONNRESET', 'ENOTFOUND', 'EAI_AGAIN'].includes(code)) return true
+            if (/timeout|aborted|network|socket|reset/i.test(message)) return true
+
+            return false
+          }
+
+          async function fetchProgramDetailsOnce(url, channelName, title, timeout, label, attempt, attempts) {
+            try {
+              const response = await axios.get(url, {
+                timeout,
+                headers: {
+                  Referer: 'https://www.tvguide.com/',
+                  'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131.0.0.0 Safari/537.36'
+                }
+              })
+
+              if (attempt > 1 || label.includes('MICRO')) {
+                console.log(`[${label} OK] ${channelName} | ${title} | attempt=${attempt}/${attempts}`)
+              }
+
+              return {
+                ok: true,
+                value: response.data?.data?.item || {}
+              }
+            } catch (err) {
+              const status = err.response?.status || err.code || err.message || 'unknown'
+
+              if (err.response?.status === 404) {
+                console.log(`[${label} MISSING] ${channelName} | ${title} | 404`)
+                return {
+                  ok: true,
+                  value: {}
+                }
+              }
+
+              return {
+                ok: false,
+                retryable: isRetryableDetailError(err),
+                status
+              }
+            }
+          }
+
+          async function tryProgramDetails(url, channelName, title, options) {
+            const { label, attempts, timeout, baseDelay, maxDelay } = options
+
+            for (let attempt = 1; attempt <= attempts; attempt++) {
+              const result = await fetchProgramDetailsOnce(url, channelName, title, timeout, label, attempt, attempts)
+
+              if (result.ok) return result.value
+
+              if (!result.retryable) {
+                console.log(`[${label} FAIL] ${channelName} | ${title} | ${result.status}`)
+                return null
+              }
+
+              if (attempt < attempts) {
+                const delay = Math.min(maxDelay, baseDelay * Math.pow(2, attempt - 1)) + Math.floor(Math.random() * 500)
+                console.log(`[${label} RETRY] ${channelName} | ${title} | ${result.status} | attempt=${attempt}/${attempts} | wait=${delay}ms`)
+                await sleep(delay)
+              } else {
+                console.log(`[${label} EXHAUSTED] ${channelName} | ${title} | ${result.status} | attempts=${attempts}`)
+              }
+            }
+
+            return null
+          }
+
+          async function loadProgramDetailsNetwork(item, channel) {
+            if (!item.programDetails) return {}
+
+            const url = item.programDetails.includes('?')
+              ? `${item.programDetails}&apiKey=DI9elXhZ3bU6ujsA2gXEKOANyncXGUGc`
+              : `${item.programDetails}?apiKey=DI9elXhZ3bU6ujsA2gXEKOANyncXGUGc`
+
+            const channelName = channel?.name || 'Unknown channel'
+            const title = item.title || 'Unknown title'
+
+            const fastResult = await tryProgramDetails(url, channelName, title, {
+              label: 'DETAIL FAST',
+              attempts: 1,
+              timeout: 8000,
+              baseDelay: 0,
+              maxDelay: 0
+            })
+
+            if (fastResult) return fastResult
+
+            const backupResult = await tryProgramDetails(url, channelName, title, {
+              label: 'DETAIL BACKUP',
+              attempts: 5,
+              timeout: 8000,
+              baseDelay: 750,
+              maxDelay: 30000
+            })
+
+            if (backupResult) return backupResult
+
+            console.log(`[DETAIL MICRO PASS] ${channelName} | ${title} | starting slow cleanup pass`)
+
+            const microResult = await tryProgramDetails(url, channelName, title, {
+              label: 'DETAIL MICRO',
+              attempts: 4,
+              timeout: 20000,
+              baseDelay: 5000,
+              maxDelay: 60000
+            })
+
+            if (microResult) return microResult
+
+            console.log(`[DETAIL FINAL MISS] ${channelName} | ${title} | no details after fast + backup + micro`)
+            return {}
+          }
+
+          function collectShowIds(...objects) {
+            const ids = new Set()
+            const add = x => { if (/^1\d{9}$/.test(String(x || ''))) ids.add(String(x)) }
+            const walk = (obj, path = '', depth = 0) => {
+              if (!obj || typeof obj !== 'object' || depth > 8) return
+              for (const [k,v] of Object.entries(obj)) {
+                if (/^(parentId|showId|seriesId|mcoId)$/i.test(k) || (k === 'id' && /(?:show|series|parent)$/i.test(path))) add(v)
+                if (typeof v === 'string') for (const match of v.matchAll(/\/shows\/tvguide\/(\d+)/gi)) add(match[1])
+                if (typeof v === 'object') walk(v, k, depth + 1)
+              }
+            }
+            objects.forEach(x => walk(x))
+            return [...ids]
+          }
+
+          function classifyProgramType({ item, details, episodeTitle, seasonNumber, episodeNumber, airDate, releaseYear }) {
+            if ([details.type,item.type,details.programType,item.programType].some(x=>/^(movie|film|feature film)$/i.test(String(x||'').trim())) ||
+                Number(details.typeId || item.typeId) === 2 ||
+                [details.parentId,details.mcoId,item.parentId,item.mcoId].some(x=>/^20\d{8}$/.test(String(x||'')))) return 'movie'
+            const haystack = [
+              item.type,
+              item.programType,
+              item.entityType,
+              item.category,
+              item.subcategory,
+              item.genres,
+              details.type,
+              details.programType,
+              details.entityType,
+              details.category,
+              details.subcategory,
+              details.genres,
+              details.seriesId,
+              details.showId,
+              details.episodeId
+            ]
+              .flat()
+              .filter(Boolean)
+              .join(' ')
+              .toLowerCase()
+
+            const hasEpisodeSignals = Boolean(
+              episodeTitle ||
+              seasonNumber ||
+              episodeNumber ||
+              details.episodeNumber ||
+              details.seasonNumber ||
+              details.episodeTitle ||
+              details.subtitle ||
+              details.subTitle ||
+              details.originalAirDate ||
+              details.episodeAirDate ||
+              details.seriesId ||
+              details.showId ||
+              details.episodeId
+            )
+
+            if (/mini[\s-]?series|limited series|limited-series/.test(haystack)) return 'miniseries'
+            if (/series|episode|tv show|television|scripted|reality|documentary series/.test(haystack)) return 'series'
+            if (/movie|film|feature film|cinema/.test(haystack) && !episodeTitle && !episodeNumber) return 'movie'
+            if (hasEpisodeSignals) return 'series'
+
+            const durationMinutes = getDurationMinutes(item)
+            if (durationMinutes >= 75 && releaseYear && !airDate && !hasEpisodeSignals) return 'movie'
+
+            return 'program'
+          }
+
+          function getDurationMinutes(item) {
+            const start = Number(item.startTime || 0)
+            const end = Number(item.endTime || 0)
+            if (!start || !end || end <= start) return 0
+            return Math.round((end - start) / 60)
+          }
+
+          function buildCategories(programType) {
+            if (programType === 'movie') return ['Movie']
+            if (programType === 'miniseries') return ['Miniseries', 'Series']
+            if (programType === 'series') return ['Series']
+            return ['Program']
+          }
+
+          function shouldSuppressDisplayDate({ title, description, programType, item, details, airDate }) {
+            if (!airDate) return false
+
+            const haystack = [
+              title,
+              description,
+              item?.title,
+              item?.type,
+              item?.programType,
+              item?.entityType,
+              item?.category,
+              item?.subcategory,
+              item?.genres,
+              details?.type,
+              details?.programType,
+              details?.entityType,
+              details?.category,
+              details?.subcategory,
+              details?.genres
+            ]
+              .flat()
+              .filter(Boolean)
+              .join(' ')
+              .toLowerCase()
+
+            const liveOrCurrent = /\b(live|news|newscast|weather|sports|game|match|tournament|football|basketball|baseball|hockey|soccer|golf|tennis|racing|wwe|ufc|mma|boxing|pregame|postgame|post-game|pre-game)\b/.test(haystack)
+            if (!liveOrCurrent) return false
+
+            const scheduleDate = item?.startTime ? dayjs.unix(Number(item.startTime)) : null
+            const parsedAirDate = parseDisplayDate(airDate)
+
+            if (!scheduleDate || !scheduleDate.isValid() || !parsedAirDate || !parsedAirDate.isValid()) return true
+
+            // For live/current news and sports, the original air date is usually just the broadcast date.
+            // Suppress it when it is close to the scheduled airing. Keep it when it is genuinely old.
+            return Math.abs(scheduleDate.diff(parsedAirDate, 'day')) <= 45
+          }
+
+          function parseDisplayDate(value) {
+            const raw = String(value || '').trim()
+            const m = raw.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/)
+            if (!m) return dayjs(raw)
+            return dayjs(`${m[3]}-${m[1].padStart(2, '0')}-${m[2].padStart(2, '0')}`)
+          }
+
+          function buildPackedDescription({ programType, episodeTitle, episodeCode, description, airDate, releaseYear, suppressDisplayDate }) {
+            const parts = []
+
+            let prefix = ''
+            if (programType === 'series' || programType === 'miniseries') {
+              if (episodeTitle && episodeCode) prefix = `${episodeTitle} - ${episodeCode}`
+              else if (episodeTitle) prefix = episodeTitle
+              else if (episodeCode) prefix = episodeCode
+            }
+
+            if (prefix) parts.push(prefix)
+            if (description) parts.push(description)
+
+            let finalDescription = cleanPackedDescription(parts.join('. '))
+
+            if (programType === 'movie') {
+              if (releaseYear && !descriptionIncludesDisplayDate(finalDescription, releaseYear)) {
+                finalDescription = finalDescription ? `${finalDescription} (${releaseYear})` : `(${releaseYear})`
+              }
+              return finalDescription
+            }
+
+            if (programType === 'series' || programType === 'miniseries') {
+              if (airDate && !suppressDisplayDate && !descriptionIncludesDisplayDate(finalDescription, airDate)) {
+                finalDescription = finalDescription ? `${finalDescription} (${airDate})` : `(${airDate})`
+              }
+              return finalDescription
+            }
+
+            const dateOrYear = suppressDisplayDate ? releaseYear : (airDate || releaseYear)
+            if (dateOrYear && !descriptionIncludesDisplayDate(finalDescription, dateOrYear)) {
+              finalDescription = finalDescription
+                ? `${finalDescription} (${dateOrYear})`
+                : `(${dateOrYear})`
+            }
+
+            return finalDescription
+          }
+
+          function cleanPackedDescription(value) {
+            return cleanSpaces(value)
+              .replace(/\s+Aired\s+(\d{1,2}\/\d{1,2}\/\d{4})\.?\s*$/i, ' ($1)')
+              .replace(/\s+\((\d{1,2}\/\d{1,2}\/\d{4}|\d{4})\)\s*\((\d{1,2}\/\d{1,2}\/\d{4}|\d{4})\)\s*$/g, ' ($2)')
+              .trim()
+          }
+
+          function descriptionIncludesDisplayDate(description, dateOrYear) {
+            if (!description || !dateOrYear) return false
+            const escaped = String(dateOrYear).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+            return new RegExp(`\\(${escaped}\\)\\s*$`).test(description) || description.includes(String(dateOrYear))
+          }
+
+          function buildEpisodeCode(seasonNumber, episodeNumber) {
+            const s = String(seasonNumber || '').trim()
+            const e = String(episodeNumber || '').trim()
+
+            if (!s && !e) return ''
+            if (s && e) return `S${s}E${e}`
+            if (e) return `E${e}`
+            return `S${s}`
+          }
+
+          function cleanTitle(value) {
+            return String(value || '')
+              .replace(/\s+/g, ' ')
+              .replace(/^\s*(New|Live|Repeat)\s*[:\-]\s*/i, '')
+              .replace(/\s*\((New|Live|Repeat)\)\s*$/i, '')
+              .replace(/\s*[-–—]\s*(New|Live|Repeat)\s*$/i, '')
+              .trim()
+          }
+
+          // Remove likely cast credits in parentheses, not dates, part numbers, locations,
+          // political affiliations or explanatory parentheses. Works even if the grid lacks cast credits.
+          function stripActorParentheticals(value) {
+            const text = String(value || '')
+            const nameToken = /^(?:\p{Lu}[\p{L}\p{M}'’.-]*|\p{Lu}\.|Jr\.?|Sr\.?|II|III|IV)$/u
+            const particles = new Set(['de','del','da','di','du','la','le','van','von','the'])
+            const excluded = /\b(?:part|chapter|episode|season|volume|version|edition|remake|original|live|final|premiere|county|city|state|island|river|mountain|street|road|avenue|beach|park|lake|university|college|school|hospital|station|team|network|channel|company|national|international|new york|los angeles|san francisco|san diego|new jersey|new england|new orleans|united states|united kingdom|north america|south america|north pole|south pole|extremely|formidable)\b/i
+            function likelyName(s) {
+              s = s.trim().replace(/^(?:guest star|guest starring|voiced by|voice of|played by|portrayed by|starring)\s+/i,'')
+              if (!s || excluded.test(s) || /^(?:the|a|an)\s/i.test(s) || /^[A-Z]-/.test(s) || /[0-9:;\/]/.test(s)) return false
+              // A quoted nickname in a credit is acceptable, but quoted work titles alone are not.
+              const nick = /["“][^"”]+["”]/.test(s)
+              s = s.replace(/["“][^"”]+["”]/g,'').trim()
+              if (/^[A-Z]{2,}$/.test(s)) return false
+              const words=s.split(/\s+/)
+              if (words.length===1 && nick) return nameToken.test(words[0])
+              if (words.length<2 || words.length>5) return false
+              return words.every((w,i)=>nameToken.test(w) || (i>0&&i<words.length-1&&particles.has(w.toLowerCase()))) &&
+                words.filter(w=>nameToken.test(w)).length>=2 &&
+                !words.some(w=>/^[A-Z]{2,}$/.test(w)&&!['II','III','IV'].includes(w))
+            }
+            return text.replace(/\s*\(([^()]*)\)/g,(whole,inside)=>{
+              // Split multiple cast names, but not commas inside quoted nicknames.
+              const list=inside.match(/(?:[^,"“]+|["“][^"”]*["”])+/g)||[]
+              return list.length && list.every(likelyName) ? '' : whole
+            }).replace(/\s+([.,!?;:])/g,'$1').replace(/\s{2,}/g,' ').trim()
+          }
+
+          function cleanSpaces(value) {
+            return String(value || '')
+              .replace(/\s+/g, ' ')
+              .replace(/\s+([.,!?;:])/g, '$1')
+              .replace(/([.,!?;:])([A-Za-z0-9])/g, '$1 $2')
+              .trim()
+          }
+
+          function formatTVGuideDate(value) {
+            const raw = String(value || '').trim()
+            if (!raw) return ''
+
+            const tvMatch = raw.match(/\/Date\((\d+)\)\//)
+            if (tvMatch) {
+              return dayjs(Number(tvMatch[1])).format('MM/DD/YYYY')
+            }
+
+            const parsed = dayjs(raw)
+            if (parsed.isValid()) return parsed.format('MM/DD/YYYY')
+
+            return ''
+          }
+
+          function formatUnixDate(value) {
+            if (!value) return ''
+            const parsed = dayjs.unix(Number(value))
+            return parsed.isValid() ? parsed.format('MM/DD/YYYY') : ''
+          }
+
+          function normalizeXmltvDate(value) {
+            const parsed = dayjs(value)
+            if (!parsed.isValid()) return ''
+            return parsed.format('YYYYMMDD')
+          }
+          EOF
+
+      - name: Grab TiviMate guide with schedule recovery
+        run: |
+          cd epg
+
+          rm -f /tmp/tvguide-tivimate-episode-titles.jsonl /tmp/tvguide-tivimate-metadata.pass*.jsonl /tmp/tvguide-backend-synopses.jsonl
+          rm -f ../guides/tvguidetivimateguide.xml
+          rm -f ../guides/tvguidetivimateguide.pass*.xml
+          rm -f ../guides/tvguidetivimateguide.pass*.log
+          rm -f ../guides/tvguidetivimateguide.pass*.count
+
+          run_pass() {
+            PASS_NAME="$1"
+            MAX_CONNECTIONS="$2"
+            SCHEDULE_TIMEOUT="$3"
+
+            echo ""
+            echo "============================================================"
+            echo "Starting $PASS_NAME"
+            echo "maxConnections=$MAX_CONNECTIONS"
+            echo "TVGUIDE_SCHEDULE_TIMEOUT=$SCHEDULE_TIMEOUT"
+            echo "============================================================"
+
+            export TVGUIDE_SCHEDULE_TIMEOUT="$SCHEDULE_TIMEOUT"
+            export TVGUIDE_METADATA_PATH="/tmp/tvguide-tivimate-metadata.${PASS_NAME}.jsonl"
+            rm -f "$TVGUIDE_METADATA_PATH"
+
+            set +e
+            npm run grab -- \
+              --channels=sites/tvguide.com/festy-tivimate.channels.xml \
+              --output="../guides/tvguidetivimateguide.${PASS_NAME}.xml" \
+              --days=1 \
+              --maxConnections="$MAX_CONNECTIONS" \
+              2>&1 | tee "../guides/tvguidetivimateguide.${PASS_NAME}.log"
+
+            STATUS=${PIPESTATUS[0]}
+            set -e
+
+            if [ "$STATUS" -ne 0 ]; then
+              echo "$PASS_NAME exited with status $STATUS"
+            fi
+
+            if [ ! -f "../guides/tvguidetivimateguide.${PASS_NAME}.xml" ]; then
+              echo "$PASS_NAME did not create an XML file"
+              echo "0" > "../guides/tvguidetivimateguide.${PASS_NAME}.programmes.count"
+              echo "0" > "../guides/tvguidetivimateguide.${PASS_NAME}.descriptions.count"
+              echo "999999" > "../guides/tvguidetivimateguide.${PASS_NAME}.issues.count"
+              return 0
+            fi
+
+            PR=$(grep -c '<programme ' "../guides/tvguidetivimateguide.${PASS_NAME}.xml" || true)
+            DESC=$(grep -c '<desc ' "../guides/tvguidetivimateguide.${PASS_NAME}.xml" || true)
+
+            ISSUE_COUNT=$(grep -Eic 'ERR:|timeout|programs=0|ECONNABORTED|ETIMEDOUT|ECONNRESET|ENOTFOUND|EAI_AGAIN| 408 | 429 | 500 | 502 | 503 | 504 ' "../guides/tvguidetivimateguide.${PASS_NAME}.log" || true)
+
+            echo "$PR" > "../guides/tvguidetivimateguide.${PASS_NAME}.programmes.count"
+            echo "$DESC" > "../guides/tvguidetivimateguide.${PASS_NAME}.descriptions.count"
+            echo "$ISSUE_COUNT" > "../guides/tvguidetivimateguide.${PASS_NAME}.issues.count"
+
+            echo "$PASS_NAME programmes: $PR"
+            echo "$PASS_NAME descriptions: $DESC"
+            echo "$PASS_NAME possible schedule/detail issues: $ISSUE_COUNT"
+          }
+
+          # One schedule pull for this test. Existing per-programme detail retries remain.
+          run_pass "pass2-backup" 5 15000
+          cp ../guides/tvguidetivimateguide.pass2-backup.xml ../guides/tvguidetivimateguide.xml
+          cp /tmp/tvguide-tivimate-metadata.pass2-backup.jsonl /tmp/tvguide-tivimate-episode-titles.jsonl
+          cd ..
+
+      - name: Install and configure tested Gracenote Spectrum connection
+        id: gracenote_setup
+        continue-on-error: true
+        run: |
+          set -euo pipefail
+          python3 -m venv "$RUNNER_TEMP/gracenote-venv"
+          "$RUNNER_TEMP/gracenote-venv/bin/pip" install "gracenote2epg @ git+https://github.com/th0ma7/gracenote2epg.git@v2.0.0"
+          "$RUNNER_TEMP/gracenote-venv/bin/python" - <<'PY'
+          from pathlib import Path
+          import importlib
+
+          def replace_once(module_name, old, new):
+              module = importlib.import_module(module_name)
+              path = Path(module.__file__)
+              source = path.read_text()
+              if source.count(old) != 1:
+                  raise RuntimeError(f"Expected exactly one match in {path.name}: {old}")
+              path.write_text(source.replace(old, new, 1))
+
+          # v2.0.0 otherwise uses the literal headendId "lineupId".
+          replace_once(
+              "gracenote2epg.config.lineup",
+              """\"headend_id\": \"lineupId\",  # Always literal 'lineupId' for API""",
+              '"headend_id": "ME18440",  # Spectrum Cumberland County'
+          )
+          # This provider's real lineup ends in DEFAULT but is cable, not OTA.
+          replace_once(
+              "gracenote2epg.config.lineup",
+              '"device_type": device_type,  # Auto-detected device type',
+              '"device_type": "X",  # Spectrum cable device'
+          )
+          # Use the listing preferences shown in the working Spectrum browser grid.
+          replace_once(
+              "gracenote2epg.downloader.guide",
+              '("pref", "-"),',
+              '("pref", "16,128"),'
+          )
+          print("Configured: lineupId=USA-ME18440-DEFAULT, headendId=ME18440, device=X, pref=16,128")
+          PY
+
+      - name: Download Gracenote grid only (no extended descriptions)
+        timeout-minutes: 4
+        if: steps.gracenote_setup.outcome == 'success'
+        continue-on-error: true
+        env:
+          PYTHONUNBUFFERED: "1"
+          TZ: America/New_York
+        run: |
+          set -euo pipefail
+          rm -f "$RUNNER_TEMP/gracenote-synopses.json"
+          cat > "$RUNNER_TEMP/filtered-gracenote.py" <<'PY'
+
+          import json
+          import logging
+          import os
+          import re
+          import sys
+          import unicodedata
+          from pathlib import Path
+          import xml.etree.ElementTree as ET
+          from gracenote2epg.parser.guide import GuideParser
+          from gracenote2epg.downloader.series import SeriesDownloader
+          from gracenote2epg.__main__ import main
+          from gracenote2epg.parser import DataParser, SeriesParser
+          from gracenote2epg.xmltv import XmltvGenerator
+          from datetime import datetime, timezone
+          import html
+
+          aliases = json.loads(r'''{"MS.NOW.us":["MSNBC"],"ESPN.NEWS.us":["ESPNEWS"],"CBS.SPORTS.NETWORK.us":["CBSSN"],"USA.NETWORK.us":["USA"],"PARAMOUNT.NETWORK.us":["PAR","PARMT","PARAMOUNT"],"COMEDY.CENTRAL.us":["COM"],"BBC.AMERICA.us":["BBCA"],"FOOD.NETWORK.us":["FOOD"],"TRAVEL.CHANNEL.us":["TRAV"],"DISCOVERY.LIFE.us":["DLIF","DLIFE"],"DISCOVERY.FAMILY.us":["DFC","DISCFAM"],"DISCOVERY.SCIENCE.us":["SCI","SCIENCE","SCIENCE CHANNEL"],"INVESTIGATION.DISCOVERY.us":["ID","IDHD"],"ANIMAL.PLANET.us":["AP","APL"],"NATIONAL.GEOGRAPHIC.us":["NATGEO","NGC"],"NAT.GEO.WILD.us":["NGWILD","NATGEOWILD"],"SMITHSONIAN.CHANNEL.us":["SMITH","SMITHSONIAN"],"THE.WEATHER.CHANNEL.us":["TWC","WEATHER CHANNEL"],"WE.us":["WETV","WE TV"],"OXYGEN.us":["OXY"],"LIFETIME.us":["LIFE"],"LMN.us":["LIFETIME MOVIE NETWORK"],"POP.us":["POPTV"],"VICE.us":["VICELAND","VICE TV"],"GREAT.AMERICAN.FAMILY.us":["GAF","GREAT AMERICAN FAMILY"],"DISNEY.CHANNEL.us":["DISN","DISNEY"],"CARTOON.NETWORK.us":["TOON","CN"],"NICKELODEON.us":["NICK"],"HALLMARK.CHANNEL.us":["HALL","HALLMARK"],"HALLMARK.MYSTERY.us":["HMM","HALLMARK MOVIES AND MYSTERIES"],"GAME.SHOW.NETWORK.us":["GSN"],"COOKING.CHANNEL.us":["COOK"],"OUTDOOR.CHANNEL.us":["OUTD"],"AMERICAN.HEROES.CHANNEL.us":["AHC"],"CRIME.AND.INVESTIGATION.us":["CI","CRIME INVESTIGATION NETWORK"],"CINEMAX.us":["MAX"],"PARAMOUNTPLUS.WITH.SHOWTIME.us":["SHOW","SHOWTIME","PARAMOUNT+ SHOWTIME"],"SHOWTIME.2.us":["SHO2"],"SHOWTIME.EXTREME.us":["SHOX"],"SHOWTIME.FAMILY.ZONE.us":["SHOF"],"SHOWTIME.NEXT.us":["SHON"],"SHOWTIME.WOMEN.us":["SHOWOM"],"SHOWTIME.SHOWCASE.us":["SHOC"],"THE.MOVIE.CHANNEL.us":["TMC"],"TMC.XTRA.us":["TMCX"],"STARZ.EDGE.us":["STZED"],"STARZ.CINEMA.us":["STZCI"],"STARZ.COMEDY.us":["STZCO"],"STARZ.ENCORE.us":["ENCORE","STZEN"],"STARZ.ENCORE.ACTION.us":["STZEA","ENCAC"],"STARZ.ENCORE.BLACK.us":["STZEB","ENCBK"],"STARZ.ENCORE.CLASSIC.us":["STZEC","ENCCL"],"STARZ.ENCORE.SUSPENSE.us":["STZES","ENCSU"],"STARZ.ENCORE.FAMILY.us":["STZEF","ENCFA"],"STARZ.INBLACK.us":["STZIB"],"STARZ.KIDS.And.FAMILY.us":["STZKF","STARZ KIDS FAMILY"],"MGM+.us":["MGMPLUS","EPIX"],"MGMPLUS.HITS.us":["MGMH","EPIX HITS"],"MGMPLUS.MARQUEE.us":["MGMM","EPIX2"],"MGMPLUS.DRIVE.IN.us":["MGMD","EPIX DRIVE IN"],"MOVIEPLEX.us":["Mplex"],"INDIEPLEX.us":["IPLEX"],"RETRPLEXHD.us":["RPLEX","RETROPLEX"],"NECN.us":["NEW ENGLAND CABLE NEWS"],"FS1.us":["FOX SPORTS 1"],"FS2.us":["FOX SPORTS 2"],"A&E.us":["AETV","A AND E","A&E"],"FX.MOVIE.CHANNEL.us":["FXM"],"MAGNOLIA.NETWORK.us":["MAGN","MAGNOLIA"],"DESTINATION.AMERICA.us":["DA","DESTAM"],"FOX.NEWS.CHANNEL.us":["FNC","FOX NEWS"],"HALLMARK.DRAMA.us":["HALLMARK FAMILY","HALLDR","HALLFAM"],"UPTV.us":["UP","UP TV"],"HBO.HITS.us":["HBO2"],"HBO.DRAMA.us":["HBOSIG","HBO SIGNATURE"],"HBO.COMEDY.us":["HBOC"],"CINEMAX.HITS.us":["MOMAX","MOREMAX"],"CINEMAX.ACTION.us":["AMAX","ACTIONMAX"],"SHOXBET.us":["SHOBET","SHOWTIME BET"],"NESN.PLUS.us":["NESN+"],"NBC.SPORTS.BOSTON.us":["NBCSB","NBC SPORTS BOSTON"],"NFL.NETWORK.us":["NFLN"],"NHL.NETWORK.us":["NHLN"],"MLB.NETWORK.us":["MLBN"],"NBA.TV.us":["NBATV"],"TV.LAND.us":["TVLAND"],"DISCOVERY.CHANNEL.us":["DISC","DSC","DISCOVERY"],"FREEFRM.us":["FREEFORM","FREEFRM"],"FYIHD.us":["FYI"],"HIST.us":["HISTORY","HISTORY CHANNEL"],"CINESONY.us":["CINE SONY"],"WPXT-DT2.us":["WPXTDT2"]}''')
+          source = Path(os.environ["GITHUB_WORKSPACE"]) / "guides/tvguidetivimate.xml"
+
+          def normalize(name):
+              name = re.sub(r"\.us$", "", str(name or ""), flags=re.I)
+              name = unicodedata.normalize("NFKC", name).lower().replace("&", " and ").replace("+", " plus ")
+              name = re.sub(r"\b(?:hd|sd|east|eastern)\b", "", name)
+              return "".join(c for c in name if c.isalnum())
+
+          channels = {}
+          name_index = {}
+          for c in ET.parse(source).getroot().findall("channel"):
+              cid = c.get("id") or c.get("xmltv_id")
+              if not cid:
+                  continue
+              names = [cid, *[n.text or "" for n in c.findall("display-name")], *aliases.get(cid, [])]
+              channels[cid] = names
+              for name in names:
+                  key = normalize(name)
+                  if key:
+                      name_index.setdefault(key, set()).add(cid)
+
+          if not channels:
+              raise RuntimeError("No curated TVGuide channels found; refusing extended downloads")
+
+          print(f"[FILTER] Wanted TVGuide channels: {len(channels)}", flush=True)
+          seen_stations = set()
+          matched_ids = set()
+          raw_stations = {}
+          station_overrides = {'11699': 'ABC.us', '76126': 'ASPIRE.us', '11473': 'CBS.us', '18433': 'CINEMAX.ACTION.us', '25620': 'CINEMAX.CLASSICS.us', '10121': 'CINEMAX.HITS.us', '10138': 'CMT.us', '10149': 'COMEDY.CENTRAL.us', '48543': 'CRIME.AND.INVESTIGATION.us', '16617': 'DESTINATION.AMERICA.us', '16125': 'DISCOVERY.LIFE.us', '59615': 'FREEFRM.us', '16062': 'GREAT.AMERICAN.FAMILY.us', '105723': 'HALLMARK.DRAMA.us', '61522': 'HALLMARK.MYSTERY.us', '10243': 'HBO.DRAMA.us', '10241': 'HBO.HITS.us', '18431': 'HBO.MOVIES.us', '49751': 'INDIEPLEX.us', '18774': 'ION.us', '65669': 'MGM+.us', '68409': 'MGMPLUS.DRIVE.IN.us', '73075': 'MGMPLUS.HITS.us', '74320': 'MGMPLUS.MARQUEE.us', '67331': 'NAT.GEO.WILD.us', '49198': 'NBC.SPORTS.BOSTON.us', '11366': 'NBC.us', '11000': 'NECN.us', '63516': 'NESN.PLUS.us', '34710': 'NFL.NETWORK.us', '58570': 'NHL.NETWORK.us', '11006': 'NICKELODEON.us', '11115': 'PARAMOUNTPLUS.WITH.SHOWTIME.us', '11328': 'PBS.us', '49767': 'RETRPLEXHD.us', '18086': 'SHOWTIME.EXTREME.us', '25274': 'SHOWTIME.FAMILY.ZONE.us', '25270': 'SHOWTIME.NEXT.us', '16153': 'SHOWTIME.SHOWCASE.us', '25272': 'SHOWTIME.WOMEN.us', '34901': 'STARZ.COMEDY.us', '16311': 'STARZ.EDGE.us', '14871': 'STARZ.ENCORE.ACTION.us', '14870': 'STARZ.ENCORE.BLACK.us', '14764': 'STARZ.ENCORE.CLASSIC.us', '102903': 'STARZ.ENCORE.FAMILY.us', '14766': 'STARZ.ENCORE.SUSPENSE.us', '10178': 'STARZ.ENCORE.us', '19635': 'STARZ.KIDS.And.FAMILY.us', '11187': 'THE.WEATHER.CHANNEL.us'}
+          station_to_channel = {}
+
+          def filter_station(self, station_data):
+              call = str(station_data.get("callSign") or "")
+              affiliate = str(station_data.get("affiliateName") or "")
+              sid = str(station_data.get("channelId") or call)
+              number = str(station_data.get("channelNo") or "")
+              raw_stations[(sid, number)] = (call, affiliate)
+              # Verified Spectrum station IDs from the one-day inventory.
+              # Preserve user-facing TVGuide channel IDs; match actual stations only.
+              exact_id = station_overrides.get(sid)
+              if exact_id and exact_id in channels:
+                  station_to_channel[sid] = exact_id
+                  if sid not in seen_stations:
+                      seen_stations.add(sid)
+                      matched_ids.add(exact_id)
+                      print(f"[FILTER] {exact_id} <- {call} / {sid} / {affiliate} (explicit station ID)", flush=True)
+                  return True
+              # Never treat explicitly labeled western feeds as eastern feeds.
+              if re.search(r"\b(?:west|pacific)\b", call + " " + affiliate, re.I):
+                  return False
+              keys = [normalize(call)]
+              if re.search(r"[PS]$", call, re.I) and normalize(call[:-1]) in name_index and keys[0] not in name_index:
+                  # P or S alone is not a reliable same-feed alias; still try known names below.
+                  if call.upper().endswith("P"):
+                      return False
+              if re.search(r"(HD|SD)$", call, re.I):
+                  keys.append(normalize(call[:-2]))
+              # Local network affiliates must match their actual callsign, not just ABC/NBC/PBS.
+              if not re.fullmatch(r"[KW][A-Z]{2,4}(?:[- ]?(?:DT|TV|LD|CD)\d*)?", call, re.I):
+                  keys.append(normalize(affiliate))
+              for key in keys:
+                  matches = name_index.get(key, set())
+                  if len(matches) == 1:
+                      cid = next(iter(matches))
+                      sid = str(station_data.get("channelId") or call)
+                      station_to_channel[sid] = cid
+                      if sid not in seen_stations:
+                          seen_stations.add(sid)
+                          matched_ids.add(cid)
+                          print(f"[FILTER] {cid} <- {call} / {sid} / {affiliate}", flush=True)
+                      return True
+              return False
+
+          GuideParser._should_process_station = filter_station
+
+          original_parse_episode = GuideParser._parse_single_episode
+          def capture_grid_fields(self, event):
+              e = original_parse_episode(self, event)
+              if isinstance(e, dict) and isinstance(event, dict):
+                  program = event.get("program") or {}
+                  if isinstance(program, dict):
+                      short = program.get("shortDesc")
+                      if isinstance(short, str) and short.strip():
+                          e["epdesc"] = short
+                      e["_grid_year"] = program.get("releaseYear") or program.get("year") or ""
+              return e
+          GuideParser._parse_single_episode = capture_grid_fields
+
+          def clean_body(value):
+              if not isinstance(value, str):
+                  return ""
+              value = " ".join(html.unescape(value).split())
+              if re.fullmatch(r"(?:n/a|no (?:description|synopsis)(?: available)?|tba|to be announced)[.!]?", value, re.I):
+                  return ""
+              return value
+
+          def remove_cast(body, e):
+              # Remove parenthetical actor names only when Gracenote credits identify them.
+              names = set()
+              for credit in e.get("epcredits") or []:
+                  if isinstance(credit, dict) and str(credit.get("role") or "").lower() in ("actor", "actress", "cast", "voice", "voice actor"):
+                      name = clean_body(credit.get("name")).casefold()
+                      if name:
+                          names.add(name)
+              def credited(m):
+                  value = m.group(1).strip().casefold()
+                  parts = [p.strip() for p in re.split(r",|\s+and\s+", value)]
+                  return "" if value in names or (parts and all(p in names for p in parts)) else m.group(0)
+              return re.sub(r"\s*\(([^()]*)\)", credited, body)
+
+          donor = Path(os.environ["RUNNER_TEMP"]) / "gracenote-synopses.json"
+          def export_schedule(schedule, label):
+              rows = []
+              for station, entries in schedule.items():
+                  channel = station_to_channel.get(str(station))
+                  if not channel:
+                      continue
+                  for epkey, e in entries.items():
+                      if not isinstance(e, dict) or not e.get("epshow"):
+                          continue
+                      try:
+                          start = int(float(e["epstart"]) * 1000)
+                      except (KeyError, TypeError, ValueError):
+                          continue
+                      grid = clean_body(e.get("epdesc"))
+                      rows.append(dict(channel=channel, station=str(station), start=start,
+                                       title=e["epshow"], episodeTitle=e.get("eptitle") or "",
+                                       tms=e.get("epid") or "", desc=grid,
+                                       year=e.get("_grid_year") or e.get("epyear") or "", source="grid"))
+              if rows:
+                  temporary = donor.with_suffix(".tmp")
+                  temporary.write_text(json.dumps(rows, ensure_ascii=False), encoding="utf-8")
+                  temporary.replace(donor)
+                  print(f"[GRACENOTE] {label}: {len(rows)} airings, {sum(bool(r['desc']) for r in rows)} with synopses", flush=True)
+
+          # Match the actual dates in the selected TVGuide scrape, not the runner's local clock.
+          def xmltv_time(value):
+              m = re.fullmatch(r"(\d{14})(?:\s*([+-]\d{4}))?", value or "")
+              if not m:
+                  raise ValueError(f"Invalid XMLTV time: {value}")
+              return int(datetime.strptime(m[1] + (m[2] or "+0000"), "%Y%m%d%H%M%S%z").timestamp())
+
+          guide = Path(os.environ["GITHUB_WORKSPACE"]) / "guides/tvguidetivimateguide.xml"
+          starts = [xmltv_time(p.get("start")) for p in ET.parse(guide).getroot().findall("programme")]
+          if not starts:
+              raise RuntimeError("Selected TVGuide has no airings")
+          begin = min(starts) // 10800 * 10800
+          blocks = max(starts) // 10800 - begin // 10800 + 1
+          if not 1 <= blocks <= 128:
+              raise RuntimeError(f"Unexpected TVGuide date window: {blocks} blocks")
+          print(f"[GRACENOTE] Spectrum coverage: {datetime.fromtimestamp(begin, timezone.utc).isoformat()} | {blocks} three-hour blocks", flush=True)
+
+          original_guide = DataParser.download_and_parse_guide
+          def aligned_guide(self, grid_time_start, day_hours, config_manager, refresh_hours=48):
+              result = original_guide(self, begin, blocks, config_manager, refresh_hours)
+              export_schedule(self.get_schedule(), "Grid only")
+              # Exit before the scraper can download or apply any series/movie overview.
+              print("[GRACENOTE] Grid saved; no extended detail downloads.", flush=True)
+              raise SystemExit(0 if donor.exists() else 1)
+          DataParser.download_and_parse_guide = aligned_guide
+
+          try:
+              status = main()
+          finally:
+              print(f"[FILTER] Matched {len(matched_ids)}/{len(channels)} curated TVGuide channels; {len(seen_stations)} Gracenote stations.", flush=True)
+              print("[FILTER] Unmatched TVGuide IDs: " + ", ".join(sorted(set(channels)-matched_ids)), flush=True)
+          sys.exit(status)
+          PY
+          python3 - <<'PY'
+          import os, signal, subprocess, sys, re
+          temp = os.environ["RUNNER_TEMP"]
+          cmd = [temp + "/gracenote-venv/bin/python", temp + "/filtered-gracenote.py",
+                 "--days", "1", "--zip", "04102", "--lineupid", "USA-ME18440-DEFAULT",
+                 "--output", temp + "/gracenote-unused.xml", "--console"]
+          p = subprocess.Popen(cmd, cwd=temp, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                               text=True, bufsize=1, start_new_session=True)
+          try:
+              for line in p.stdout:
+                  print(line, end="", flush=True)
+                  if re.search(r"HTTP\s+(?:403|405|429)\b|(?:status|response|failed to fetch)\s*[:=]?\s*(?:403|405|429)\b|Too Many Requests|WAF block detected|human verification|CAPTCHA", line, re.I):
+                      print("::warning::Gracenote rate limit or access refusal; stopping new requests. Keeping any previously exported donor data.", flush=True)
+                      os.killpg(p.pid, signal.SIGTERM)
+                      try:
+                          p.wait(timeout=10)
+                      except subprocess.TimeoutExpired:
+                          os.killpg(p.pid, signal.SIGKILL)
+                          p.wait()
+                      sys.exit(1)
+              sys.exit(p.wait())
+          finally:
+              if p.poll() is None:
+                  os.killpg(p.pid, signal.SIGKILL)
+                  p.wait()
+          PY
+
+      - name: Merge grid synopses and recover verified backend descriptions
+        run: |
+          node <<'EOF'
+          const fs = require('fs')
+          const guidePath = 'guides/tvguidetivimateguide.xml'
+          const metadataPath = '/tmp/tvguide-tivimate-episode-titles.jsonl'
+          const protectedPath = '/tmp/tvguide-backend-synopses.jsonl'
+          const marker = '__FESTY_SYNOPSIS__'
+          const decode = s => String(s || '').replace(/&(#x[0-9a-f]+|#\d+|amp|quot|apos|lt|gt);/gi, (whole, entity) => {
+            const named = { amp: '&', quot: '"', apos: "'", lt: '<', gt: '>' }
+            if (entity[0] !== '#') return named[entity.toLowerCase()] || whole
+            const n = entity[1].toLowerCase() === 'x' ? parseInt(entity.slice(2), 16) : Number(entity.slice(1))
+            return Number.isInteger(n) && n > 0 && n <= 0x10ffff ? String.fromCodePoint(n) : whole
+          })
+          const encode = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&apos;')
+          const clean = s => String(s || '').replace(/[\x00-\x08\x0b\x0c\x0e-\x1f]/g, '').replace(/\s+/g, ' ').trim()
+          const titleKey = s => clean(s).normalize('NFKC').toLowerCase().replace(/&/g, ' and ')
+            .replace(/['’‘]/g, '').replace(/[^\p{L}\p{N}]+/gu, ' ').trim()
+          const attr = (attrs, name) => {
+            const m = attrs.match(new RegExp('(?:^|\\s)' + name + '=([\'"\u0022])([^]*?)\\1', 'i'))
+            return m ? decode(m[2]) : ''
+          }
+          const tag = (block, name) => {
+            const m = block.match(new RegExp('<' + name + '\\b[^>]*>([\\s\\S]*?)<\\/' + name + '>', 'i'))
+            return m ? decode(m[1]).trim() : ''
+          }
+          function utcStart(value) {
+            const m = String(value).match(/^(\d{4})(\d{2})(\d{2})(\d{2})(\d{2})(\d{2})(?:\s*([+-])(\d{2})(\d{2}))?$/)
+            if (!m) return NaN
+            const offset = m[7] ? (Number(m[8]) * 60 + Number(m[9])) * (m[7] === '+' ? 1 : -1) : 0
+            return Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5], +m[6]) - offset * 60000
+          }
+          const programmeTitleKey = title => {
+            const k = titleKey(title)
+            return ['mayday air disaster', 'mayday air disasters', 'air disasters'].includes(k) ? 'air disasters' : k
+          }
+          const key = (channel, start, title) => JSON.stringify([channel, start, programmeTitleKey(title)])
+          const metaKey = (title, start, desc) => JSON.stringify([titleKey(title), start, clean(desc)])
+          const metadata = new Map()
+          if (fs.existsSync(metadataPath)) {
+            for (const line of fs.readFileSync(metadataPath, 'utf8').split('\n')) {
+              if (!line) continue
+              const m = JSON.parse(line)
+              const k = metaKey(m.title, m.start, m.desc)
+              const list = metadata.get(k) || []
+              list.push(m)
+              metadata.set(k, list)
+            }
+          }
+
+          // Remove likely cast credits in parentheses, not dates, part numbers, locations,
+          // political affiliations or explanatory parentheses. Works even if the grid lacks cast credits.
+          function stripActorParentheticals(value) {
+            const text = String(value || '')
+            const nameToken = /^(?:\p{Lu}[\p{L}\p{M}'’.-]*|\p{Lu}\.|Jr\.?|Sr\.?|II|III|IV)$/u
+            const particles = new Set(['de','del','da','di','du','la','le','van','von','the'])
+            const excluded = /\b(?:part|chapter|episode|season|volume|version|edition|remake|original|live|final|premiere|county|city|state|island|river|mountain|street|road|avenue|beach|park|lake|university|college|school|hospital|station|team|network|channel|company|national|international|new york|los angeles|san francisco|san diego|new jersey|new england|new orleans|united states|united kingdom|north america|south america|north pole|south pole|extremely|formidable)\b/i
+            function likelyName(s) {
+              s = s.trim().replace(/^(?:guest star|guest starring|voiced by|voice of|played by|portrayed by|starring)\s+/i,'')
+              if (!s || excluded.test(s) || /^(?:the|a|an)\s/i.test(s) || /^[A-Z]-/.test(s) || /[0-9:;\/]/.test(s)) return false
+              // A quoted nickname in a credit is acceptable, but quoted work titles alone are not.
+              const nick = /["“][^"”]+["”]/.test(s)
+              s = s.replace(/["“][^"”]+["”]/g,'').trim()
+              if (/^[A-Z]{2,}$/.test(s)) return false
+              const words=s.split(/\s+/)
+              if (words.length===1 && nick) return nameToken.test(words[0])
+              if (words.length<2 || words.length>5) return false
+              return words.every((w,i)=>nameToken.test(w) || (i>0&&i<words.length-1&&particles.has(w.toLowerCase()))) &&
+                words.filter(w=>nameToken.test(w)).length>=2 &&
+                !words.some(w=>/^[A-Z]{2,}$/.test(w)&&!['II','III','IV'].includes(w))
+            }
+            return text.replace(/\s*\(([^()]*)\)/g,(whole,inside)=>{
+              // Split multiple cast names, but not commas inside quoted nicknames.
+              const list=inside.match(/(?:[^,"“]+|["“][^"”]*["”])+/g)||[]
+              return list.length && list.every(likelyName) ? '' : whole
+            }).replace(/\s+([.,!?;:])/g,'$1').replace(/\s{2,}/g,' ').trim()
+          }
+
+          const path=require('path'),crypto=require('crypto')
+          const root=process.env.TVGUIDE_CACHE_DIR || '/tmp/festy-synopsis-v3'
+          fs.mkdirSync(root,{recursive:true})
+          const dir=path.join(root,'catalogue');fs.mkdirSync(dir,{recursive:true})
+          const selectedDir=path.join(root,'selected');fs.mkdirSync(selectedDir,{recursive:true})
+          const rawGridDir=path.join(root,'grid');fs.mkdirSync(rawGridDir,{recursive:true})
+          const days=86400000
+          const complete=value=>{
+            const end=clean(value).replace(/["'’”\])]+$/u,'').trim()
+            return /[.!?]$/.test(end) && !/(?:\.{2,}|…)$/.test(end) && !/\b(?:Mr|Mrs|Ms|Dr|St|Jr|Sr|vs)\.$/i.test(end) &&
+              !/^(?:n\/a|tba|to be announced|no (?:description|synopsis)(?: available)?)[.!?]?$/i.test(end)
+          }
+          const strip=value=>stripActorParentheticals(clean(decode(value)))
+          const len=value=>[...strip(value)].length
+          // Prefix comparison ignores punctuation and whitespace differences, but never drops plot words.
+          const norm=value=>clean(decode(value)).normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]/gu,'')
+          const validId=x=>/^1\d{9}$/.test(String(x||''))
+          const movieId=x=>/^20\d{8}$/.test(String(x||''))
+          const movieTitle=x=>titleKey(x).replace(/^dr seuss\s+/,'')
+          const hash=x=>crypto.createHash('sha256').update(x).digest('hex')
+          function readCache(dir,key,maxAge) {
+            try {const x=JSON.parse(fs.readFileSync(path.join(dir,hash(key)+'.json'),'utf8'));if(Date.now()-x.at<maxAge(x.data)*days)return x}catch{}
+            return null
+          }
+          function saveCache(dir,key,data) {
+            const file=path.join(dir,hash(key)+'.json'),tmp=file+'.tmp'
+            fs.writeFileSync(tmp,JSON.stringify({at:Date.now(),key,data}));fs.renameSync(tmp,file)
+          }
+          const apiKey='DI9elXhZ3bU6ujsA2gXEKOANyncXGUGc'
+          const stats={scanned:0,kept:0,eligible:0,movies:0,movieGrid:0,movieBackend:0,tvGrid:0,tvBackend:0,shortChecked:0,unresolved:0,noMetadata:0,nonEpisodic:0,requests:0,cacheHits:0,selectedHits:0,errors:0,notFound:0,deferred:0,gridRows:0,gridMatches:0,gridConflicts:0}
+          const maxRequests=Number(process.env.TVGUIDE_BACKEND_LIMIT||450)
+          const deadline=Date.now()+6*60*1000
+          const workers=Math.max(1,Math.min(4,Number(process.env.TVGUIDE_BACKEND_WORKERS||4)))
+          let blocked=false,nextStart=0
+          const pending=new Map(),seasonIndex=new Map(),outcomes=[]
+          function nonEpisodic(m) {
+            return m.programType!=='movie'&&(m.sportsEvent||/^(?:paid programming|infomercial|college (?:basketball|football)|nfl football|nba basketball|nhl hockey|sportscenter|your news|local news|the 700 club|full court)(?:\b|$)/i.test(m.title)||(!m.episodeTitle&&!m.episodeCode&&/news|sports|paid programming/i.test(m.sourceType||'')))
+          }
+          async function request(route) {
+            if(pending.has(route))return pending.get(route)
+            const work=(async()=>{
+              const hit=readCache(dir,route,x=>x===null?3:route.includes('/movies/')?90:route.includes('/seasons/')?14:30)
+              if(hit){stats.cacheHits++;return {data:hit.data,known:true}}
+              if(blocked||Date.now()>=deadline||stats.requests>=maxRequests){stats.deferred++;return {data:null,known:false}}
+              const at=Math.max(Date.now(),nextStart);nextStart=at+220
+              await new Promise(r=>setTimeout(r,Math.max(0,at-Date.now())))
+              if(blocked||Date.now()>=deadline||stats.requests>=maxRequests){stats.deferred++;return {data:null,known:false}}
+              stats.requests++
+              if(stats.requests%25===0)console.log('[BACKEND PROGRESS] requests='+stats.requests+' hits='+stats.cacheHits+' errors='+stats.errors)
+              try {
+                const url=new URL(route,'https://backend.tvguide.com');url.searchParams.set('apiKey',apiKey)
+                const r=await fetch(url,{headers:{Referer:'https://www.tvguide.com/','User-Agent':'Mozilla/5.0'},signal:AbortSignal.timeout(8000)})
+                if(r.status===403||r.status===405||r.status===429){blocked=true;stats.errors++;console.warn('[BACKEND] HTTP '+r.status+'; stopping new requests');return {data:null,known:false}}
+                if(r.status===404){stats.notFound++;saveCache(dir,route,null);return {data:null,known:true}}
+                if(!r.ok){stats.errors++;return {data:null,known:false}}
+                const json=await r.json()
+                if(json.errors?.length || !json.data){stats.errors++;return {data:null,known:false}}
+                const data=json.data.item??json.data
+                saveCache(dir,route,data);return {data,known:true}
+              }catch(e){stats.errors++;return {data:null,known:false}}
+            })()
+            pending.set(route,work);return work
+          }
+          const idsByTitle=new Map(), seasonsByTitle=new Map()
+          for(const list of metadata.values())for(const m of list){
+            const k=titleKey(m.title)
+            if(!idsByTitle.has(k))idsByTitle.set(k,new Set())
+            if(!seasonsByTitle.has(k))seasonsByTitle.set(k,new Set())
+            for(const id of m.showIds||[])if(validId(id))idsByTitle.get(k).add(String(id))
+            if(m.seasonNumber!==''&&Number.isInteger(+m.seasonNumber)&&+m.seasonNumber>=0)seasonsByTitle.get(k).add(+m.seasonNumber)
+          }
+          if(!idsByTitle.has('south park'))idsByTitle.set('south park',new Set())
+          idsByTitle.get('south park').add('1030177962')
+          function inventory(obj){
+            const ids=new Set(),seasons=new Set();let total=0
+            function walk(x,parent='',d=0){
+              if(!x||typeof x!=='object'||d>10)return
+              for(const [k,v] of Object.entries(x)){
+                if((/^(?:parentId|showId|seriesId|mcoId)$/i.test(k)||k==='id'&&/^(show|series|parent)$/i.test(parent))&&validId(v))ids.add(String(v))
+                if(/^(?:numberOfSeasons|seasonCount|totalSeasons)$/i.test(k)&&Number.isInteger(+v)&&+v>0&&+v<=100)total=Math.max(total,+v)
+                if((/^(season|seasonNumber)$/i.test(k)||k==='number'&&/season/i.test(parent))&&v!==null&&v!==''&&Number.isInteger(+v)&&+v>=0&&+v<=100)seasons.add(+v)
+                if(typeof v==='string')for(const m of v.matchAll(/\/shows\/tvguide\/(\d+)(?:\/seasons\/(\d+))?/gi)){if(validId(m[1]))ids.add(m[1]);if(m[2]&&+m[2]<=100)seasons.add(+m[2])}
+                if(/^(?:seasons|seasonNumbers|availableSeasons)$/i.test(k)&&Array.isArray(v))for(const e of v){
+                  const n=typeof e==='object'?(e.seasonNumber??e.season??String(e.name||'').match(/^Season (\d+)$/i)?.[1]):e
+                  if(n!==null&&n!==''&&Number.isInteger(+n)&&+n>=0&&+n<=100)seasons.add(+n)
+                }
+                if(typeof v==='object')walk(v,k,d+1)
+              }
+            }
+            walk(obj)
+            if(total)for(let i=1;i<=total;i++)seasons.add(i)
+            return {ids,seasons}
+          }
+          function episodeRows(obj){
+            const rows=[]
+            function walk(x,d=0){
+              if(!x||typeof x!=='object'||d>12)return
+              if(!Array.isArray(x)&&(x.entertainmentProduct?.type==='episode'||typeof x.episode==='number'||x.episodeNumber!=null||x.episodeTitle)){
+                const title=x.entertainmentProduct?.name||x.episodeTitle||x.subtitle||x.title||x.name||''
+                const id=String(x.entertainmentProduct?.id||x.episodeId||x.id||'')
+                for(const description of [x.description,x.seasonDescription,x.longDescription,x.entertainmentProduct?.description])if(typeof description==='string'&&description.trim())rows.push({title,id,description})
+              }
+              for(const v of Object.values(x))if(typeof v==='object')walk(v,d+1)
+            }
+            walk(obj);return rows
+          }
+          function candidates(rows,m){
+            const base=norm(m.rawSynopsis),wanted=titleKey(m.episodeTitle)
+            const short=len(m.rawSynopsis)<=25
+            const valid=rows.filter(r=>{
+              if(!complete(r.description))return false
+              const id=(m.episodeIds||[]).includes(r.id), title=Boolean(wanted&&titleKey(r.title)===wanted)
+              const prefix=base.length>=25&&norm(r.description).startsWith(base)&&norm(r.description).length>base.length
+              if(short)return (id||title)&&len(r.description)>len(m.rawSynopsis)
+              return prefix&&(id||title||!wanted&&base.length>=70)
+            })
+            return valid.sort((a,b)=>len(a.description)-len(b.description))
+          }
+          const seasonQuery='?componentName=tv-object-episodes&componentDisplayName=TV+Object+Episodes&componentType=TvObjectEpisodes&episodeDetails=true'
+          async function season(id,n){
+            const key=id+':'+n
+            if(!seasonIndex.has(key))seasonIndex.set(key,(async()=>{
+              const r=await request('/shows/tvguide/'+id+'/seasons/'+n+'/web'+seasonQuery)
+              return {...r,rows:episodeRows(r.data)}
+            })())
+            return seasonIndex.get(key)
+          }
+          async function recoverTV(m){
+            const k=titleKey(m.title)
+            const ids=new Set([...(m.showIds||[]),...(idsByTitle.get(k)||[])].map(String).filter(validId))
+            if(!ids.size)return {reason:'no series ID',certain:false}
+            let certain=true,visited=0
+            for(const id of ids){
+              if(++visited>6){certain=false;break}
+              const show=await request('/shows/tvguide/'+id+'/web')
+              if(!show.known)certain=false
+              const name=show.data?.title||show.data?.name||show.data?.entertainmentProduct?.name
+              if(typeof name==='string'&&titleKey(name)!==k){continue}
+              const inf=inventory(show.data)
+              for(const alt of inf.ids)if(validId(alt))ids.add(alt)
+              const known=new Set([...(seasonsByTitle.get(k)||[]),...inf.seasons])
+              const current=m.seasonNumber!==''&&Number.isInteger(+m.seasonNumber)?+m.seasonNumber:null
+              if(current!==null)known.add(current)
+              // Check known season first; discovered inventory takes precedence over bounded fallback.
+              const top=Math.max(0,...known)
+              const order=[...new Set([current,...[...known].sort((a,b)=>b-a),...Array.from({length:Math.min(100,Math.max(3,top+2))},(_,i)=>i+1),0].filter(n=>n!==null&&n>=0&&n<=100))]
+              if(!inf.seasons.size)certain=false // inventory unavailable: don't persist a definitive negative
+              const matches=[]
+              const cachedOrder=order.filter(n=>readCache(dir,'/shows/tvguide/'+id+'/seasons/'+n+'/web'+seasonQuery,x=>x===null?3:14))
+              const ordered=[...cachedOrder,...order.filter(n=>!cachedOrder.includes(n))]
+              for(const n of ordered){
+                const r=await season(id,n)
+                if(!r.known)certain=false
+                const hits=candidates(r.rows,m)
+                if(hits.length){
+                  const hit=hits[0]
+                  if(len(hit.description)<=400)return {body:hit.description,season:n,id,certain:true}
+                  matches.push({body:hit.description,season:n,id,certain:true})
+                }
+              }
+              if(matches.length)return matches.sort((a,b)=>len(a.body)-len(b.body))[0]
+            }
+            return {reason:certain?'no verified continuation':'not fully searched',certain}
+          }
+          async function recoverMovie(m){
+            for(const id of m.movieIds||[]){
+              if(!movieId(id))continue
+              const r=await request('/movies/tvguide/'+id+'/web')
+              const movie=r.data
+              if(!movie)continue
+              if(String(movie.id||'')!==id||String(movie.type||'').toLowerCase()!=='movie')continue
+              const year=movie.premiereYear||movie.releaseYear
+              if(year&&m.releaseYear&&String(year)!==String(m.releaseYear))continue
+              const desc=movie.description
+              if(complete(desc))return {body:desc,id}
+            }
+            return {}
+          }
+          const airings=new Map(), movieAirings=new Map()
+          try {
+            const file=path.join(process.env.RUNNER_TEMP||'/tmp','gracenote-synopses.json')
+            const rows=JSON.parse(fs.readFileSync(file,'utf8'))
+            stats.gridRows=rows.length
+            for(const r of rows){
+              if(!r.channel||!Number.isFinite(r.start)||!r.title)continue
+              const k=key(r.channel,r.start,r.title)
+              if(!airings.has(k))airings.set(k,[])
+              airings.get(k).push(r)
+              if(String(r.tms||'').startsWith('MV')){const mk=JSON.stringify([r.channel,r.start,movieTitle(r.title)]);if(!movieAirings.has(mk))movieAirings.set(mk,[]);movieAirings.get(mk).push(r)}
+            }
+            // Retain raw grid snapshots only briefly (rolling schedules change).
+            saveCache(rawGridDir,'grid:'+new Date().toISOString().slice(0,10),rows)
+          }catch(e){console.warn('[GRID] unavailable; using TVGuide fallback')}
+          function gridMatch(m,channel,start){
+            const movieKey=JSON.stringify([channel,start,movieTitle(m.title)])
+            let rows=m.programType==='movie'?(movieAirings.get(movieKey)||[]):(airings.get(key(channel,start,m.title))||[])
+            const movie=m.programType==='movie'
+            rows=rows.filter(r=>{
+              if(movie!==String(r.tms||'').startsWith('MV'))return false
+              if(movie&&m.releaseYear&&r.year&&String(m.releaseYear)!==String(r.year))return false
+              if(!movie&&m.episodeTitle&&r.episodeTitle&&titleKey(m.episodeTitle)!==titleKey(r.episodeTitle))return false
+              return complete(r.desc) && (!movie || len(r.desc)>25)
+            })
+            if(!rows.length){
+              if(movie)for(const id of m.movieIds||[]){
+                const cached=readCache(selectedDir,'movie-grid:'+id,()=>90)?.data
+                if(cached && (!cached.year||!m.releaseYear||String(cached.year)===String(m.releaseYear)) && movieTitle(cached.title)===movieTitle(m.title) && complete(cached.desc) && len(cached.desc)>25)return cached
+              }
+              return null
+            }
+            const ids=new Set(rows.map(r=>r.tms).filter(Boolean))
+            if(ids.size>1||new Set(rows.map(r=>norm(r.desc))).size>1){stats.gridConflicts++;return null}
+            stats.gridMatches++
+            if(movie)for(const id of m.movieIds||[])saveCache(selectedDir,'movie-grid:'+id,rows[0])
+            return rows[0]
+          }
+          function choice(m,grid,backend){
+            const orig=m.synopsis||'',origOK=complete(m.rawSynopsis),short=len(orig)<=25
+            const g=grid&&complete(grid.desc)?strip(grid.desc):'',b=backend?.body&&complete(backend.body)?strip(backend.body):''
+            if(m.programType==='movie'){
+              if(g)return {body:g,source:'movie-grid'}
+              if(origOK&&orig&&!short)return {body:orig,source:'original'}
+              if(b)return {body:b,source:'movie-backend'}
+              return {body:orig,source:'original',unresolved:!origOK||short}
+            }
+            if(origOK&&!short)return {body:orig,source:'original'}
+            if(short&&g&&len(g)>len(orig)&&(!b||len(b)>400||len(g)>=len(b)))return {body:g,source:'tv-grid'}
+            if(b){
+              if(len(b)>400&&len(g)>=150&&len(g)<len(b))return {body:g,source:'tv-grid'}
+              return {body:b,source:'tv-backend'}
+            }
+            if(g&&(len(g)>=150||(short&&len(g)>len(orig))))return {body:g,source:'tv-grid'}
+            return {body:orig,source:'original',unresolved:!origOK||short}
+          }
+          const selectedPending=new Map()
+          async function lookup(m,grid){
+            const movie=m.programType==='movie'
+            if(movie&&grid)return choice(m,grid,null)
+            if(complete(m.rawSynopsis)&&len(m.synopsis)>25)return choice(m,grid,null)
+            if(nonEpisodic(m))return choice(m,grid,null)
+            // Cache selection inputs so changes to the donor or original synopsis trigger reevaluation.
+            const k=JSON.stringify([m.title,m.programType,m.movieIds,m.showIds,m.episodeIds,m.episodeTitle,m.episodeCode,m.rawSynopsis,grid?.tms,grid?.desc])
+            if(selectedPending.has(k))return selectedPending.get(k)
+            const work=(async()=>{
+              const hit=readCache(selectedDir,k,x=>x.unresolved?3:90)
+              if(hit){stats.selectedHits++;return hit.data}
+              const back=movie?await recoverMovie(m):await recoverTV(m)
+              const result={...choice(m,grid,back),backendSeason:back.season,backendId:back.id,reason:back.reason}
+              // Do not retain negative results if lookups errored, inventory was incomplete, or budget exhausted.
+              if((!result.unresolved&&(result.source!=='tv-grid'||back.certain))||(!movie&&back.certain))saveCache(selectedDir,k,result)
+              return result
+            })()
+            selectedPending.set(k,work);return work
+          }
+          function render(block,m,body){
+            const [prefix,suffix]=m.template.split(marker)
+            const finalDesc=(prefix+body+suffix).trim()
+            if(!body||body===m.synopsis)return block
+            return /<desc\b[^>]*>[\s\S]*?<\/desc>/i.test(block)?
+              block.replace(/(<desc\b[^>]*>)[\s\S]*?(<\/desc>)/i,(_,a,b)=>a+encode(finalDesc)+b):
+              block.replace(/<\/programme>$/i,'<desc lang="en">'+encode(finalDesc)+'</desc></programme>')
+          }
+          async function main(){
+            const xml=fs.readFileSync(guidePath,'utf8'),parts=xml.split(/(<programme\b[^>]*>[\s\S]*?<\/programme>)/gi)
+            const jobs=[],protectedRows=[]
+            for(let i=0;i<parts.length;i++){
+              const block=parts[i];if(!/^<programme\b/i.test(block))continue
+              stats.scanned++
+              const attrs=block.match(/^<programme\b([^>]*)>/i)?.[1]||'',channel=attr(attrs,'channel'),start=utcStart(attr(attrs,'start')),title=tag(block,'title')
+              const original=tag(block,'desc'),entries=metadata.get(metaKey(title,start,original))||[],exact=entries.filter(m=>m.channel===channel),usable=exact.length?exact:entries.filter(m=>!m.channel)
+              if(!usable.length||new Set(usable.map(m=>JSON.stringify([m.template,m.rawSynopsis,m.programType,m.episodeTitle,m.episodeCode]))).size!==1){stats.noMetadata++;continue}
+              const m=usable[0]
+              if(typeof m.template!=='string'||m.template.split(marker).length!==2){stats.noMetadata++;continue}
+              const grid=gridMatch(m,channel,start)
+              if(m.programType==='movie')stats.movies++
+              if(len(m.synopsis)<=25)stats.shortChecked++
+              if(!complete(m.rawSynopsis)||len(m.synopsis)<=25||m.programType==='movie')stats.eligible++
+              if(nonEpisodic(m))stats.nonEpisodic++
+              jobs.push({i,block,m,grid,title,channel})
+            }
+            // Cheap local/known-season lookups first; ensure movies are represented before budget runs out.
+            jobs.sort((a,b)=>(b.m.programType==='movie')-(a.m.programType==='movie')||Number(Boolean(b.grid))-Number(Boolean(a.grid)))
+            let index=0,done=0
+            async function worker(){
+              while(index<jobs.length){
+                const j=jobs[index++],{i,block,m,grid,title,channel}=j
+                const r=await lookup(m,grid),updated=render(block,m,r.body)
+                parts[i]=updated
+                if(r.source==='movie-grid')stats.movieGrid++
+                else if(r.source==='movie-backend')stats.movieBackend++
+                else if(r.source==='tv-grid')stats.tvGrid++
+                else if(r.source==='tv-backend')stats.tvBackend++
+                else stats.kept++
+                if(r.unresolved)stats.unresolved++
+                const suffix=m.template.split(marker)[1]
+                protectedRows.push(JSON.stringify({block:updated,episodeTitle:m.episodeTitle||'',episodeCode:m.episodeCode||'',body:r.body,dateText:suffix.match(/\(([^)]+)\)\s*$/)?.[1]||'',originalAirDate:m.airDate,suppressDisplayDate:m.suppressDisplayDate,unresolved:Boolean(r.unresolved),programType:m.programType,nonEpisodic:nonEpisodic(m)}))
+                outcomes.push({title,channel,episode:m.episodeTitle,originalCode:m.episodeCode,originalDate:m.airDate,source:r.source,unresolved:Boolean(r.unresolved),reason:r.reason||'',backendSeason:r.backendSeason,backendId:r.backendId,originalLength:len(m.synopsis),newLength:len(r.body)})
+                if(++done%200===0)console.log('[MERGE PROGRESS] '+done+'/'+jobs.length+' requests='+stats.requests+' cached='+stats.cacheHits+' recovered='+(stats.tvBackend+stats.tvGrid+stats.movieGrid+stats.movieBackend))
+              }
+            }
+            await Promise.all(Array.from({length:workers},worker))
+            fs.writeFileSync(protectedPath,protectedRows.join('\n'))
+            fs.writeFileSync(guidePath,parts.join(''))
+            fs.writeFileSync('/tmp/tvguide-backend-report.json',JSON.stringify({stats,outcomes},null,2))
+            console.log('[MERGE RESULTS] '+JSON.stringify(stats))
+            for(const x of outcomes.filter(x=>x.newLength>500&&x.source!=='original').slice(0,50))console.log('[LONG SYNOPSIS] '+x.newLength+' | '+x.title+' | '+x.episode+' | '+x.source)
+            const counts=new Map()
+            for(const x of outcomes.filter(x=>x.unresolved)){const k=x.title+' | '+(x.reason||'no suitable synopsis');counts.set(k,(counts.get(k)||0)+1)}
+            for(const [k,n] of [...counts].sort((a,b)=>b[1]-a[1]).slice(0,30))console.log('[UNRESOLVED] '+n+' | '+k)
+          }
+          main().catch(e=>{console.error(e);process.exit(1)})
+          EOF
+
+      - name: Fill missing TiviMate metadata from TVMaze
+        run: |
+          node <<'EOF'
+          const fs = require('fs')
+
+          const guidePath = 'guides/tvguidetivimateguide.xml'
+          const cachePath = require('path').join(process.env.TVGUIDE_CACHE_DIR || '/tmp/festy-synopsis-v3','tvmaze.json')
+          fs.mkdirSync(require('path').dirname(cachePath),{recursive:true})
+          const mazePending = new Map()
+          let mazeRequests=0, mazeHits=0
+          const mazeDeadline=Date.now()+4*60*1000
+
+          if (!fs.existsSync(guidePath)) {
+            console.error(`Missing ${guidePath}`)
+            process.exit(1)
+          }
+
+          const xml = fs.readFileSync(guidePath, 'utf8')
+          const backendParts = new Map()
+          const backendPath = '/tmp/tvguide-backend-synopses.jsonl'
+          if (fs.existsSync(backendPath)) {
+            for (const line of fs.readFileSync(backendPath, 'utf8').split('\n')) {
+              if (!line) continue
+              const { block, ...parts } = JSON.parse(line)
+              backendParts.set(block, parts)
+            }
+          }
+          let cache = {}
+
+          if (fs.existsSync(cachePath)) {
+            try {
+              cache = JSON.parse(fs.readFileSync(cachePath, 'utf8'))
+            } catch {
+              cache = {}
+            }
+          }
+
+          const stats = {
+            programmes: 0,
+            skippedMovies: 0,
+            searchedShows: 0,
+            matchedShows: 0,
+            enriched: 0,
+            addedCategories: 0,
+            addedSubtitles: 0,
+            addedEpisodeNums: 0,
+            addedDates: 0,
+            addedDescriptions: 0
+          }
+
+          function sleep(ms) {
+            return new Promise(resolve => setTimeout(resolve, ms))
+          }
+
+          function escapeXml(s) {
+            return String(s || '')
+              .replace(/&/g, '&amp;')
+              .replace(/"/g, '&quot;')
+              .replace(/</g, '&lt;')
+              .replace(/>/g, '&gt;')
+          }
+
+          function decodeXml(s) {
+            return String(s || '')
+              .replace(/&amp;/g, '&')
+              .replace(/&quot;/g, '"')
+              .replace(/&apos;/g, "'")
+              .replace(/&lt;/g, '<')
+              .replace(/&gt;/g, '>')
+          }
+
+          function stripTags(s) {
+            return decodeXml(String(s || '').replace(/<[^>]+>/g, '').trim())
+          }
+
+          function getTag(block, tag) {
+            const m = block.match(new RegExp(`<${tag}\\b[^>]*>([\\s\\S]*?)<\\/${tag}>`, 'i'))
+            return m ? stripTags(m[1]) : ''
+          }
+
+          function getTags(block, tag) {
+            return [...block.matchAll(new RegExp(`<${tag}\\b[^>]*>([\\s\\S]*?)<\\/${tag}>`, 'gi'))]
+              .map(m => stripTags(m[1]))
+              .filter(Boolean)
+          }
+
+          function hasTag(block, tag) {
+            return new RegExp(`<${tag}\\b`, 'i').test(block)
+          }
+
+          function hasCategory(block, category) {
+            return getTags(block, 'category').some(c => c.toLowerCase() === category.toLowerCase())
+          }
+
+          function hasAnyCategory(block) {
+            return hasTag(block, 'category')
+          }
+
+          function getStartDate(block) {
+            const m = block.match(/start="(\d{8})/i)
+            if (!m) return ''
+            return `${m[1].slice(0, 4)}-${m[1].slice(4, 6)}-${m[1].slice(6, 8)}`
+          }
+
+          function cleanTitleForSearch(title) {
+            return String(title || '')
+              .replace(/\s+/g, ' ')
+              .replace(/^\s*(New|Live|Repeat)\s*[:\-]\s*/i, '')
+              .replace(/\s*\((New|Live|Repeat)\)\s*$/i, '')
+              .replace(/\s*[-–—]\s*(New|Live|Repeat)\s*$/i, '')
+              .trim()
+          }
+
+          function isMovie(block) {
+            if (hasCategory(block, 'Movie')) return true
+            if (hasCategory(block, 'Film')) return true
+            return false
+          }
+
+          function needsTvmaze(block) {
+            const p = backendParts.get(block)
+            if (!p || p.nonEpisodic) return false
+            if (!['series','miniseries'].includes(p.programType)) return false
+            return p.unresolved || !p.body || !p.episodeTitle || !/^S\d+E\d+$/i.test(p.episodeCode) || (!p.dateText && !p.suppressDisplayDate)
+          }
+
+          function tvmazeShowIsMovieLike(show) {
+            const type = String(show?.type || '').toLowerCase()
+            return type === 'movie' || type === 'film'
+          }
+
+          function tvmazeShowIsMiniseries(show) {
+            const type = String(show?.type || '').toLowerCase()
+            const name = String(show?.name || '').toLowerCase()
+            const summary = String(show?.summary || '').toLowerCase()
+
+            return (
+              type.includes('mini') ||
+              type.includes('limited') ||
+              name.includes('miniseries') ||
+              summary.includes('miniseries') ||
+              summary.includes('limited series')
+            )
+          }
+
+          function normalize(s) {
+            return String(s || '')
+              .toLowerCase()
+              .replace(/&/g, 'and')
+              .replace(/[^a-z0-9]+/g, ' ')
+              .trim()
+          }
+
+          function scoreShow(title, show) {
+            const a = normalize(title)
+            const b = normalize(show?.name || '')
+            if (!a || !b) return 0
+            if (a === b) return 100
+            if (a.includes(b) || b.includes(a)) return 80
+            return 0
+          }
+
+          async function mazeCached(key,url) {
+            const old=cache[key]
+            if(old && old.at && Date.now()-old.at < (old.data===null ? 3 : 14)*86400000) {mazeHits++;return old.data}
+            if(mazePending.has(key))return mazePending.get(key)
+            const work=(async()=>{
+              if(mazeRequests>=150 || Date.now()>=mazeDeadline || mazeStopped)return null
+              await sleep(250)
+              if(mazeRequests>=150 || Date.now()>=mazeDeadline || mazeStopped)return null
+              mazeRequests++
+              try {
+                const response=await fetch(url,{headers:{'User-Agent':'festy-epg/1.0'},signal:AbortSignal.timeout(8000)})
+                if(response.status===429 || response.status===403){mazeStopped=true;console.log('[TVMAZE] Access limited, stopping requests');return null}
+                if(response.status===404){cache[key]={at:Date.now(),data:null};return null}
+                if(!response.ok)return null
+                const data=await response.json()
+                cache[key]={at:Date.now(),data}
+                if(mazeRequests%25===0)console.log('[TVMAZE PROGRESS] requests='+mazeRequests+' cache hits='+mazeHits)
+                return data
+              }catch{return null}
+            })()
+            mazePending.set(key,work)
+            return work
+          }
+          let mazeStopped=false
+          async function tvmazeSearchShow(title) {
+            const result=await mazeCached('search:'+normalize(title),'https://api.tvmaze.com/search/shows?q='+encodeURIComponent(title))
+            const matches=Array.isArray(result)?result.map(x=>x.show).filter(x=>x && !tvmazeShowIsMovieLike(x) && normalize(x.name)===normalize(title)):[]
+            return matches.length===1?matches[0]:null
+          }
+          async function tvmazeEpisodes(id) {
+            const result=await mazeCached('episodes:'+id,'https://api.tvmaze.com/shows/'+id+'/episodes')
+            return Array.isArray(result)?result:[]
+          }
+
+          function findEpisodeForProgramme(episodes, block) {
+            const p = backendParts.get(block) || parsePackedDescription(getTag(block, 'desc'))
+            const wanted = normalize(p.episodeTitle || getTag(block, 'sub-title'))
+            const code = String(p.episodeCode || '').match(/^S(\d+)E(\d+)$/i)
+            const date = String(p.originalAirDate || p.dateText || '').match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/)
+            const airdate = date ? date[3]+'-'+date[1].padStart(2,'0')+'-'+date[2].padStart(2,'0') : ''
+            let candidates = episodes.filter(e => wanted ? normalize(e.name) === wanted :
+              Boolean(code && Number(e.season) === +code[1] && Number(e.number) === +code[2]))
+            if (candidates.length > 1 && airdate) candidates = candidates.filter(e => e.airdate === airdate)
+            if (candidates.length > 1 && code) candidates = candidates.filter(e => Number(e.season) === +code[1] && Number(e.number) === +code[2])
+            if (candidates.length !== 1) return null
+            return candidates[0]
+          }
+
+          function getPackedEpisodeTitleFromDesc(desc) {
+            const cleaned = cleanPackedTvmazeDescription(desc)
+              .replace(/\s*\((\d{1,2}\/\d{1,2}\/\d{4}|\d{4})\)\s*$/, '')
+              .trim()
+            if (!cleaned) return ''
+
+            const firstSentence = cleaned.match(/^(.+?)(?:\.\s+|$)/)
+            const first = firstSentence ? firstSentence[1].trim() : ''
+            if (!first) return ''
+
+            const prefixMatch = first.match(/^(.+?)\s+-\s+(S\d+E\d+|S\d+|E\d+)$/i)
+            if (prefixMatch) return prefixMatch[1].trim()
+
+            if (/^S\d+E\d+$/i.test(first)) return ''
+            if (first.length > 80) return ''
+            return first
+          }
+
+          function xmltvNs(season, episode) {
+            const s = Number(season)
+            const e = Number(episode)
+            if (!Number.isFinite(s) || !Number.isFinite(e) || s < 1 || e < 1) return ''
+            return `${s - 1}.${e - 1}.`
+          }
+
+          function formatDateXmltv(date) {
+            if (!date || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return ''
+            return date.replace(/-/g, '')
+          }
+
+          // Remove likely cast credits in parentheses, not dates, part numbers, locations,
+          // political affiliations or explanatory parentheses. Works even if the grid lacks cast credits.
+          function stripActorParentheticals(value) {
+            const text = String(value || '')
+            const nameToken = /^(?:\p{Lu}[\p{L}\p{M}'’.-]*|\p{Lu}\.|Jr\.?|Sr\.?|II|III|IV)$/u
+            const particles = new Set(['de','del','da','di','du','la','le','van','von','the'])
+            const excluded = /\b(?:part|chapter|episode|season|volume|version|edition|remake|original|live|final|premiere|county|city|state|island|river|mountain|street|road|avenue|beach|park|lake|university|college|school|hospital|station|team|network|channel|company|national|international|new york|los angeles|san francisco|san diego|new jersey|new england|new orleans|united states|united kingdom|north america|south america|north pole|south pole|extremely|formidable)\b/i
+            function likelyName(s) {
+              s = s.trim().replace(/^(?:guest star|guest starring|voiced by|voice of|played by|portrayed by|starring)\s+/i,'')
+              if (!s || excluded.test(s) || /^(?:the|a|an)\s/i.test(s) || /^[A-Z]-/.test(s) || /[0-9:;\/]/.test(s)) return false
+              // A quoted nickname in a credit is acceptable, but quoted work titles alone are not.
+              const nick = /["“][^"”]+["”]/.test(s)
+              s = s.replace(/["“][^"”]+["”]/g,'').trim()
+              if (/^[A-Z]{2,}$/.test(s)) return false
+              const words=s.split(/\s+/)
+              if (words.length===1 && nick) return nameToken.test(words[0])
+              if (words.length<2 || words.length>5) return false
+              return words.every((w,i)=>nameToken.test(w) || (i>0&&i<words.length-1&&particles.has(w.toLowerCase()))) &&
+                words.filter(w=>nameToken.test(w)).length>=2 &&
+                !words.some(w=>/^[A-Z]{2,}$/.test(w)&&!['II','III','IV'].includes(w))
+            }
+            return text.replace(/\s*\(([^()]*)\)/g,(whole,inside)=>{
+              // Split multiple cast names, but not commas inside quoted nicknames.
+              const list=inside.match(/(?:[^,"“]+|["“][^"”]*["”])+/g)||[]
+              return list.length && list.every(likelyName) ? '' : whole
+            }).replace(/\s+([.,!?;:])/g,'$1').replace(/\s{2,}/g,' ').trim()
+          }
+
+          function cleanTvmazeSummary(value) {
+            return decodeXml(String(value || '')
+              .replace(/<[^>]+>/g, ' ')
+              .replace(/\s+/g, ' ')
+              .trim())
+          }
+
+          function formatDateDisplay(date) {
+            if (!date || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return ''
+            return `${date.slice(5, 7)}/${date.slice(8, 10)}/${date.slice(0, 4)}`
+          }
+
+          function buildTvmazeEpisodeCode(season, episode) {
+            const s = Number(season)
+            const e = Number(episode)
+            if (!Number.isFinite(s) || !Number.isFinite(e) || s < 1 || e < 1) return ''
+            return `S${s}E${e}`
+          }
+
+          function descHasEpisodeName(desc, episodeName) {
+            if (!desc || !episodeName) return false
+            const descNorm = normalize(desc)
+            const nameNorm = normalize(episodeName)
+            return Boolean(nameNorm && descNorm.includes(nameNorm))
+          }
+
+          function descHasEpisodeCode(desc, season, episode) {
+            const code = buildTvmazeEpisodeCode(season, episode)
+            if (!desc || !code) return false
+            return new RegExp(`\\b${code}\\b`, 'i').test(desc)
+          }
+
+          function descHasDisplayDate(desc, airdate) {
+            const displayDate = formatDateDisplay(airdate)
+            if (!desc || !displayDate) return false
+            return desc.includes(`(${displayDate})`) || desc.includes(displayDate)
+          }
+
+
+
+          function shouldSuppressTvmazeDisplayDate(block, airdate) {
+            if (!airdate) return false
+
+            const title = getTag(block, 'title')
+            const desc = getTag(block, 'desc')
+            const categories = getTags(block, 'category')
+            const haystack = [title, desc, categories]
+              .flat()
+              .filter(Boolean)
+              .join(' ')
+              .toLowerCase()
+
+            const liveOrCurrent = /\b(live|news|newscast|weather|sports|sporting|game|match|tournament|football|basketball|baseball|hockey|soccer|golf|tennis|racing|wwe|ufc|mma|boxing|pregame|postgame|post-game|pre-game|paid programming|infomercial)\b/.test(haystack)
+            if (!liveOrCurrent) return false
+
+            const scheduleDateText = getStartDate(block)
+            if (!scheduleDateText || !/^\d{4}-\d{2}-\d{2}$/.test(scheduleDateText) || !/^\d{4}-\d{2}-\d{2}$/.test(airdate)) return true
+
+            const scheduleDate = new Date(`${scheduleDateText}T00:00:00Z`)
+            const parsedAirDate = new Date(`${airdate}T00:00:00Z`)
+
+            if (Number.isNaN(scheduleDate.getTime()) || Number.isNaN(parsedAirDate.getTime())) return true
+
+            // Match the original guide pass: for live/current news, sports, paid programming,
+            // and similar listings, suppress dates when TVMaze only found the current airing date.
+            return Math.abs(scheduleDate.getTime() - parsedAirDate.getTime()) / 86400000 <= 45
+          }
+          function cleanPackedTvmazeDescription(value) {
+            return String(value || '')
+              .replace(/\s+/g, ' ')
+              .replace(/\s+([.,!?;:])/g, '$1')
+              .replace(/([.,!?;:])([A-Za-z0-9])/g, '$1 $2')
+              .replace(/\s+Aired\s+(\d{1,2}\/\d{1,2}\/\d{4})\.?\s*$/i, ' ($1)')
+              .replace(/\s+\((\d{1,2}\/\d{1,2}\/\d{4}|\d{4})\)\s*\((\d{1,2}\/\d{1,2}\/\d{4}|\d{4})\)\s*$/g, ' ($2)')
+              .trim()
+          }
+
+          function splitTrailingDisplayDate(desc) {
+            const cleaned = String(desc || '').trim()
+            const match = cleaned.match(/\s*\((\d{1,2}\/\d{1,2}\/\d{4}|\d{4})\)\s*$/)
+            if (!match) return { body: cleaned, dateText: '' }
+            return {
+              body: cleaned.slice(0, match.index).trim(),
+              dateText: match[1]
+            }
+          }
+
+          function parsePackedDescription(desc) {
+            const split = splitTrailingDisplayDate(desc)
+            const withoutDate = split.body
+            const coded = withoutDate.match(/^(?:(.{1,180}?)\s+-\s+)?(S\d+E\d+|S\d+|E\d+)(?:\.\s*|$)/i)
+            if (coded) {
+              return {
+                episodeTitle: coded[1] || '',
+                episodeCode: coded[2].toUpperCase(),
+                body: withoutDate.slice(coded[0].length).trim(),
+                dateText: split.dateText,
+                hadPrefix: true
+              }
+            }
+            return {
+              episodeTitle: '',
+              episodeCode: '',
+              body: withoutDate,
+              dateText: split.dateText,
+              hadPrefix: false
+            }
+          }
+
+          function buildTvmazePackedDescription(existingDesc, show, episode, block, protectedParts) {
+            const existing = String(existingDesc || '').trim()
+            const parsed = protectedParts || parsePackedDescription(existing)
+            if (!protectedParts) return existing
+
+            const episodeName = cleanTvmazeSummary(episode?.name || '')
+            const episodeCode = buildTvmazeEpisodeCode(episode?.season, episode?.number)
+            const episodeSummary = cleanTvmazeSummary(episode?.summary || '')
+            const showSummary = cleanTvmazeSummary(show?.summary || '')
+            const displayDate = formatDateDisplay(episode?.airdate)
+
+            let titlePart = parsed.episodeTitle
+            let codePart = parsed.episodeCode
+            let bodyPart = parsed.body
+            let datePart = parsed.dateText
+
+            // If TVGuide packed the episode title as the first sentence, e.g.
+            // "Thanksgiving. The Taylor family...", recognize it as the episode title
+            // instead of treating it as synopsis text.
+            const packedTitle = getPackedEpisodeTitleFromDesc(existing)
+            if (!protectedParts && !titlePart && episodeName && packedTitle && normalize(packedTitle) === normalize(episodeName)) {
+              titlePart = packedTitle
+              const firstSentence = bodyPart.match(/^(.+?)(?:\.\s+|$)/)
+              if (firstSentence) bodyPart = bodyPart.slice(firstSentence[0].length).trim()
+            }
+
+            // If TVGuide already put the episode title in the desc, leave it.
+            // If it is missing and TVMaze has it, add only that missing title.
+            if (!titlePart && episodeName && !descHasEpisodeName(existing, episodeName)) {
+              titlePart = episodeName
+            }
+
+            // If TVGuide already put SxxExx in the desc, leave it.
+            // If it is missing and TVMaze has it, add only that missing code.
+            if (!codePart && episodeCode && !descHasEpisodeCode(existing, episode?.season, episode?.number)) {
+              codePart = episodeCode
+            } else if (episodeCode && /^S\d+$/i.test(codePart) &&
+                       Number(codePart.slice(1)) === Number(episode?.season)) {
+              codePart = episodeCode
+            } else if (episodeCode && /^E\d+$/i.test(codePart) &&
+                       Number(codePart.slice(1)) === Number(episode?.number)) {
+              codePart = episodeCode
+            }
+
+            // If TVGuide already gave a real description body, leave it untouched.
+            // If the body is missing or the whole desc was only metadata, add only the missing synopsis.
+            if (!bodyPart) {
+              bodyPart = stripActorParentheticals(episodeSummary || (!parsed.episodeTitle && !parsed.episodeCode ? showSummary : '') || '')
+            } else if (parsed.unresolved && episode && episodeSummary &&
+                       /[.!?]["'’”)]*$/.test(episodeSummary) && !/(?:\.{2,}|…)["'’”)]*$/.test(episodeSummary)) {
+              const recovered = stripActorParentheticals(episodeSummary)
+              if (recovered.length > bodyPart.length || (parsed.unresolved && recovered.length >= 150)) {
+                bodyPart = recovered
+                console.log('[TVMAZE SYNOPSIS RECOVERED] ' + getTag(block,'title') + ' | ' + episodeName)
+              }
+            }
+
+            // If TVGuide already put the date/year at the end, leave it.
+            // If it is missing and TVMaze has an airdate, add only that missing date.
+            if (!parsed.suppressDisplayDate && !datePart && displayDate && !shouldSuppressTvmazeDisplayDate(block, episode?.airdate) && !descHasDisplayDate(existing, episode?.airdate)) {
+              datePart = displayDate
+            }
+
+            const parts = []
+            if (titlePart && codePart) parts.push(`${titlePart} - ${codePart}`)
+            else if (titlePart) parts.push(titlePart)
+            else if (codePart) parts.push(codePart)
+
+            if (bodyPart) parts.push(bodyPart)
+
+            let desc = parts.join('. ')
+            if (datePart) desc = desc ? `${desc} (${datePart})` : `(${datePart})`
+            return desc
+          }
+
+          function replaceTag(block, tag, value) {
+            const escaped = escapeXml(value)
+            const tagXml = `  <${tag} lang="en">${escaped}</${tag}>`
+
+            if (hasTag(block, tag)) {
+              return block.replace(new RegExp(`<${tag}\\b[^>]*>[\\s\\S]*?<\\/${tag}>`, 'i'), tagXml.trim())
+            }
+
+            return insertBeforeProgrammeEnd(block, tagXml)
+          }
+
+          function insertBeforeProgrammeEnd(block, tagXml) {
+            return block.replace(/<\/programme>\s*$/i, `${tagXml}\n</programme>`)
+          }
+
+          function enrichBlockMissingOnly(block, show, episode) {
+            let updated = block
+            let changed = false
+
+            if (!hasAnyCategory(updated)) {
+              const category = tvmazeShowIsMiniseries(show) ? 'Miniseries' : 'Series'
+              updated = insertBeforeProgrammeEnd(updated, `  <category lang="en">${category}</category>`)
+              changed = true
+              stats.addedCategories++
+            }
+
+            // Field-level fill only:
+            // Keep every TVGuide-provided desc component that already exists.
+            // Add only missing episode title, missing SxxExx, missing synopsis, or missing airdate.
+            // Never replace TVGuide's existing synopsis just because one metadata piece is missing.
+            const existingDesc = getTag(updated, 'desc')
+            const packedDesc = buildTvmazePackedDescription(existingDesc, show, episode, updated, backendParts.get(block))
+
+            if (packedDesc && packedDesc !== existingDesc) {
+              updated = replaceTag(updated, 'desc', packedDesc)
+              changed = true
+              stats.addedDescriptions++
+            }
+
+            if (changed) stats.enriched++
+            return updated
+          }
+
+          async function main() {
+            const parts = xml.split(/(<programme\b[\s\S]*?<\/programme>)/gi)
+            const out = []
+
+            for (const part of parts) {
+              if (!/^<programme\b/i.test(part)) {
+                out.push(part)
+                continue
+              }
+
+              stats.programmes++
+
+              let block = part
+              const title = cleanTitleForSearch(getTag(block, 'title'))
+
+              if (!title) {
+                out.push(block)
+                continue
+              }
+
+              if (isMovie(block)) {
+                stats.skippedMovies++
+                out.push(block)
+                continue
+              }
+
+              if (!needsTvmaze(block)) {
+                out.push(block)
+                continue
+              }
+
+              stats.searchedShows++
+              const show = await tvmazeSearchShow(title)
+
+              if (!show) {
+                out.push(block)
+                continue
+              }
+
+              if (tvmazeShowIsMovieLike(show)) {
+                stats.skippedMovies++
+                out.push(block)
+                continue
+              }
+
+              stats.matchedShows++
+
+              const episodes = await tvmazeEpisodes(show.id)
+              const episode = findEpisodeForProgramme(episodes, block)
+
+              block = enrichBlockMissingOnly(block, show, episode)
+              out.push(block)
+            }
+
+            fs.writeFileSync(guidePath, out.join(''))
+            fs.writeFileSync(cachePath, JSON.stringify(cache, null, 2))
+
+            console.log('[TVMAZE CACHE] requests='+mazeRequests+' hits='+mazeHits+' limit=150')
+            console.log('[TVMAZE] missing-only enrichment complete')
+            console.log(`[TVMAZE] programmes scanned: ${stats.programmes}`)
+            console.log(`[TVMAZE] movies skipped: ${stats.skippedMovies}`)
+            console.log(`[TVMAZE] shows searched: ${stats.searchedShows}`)
+            console.log(`[TVMAZE] shows matched: ${stats.matchedShows}`)
+            console.log(`[TVMAZE] programmes enriched: ${stats.enriched}`)
+            console.log(`[TVMAZE] categories added: ${stats.addedCategories}`)
+            console.log(`[TVMAZE] subtitles added: ${stats.addedSubtitles}`)
+            console.log(`[TVMAZE] episode nums added: ${stats.addedEpisodeNums}`)
+            console.log(`[TVMAZE] dates added: ${stats.addedDates}`)
+            console.log(`[TVMAZE] descriptions added: ${stats.addedDescriptions}`)
+          }
+
+          main().catch(err => {
+            console.error(err)
+            process.exit(1)
+          })
+          EOF
+
+      - name: Validate TiviMate output
+        run: |
+          CH=$(grep -c '<channel ' guides/tvguidetivimateguide.xml || true)
+          PR=$(grep -c '<programme ' guides/tvguidetivimateguide.xml || true)
+          DESC=$(grep -c '<desc ' guides/tvguidetivimateguide.xml || true)
+
+          echo "TiviMate channels: $CH"
+          echo "TiviMate programmes: $PR"
+          echo "TiviMate descriptions: $DESC"
+
+          if [ "$CH" -lt 123 ]; then
+            echo "Invalid TiviMate output - expected at least 123 channels"
+            exit 1
+          fi
+
+          if [ "$PR" -lt 1 ]; then
+            echo "Invalid TiviMate output - no programmes"
+            exit 1
+          fi
+
+          if [ "$DESC" -lt 1 ]; then
+            echo "Invalid TiviMate output - no descriptions"
+            exit 1
+          fi
+
+
+
+      - name: Inject curated TiviMate logos into generated guide
+        run: |
+          node <<'EOF'
+          const fs = require('fs')
+
+          const curatedPath = 'guides/tvguidetivimate.xml'
+          const guidePath = 'guides/tvguidetivimateguide.xml'
+
+          if (!fs.existsSync(curatedPath)) {
+            console.error(`Missing curated channel list: ${curatedPath}`)
+            process.exit(1)
+          }
+
+          if (!fs.existsSync(guidePath)) {
+            console.error(`Missing generated guide: ${guidePath}`)
+            process.exit(1)
+          }
+
+          function decodeXml(s) {
+            return String(s || '')
+              .replace(/&amp;/g, '&')
+              .replace(/&quot;/g, '"')
+              .replace(/&apos;/g, "'")
+              .replace(/&lt;/g, '<')
+              .replace(/&gt;/g, '>')
+          }
+
+          function escapeXml(s) {
+            return String(s || '')
+              .replace(/&/g, '&amp;')
+              .replace(/"/g, '&quot;')
+              .replace(/</g, '&lt;')
+              .replace(/>/g, '&gt;')
+          }
+
+          function attr(attrs, name) {
+            const m = attrs.match(new RegExp(`${name}="([^"]*)"`, 'i'))
+            return m ? decodeXml(m[1]).trim() : ''
+          }
+
+          function normalize(s) {
+            return decodeXml(s)
+              .toLowerCase()
+              .replace(/&/g, 'and')
+              .replace(/\+/g, 'plus')
+              .replace(/\.us$/i, '')
+              .replace(/[^a-z0-9]+/g, ' ')
+              .trim()
+          }
+
+          function channelName(block) {
+            const m = block.match(/<display-name\b[^>]*>([\s\S]*?)<\/display-name>/i)
+            return m ? decodeXml(m[1].replace(/<[^>]+>/g, '').trim()) : ''
+          }
+
+          const curatedXml = fs.readFileSync(curatedPath, 'utf8')
+          let guideXml = fs.readFileSync(guidePath, 'utf8')
+
+          const logoById = new Map()
+          const logoByName = new Map()
+
+          for (const match of curatedXml.matchAll(/<channel\b([^>]*)>([\s\S]*?)<\/channel>/gi)) {
+            const attrs = match[1]
+            const body = match[2]
+            const id = attr(attrs, 'id') || attr(attrs, 'xmltv_id')
+            const name = channelName(match[0])
+            const iconMatch = match[0].match(/<icon\b[^>]*src="([^"]+)"/i)
+
+            if (!iconMatch) continue
+
+            const logo = decodeXml(iconMatch[1]).trim()
+            if (!logo) continue
+
+            if (id) logoById.set(id, logo)
+            if (id) logoById.set(decodeXml(id).replace(/&amp;/g, '&'), logo)
+            if (name) logoByName.set(normalize(name), logo)
+          }
+
+          let scanned = 0
+          let added = 0
+          let updated = 0
+          let missing = 0
+
+          guideXml = guideXml.replace(/<channel\b([^>]*)>([\s\S]*?)<\/channel>/gi, (block, attrs) => {
+            scanned++
+
+            const id = attr(attrs, 'id') || attr(attrs, 'xmltv_id')
+            const name = channelName(block)
+
+            const logo =
+              logoById.get(id) ||
+              logoById.get(decodeXml(id).replace(/&amp;/g, '&')) ||
+              logoByName.get(normalize(name))
+
+            if (!logo) {
+              missing++
+              return block
+            }
+
+            if (/<icon\b[^>]*src="/i.test(block)) {
+              const next = block.replace(/<icon\b[^>]*src="[^"]*"[^/]*\/>/i, `<icon src="${escapeXml(logo)}"/>`)
+              if (next !== block) updated++
+              return next
+            }
+
+            added++
+            return block.replace(/(<display-name\b[^>]*>[\s\S]*?<\/display-name>)/i, `$1<icon src="${escapeXml(logo)}"/>`)
+          })
+
+          fs.writeFileSync(guidePath, guideXml)
+
+          console.log(`Generated guide channels scanned: ${scanned}`)
+          console.log(`Curated logos available: ${logoById.size}`)
+          console.log(`Icons added to generated guide: ${added}`)
+          console.log(`Icons updated in generated guide: ${updated}`)
+          console.log(`Generated guide channels still without curated logo match: ${missing}`)
+
+          if (added + updated < 100) {
+            console.error('Refusing to continue: expected at least 100 curated logos to be injected into generated guide')
+            process.exit(1)
+          }
+          EOF
+
+      - name: Normalize Air Disasters title
+        run: |
+          perl -0pi -e 's/Mayday: Air Disaster/Air Disasters/g' guides/tvguidetivimateguide.xml
+
+      - name: Compress TiviMate guide
+        run: |
+          gzip -c guides/tvguidetivimateguide.xml > guides/tvguidetivimateguide.xml.gz
+
+      - name: Save persistent caches
+        if: ${{ !cancelled() }}
+        uses: actions/cache/save@v4
+        continue-on-error: true
+        with:
+          path: .cache/festy-synopsis-v3
+          key: festy-synopsis-v3-${{ github.run_id }}-${{ github.run_attempt }}
+
+      - name: Upload test guide and recovery report (no publishing)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: tvguide-gracenote-cached-test
+          path: |
+            guides/tvguidetivimateguide.xml
+            guides/tvguidetivimateguide.xml.gz
+            /tmp/tvguide-backend-report.json
+          if-no-files-found: warn
