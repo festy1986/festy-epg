@@ -149,6 +149,7 @@ jobs:
           seen_stations = set()
           matched_ids = set()
           raw_stations = {}
+          station_overrides = {'11699': 'ABC.us', '76126': 'ASPIRE.us', '11473': 'CBS.us', '18433': 'CINEMAX.ACTION.us', '25620': 'CINEMAX.CLASSICS.us', '10121': 'CINEMAX.HITS.us', '10138': 'CMT.us', '10149': 'COMEDY.CENTRAL.us', '48543': 'CRIME.AND.INVESTIGATION.us', '16617': 'DESTINATION.AMERICA.us', '16125': 'DISCOVERY.LIFE.us', '59615': 'FREEFRM.us', '16062': 'GREAT.AMERICAN.FAMILY.us', '105723': 'HALLMARK.DRAMA.us', '61522': 'HALLMARK.MYSTERY.us', '10243': 'HBO.DRAMA.us', '10241': 'HBO.HITS.us', '18431': 'HBO.MOVIES.us', '49751': 'INDIEPLEX.us', '18774': 'ION.us', '65669': 'MGM+.us', '68409': 'MGMPLUS.DRIVE.IN.us', '73075': 'MGMPLUS.HITS.us', '74320': 'MGMPLUS.MARQUEE.us', '67331': 'NAT.GEO.WILD.us', '49198': 'NBC.SPORTS.BOSTON.us', '11366': 'NBC.us', '11000': 'NECN.us', '63516': 'NESN.PLUS.us', '34710': 'NFL.NETWORK.us', '58570': 'NHL.NETWORK.us', '11006': 'NICKELODEON.us', '11115': 'PARAMOUNTPLUS.WITH.SHOWTIME.us', '11328': 'PBS.us', '49767': 'RETRPLEXHD.us', '18086': 'SHOWTIME.EXTREME.us', '25274': 'SHOWTIME.FAMILY.ZONE.us', '25270': 'SHOWTIME.NEXT.us', '16153': 'SHOWTIME.SHOWCASE.us', '25272': 'SHOWTIME.WOMEN.us', '34901': 'STARZ.COMEDY.us', '16311': 'STARZ.EDGE.us', '14871': 'STARZ.ENCORE.ACTION.us', '14870': 'STARZ.ENCORE.BLACK.us', '14764': 'STARZ.ENCORE.CLASSIC.us', '102903': 'STARZ.ENCORE.FAMILY.us', '14766': 'STARZ.ENCORE.SUSPENSE.us', '10178': 'STARZ.ENCORE.us', '19635': 'STARZ.KIDS.And.FAMILY.us', '11187': 'THE.WEATHER.CHANNEL.us'}
           raw_descriptions = {}
           long_alternatives = {}
 
@@ -158,6 +159,15 @@ jobs:
               sid = str(station_data.get("channelId") or call)
               number = str(station_data.get("channelNo") or "")
               raw_stations[(sid, number)] = (call, affiliate)
+              # Verified Spectrum station IDs from the one-day inventory.
+              # Preserve user-facing TVGuide channel IDs; match actual stations only.
+              exact_id = station_overrides.get(sid)
+              if exact_id and exact_id in channels:
+                  if sid not in seen_stations:
+                      seen_stations.add(sid)
+                      matched_ids.add(exact_id)
+                      print(f"[FILTER] {exact_id} <- {call} / {sid} / {affiliate} (explicit station ID)", flush=True)
+                  return True
               # Never treat explicitly labeled western feeds as eastern feeds.
               if re.search(r"\b(?:west|pacific)\b", call + " " + affiliate, re.I):
                   return False
