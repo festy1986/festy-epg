@@ -243,9 +243,10 @@ jobs:
 
           // These caches are scoped to this scraper process.
           // A show is fetched once, and each season is fetched once, even when
-          // multiple programmes from that show need synopsis recovery.
+          // multiple programmes from that show need synopsis or episode recovery.
           const tvGuideShowCache = new Map()
           const tvGuideSeasonCache = new Map()
+          const tvGuideMovieCache = new Map()
 
           const tvGuideHeaders = {
             Referer: 'https://www.tvguide.com/',
@@ -300,20 +301,6 @@ jobs:
 
                     let description = originalDescription
 
-                    if (looksTruncatedSynopsis(originalDescription)) {
-                      const recovered = await recoverTvGuideSynopsis(
-                        item,
-                        channel,
-                        details,
-                        originalDescription
-                      )
-
-                      if (recovered) {
-                        description = recovered
-                        details.description = recovered
-                      }
-                    }
-
                     const seasonNumber =
                       details.seasonNumber ||
                       details.season ||
@@ -348,15 +335,10 @@ jobs:
                       releaseYear
                     })
 
-                    const suppressDisplayDate = shouldSuppressDisplayDate({
-                      title,
-                      description,
-                      programType,
-                      item,
-                      details,
-                      airDate
-                    })
-
+                    // The full backend enrichment and TVMaze recovery now run
+                    // after the complete original schedule has been written.
+                    // Keep the original details URL so that the later pass can
+                    // use the exact TVGuide IDs and metadata for matching.
                     const finalDescription = buildPackedDescription({
                       programType,
                       episodeTitle,
@@ -364,10 +346,17 @@ jobs:
                       description,
                       airDate,
                       releaseYear,
-                      suppressDisplayDate
+                      suppressDisplayDate: shouldSuppressDisplayDate({
+                        title,
+                        description,
+                        programType,
+                        item,
+                        details,
+                        airDate
+                      })
                     })
 
-                    const program = {
+                    return {
                       title,
                       description: finalDescription,
                       start: dayjs.unix(item.startTime),
@@ -375,12 +364,6 @@ jobs:
                       category: buildCategories(programType),
                       url: item.programDetails || ''
                     }
-
-                    // The original TVGuide program-details URL is carried temporarily
-                    // into the TVMaze pass. That pass removes it before final publishing.
-                    // Keep the TiviMate display clean: episode/date metadata stays in <desc>.
-
-                    return program
                   })
                 )
 
@@ -405,12 +388,13 @@ jobs:
 
           function looksTruncatedSynopsis(value) {
             const text = cleanSpaces(value)
-            if (!text || text.length < 80) return false
+            if (!text) return false
 
             if (/(?:\.{3,}|…)\s*$/.test(text)) return true
 
-            // TVGuide sometimes returns a clipped sentence without an ellipsis.
-            // Only investigate substantial descriptions that end mid-sentence.
+            // A length threshold is a warning signal, not proof of truncation.
+            // Natural sentence endings are retained even when the description
+            // is long; short descriptions are also checked for abrupt endings.
             if (text.length >= 180 && !/[.!?]["')\]]?$/.test(text)) return true
 
             return false
@@ -469,7 +453,7 @@ jobs:
 
             if (tvGuideShowCache.has(id)) return tvGuideShowCache.get(id)
 
-            const url = `https://backend.tvguide.com/shows/tvguide/${encodeURIComponent(id)}/web`
+            const url = `https://backend.tvguide.com/shows/tvguide/${encodeURIComponent(id)}/web?apiKey=${TVGUIDE_API_KEY}`
             const response = await fetchTvGuideJson(url, `show=${id}`)
             const item = response?.data?.item || null
 
@@ -486,12 +470,26 @@ jobs:
             if (tvGuideSeasonCache.has(key)) return tvGuideSeasonCache.get(key)
 
             const query = 'componentName=tv-object-episodes&componentDisplayName=TV+Object+Episodes&componentType=TvObjectEpisodes&episodeDetails=true'
-            const url = `https://backend.tvguide.com/shows/tvguide/${encodeURIComponent(show)}/seasons/${encodeURIComponent(season)}/web?${query}`
+            const url = `https://backend.tvguide.com/shows/tvguide/${encodeURIComponent(show)}/seasons/${encodeURIComponent(season)}/web?${query}&apiKey=${TVGUIDE_API_KEY}`
 
             const response = await fetchTvGuideJson(url, `show=${show} season=${season}`)
             const item = response?.data?.item || null
 
             tvGuideSeasonCache.set(key, item)
+            return item
+          }
+
+          async function getTvGuideMovie(movieId) {
+            const id = String(movieId || '').trim()
+            if (!id) return null
+
+            if (tvGuideMovieCache.has(id)) return tvGuideMovieCache.get(id)
+
+            const url = `https://backend.tvguide.com/movies/tvguide/${encodeURIComponent(id)}/web?apiKey=${TVGUIDE_API_KEY}`
+            const response = await fetchTvGuideJson(url, `movie=${id}`)
+            const item = response?.data?.item || null
+
+            tvGuideMovieCache.set(id, item)
             return item
           }
 
@@ -567,10 +565,54 @@ jobs:
             )
           }
 
-          function episodeMatchesProgramme(episode, item, details, episodeId, seasonNumber, episodeNumber, episodeTitle, airDate) {
+          function getEpisodeDescription(episode) {
+            return cleanSpaces(
+              episode?.description ||
+              episode?.synopsis ||
+              episode?.summary ||
+              ''
+            )
+          }
+
+          function getMovieIdFromProgramme(item, details) {
+            const candidates = [
+              details?.movieId,
+              details?.id,
+              details?.programId,
+              item?.movieId,
+              item?.programId
+            ]
+
+            for (const value of candidates) {
+              if (value !== undefined && value !== null && /^\d+$/.test(String(value).trim())) {
+                return String(value).trim()
+              }
+            }
+
+            const url = String(item?.programDetails || '')
+            const match = url.match(/(?:movies\/tvguide\/|movie\/)(\d+)/i)
+            return match ? match[1] : ''
+          }
+
+          function getShowIdFromProgramme(item, details) {
+            return String(
+              details?.parentId ||
+              details?.showId ||
+              details?.seriesId ||
+              item?.parentId ||
+              item?.showId ||
+              item?.seriesId ||
+              ''
+            ).trim()
+          }
+          EOF
+                - name: Complete TVGuide config helpers
+        run: |
+          cat >> epg/sites/tvguide.com/tvguide.com.config.js <<'EOF'
+
+          function episodeMatchesProgramme(episode, item, details, episodeId, seasonNumber, episodeNumber, episodeTitle, airDate, originalDescription) {
             const backendId = getEpisodeIdFromBackendEpisode(episode)
 
-            // Exact backend episode ID is the strongest possible match.
             if (episodeId && backendId && episodeId === backendId) return true
 
             const candidateSeason = getEpisodeSeason(episode)
@@ -578,6 +620,8 @@ jobs:
             const candidateTitle = normalizeEpisodeTitle(getEpisodeTitle(episode))
             const wantedTitle = normalizeEpisodeTitle(episodeTitle)
             const candidateDate = getEpisodeAirDate(episode)
+            const candidateDescription = normalizeSynopsisForPrefix(getEpisodeDescription(episode))
+            const original = normalizeSynopsisForPrefix(originalDescription)
 
             const seasonMatches = seasonNumber
               ? candidateSeason && Number(candidateSeason) === Number(seasonNumber)
@@ -595,7 +639,17 @@ jobs:
               ? candidateDate && candidateDate === airDate
               : false
 
-            if (titleMatches && (seasonMatches && numberMatches || dateMatches)) return true
+            // A backend synopsis beginning with the original truncated
+            // synopsis is strong evidence of the correct episode.
+            const synopsisMatches = Boolean(
+              original &&
+              candidateDescription &&
+              candidateDescription.startsWith(original)
+            )
+
+            if (synopsisMatches && (seasonMatches && numberMatches || titleMatches || dateMatches)) return true
+            if (titleMatches && seasonMatches && numberMatches) return true
+            if (titleMatches && dateMatches) return true
 
             if (!wantedTitle && seasonNumber && episodeNumber &&
                 seasonMatches && numberMatches) return true
@@ -603,18 +657,12 @@ jobs:
             return false
           }
 
-          async function recoverTvGuideSynopsis(item, channel, details, originalDescription) {
-            const parentId = String(details?.parentId || details?.showId || details?.seriesId || '').trim()
-
-            if (!parentId) {
-              console.log(`[SYNOPSIS RECOVERY SKIP] ${channel?.name || ''} | ${item?.title || ''} | no parentId`)
-              return ''
-            }
-
-            const original = normalizeSynopsisForPrefix(originalDescription)
-            if (!original) return ''
+          async function recoverTvGuideEpisode(item, details, originalDescription) {
+            const parentId = getShowIdFromProgramme(item, details)
+            if (!parentId) return null
 
             const episodeId = getEpisodeIdFromProgramme(item, details)
+
             const seasonNumber = String(
               details?.seasonNumber ||
               details?.season ||
@@ -648,16 +696,10 @@ jobs:
               formatUnixDate(details?.originalAirTime || details?.firstAired)
 
             const show = await getTvGuideShow(parentId)
-            if (!show) {
-              console.log(`[SYNOPSIS RECOVERY MISS] ${channel?.name || ''} | ${item?.title || ''} | show=${parentId} unavailable`)
-              return ''
-            }
+            if (!show) return null
 
             const seasons = getShowSeasons(show)
-            if (!seasons.length) {
-              console.log(`[SYNOPSIS RECOVERY MISS] ${channel?.name || ''} | ${item?.title || ''} | show=${parentId} has no season list`)
-              return ''
-            }
+            if (!seasons.length) return null
 
             const seasonNumbers = [...new Set(
               seasons
@@ -673,7 +715,7 @@ jobs:
 
             for (const season of seasonNumbers) {
               const seasonItem = await getTvGuideSeason(parentId, season)
-              const episodes = seasonItem?.episodes || []
+              const episodes = seasonItem?.episodes || seasonItem?.data?.episodes || []
 
               if (!Array.isArray(episodes) || !episodes.length) continue
 
@@ -686,40 +728,60 @@ jobs:
                   seasonNumber,
                   episodeNumber,
                   episodeTitle,
-                  airDate
+                  airDate,
+                  originalDescription
                 )
               )
 
               if (!matched) continue
 
-              const recovered = cleanSpaces(matched.description || '')
-              if (!recovered) continue
+              const recoveredDescription = getEpisodeDescription(matched)
+              const recoveredSeason = getEpisodeSeason(matched) || season
+              const recoveredNumber = getEpisodeNumber(matched)
+              const recoveredTitle = getEpisodeTitle(matched)
+              const recoveredDate = getEpisodeAirDate(matched)
 
-              const recoveredComparable = normalizeSynopsisForPrefix(recovered)
+              const original = normalizeSynopsisForPrefix(originalDescription)
+              const recoveredComparable = normalizeSynopsisForPrefix(recoveredDescription)
 
-              // TVGuide backend recovery still requires the original truncated
-              // synopsis to be a prefix of the recovered synopsis.
-              if (!recoveredComparable.startsWith(original)) {
-                console.log(
-                  `[SYNOPSIS RECOVERY REJECTED] ${channel?.name || ''} | ${item?.title || ''} | show=${parentId} season=${season} | recovered text does not begin with original`
-                )
-                continue
+              if (original && recoveredComparable && !recoveredComparable.startsWith(original)) {
+                // A non-prefix description can still be a valid episode match
+                // when the backend episode ID or full identifying metadata
+                // agrees, but it must not be treated as a continuation of
+                // the original truncated synopsis.
+                const exactId = episodeId &&
+                  getEpisodeIdFromBackendEpisode(matched) === episodeId
+
+                const exactNumbering = seasonNumber &&
+                  episodeNumber &&
+                  Number(recoveredSeason) === Number(seasonNumber) &&
+                  Number(recoveredNumber) === Number(episodeNumber)
+
+                const exactTitleAndDate =
+                  episodeTitle &&
+                  recoveredTitle &&
+                  normalizeEpisodeTitle(episodeTitle) === normalizeEpisodeTitle(recoveredTitle) &&
+                  airDate &&
+                  recoveredDate === airDate
+
+                if (!exactId && !exactNumbering && !exactTitleAndDate) continue
               }
 
-              console.log(
-                `[SYNOPSIS RECOVERED] ${channel?.name || ''} | ${item?.title || ''} | show=${parentId} season=${season} | episode=${episodeId || episodeTitle || episodeNumber}`
-              )
-
-              return recovered
+              return {
+                episode: matched,
+                description: recoveredDescription,
+                seasonNumber: recoveredSeason,
+                episodeNumber: recoveredNumber,
+                episodeTitle: recoveredTitle,
+                airDate: recoveredDate,
+                show
+              }
             }
 
-            console.log(
-              `[SYNOPSIS RECOVERY MISS] ${channel?.name || ''} | ${item?.title || ''} | show=${parentId} | seasons checked=${seasonNumbers.length}`
-            )
-
-            return ''
+            return null
           }
-                    function isRetryableDetailError(err) {
+
+          function isRetryableDetailError(err) {
             const status = err.response?.status
             const code = err.code
             const message = String(err.message || '')
@@ -1204,7 +1266,7 @@ jobs:
           done
 
           cd ..
-      - name: Fill missing TiviMate metadata from TVMaze
+                - name: Enrich TiviMate metadata from TVGuide backend and TVMaze
         run: |
           node <<'EOF'
           const fs = require('fs')
@@ -1231,21 +1293,38 @@ jobs:
 
           const stats = {
             programmes: 0,
-            skippedMovies: 0,
-            searchedShows: 0,
-            matchedShows: 0,
-            enriched: 0,
-            addedCategories: 0,
-            addedSubtitles: 0,
-            addedEpisodeNums: 0,
-            addedDates: 0,
-            addedDescriptions: 0,
-            truncatedDescriptionsFound: 0,
-            truncatedDescriptionsRecovered: 0,
-            backendLookups: 0,
-            backendDetailsFound: 0,
-            backendDetailsMissing: 0
+            movies: 0,
+            shows: 0,
+            tvGuideShowLookups: 0,
+            tvGuideMovieLookups: 0,
+            tvGuideSeasonLookups: 0,
+            tvGuideEpisodeMatches: 0,
+            tvGuideMovieDescriptions: 0,
+            tvGuideEpisodeDescriptions: 0,
+            tvGuideEpisodeNumbersRecovered: 0,
+            tvGuideEpisodeDatesRecovered: 0,
+            tvGuideSeriesDescriptions: 0,
+            tvGuideMisses: 0,
+            tvmazeShowSearches: 0,
+            tvmazeShowsMatched: 0,
+            tvmazeEpisodeMatches: 0,
+            tvmazeEpisodeDescriptions: 0,
+            tvmazeSeriesDescriptions: 0,
+            repeatedGenericShows: 0,
+            repeatedGenericEpisodes: 0,
+            descriptionsCleaned: 0,
+            descriptionsReplaced: 0,
+            categoriesAdded: 0,
+            datesAdded: 0,
+            episodesUnmatched: 0
           }
+
+          const tvGuideShowCache = new Map()
+          const tvGuideSeasonCache = new Map()
+          const tvGuideMovieCache = new Map()
+          const tvmazeShowCache = new Map()
+          const tvmazeEpisodeCache = new Map()
+          const tvmazeMainCache = new Map()
 
           function sleep(ms) {
             return new Promise(resolve => setTimeout(resolve, ms))
@@ -1311,46 +1390,768 @@ jobs:
           }
 
           function isMovie(block) {
-            if (hasCategory(block, 'Movie')) return true
-            if (hasCategory(block, 'Film')) return true
-            return false
+            return hasCategory(block, 'Movie') || hasCategory(block, 'Film')
           }
 
-          function needsTvmaze(block) {
-            const desc = getTag(block, 'desc')
-
-            // Missing category or synopsis always qualifies for enrichment.
-            if (!hasAnyCategory(block) || !desc) return true
-
-            // A truncated episode synopsis qualifies even when TVGuide
-            // already supplied category and display-date metadata.
-            const parsed = parsePackedDescription(desc)
-
-            if (looksTruncatedTvmazeSynopsis(parsed.body)) {
-              stats.truncatedDescriptionsFound++
-              return true
-            }
-
-            // Preserve the existing missing-date enrichment behavior.
-            const hasPackedDisplayDate =
-              /\((\d{1,2}\/\d{1,2}\/\d{4}|\d{4})\)\s*$/.test(desc)
-
-            if (!hasPackedDisplayDate) return true
-
-            return false
+          function normalize(value) {
+            return decodeXml(String(value || ''))
+              .toLowerCase()
+              .replace(/&/g, 'and')
+              .replace(/[^a-z0-9]+/g, ' ')
+              .trim()
           }
 
-          function looksTruncatedTvmazeSynopsis(value) {
-            const text = cleanPackedTvmazeDescription(value)
+          function cleanDescription(value) {
+            return decodeXml(String(value || ''))
+              .replace(/<[^>]+>/g, ' ')
+              .replace(/\s+/g, ' ')
+              .replace(/\s+([.,!?;:])/g, '$1')
+              .replace(/([.,!?;:])([A-Za-z0-9])/g, '$1 $2')
+              .trim()
+          }
 
+          function cleanActorParentheticals(value) {
+            let text = cleanDescription(value)
+
+            // Remove parenthetical cast credits such as (Jim Carrey) and
+            // (Taylor Momsen), while retaining meaningful phrases such as
+            // (and human culture).
+            text = text.replace(/\s*\(([^()]*)\)/g, (whole, inside) => {
+              const content = String(inside || '').trim()
+              if (!content) return ''
+
+              const words = content.split(/\s+/)
+              const looksLikePersonName =
+                words.length >= 2 &&
+                words.length <= 5 &&
+                words.every(word =>
+                  /^[A-Z][A-Za-z.'’\-]*$/.test(word) ||
+                  /^(Jr\.?|Sr\.?|II|III|IV)$/.test(word)
+                )
+
+              return looksLikePersonName ? '' : whole
+            })
+
+            return cleanDescription(text)
+          }
+
+          function looksTruncatedSynopsis(value) {
+            const text = cleanDescription(value)
             if (!text) return false
 
             if (/(?:\.{3,}|…)\s*$/.test(text)) return true
 
-            return text.length >= 180 && !/[.!?]["')\]]?\s*$/.test(text)
+            // Length is only a warning signal. A naturally completed
+            // sentence is not considered truncated merely because it is long.
+            if (text.length >= 180 && !/[.!?]["')\]]?$/.test(text)) return true
+
+            return false
           }
 
-          function tvmazeShowIsMovieLike(show) {
+          function isCompleteMovieDescription(value) {
+            const text = cleanDescription(value)
+            if (!text) return false
+            if (looksTruncatedSynopsis(text)) return false
+            return /[.!?]["')\]]?$/.test(text)
+          }
+
+          function normalizeSynopsisForPrefix(value) {
+            return cleanDescription(value)
+              .replace(/(?:\.{3,}|…)\s*$/, '')
+              .trim()
+          }
+
+          function parsePackedDescription(desc) {
+            const cleaned = cleanDescription(desc)
+            const dateMatch = cleaned.match(/\s*\((\d{1,2}\/\d{1,2}\/\d{4}|\d{4})\)\s*$/)
+            const dateText = dateMatch ? dateMatch[1] : ''
+            const withoutDate = dateMatch
+              ? cleaned.slice(0, dateMatch.index).trim()
+              : cleaned
+
+            const firstSentence = withoutDate.match(/^(.+?)(?:\.\s+|$)/)
+            const first = firstSentence ? firstSentence[1].trim() : ''
+            const rest = firstSentence && firstSentence[0].length < withoutDate.length
+              ? withoutDate.slice(firstSentence[0].length).trim()
+              : ''
+
+            const prefixMatch = first.match(/^(.+?)\s+-\s+(S\d+E\d+|S\d+|E\d+)$/i)
+            if (prefixMatch) {
+              return {
+                episodeTitle: prefixMatch[1].trim(),
+                episodeCode: prefixMatch[2].toUpperCase(),
+                body: rest,
+                dateText,
+                hadPrefix: true
+              }
+            }
+
+            const codeOnlyMatch = first.match(/^(S\d+E\d+|S\d+|E\d+)$/i)
+            if (codeOnlyMatch) {
+              return {
+                episodeTitle: '',
+                episodeCode: codeOnlyMatch[1].toUpperCase(),
+                body: rest,
+                dateText,
+                hadPrefix: true
+              }
+            }
+
+            return {
+              episodeTitle: '',
+              episodeCode: '',
+              body: withoutDate,
+              dateText,
+              hadPrefix: false
+            }
+          }
+
+          function buildEpisodeCode(season, episode) {
+            const s = String(season || '').trim()
+            const e = String(episode || '').trim()
+
+            if (!s && !e) return ''
+            if (s && e) return `S${s}E${e}`
+            if (e) return `E${e}`
+            return `S${s}`
+          }
+
+          function formatDateDisplay(date) {
+            if (!date) return ''
+
+            const raw = String(date).trim()
+            if (/^\d{1,2}\/\d{1,2}\/\d{4}$/.test(raw)) return raw
+            if (!/^\d{4}-\d{2}-\d{2}/.test(raw)) return ''
+
+            return `${raw.slice(5, 7)}/${raw.slice(8, 10)}/${raw.slice(0, 4)}`
+          }
+
+          function formatDateXmltv(date) {
+            if (!date) return ''
+            const raw = String(date).trim()
+            if (!/^\d{4}-\d{2}-\d{2}$/.test(raw)) return ''
+            return raw.replace(/-/g, '')
+          }
+
+          function getOriginalTvGuideDetailsUrl(block) {
+            const raw = getTag(block, 'url').trim()
+            if (!raw) return ''
+
+            if (raw.startsWith('/')) return `https://backend.tvguide.com${raw}`
+            if (!/^https?:\/\//i.test(raw)) {
+              return `https://backend.tvguide.com/${raw.replace(/^\/+/, '')}`
+            }
+
+            return raw
+          }
+
+          function addApiKey(url) {
+            if (!url) return ''
+            if (/[?&]apiKey=/i.test(url)) return url
+            return `${url}${url.includes('?') ? '&' : '?'}apiKey=${TVGUIDE_API_KEY}`
+          }
+
+          async function fetchJson(url, label, options = {}) {
+            const attempts = options.attempts || 4
+            const timeout = options.timeout || 15000
+
+            for (let attempt = 1; attempt <= attempts; attempt++) {
+              try {
+                const controller = new AbortController()
+                const timer = setTimeout(() => controller.abort(), timeout)
+
+                let response
+                try {
+                  response = await fetch(url, {
+                    signal: controller.signal,
+                    headers: {
+                      'User-Agent': 'festy-epg-tvguide-enrichment/1.0',
+                      Referer: 'https://www.tvguide.com/'
+                    }
+                  })
+                } finally {
+                  clearTimeout(timer)
+                }
+
+                if (response.status === 404) return null
+
+                if (response.status === 429 || response.status >= 500) {
+                  throw new Error(`HTTP ${response.status}`)
+                }
+
+                if (!response.ok) {
+                  console.log(`[FETCH MISS] ${label} | HTTP ${response.status}`)
+                  return null
+                }
+
+                return await response.json()
+              } catch (err) {
+                if (attempt === attempts) {
+                  console.log(`[FETCH FAIL] ${label} | ${err.message}`)
+                  return null
+                }
+
+                const delay = Math.min(15000, 1000 * Math.pow(2, attempt - 1)) +
+                  Math.floor(Math.random() * 500)
+
+                console.log(`[FETCH RETRY] ${label} | ${err.message} | attempt=${attempt}/${attempts}`)
+                await sleep(delay)
+              }
+            }
+
+            return null
+          }
+
+          async function getTvGuideShow(showId) {
+            const id = String(showId || '').trim()
+            if (!id) return null
+
+            if (tvGuideShowCache.has(id)) return tvGuideShowCache.get(id)
+
+            stats.tvGuideShowLookups++
+
+            const url = `https://backend.tvguide.com/shows/tvguide/${encodeURIComponent(id)}/web?apiKey=${TVGUIDE_API_KEY}`
+            const response = await fetchJson(url, `TVGuide show ${id}`)
+            const item = response?.data?.item || null
+
+            tvGuideShowCache.set(id, item)
+            return item
+          }
+
+          async function getTvGuideSeason(showId, seasonNumber) {
+            const show = String(showId || '').trim()
+            const season = String(seasonNumber || '').trim()
+            if (!show || !season) return null
+
+            const key = `${show}:${season}`
+            if (tvGuideSeasonCache.has(key)) return tvGuideSeasonCache.get(key)
+
+            stats.tvGuideSeasonLookups++
+
+            const query = 'componentName=tv-object-episodes&componentDisplayName=TV+Object+Episodes&componentType=TvObjectEpisodes&episodeDetails=true'
+            const url = `https://backend.tvguide.com/shows/tvguide/${encodeURIComponent(show)}/seasons/${encodeURIComponent(season)}/web?${query}&apiKey=${TVGUIDE_API_KEY}`
+
+            const response = await fetchJson(url, `TVGuide show ${show} season ${season}`)
+            const item = response?.data?.item || null
+
+            tvGuideSeasonCache.set(key, item)
+            return item
+          }
+
+          async function getTvGuideMovie(movieId) {
+            const id = String(movieId || '').trim()
+            if (!id) return null
+
+            if (tvGuideMovieCache.has(id)) return tvGuideMovieCache.get(id)
+
+            stats.tvGuideMovieLookups++
+
+            const url = `https://backend.tvguide.com/movies/tvguide/${encodeURIComponent(id)}/web?apiKey=${TVGUIDE_API_KEY}`
+            const response = await fetchJson(url, `TVGuide movie ${id}`)
+            const item = response?.data?.item || null
+
+            tvGuideMovieCache.set(id, item)
+            return item
+          }
+
+          function getShowId(details, block) {
+            const candidates = [
+              details?.parentId,
+              details?.showId,
+              details?.seriesId
+            ]
+
+            for (const value of candidates) {
+              if (value !== undefined && value !== null && String(value).trim()) {
+                return String(value).trim()
+              }
+            }
+
+            const url = getOriginalTvGuideDetailsUrl(block)
+            const match = url.match(/\/shows\/tvguide\/(\d+)/i)
+            return match ? match[1] : ''
+          }
+
+          function getMovieId(details, block) {
+            const candidates = [
+              details?.movieId,
+              details?.id,
+              details?.programId
+            ]
+
+            for (const value of candidates) {
+              if (value !== undefined && value !== null && /^\d+$/.test(String(value).trim())) {
+                return String(value).trim()
+              }
+            }
+
+            const url = getOriginalTvGuideDetailsUrl(block)
+            const match = url.match(/\/movies\/tvguide\/(\d+)/i)
+            return match ? match[1] : ''
+          }
+
+          function getEpisodeId(details, block) {
+            const candidates = [
+              details?.episodeId,
+              details?.id,
+              details?.programId
+            ]
+
+            for (const value of candidates) {
+              if (value !== undefined && value !== null && String(value).trim()) {
+                return String(value).trim()
+              }
+            }
+
+            const url = getOriginalTvGuideDetailsUrl(block)
+            const match = url.match(/programdetails\/(\d+)/i)
+            return match ? match[1] : ''
+          }
+
+          function getSeasonList(show) {
+            const possible = [
+              show?.seasons,
+              show?.seasonList,
+              show?.seasonItems,
+              show?.seasons?.items,
+              show?.seasons?.data
+            ]
+
+            for (const value of possible) {
+              if (Array.isArray(value)) return value
+            }
+
+            return []
+          }
+
+          function getSeasonNumber(season) {
+            const direct = season?.season ?? season?.seasonNumber ?? season?.number
+            if (direct !== undefined && direct !== null && String(direct).trim()) {
+              return String(direct).trim()
+            }
+
+            const name = String(season?.name || '')
+            const match = name.match(/season\s*(\d+)/i)
+            return match ? match[1] : ''
+          }
+
+          function getBackendEpisodes(seasonItem) {
+            const possible = [
+              seasonItem?.episodes,
+              seasonItem?.data?.episodes,
+              seasonItem?.item?.episodes,
+              seasonItem?.data?.item?.episodes
+            ]
+
+            for (const value of possible) {
+              if (Array.isArray(value)) return value
+            }
+
+            return []
+          }
+
+          function getBackendEpisodeTitle(episode) {
+            return cleanDescription(
+              episode?.episodeTitle ||
+              episode?.title ||
+              episode?.name ||
+              episode?.titleName ||
+              ''
+            )
+          }
+
+          function getBackendEpisodeDescription(episode) {
+            return cleanDescription(
+              episode?.description ||
+              episode?.synopsis ||
+              episode?.summary ||
+              ''
+            )
+          }
+
+          function getBackendEpisodeSeason(episode) {
+            return String(
+              episode?.seasonNumber ??
+              episode?.season ??
+              ''
+            ).trim()
+          }
+
+          function getBackendEpisodeNumber(episode) {
+            return String(
+              episode?.episodeNumber ??
+              episode?.number ??
+              episode?.episode ??
+              ''
+            ).trim()
+          }
+
+          function getBackendEpisodeDate(episode) {
+            const value =
+              episode?.originalAirDate ||
+              episode?.airDate ||
+              episode?.episodeAirDate ||
+              episode?.firstAired ||
+              ''
+
+            const raw = String(value || '').trim()
+            if (!raw) return ''
+
+            const tvMatch = raw.match(/\/Date\((\d+)\)\//)
+            if (tvMatch) {
+              return new Date(Number(tvMatch[1])).toISOString().slice(0, 10)
+            }
+
+            if (/^\d{4}-\d{2}-\d{2}/.test(raw)) return raw.slice(0, 10)
+
+            const parsed = new Date(raw)
+            return Number.isNaN(parsed.getTime())
+              ? ''
+              : parsed.toISOString().slice(0, 10)
+          }
+
+          function getBackendEpisodeId(episode) {
+            const value = [
+              episode?.episodeId,
+              episode?.id,
+              episode?.programId,
+              episode?.programDetailsId
+            ].find(entry => entry !== undefined && entry !== null && String(entry).trim())
+
+            return value ? String(value).trim() : ''
+          }
+
+          function getPackedEpisodeTitle(desc) {
+            const parsed = parsePackedDescription(desc)
+            if (parsed.episodeTitle) return parsed.episodeTitle
+
+            const first = parsed.body.match(/^(.+?)(?:\.\s+|$)/)
+            const value = first ? first[1].trim() : ''
+            if (!value || value.length > 80) return ''
+            if (/^(S\d+E\d+|S\d+|E\d+)$/i.test(value)) return ''
+
+            return value
+          }
+
+          function findTvGuideEpisode(episodes, context) {
+            const {
+              episodeId,
+              seasonNumber,
+              episodeNumber,
+              episodeTitle,
+              airDate,
+              originalDescription
+            } = context
+
+            const original = normalizeSynopsisForPrefix(originalDescription)
+            const wantedTitle = normalize(episodeTitle || getPackedEpisodeTitle(context.packedDescription))
+
+            // Exact TVGuide episode ID is the strongest match.
+            if (episodeId) {
+              const byId = episodes.find(ep => getBackendEpisodeId(ep) === episodeId)
+              if (byId) return byId
+            }
+
+            const ranked = []
+
+            for (const episode of episodes) {
+              const candidateSeason = getBackendEpisodeSeason(episode)
+              const candidateNumber = getBackendEpisodeNumber(episode)
+              const candidateTitle = normalize(getBackendEpisodeTitle(episode))
+              const candidateDate = getBackendEpisodeDate(episode)
+              const candidateDescription = normalizeSynopsisForPrefix(getBackendEpisodeDescription(episode))
+
+              const seasonMatches = seasonNumber
+                ? candidateSeason && Number(candidateSeason) === Number(seasonNumber)
+                : false
+
+              const numberMatches = episodeNumber
+                ? candidateNumber && Number(candidateNumber) === Number(episodeNumber)
+                : false
+
+              const titleMatches = wantedTitle && candidateTitle === wantedTitle
+              const dateMatches = airDate && candidateDate === airDate
+              const prefixMatches = original &&
+                candidateDescription &&
+                candidateDescription.startsWith(original)
+
+              let score = 0
+
+              if (prefixMatches) score += 100
+              if (titleMatches) score += 50
+              if (seasonMatches) score += 20
+              if (numberMatches) score += 20
+              if (dateMatches) score += 30
+
+              if (titleMatches && seasonMatches && numberMatches) score += 50
+              if (titleMatches && dateMatches) score += 40
+
+              if (score >= 50) ranked.push({ episode, score })
+            }
+
+            ranked.sort((a, b) => b.score - a.score)
+
+            if (!ranked.length) return null
+            if (ranked.length > 1 && ranked[0].score === ranked[1].score) return null
+
+            return ranked[0].episode
+          }
+
+          async function recoverTvGuideEpisode(details, block, originalDescription) {
+            const showId = getShowId(details, block)
+            if (!showId) return null
+
+            const episodeId = getEpisodeId(details, block)
+            const parsed = parsePackedDescription(getTag(block, 'desc'))
+
+            const seasonNumber = String(
+              details?.seasonNumber ||
+              details?.season ||
+              parsed.episodeCode.match(/^S(\d+)/i)?.[1] ||
+              ''
+            ).trim()
+
+            const episodeNumber = String(
+              details?.episodeNumber ||
+              details?.episode ||
+              parsed.episodeCode.match(/^S\d+E(\d+)/i)?.[1] ||
+              parsed.episodeCode.match(/^E(\d+)/i)?.[1] ||
+              ''
+            ).trim()
+
+            const episodeTitle = cleanDescription(
+              details?.episodeTitle ||
+              details?.subtitle ||
+              details?.subTitle ||
+              parsed.episodeTitle ||
+              ''
+            )
+
+            const airDate = String(
+              details?.originalAirDate ||
+              details?.airDate ||
+              details?.episodeAirDate ||
+              ''
+            ).slice(0, 10)
+
+            const show = await getTvGuideShow(showId)
+            if (!show) return null
+
+            const seasons = getSeasonList(show)
+            if (!seasons.length) {
+              console.log(`[TVGUIDE SHOW HAS NO SEASONS] ${getTag(block, 'title')} | show=${showId}`)
+              return null
+            }
+
+            const seasonNumbers = [...new Set(
+              seasons.map(getSeasonNumber).filter(Boolean)
+            )]
+
+            seasonNumbers.sort((a, b) => {
+              if (seasonNumber && a === seasonNumber) return -1
+              if (seasonNumber && b === seasonNumber) return 1
+              return Number(a) - Number(b)
+            })
+
+            for (const season of seasonNumbers) {
+              const seasonItem = await getTvGuideSeason(showId, season)
+              const episodes = getBackendEpisodes(seasonItem)
+              if (!episodes.length) continue
+
+              const matched = findTvGuideEpisode(episodes, {
+                episodeId,
+                seasonNumber,
+                episodeNumber,
+                episodeTitle,
+                airDate,
+                originalDescription,
+                packedDescription: getTag(block, 'desc')
+              })
+
+              if (!matched) continue
+
+              const description = getBackendEpisodeDescription(matched)
+              const recoveredSeason = getBackendEpisodeSeason(matched) || season
+              const recoveredNumber = getBackendEpisodeNumber(matched)
+              const recoveredTitle = getBackendEpisodeTitle(matched)
+              const recoveredDate = getBackendEpisodeDate(matched)
+
+              const original = normalizeSynopsisForPrefix(originalDescription)
+              const recovered = normalizeSynopsisForPrefix(description)
+              const prefixMatch = Boolean(original && recovered && recovered.startsWith(original))
+
+              console.log(
+                `[TVGUIDE EPISODE MATCH] ${getTag(block, 'title')} | show=${showId} | season=${recoveredSeason} | episode=${recoveredNumber || recoveredTitle || 'unknown'} | prefix=${prefixMatch}`
+              )
+
+              stats.tvGuideEpisodeMatches++
+
+              return {
+                showId,
+                show,
+                episode: matched,
+                description,
+                seasonNumber: recoveredSeason,
+                episodeNumber: recoveredNumber,
+                episodeTitle: recoveredTitle,
+                airDate: recoveredDate,
+                prefixMatch
+              }
+            }
+
+            console.log(
+              `[TVGUIDE EPISODE MISS] ${getTag(block, 'title')} | show=${showId} | seasons checked=${seasonNumbers.length}`
+            )
+
+            stats.tvGuideMisses++
+            return null
+          }
+
+          async function recoverTvGuideMovie(details, block) {
+            const movieId = getMovieId(details, block)
+            if (!movieId) {
+              console.log(`[TVGUIDE MOVIE SKIP] ${getTag(block, 'title')} | no movie ID`)
+              return null
+            }
+
+            const movie = await getTvGuideMovie(movieId)
+            const description = cleanDescription(movie?.description || '')
+
+            if (!description) {
+              console.log(`[TVGUIDE MOVIE MISS] ${getTag(block, 'title')} | movie=${movieId} | no backend description`)
+              return null
+            }
+
+            return {
+              movieId,
+              movie,
+              description
+            }
+          }
+
+          async function getOriginalTvGuideDetails(block) {
+            const url = getOriginalTvGuideDetailsUrl(block)
+            if (!url) return null
+
+            const result = await fetchJson(addApiKey(url), `original TVGuide programme ${getTag(block, 'title')}`)
+            return result?.data?.item || null
+          }
+
+          function setTag(block, tag, value) {
+            const escaped = escapeXml(value)
+            const replacement = `  <${tag} lang="en">${escaped}</${tag}>`
+
+            if (hasTag(block, tag)) {
+              return block.replace(
+                new RegExp(`<${tag}\\b[^>]*>[\\s\\S]*?<\\/${tag}>`, 'i'),
+                replacement.trim()
+              )
+            }
+
+            return block.replace(/<\/programme>\s*$/i, `${replacement}\n</programme>`)
+          }
+
+          function removeTag(block, tag) {
+            return block.replace(new RegExp(`<${tag}\\b[^>]*>[\\s\\S]*?<\\/${tag}>`, 'gi'), '')
+          }
+
+          function getDateFromDetails(details) {
+            const value =
+              details?.originalAirDate ||
+              details?.airDate ||
+              details?.episodeAirDate ||
+              details?.firstAired ||
+              ''
+
+            const raw = String(value || '').trim()
+            if (!raw) return ''
+
+            const tvMatch = raw.match(/\/Date\((\d+)\)\//)
+            if (tvMatch) return new Date(Number(tvMatch[1])).toISOString().slice(0, 10)
+            if (/^\d{4}-\d{2}-\d{2}/.test(raw)) return raw.slice(0, 10)
+
+            const parsed = new Date(raw)
+            return Number.isNaN(parsed.getTime()) ? '' : parsed.toISOString().slice(0, 10)
+          }
+
+          function updateEpisodePrefix(block, episodeTitle, seasonNumber, episodeNumber) {
+            const existing = getTag(block, 'desc')
+            const parsed = parsePackedDescription(existing)
+
+            const title = episodeTitle || parsed.episodeTitle
+            const season = seasonNumber || parsed.episodeCode.match(/^S(\d+)/i)?.[1] || ''
+            const episode = episodeNumber ||
+              parsed.episodeCode.match(/^S\d+E(\d+)/i)?.[1] ||
+              parsed.episodeCode.match(/^E(\d+)/i)?.[1] ||
+              ''
+
+            const code = buildEpisodeCode(season, episode)
+            const prefix = title && code
+              ? `${title} - ${code}`
+              : title || code
+
+            const parts = []
+            if (prefix) parts.push(prefix)
+            if (parsed.body) parts.push(parsed.body)
+
+            if (parsed.dateText) {
+              const packed = `${parts.join('. ')} (${parsed.dateText})`
+              return setTag(block, 'desc', packed)
+            }
+
+            return setTag(block, 'desc', parts.join('. '))
+          }
+
+          function updateEpisodeMetadata(block, recovered) {
+            let updated = block
+
+            if (recovered.episodeTitle || recovered.seasonNumber || recovered.episodeNumber) {
+              updated = updateEpisodePrefix(
+                updated,
+                recovered.episodeTitle,
+                recovered.seasonNumber,
+                recovered.episodeNumber
+              )
+
+              if (recovered.seasonNumber && recovered.episodeNumber) {
+                const season = Number(recovered.seasonNumber)
+                const episode = Number(recovered.episodeNumber)
+
+                if (Number.isFinite(season) && Number.isFinite(episode) && season >= 1 && episode >= 1) {
+                  const xmltvNs = `${season - 1}.${episode - 1}.`
+                  if (/<episode\b[^>]*>[\s\S]*?<\/episode>/i.test(updated)) {
+                    updated = updated.replace(/<episode\b[^>]*>[\s\S]*?<\/episode>/i, `<episode system="onscreen">${xmltvNs}</episode>`)
+                  } else {
+                    updated = updated.replace(/<\/programme>\s*$/i, `  <episode system="onscreen">${xmltvNs}</episode>\n</programme>`)
+                  }
+                }
+              }
+            }
+
+            if (recovered.airDate) {
+              const displayDate = formatDateDisplay(recovered.airDate)
+              const desc = getTag(updated, 'desc')
+              const parsed = parsePackedDescription(desc)
+
+              if (displayDate && !parsed.dateText) {
+                const next = parsed.body
+                  ? `${parsed.episodeTitle && parsed.episodeCode ? `${parsed.episodeTitle} - ${parsed.episodeCode}. ` : ''}${parsed.body} (${displayDate})`
+                  : `(${displayDate})`
+
+                updated = setTag(updated, 'desc', next)
+                stats.tvGuideEpisodeDatesRecovered++
+              }
+
+              const xmlDate = formatDateXmltv(recovered.airDate)
+              if (xmlDate && !hasTag(updated, 'date')) {
+                updated = updated.replace(/<\/programme>\s*$/i, `  <date>${xmlDate}</date>\n</programme>`)
+              }
+            }
+
+            return updated
+          }
+          EOF
+                    function tvmazeShowIsMovieLike(show) {
             const type = String(show?.type || '').toLowerCase()
             return type === 'movie' || type === 'film'
           }
@@ -1369,30 +2170,33 @@ jobs:
             )
           }
 
-          function normalize(s) {
-            return String(s || '')
-              .toLowerCase()
-              .replace(/&/g, 'and')
-              .replace(/[^a-z0-9]+/g, ' ')
-              .trim()
-          }
-
           function scoreShow(title, show) {
-            const a = normalize(title)
-            const b = normalize(show?.name || '')
-            if (!a || !b) return 0
-            if (a === b) return 100
-            if (a.includes(b) || b.includes(a)) return 80
+            const wanted = normalize(title)
+            const candidate = normalize(show?.name || '')
+
+            if (!wanted || !candidate) return 0
+            if (wanted === candidate) return 100
+            if (wanted.includes(candidate) || candidate.includes(wanted)) return 80
+
             return 0
           }
 
           async function tvmazeSearchShow(title) {
             const key = `show:${normalize(title)}`
-            if (Object.prototype.hasOwnProperty.call(cache, key)) return cache[key]
+            if (tvmazeShowCache.has(key)) return tvmazeShowCache.get(key)
+
+            if (Object.prototype.hasOwnProperty.call(cache, key)) {
+              tvmazeShowCache.set(key, cache[key])
+              return cache[key]
+            }
+
+            stats.tvmazeShowSearches++
 
             const url = `https://api.tvmaze.com/search/shows?q=${encodeURIComponent(title)}`
-            const result = await fetchJsonWithRetries(url, `search ${title}`)
-            const candidates = Array.isArray(result) ? result.map(x => x.show).filter(Boolean) : []
+            const result = await fetchJson(url, `TVMaze show search ${title}`)
+            const candidates = Array.isArray(result)
+              ? result.map(entry => entry.show).filter(Boolean)
+              : []
 
             let best = null
             let bestScore = 0
@@ -1409,546 +2213,871 @@ jobs:
 
             if (bestScore < 80) best = null
 
+            tvmazeShowCache.set(key, best)
             cache[key] = best
+
             await sleep(250)
             return best
           }
 
+          async function tvmazeGetShow(showId) {
+            const id = String(showId || '').trim()
+            if (!id) return null
+
+            const key = `main:${id}`
+            if (tvmazeMainCache.has(key)) return tvmazeMainCache.get(key)
+
+            const url = `https://api.tvmaze.com/shows/${encodeURIComponent(id)}`
+            const show = await fetchJson(url, `TVMaze main show ${id}`)
+
+            tvmazeMainCache.set(key, show)
+            await sleep(150)
+
+            return show
+          }
+
           async function tvmazeEpisodes(showId) {
-            const key = `episodes:${showId}`
-            if (Object.prototype.hasOwnProperty.call(cache, key)) return cache[key]
+            const id = String(showId || '').trim()
+            if (!id) return []
 
-            const url = `https://api.tvmaze.com/shows/${showId}/episodes`
-            const episodes = await fetchJsonWithRetries(url, `episodes ${showId}`)
-            cache[key] = Array.isArray(episodes) ? episodes : []
+            if (tvmazeEpisodeCache.has(id)) return tvmazeEpisodeCache.get(id)
+
+            const key = `episodes:${id}`
+
+            if (Object.prototype.hasOwnProperty.call(cache, key)) {
+              const cached = Array.isArray(cache[key]) ? cache[key] : []
+              tvmazeEpisodeCache.set(id, cached)
+              return cached
+            }
+
+            const url = `https://api.tvmaze.com/shows/${encodeURIComponent(id)}/episodes`
+            const episodes = await fetchJson(url, `TVMaze episodes ${id}`)
+
+            const result = Array.isArray(episodes) ? episodes : []
+
+            tvmazeEpisodeCache.set(id, result)
+            cache[key] = result
+
             await sleep(250)
-            return cache[key]
+            return result
           }
 
-          async function fetchJsonWithRetries(url, label) {
-            const attempts = 4
+          function getEpisodeCodeFromDescription(desc) {
+            const match = String(desc || '').match(/\bS(\d+)E(\d+)\b/i)
+            if (!match) return null
 
-            for (let attempt = 1; attempt <= attempts; attempt++) {
-              try {
-                const response = await fetch(url, {
-                  headers: {
-                    'User-Agent': 'festy-epg-tvmaze-tivimate-fill-missing-only/1.0'
-                  }
-                })
-
-                if (response.status === 404) return null
-                if (response.status === 429 || response.status >= 500) {
-                  throw new Error(`HTTP ${response.status}`)
-                }
-
-                if (!response.ok) return null
-
-                return await response.json()
-              } catch (err) {
-                if (attempt === attempts) {
-                  console.log(`[TVMAZE/TVGUIDE FETCH FAIL] ${label} | ${err.message}`)
-                  return null
-                }
-
-                const delay = 1000 * attempt + Math.floor(Math.random() * 500)
-                console.log(`[TVMAZE/TVGUIDE RETRY] ${label} | ${err.message} | attempt=${attempt}/${attempts}`)
-                await sleep(delay)
-              }
+            return {
+              season: match[1],
+              number: match[2]
             }
-
-            return null
           }
 
-          // The original schedule scrape's programDetails URL is carried
-          // temporarily in the programme's <url> element.
-          // Fetch it again here so TVMaze matching can use the original
-          // TVGuide episode ID, parentId, season, episode, and episode title.
-          async function getOriginalTvGuideDetails(block) {
-            const backendUrl = getTag(block, 'url')
-            if (!backendUrl) {
-              stats.backendDetailsMissing++
-              return null
-            }
-
-            stats.backendLookups++
-
-            let url = backendUrl.trim()
-
-            if (url.startsWith('/')) {
-              url = `https://backend.tvguide.com${url}`
-            } else if (!/^https?:\/\//i.test(url)) {
-              url = `https://backend.tvguide.com/${url.replace(/^\/+/, '')}`
-            }
-
-            url += url.includes('?')
-              ? `&apiKey=${TVGUIDE_API_KEY}`
-              : `?apiKey=${TVGUIDE_API_KEY}`
-
-            const result = await fetchJsonWithRetries(
-              url,
-              `original TVGuide program details ${backendUrl}`
-            )
-
-            const details = result?.data?.item || null
-
-            if (details) {
-              stats.backendDetailsFound++
-            } else {
-              stats.backendDetailsMissing++
-            }
-
-            return details
+          function getEpisodeTitleFromDescription(desc) {
+            const parsed = parsePackedDescription(desc)
+            if (parsed.episodeTitle) return parsed.episodeTitle
+            return ''
           }
 
-          function findEpisodeForProgramme(episodes, block, backendDetails) {
-            const subtitle = getTag(block, 'sub-title')
+          function getTvmazeEpisodeSummary(episode) {
+            return cleanDescription(episode?.summary || episode?.description || '')
+          }
+
+          function getTvmazeEpisodeDate(episode) {
+            const raw = String(episode?.airdate || '').trim()
+            return /^\d{4}-\d{2}-\d{2}$/.test(raw) ? raw : ''
+          }
+
+          function getTvmazeEpisodeSeason(episode) {
+            return String(episode?.season ?? '').trim()
+          }
+
+          function getTvmazeEpisodeNumber(episode) {
+            return String(episode?.number ?? '').trim()
+          }
+
+          function tvmazeEpisodeHasUsableSummary(episode, existingDescription) {
+            const summary = getTvmazeEpisodeSummary(episode)
+            if (!summary) return false
+            if (looksTruncatedSynopsis(summary)) return false
+
+            const existing = normalizeSynopsisForPrefix(existingDescription)
+            const candidate = normalizeSynopsisForPrefix(summary)
+
+            // A TVMaze summary identical to the repeated generic text is not
+            // an individual episode-level correction.
+            if (existing && candidate && normalize(existing) === normalize(candidate)) return false
+
+            return true
+          }
+
+          function findTvmazeEpisode(episodes, block, backendDetails, backendRecovery) {
+            if (!Array.isArray(episodes) || !episodes.length) return null
+
             const desc = getTag(block, 'desc')
+            const parsed = parsePackedDescription(desc)
+            const code = getEpisodeCodeFromDescription(desc)
 
-            const codeMatch = desc.match(/\bS(\d+)E(\d+)\b/i)
-
-            const seasonNumber =
-              codeMatch?.[1] ||
+            const wantedSeason = String(
+              backendRecovery?.seasonNumber ||
               backendDetails?.seasonNumber ||
               backendDetails?.season ||
+              code?.season ||
               ''
+            ).trim()
 
-            const episodeNumber =
-              codeMatch?.[2] ||
+            const wantedNumber = String(
+              backendRecovery?.episodeNumber ||
               backendDetails?.episodeNumber ||
               backendDetails?.episode ||
+              code?.number ||
               ''
+            ).trim()
 
-            // First choice: exact SxxExx match from the original guide.
-            if (seasonNumber && episodeNumber) {
-              const byCode = episodes.find(ep =>
-                Number(ep.season) === Number(seasonNumber) &&
-                Number(ep.number) === Number(episodeNumber)
-              )
-
-              if (byCode) return byCode
-            }
-
-            // Use original TVGuide episode title as supporting information.
-            const backendEpisodeTitle =
+            const wantedTitle = normalize(
+              backendRecovery?.episodeTitle ||
               backendDetails?.episodeTitle ||
               backendDetails?.subtitle ||
               backendDetails?.subTitle ||
+              parsed.episodeTitle ||
               ''
+            )
 
-            const wantedTitles = [
-              subtitle,
-              backendEpisodeTitle,
-              getPackedEpisodeTitleFromDesc(desc)
-            ]
-              .map(normalize)
-              .filter(Boolean)
+            const wantedDate = String(
+              backendRecovery?.airDate ||
+              getDateFromDetails(backendDetails) ||
+              ''
+            ).slice(0, 10)
 
-            for (const wanted of wantedTitles) {
-              const byName = episodes.find(ep => normalize(ep.name) === wanted)
+            // First, use the recovered or original SxxExx only when the
+            // candidate also agrees with any available title/date evidence.
+            if (wantedSeason && wantedNumber) {
+              const byCode = episodes.find(episode =>
+                Number(episode.season) === Number(wantedSeason) &&
+                Number(episode.number) === Number(wantedNumber)
+              )
 
-              if (!byName) continue
+              if (byCode) {
+                const candidateTitle = normalize(byCode.name)
+                const candidateDate = getTvmazeEpisodeDate(byCode)
 
-              // When original numbering is available, require it to agree.
-              if (seasonNumber && Number(byName.season) !== Number(seasonNumber)) continue
-              if (episodeNumber && Number(byName.number) !== Number(episodeNumber)) continue
+                const titleConflict = wantedTitle &&
+                  candidateTitle &&
+                  candidateTitle !== wantedTitle
 
-              return byName
+                const dateConflict = wantedDate &&
+                  candidateDate &&
+                  candidateDate !== wantedDate
+
+                if (!titleConflict && !dateConflict) return byCode
+              }
             }
 
-            // No schedule-date fallback: the current broadcast date may be a rerun.
+            // If numbering conflicts, inspect all seasons for a stronger
+            // title/date match instead of forcing the original season.
+            const ranked = []
+
+            for (const episode of episodes) {
+              const candidateTitle = normalize(episode.name)
+              const candidateDate = getTvmazeEpisodeDate(episode)
+              const candidateSeason = getTvmazeEpisodeSeason(episode)
+              const candidateNumber = getTvmazeEpisodeNumber(episode)
+
+              let score = 0
+
+              if (wantedTitle && candidateTitle === wantedTitle) score += 100
+              if (wantedDate && candidateDate === wantedDate) score += 70
+
+              if (wantedSeason && Number(candidateSeason) === Number(wantedSeason)) score += 15
+              if (wantedNumber && Number(candidateNumber) === Number(wantedNumber)) score += 15
+
+              if (wantedTitle && candidateTitle === wantedTitle &&
+                  wantedDate && candidateDate === wantedDate) score += 100
+
+              if (score >= 100) ranked.push({ episode, score })
+            }
+
+            ranked.sort((a, b) => b.score - a.score)
+
+            if (!ranked.length) return null
+            if (ranked.length > 1 && ranked[0].score === ranked[1].score) return null
+
+            return ranked[0].episode
+          }
+
+          function getSeriesOverview(tvmazeShow, tvGuideShow) {
+            const tvmazeOverview = cleanDescription(tvmazeShow?.summary || '')
+            if (tvmazeOverview) return { description: tvmazeOverview, source: 'TVMaze' }
+
+            const tvGuideOverview = cleanDescription(
+              tvGuideShow?.description ||
+              tvGuideShow?.summary ||
+              tvGuideShow?.overview ||
+              ''
+            )
+
+            if (tvGuideOverview) {
+              return { description: tvGuideOverview, source: 'TVGuide' }
+            }
+
             return null
           }
 
-          function getPackedEpisodeTitleFromDesc(desc) {
-            const cleaned = cleanPackedTvmazeDescription(desc)
-              .replace(/\s*\((\d{1,2}\/\d{1,2}\/\d{4}|\d{4})\)\s*$/, '')
-              .trim()
-            if (!cleaned) return ''
-
-            const firstSentence = cleaned.match(/^(.+?)(?:\.\s+|$)/)
-            const first = firstSentence ? firstSentence[1].trim() : ''
-            if (!first) return ''
-
-            const prefixMatch = first.match(/^(.+?)\s+-\s+(S\d+E\d+|S\d+|E\d+)$/i)
-            if (prefixMatch) return prefixMatch[1].trim()
-
-            if (/^S\d+E\d+$/i.test(first)) return ''
-            if (first.length > 80) return ''
-            return first
+          function cleanSeriesOverview(value) {
+            // Series-level presenter and host names are meaningful identity
+            // information, so do not remove their names or parentheses.
+            return cleanDescription(value)
           }
 
-          function xmltvNs(season, episode) {
-            const s = Number(season)
-            const e = Number(episode)
-            if (!Number.isFinite(s) || !Number.isFinite(e) || s < 1 || e < 1) return ''
-            return `${s - 1}.${e - 1}.`
+          function getEpisodeBody(block) {
+            return parsePackedDescription(getTag(block, 'desc')).body
           }
 
-          function formatDateXmltv(date) {
-            if (!date || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return ''
-            return date.replace(/-/g, '')
-          }
-
-          function cleanTvmazeSummary(value) {
-            return decodeXml(String(value || '')
-              .replace(/<[^>]+>/g, ' ')
-              .replace(/\s+/g, ' ')
-              .trim())
-          }
-
-          function formatDateDisplay(date) {
-            if (!date || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return ''
-            return `${date.slice(5, 7)}/${date.slice(8, 10)}/${date.slice(0, 4)}`
-          }
-
-          function buildTvmazeEpisodeCode(season, episode) {
-            const s = Number(season)
-            const e = Number(episode)
-            if (!Number.isFinite(s) || !Number.isFinite(e) || s < 1 || e < 1) return ''
-            return `S${s}E${e}`
-          }
-
-          function descHasEpisodeName(desc, episodeName) {
-            if (!desc || !episodeName) return false
-            const descNorm = normalize(desc)
-            const nameNorm = normalize(episodeName)
-            return Boolean(nameNorm && descNorm.includes(nameNorm))
-          }
-
-          function descHasEpisodeCode(desc, season, episode) {
-            const code = buildTvmazeEpisodeCode(season, episode)
-            if (!desc || !code) return false
-            return new RegExp(`\\b${code}\\b`, 'i').test(desc)
-          }
-
-          function descHasDisplayDate(desc, airdate) {
-            const displayDate = formatDateDisplay(airdate)
-            if (!desc || !displayDate) return false
-            return desc.includes(`(${displayDate})`) || desc.includes(displayDate)
-          }
-
-          function shouldSuppressTvmazeDisplayDate(block, airdate) {
-            if (!airdate) return false
-
-            const title = getTag(block, 'title')
-            const desc = getTag(block, 'desc')
-            const categories = getTags(block, 'category')
-            const haystack = [title, desc, categories]
-              .flat()
-              .filter(Boolean)
-              .join(' ')
-              .toLowerCase()
-
-            const liveOrCurrent = /\b(live|news|newscast|weather|sports|sporting|game|match|tournament|football|basketball|baseball|hockey|soccer|golf|tennis|racing|wwe|ufc|mma|boxing|pregame|postgame|post-game|pre-game|paid programming|infomercial)\b/.test(haystack)
-            if (!liveOrCurrent) return false
-
-            const scheduleDateText = getStartDate(block)
-            if (!scheduleDateText || !/^\d{4}-\d{2}-\d{2}$/.test(scheduleDateText) || !/^\d{4}-\d{2}-\d{2}$/.test(airdate)) return true
-
-            const scheduleDate = new Date(`${scheduleDateText}T00:00:00Z`)
-            const parsedAirDate = new Date(`${airdate}T00:00:00Z`)
-
-            if (Number.isNaN(scheduleDate.getTime()) || Number.isNaN(parsedAirDate.getTime())) return true
-
-            return Math.abs(scheduleDate.getTime() - parsedAirDate.getTime()) / 86400000 <= 45
-          }
-
-          function cleanPackedTvmazeDescription(value) {
-            return String(value || '')
-              .replace(/\s+/g, ' ')
-              .replace(/\s+([.,!?;:])/g, '$1')
-              .replace(/([.,!?;:])([A-Za-z0-9])/g, '$1 $2')
-              .replace(/\s+Aired\s+(\d{1,2}\/\d{1,2}\/\d{4})\.?\s*$/i, ' ($1)')
-              .replace(/\s+\((\d{1,2}\/\d{1,2}\/\d{4}|\d{4})\)\s*\((\d{1,2}\/\d{1,2}\/\d{4}|\d{4})\)\s*$/g, ' ($2)')
+          function repeatedDescriptionKey(value) {
+            return normalize(cleanDescription(value))
+              .replace(/\b(new|repeat|rerun)\b/g, '')
               .trim()
           }
 
-          function splitTrailingDisplayDate(desc) {
-            const cleaned = cleanPackedTvmazeDescription(desc)
-            const match = cleaned.match(/\s*\((\d{1,2}\/\d{1,2}\/\d{4}|\d{4})\)\s*$/)
-            if (!match) return { body: cleaned, dateText: '' }
+          function detectRepeatedGenericDescriptions(records) {
+            const groups = new Map()
+
+            for (const record of records) {
+              if (record.movie) continue
+
+              const showId = record.showId || normalize(record.title)
+              if (!showId) continue
+
+              if (!groups.has(showId)) groups.set(showId, [])
+              groups.get(showId).push(record)
+            }
+
+            const repeatedByShow = new Map()
+
+            for (const [showId, group] of groups.entries()) {
+              const descriptionCounts = new Map()
+
+              for (const record of group) {
+                const body = getEpisodeBody(record.block)
+                const key = repeatedDescriptionKey(body)
+
+                if (!key || key.length < 20) continue
+
+                const current = descriptionCounts.get(key) || {
+                  count: 0,
+                  description: body,
+                  records: []
+                }
+
+                current.count++
+                current.records.push(record)
+                descriptionCounts.set(key, current)
+              }
+
+              const repeated = [...descriptionCounts.values()]
+                .filter(entry =>
+                  entry.count >= 3 &&
+                  entry.count / Math.max(group.length, 1) >= 0.4
+                )
+                .sort((a, b) => b.count - a.count)
+
+              if (!repeated.length) continue
+
+              const selected = repeated[0]
+              repeatedByShow.set(showId, {
+                description: selected.description,
+                count: selected.count,
+                records: selected.records
+              })
+
+              stats.repeatedGenericShows++
+              stats.repeatedGenericEpisodes += selected.count
+
+              console.log(
+                `[REPEATED GENERIC SYNOPSIS] ${group[0].title} | repeated episodes=${selected.count} | programmes in guide=${group.length}`
+              )
+            }
+
+            return repeatedByShow
+          }
+
+          function isRepeatedGenericRecord(record, repeatedGroups) {
+            const group = repeatedGroups.get(record.showId || normalize(record.title))
+            if (!group) return false
+
+            const bodyKey = repeatedDescriptionKey(getEpisodeBody(record.block))
+            const repeatedKey = repeatedDescriptionKey(group.description)
+
+            return Boolean(bodyKey && repeatedKey && bodyKey === repeatedKey)
+          }
+
+          function getProgrammeEpisodeIdentity(record) {
+            const parsed = parsePackedDescription(getTag(record.block, 'desc'))
+
             return {
-              body: cleaned.slice(0, match.index).trim(),
-              dateText: match[1]
+              season: record.backendRecovery?.seasonNumber ||
+                record.backendDetails?.seasonNumber ||
+                record.backendDetails?.season ||
+                getEpisodeCodeFromDescription(getTag(record.block, 'desc'))?.season ||
+                '',
+              episode: record.backendRecovery?.episodeNumber ||
+                record.backendDetails?.episodeNumber ||
+                record.backendDetails?.episode ||
+                getEpisodeCodeFromDescription(getTag(record.block, 'desc'))?.number ||
+                '',
+              title: record.backendRecovery?.episodeTitle ||
+                record.backendDetails?.episodeTitle ||
+                record.backendDetails?.subtitle ||
+                record.backendDetails?.subTitle ||
+                parsed.episodeTitle ||
+                ''
             }
           }
 
-          function parsePackedDescription(desc) {
-            const split = splitTrailingDisplayDate(desc)
-            const withoutDate = split.body
-            const firstSentence = withoutDate.match(/^(.+?)(?:\.\s+|$)/)
-            const first = firstSentence ? firstSentence[1].trim() : ''
-            const rest = firstSentence && firstSentence[0].length < withoutDate.length
-              ? withoutDate.slice(firstSentence[0].length).trim()
-              : ''
+          function shouldUseTvmazeEpisodeSummary(episode, record, repeatedGeneric) {
+            const existingBody = getEpisodeBody(record.block)
+            const summary = getTvmazeEpisodeSummary(episode)
 
-            const prefixMatch = first.match(/^(.+?)\s+-\s+(S\d+E\d+|S\d+|E\d+)$/i)
-            if (prefixMatch) {
-              return {
-                episodeTitle: prefixMatch[1].trim(),
-                episodeCode: prefixMatch[2].toUpperCase(),
-                body: rest,
-                dateText: split.dateText,
-                hadPrefix: true
-              }
+            if (!summary || looksTruncatedSynopsis(summary)) return false
+
+            if (repeatedGeneric) {
+              return tvmazeEpisodeHasUsableSummary(episode, existingBody)
             }
 
-            const codeOnlyMatch = first.match(/^(S\d+E\d+|S\d+|E\d+)$/i)
-            if (codeOnlyMatch) {
-              return {
-                episodeTitle: '',
-                episodeCode: codeOnlyMatch[1].toUpperCase(),
-                body: rest,
-                dateText: split.dateText,
-                hadPrefix: true
-              }
-            }
-
-            return {
-              episodeTitle: '',
-              episodeCode: '',
-              body: withoutDate,
-              dateText: split.dateText,
-              hadPrefix: false
-            }
-          }
-
-          function looksTruncatedSynopsis(value) {
-            const text = cleanPackedTvmazeDescription(value)
-            if (!text || text.length < 80) return false
-
-            if (/(?:\.{3,}|…)\s*$/.test(text)) return true
-            if (text.length >= 180 && !/[.!?]["')\]]?$/.test(text)) return true
+            if (!existingBody || looksTruncatedSynopsis(existingBody)) return true
 
             return false
           }
 
-          function hasTruncatedPackedSynopsis(desc) {
-            const parsed = parsePackedDescription(desc)
-            return looksTruncatedTvmazeSynopsis(parsed.body)
-          }
+          function buildEnrichedEpisodeDescription(existingDescription, episode, record) {
+            const parsed = parsePackedDescription(existingDescription)
 
-          function buildTvmazePackedDescription(existingDesc, show, episode, block) {
-            const existing = cleanPackedTvmazeDescription(existingDesc)
-            const parsed = parsePackedDescription(existing)
+            const episodeName =
+              record.backendRecovery?.episodeTitle ||
+              episode?.name ||
+              parsed.episodeTitle
 
-            const episodeName = cleanTvmazeSummary(episode?.name || '')
-            const episodeCode = buildTvmazeEpisodeCode(episode?.season, episode?.number)
-            const episodeSummary = cleanTvmazeSummary(episode?.summary || '')
-            const displayDate = formatDateDisplay(episode?.airdate)
+            const season =
+              record.backendRecovery?.seasonNumber ||
+              episode?.season ||
+              ''
 
-            let titlePart = parsed.episodeTitle
-            let codePart = parsed.episodeCode
-            let bodyPart = parsed.body
-            let datePart = parsed.dateText
+            const number =
+              record.backendRecovery?.episodeNumber ||
+              episode?.number ||
+              ''
 
-            // Recognize a title-only prefix already packed by TVGuide.
-            const packedTitle = getPackedEpisodeTitleFromDesc(existing)
-            if (!titlePart && episodeName && packedTitle && normalize(packedTitle) === normalize(episodeName)) {
-              titlePart = packedTitle
-              const firstSentence = bodyPart.match(/^(.+?)(?:\.\s+|$)/)
-              if (firstSentence) bodyPart = bodyPart.slice(firstSentence[0].length).trim()
-            }
-
-            // Preserve existing episode title and numbering.
-            if (!titlePart && episodeName && !descHasEpisodeName(existing, episodeName)) {
-              titlePart = episodeName
-            }
-
-            if (!codePart && episodeCode && !descHasEpisodeCode(existing, episode?.season, episode?.number)) {
-              codePart = episodeCode
-            }
-
-            // Only use the summary belonging to the exact matched TVMaze episode.
-            // Never substitute a general show summary for an episode synopsis.
-            const bodyIsMissing =
-              !bodyPart ||
-              bodyPart === titlePart ||
-              bodyPart === codePart ||
-              bodyPart === `${titlePart} - ${codePart}`
-
-            const bodyIsTruncated = looksTruncatedTvmazeSynopsis(bodyPart)
-
-            if (bodyIsTruncated && episodeSummary) {
-              bodyPart = episodeSummary
-
-              stats.truncatedDescriptionsRecovered++
-
-              console.log(
-                `[TVMAZE SYNOPSIS RECOVERED] ${getTag(block, 'title')} | ${episodeName || episodeCode}`
-              )
-            } else if (bodyIsMissing && episodeSummary) {
-              bodyPart = episodeSummary
-            }
-
-            // Preserve an existing TVGuide date. Add the matched episode's
-            // original airdate only when the packed display date is missing.
-            if (!datePart && displayDate &&
-                !shouldSuppressTvmazeDisplayDate(block, episode?.airdate) &&
-                !descHasDisplayDate(existing, episode?.airdate)) {
-              datePart = displayDate
-              stats.addedDates++
-            }
+            const code = buildEpisodeCode(season, number)
+            const summary = getTvmazeEpisodeSummary(episode)
 
             const parts = []
-            if (titlePart && codePart) parts.push(`${titlePart} - ${codePart}`)
-            else if (titlePart) parts.push(titlePart)
-            else if (codePart) parts.push(codePart)
+            if (episodeName && code) parts.push(`${episodeName} - ${code}`)
+            else if (episodeName) parts.push(episodeName)
+            else if (code) parts.push(code)
 
-            if (bodyPart) {
-              const bodyNorm = normalize(bodyPart)
-              const prefixNorm = normalize(parts[0] || '')
-              if (!prefixNorm || bodyNorm !== prefixNorm) parts.push(bodyPart)
-            }
+            if (summary) parts.push(cleanActorParentheticals(summary))
+            else if (parsed.body) parts.push(cleanActorParentheticals(parsed.body))
 
-            let desc = cleanPackedTvmazeDescription(parts.join('. '))
-            if (datePart) desc = desc ? `${desc} (${datePart})` : `(${datePart})`
-            return cleanPackedTvmazeDescription(desc)
+            const dateText = parsed.dateText ||
+              formatDateDisplay(getTvmazeEpisodeDate(episode))
+
+            let result = parts.join('. ')
+            if (dateText) result = result ? `${result} (${dateText})` : `(${dateText})`
+
+            return cleanDescription(result)
           }
 
-          function replaceTag(block, tag, value) {
-            const escaped = escapeXml(value)
-            const tagXml = `  <${tag} lang="en">${escaped}</${tag}>`
+          function buildSeriesFallbackDescription(existingDescription, overview) {
+            const parsed = parsePackedDescription(existingDescription)
+            const parts = []
 
-            if (hasTag(block, tag)) {
-              return block.replace(new RegExp(`<${tag}\\b[^>]*>[\\s\\S]*?<\\/${tag}>`, 'i'), tagXml.trim())
+            if (parsed.episodeTitle && parsed.episodeCode) {
+              parts.push(`${parsed.episodeTitle} - ${parsed.episodeCode}`)
+            } else if (parsed.episodeTitle) {
+              parts.push(parsed.episodeTitle)
+            } else if (parsed.episodeCode) {
+              parts.push(parsed.episodeCode)
             }
 
-            return insertBeforeProgrammeEnd(block, tagXml)
-          }
+            parts.push(cleanSeriesOverview(overview))
 
-          function insertBeforeProgrammeEnd(block, tagXml) {
-            return block.replace(/<\/programme>\s*$/i, `${tagXml}\n</programme>`)
-          }
-
-          function enrichBlockMissingOnly(block, show, episode) {
-            let updated = block
-            let changed = false
-
-            if (!hasAnyCategory(updated)) {
-              const category = tvmazeShowIsMiniseries(show) ? 'Miniseries' : 'Series'
-              updated = insertBeforeProgrammeEnd(updated, `  <category lang="en">${category}</category>`)
-              changed = true
-              stats.addedCategories++
+            if (parsed.dateText) {
+              return `${parts.join('. ')} (${parsed.dateText})`
             }
 
-            const existingDesc = getTag(updated, 'desc')
-            const packedDesc = buildTvmazePackedDescription(existingDesc, show, episode, updated)
-
-            if (packedDesc && packedDesc !== existingDesc) {
-              updated = replaceTag(updated, 'desc', packedDesc)
-              changed = true
-              stats.addedDescriptions++
-            }
-
-            if (changed) stats.enriched++
-            return updated
+            return parts.join('. ')
           }
 
-          async function main() {
+          function buildMovieDescription(existingDescription, backendDescription) {
+            const cleanBackend = cleanActorParentheticals(backendDescription)
+            if (!cleanBackend) return existingDescription
+
+            const parsed = parsePackedDescription(existingDescription)
+            const yearMatch = String(existingDescription || '').match(/\((\d{4})\)\s*$/)
+            const year = yearMatch?.[1] || ''
+
+            return year ? `${cleanBackend} (${year})` : cleanBackend
+          }
+
+          function addCategoryIfMissing(block, category) {
+            if (hasAnyCategory(block)) return block
+
+            stats.categoriesAdded++
+            return block.replace(
+              /<\/programme>\s*$/i,
+              `  <category lang="en">${escapeXml(category)}</category>\n</programme>`
+            )
+          }
+
+          function addEpisodeXmltvNumber(block, season, episode) {
+            const s = Number(season)
+            const e = Number(episode)
+
+            if (!Number.isFinite(s) || !Number.isFinite(e) || s < 1 || e < 1) return block
+
+            const value = `${s - 1}.${e - 1}.`
+            const replacement = `<episode system="onscreen">${value}</episode>`
+
+            if (/<episode\b[^>]*>[\s\S]*?<\/episode>/i.test(block)) {
+              return block.replace(/<episode\b[^>]*>[\s\S]*?<\/episode>/i, replacement)
+            }
+
+            return block.replace(/<\/programme>\s*$/i, `  ${replacement}\n</programme>`)
+          }
+
+          function addOriginalAirDate(block, airDate) {
+            const xmlDate = formatDateXmltv(airDate)
+            if (!xmlDate || hasTag(block, 'date')) return block
+
+            stats.datesAdded++
+            return block.replace(/<\/programme>\s*$/i, `  <date>${xmlDate}</date>\n</programme>`)
+          }
+
+          function addDisplayDateIfMissing(description, airDate) {
+            const parsed = parsePackedDescription(description)
+            if (parsed.dateText) return description
+
+            const display = formatDateDisplay(airDate)
+            if (!display) return description
+
+            stats.datesAdded++
+            return `${cleanDescription(description)} (${display})`
+          }
+                    async function main() {
             const parts = xml.split(/(<programme\b[\s\S]*?<\/programme>)/gi)
-            const out = []
+            const records = []
 
-            for (const part of parts) {
-              if (!/^<programme\b/i.test(part)) {
-                out.push(part)
-                continue
-              }
+            // First pass: retain every original programme and retrieve its
+            // original TVGuide details before attempting any TVMaze lookup.
+            for (let index = 0; index < parts.length; index++) {
+              const block = parts[index]
+              if (!/^<programme\b/i.test(block)) continue
 
               stats.programmes++
 
-              let block = part
               const title = cleanTitleForSearch(getTag(block, 'title'))
+              if (!title) continue
 
-              if (!title) {
-                out.push(block)
+              const movie = isMovie(block)
+              if (movie) stats.movies++
+              else stats.shows++
+
+              const record = {
+                index,
+                block,
+                title,
+                movie,
+                backendDetails: null,
+                backendRecovery: null,
+                tvGuideShow: null,
+                tvmazeShow: null,
+                tvmazeEpisode: null,
+                showId: '',
+                repeatedGeneric: false
+              }
+
+              record.backendDetails = await getOriginalTvGuideDetails(block)
+
+              if (movie) {
+                const originalDescription = getTag(block, 'desc')
+                const complete = isCompleteMovieDescription(originalDescription)
+
+                // The original movie synopsis remains authoritative when
+                // it is complete. The 200-character threshold is not used
+                // as an automatic truncation rule.
+                if (!complete) {
+                  const recovered = await recoverTvGuideMovie(record.backendDetails, block)
+
+                  if (recovered?.description) {
+                    const replacement = buildMovieDescription(
+                      originalDescription,
+                      recovered.description
+                    )
+
+                    if (replacement && replacement !== originalDescription) {
+                      record.block = setTag(record.block, 'desc', replacement)
+                      stats.tvGuideMovieDescriptions++
+                      stats.descriptionsReplaced++
+
+                      console.log(
+                        `[TVGUIDE MOVIE SYNOPSIS RECOVERED] ${title} | movie=${recovered.movieId} | original length=${originalDescription.length} | backend length=${recovered.description.length}`
+                      )
+                    }
+                  } else {
+                    console.log(`[TVGUIDE MOVIE SYNOPSIS MISS] ${title} | original description retained`)
+                  }
+                }
+
+                record.block = removeTag(record.block, 'url')
+                parts[index] = record.block
+                records.push(record)
                 continue
               }
 
-              if (isMovie(block)) {
-                stats.skippedMovies++
-                out.push(block)
+              record.showId = getShowId(record.backendDetails, block)
+
+              // Direct TVGuide show lookup happens before TVMaze. It is
+              // also retained for the repeated-generic series-description
+              // fallback if TVMaze has no usable series overview.
+              if (record.showId) {
+                record.tvGuideShow = await getTvGuideShow(record.showId)
+              }
+
+              const originalDescription = getEpisodeBody(record.block)
+              const originalPacked = getTag(record.block, 'desc')
+              const parsed = parsePackedDescription(originalPacked)
+
+              const hasEpisodeCode = Boolean(
+                parsed.episodeCode.match(/^S\d+E\d+$/i)
+              )
+
+              const needsBackendEpisodeCheck =
+                !originalDescription ||
+                looksTruncatedSynopsis(originalDescription) ||
+                !hasEpisodeCode
+
+              if (needsBackendEpisodeCheck && record.showId) {
+                record.backendRecovery = await recoverTvGuideEpisode(
+                  record.backendDetails,
+                  record.block,
+                  originalDescription
+                )
+
+                if (record.backendRecovery) {
+                  const recovered = record.backendRecovery
+                  const backendDescription = cleanActorParentheticals(recovered.description)
+
+                  // Preserve a complete original synopsis. Replace it only
+                  // when it is missing/truncated and the backend has a
+                  // reliable episode match and usable description.
+                  if (
+                    backendDescription &&
+                    (!originalDescription || looksTruncatedSynopsis(originalDescription))
+                  ) {
+                    const originalPrefix = normalizeSynopsisForPrefix(originalDescription)
+                    const recoveredPrefix = normalizeSynopsisForPrefix(backendDescription)
+
+                    const reliableContinuation =
+                      !originalPrefix ||
+                      recoveredPrefix.startsWith(originalPrefix) ||
+                      recovered.prefixMatch
+
+                    if (reliableContinuation) {
+                      const current = parsePackedDescription(getTag(record.block, 'desc'))
+                      const prefix = buildEpisodeCode(
+                        recovered.seasonNumber,
+                        recovered.episodeNumber
+                      )
+
+                      const episodePrefix = recovered.episodeTitle && prefix
+                        ? `${recovered.episodeTitle} - ${prefix}`
+                        : recovered.episodeTitle || prefix
+
+                      const pieces = []
+                      if (episodePrefix) pieces.push(episodePrefix)
+                      pieces.push(backendDescription)
+
+                      const displayDate = current.dateText ||
+                        formatDateDisplay(recovered.airDate)
+
+                      let nextDescription = pieces.join('. ')
+                      if (displayDate) nextDescription += ` (${displayDate})`
+
+                      record.block = setTag(record.block, 'desc', nextDescription)
+                      stats.tvGuideEpisodeDescriptions++
+                      stats.descriptionsReplaced++
+
+                      console.log(
+                        `[TVGUIDE EPISODE SYNOPSIS RECOVERED] ${title} | ${recovered.episodeTitle || prefix || 'episode'}`
+                      )
+                    }
+                  }
+
+                  // Strongly matched backend episode metadata can fill
+                  // missing numbering and correct contradictory numbering.
+                  const beforeCode = parsePackedDescription(getTag(record.block, 'desc')).episodeCode
+
+                  record.block = updateEpisodeMetadata(record.block, recovered)
+
+                  const afterCode = parsePackedDescription(getTag(record.block, 'desc')).episodeCode
+                  if (afterCode && afterCode !== beforeCode) {
+                    stats.tvGuideEpisodeNumbersRecovered++
+                  }
+                }
+              } else if (!record.showId) {
+                console.log(`[TVGUIDE SHOW ID MISSING] ${title} | cannot construct show backend URL`)
+              }
+
+              record.block = addCategoryIfMissing(record.block, 'Series')
+
+              parts[index] = record.block
+              records.push(record)
+            }
+
+            // Detect repeated generic episode synopses across the same show.
+            // This runs after TVGuide enrichment so the comparison uses the
+            // best episode descriptions currently available.
+            const repeatedGroups = detectRepeatedGenericDescriptions(records)
+
+            for (const record of records) {
+              if (record.movie) continue
+
+              record.repeatedGeneric = isRepeatedGenericRecord(record, repeatedGroups)
+            }
+
+            // Second pass: TVMaze episode-level recovery for unresolved
+            // descriptions, missing metadata, and repeated generic episodes.
+            for (const record of records) {
+              if (record.movie) continue
+
+              const block = record.block
+              const title = record.title
+              const description = getEpisodeBody(block)
+              const parsed = parsePackedDescription(getTag(block, 'desc'))
+
+              const missingDescription = !description
+              const truncatedDescription = looksTruncatedSynopsis(description)
+              const missingEpisodeCode = !/^S\d+E\d+$/i.test(parsed.episodeCode)
+
+              const needsTvmaze =
+                missingDescription ||
+                truncatedDescription ||
+                missingEpisodeCode ||
+                record.repeatedGeneric ||
+                !hasAnyCategory(block)
+
+              if (!needsTvmaze) {
+                record.block = removeTag(record.block, 'url')
                 continue
               }
 
-              if (!needsTvmaze(block)) {
-                out.push(block)
-                continue
-              }
-
-              // Read the original TVGuide backend details even when its
-              // description is null. The original scrape URL and numbering
-              // are used as matching evidence for the TVMaze episode.
-              const backendDetails = await getOriginalTvGuideDetails(block)
-
-              stats.searchedShows++
-              const showSearchTitle =
-                cleanTitleForSearch(backendDetails?.title || title)
+              const showSearchTitle = cleanTitleForSearch(
+                record.backendDetails?.title ||
+                record.tvGuideShow?.title ||
+                title
+              )
 
               const show = await tvmazeSearchShow(showSearchTitle)
 
-              if (!show) {
-                out.push(block)
+              if (!show || tvmazeShowIsMovieLike(show)) {
+                console.log(`[TVMAZE SHOW MISS] ${title} | no reliable matching series`)
+                stats.episodesUnmatched++
+                record.block = removeTag(record.block, 'url')
                 continue
               }
 
-              if (tvmazeShowIsMovieLike(show)) {
-                stats.skippedMovies++
-                out.push(block)
-                continue
-              }
-
-              stats.matchedShows++
+              record.tvmazeShow = show
+              stats.tvmazeShowsMatched++
 
               const episodes = await tvmazeEpisodes(show.id)
-              const episode = findEpisodeForProgramme(
+
+              const episode = findTvmazeEpisode(
                 episodes,
-                block,
-                backendDetails
+                record,
+                record.backendDetails,
+                record.backendRecovery
               )
 
-              if (!episode && hasTruncatedPackedSynopsis(getTag(block, 'desc'))) {
-                console.log(
-                  `[TVMAZE SYNOPSIS UNMATCHED] ${title} | no reliable episode match; original synopsis retained`
-                )
+              record.tvmazeEpisode = episode
+
+              if (episode) {
+                stats.tvmazeEpisodeMatches++
+
+                const currentDescription = getTag(record.block, 'desc')
+                const currentBody = getEpisodeBody(record.block)
+
+                if (shouldUseTvmazeEpisodeSummary(
+                  episode,
+                  record,
+                  record.repeatedGeneric
+                )) {
+                  const nextDescription = buildEnrichedEpisodeDescription(
+                    currentDescription,
+                    episode,
+                    record
+                  )
+
+                  if (nextDescription && nextDescription !== currentDescription) {
+                    record.block = setTag(record.block, 'desc', nextDescription)
+                    stats.tvmazeEpisodeDescriptions++
+                    stats.descriptionsReplaced++
+
+                    console.log(
+                      `[TVMAZE EPISODE SYNOPSIS RECOVERED] ${title} | ${episode.name || 'episode'} | S${episode.season}E${episode.number}`
+                    )
+                  }
+                }
+
+                // TVMaze may correct missing or contradictory numbering
+                // only after the episode itself has been reliably matched.
+                const matchedSeason = getTvmazeEpisodeSeason(episode)
+                const matchedNumber = getTvmazeEpisodeNumber(episode)
+
+                if (matchedSeason && matchedNumber) {
+                  const beforeCode = parsePackedDescription(getTag(record.block, 'desc')).episodeCode
+
+                  record.block = updateEpisodeMetadata(record.block, {
+                    episodeTitle: episode.name || '',
+                    seasonNumber: matchedSeason,
+                    episodeNumber: matchedNumber,
+                    airDate: getTvmazeEpisodeDate(episode)
+                  })
+
+                  const afterCode = parsePackedDescription(getTag(record.block, 'desc')).episodeCode
+                  if (afterCode && afterCode !== beforeCode) {
+                    stats.tvGuideEpisodeNumbersRecovered++
+                  }
+
+                  record.block = addEpisodeXmltvNumber(
+                    record.block,
+                    matchedSeason,
+                    matchedNumber
+                  )
+                }
+
+                if (getTvmazeEpisodeDate(episode)) {
+                  record.block = addOriginalAirDate(
+                    record.block,
+                    getTvmazeEpisodeDate(episode)
+                  )
+                }
+              } else {
+                if (record.repeatedGeneric) {
+                  console.log(
+                    `[TVMAZE REPEATED EPISODE UNMATCHED] ${title} | trying series-level overview fallback`
+                  )
+                } else {
+                  console.log(
+                    `[TVMAZE EPISODE UNMATCHED] ${title} | no reliable individual episode match`
+                  )
+                }
               }
 
-              block = enrichBlockMissingOnly(block, show, episode)
+              // A repeated generic synopsis is the only situation in which
+              // a series-level description is substituted for an episode
+              // synopsis. Individual TVMaze episode metadata always gets
+              // first opportunity to provide a proper episode description.
+              if (record.repeatedGeneric) {
+                const finalEpisodeBody = getEpisodeBody(record.block)
+                const stillGeneric =
+                  !finalEpisodeBody ||
+                  repeatedDescriptionKey(finalEpisodeBody) ===
+                    repeatedDescriptionKey(repeatedGroups.get(record.showId || normalize(record.title))?.description)
 
-              // Remove the temporary original backend URL. It is used only
-              // for enrichment and must not remain in the published guide.
-              block = block.replace(/<url\b[^>]*>[\s\S]*?<\/url>/gi, '')
+                if (!episode || !shouldUseTvmazeEpisodeSummary(
+                  episode,
+                  record,
+                  true
+                ) || stillGeneric) {
+                  const mainShow = await tvmazeGetShow(show.id)
+                  const overview = getSeriesOverview(mainShow, record.tvGuideShow)
 
-              out.push(block)
+                  if (overview?.description) {
+                    const nextDescription = buildSeriesFallbackDescription(
+                      getTag(record.block, 'desc'),
+                      overview.description
+                    )
+
+                    record.block = setTag(record.block, 'desc', nextDescription)
+
+                    if (overview.source === 'TVMaze') {
+                      stats.tvmazeSeriesDescriptions++
+                    } else {
+                      stats.tvGuideSeriesDescriptions++
+                    }
+
+                    stats.descriptionsReplaced++
+
+                    console.log(
+                      `[REPEATED GENERIC SERIES FALLBACK] ${title} | source=${overview.source}`
+                    )
+                  } else {
+                    console.log(
+                      `[REPEATED GENERIC SERIES FALLBACK MISS] ${title} | no usable TVMaze or TVGuide series description`
+                    )
+                  }
+                }
+              }
+
+              // Add an episode category only when the original scrape did
+              // not provide one. Do not overwrite existing categories.
+              record.block = addCategoryIfMissing(
+                record.block,
+                tvmazeShowIsMiniseries(show) ? 'Miniseries' : 'Series'
+              )
+
+              record.block = removeTag(record.block, 'url')
             }
 
-            // Also remove temporary backend URLs from programmes that were
-            // skipped, unmatched, or did not need TVMaze enrichment.
-            const finalXml = out.join('').replace(
+            // Final cleanup: remove temporary TVGuide programDetails URLs
+            // from every programme, including movies and programmes that
+            // did not need enrichment.
+            for (const record of records) {
+              record.block = removeTag(record.block, 'url')
+              parts[record.index] = record.block
+            }
+
+            let finalXml = parts.join('')
+
+            // Remove any remaining temporary URLs from programme blocks.
+            finalXml = finalXml.replace(
               /<programme\b[\s\S]*?<\/programme>/gi,
-              block => block.replace(/<url\b[^>]*>[\s\S]*?<\/url>/gi, '')
+              block => removeTag(block, 'url')
             )
 
             fs.writeFileSync(guidePath, finalXml)
+
             fs.mkdirSync('config', { recursive: true })
             fs.writeFileSync(cachePath, JSON.stringify(cache, null, 2))
 
-            console.log('[TVMAZE] missing-only enrichment complete')
-            console.log(`[TVMAZE] programmes scanned: ${stats.programmes}`)
-            console.log(`[TVMAZE] movies skipped: ${stats.skippedMovies}`)
-            console.log(`[TVMAZE] shows searched: ${stats.searchedShows}`)
-            console.log(`[TVMAZE] shows matched: ${stats.matchedShows}`)
-            console.log(`[TVMAZE] programmes enriched: ${stats.enriched}`)
-            console.log(`[TVMAZE] categories added: ${stats.addedCategories}`)
-            console.log(`[TVMAZE] subtitles added: ${stats.addedSubtitles}`)
-            console.log(`[TVMAZE] episode nums added: ${stats.addedEpisodeNums}`)
-            console.log(`[TVMAZE] dates added: ${stats.addedDates}`)
-            console.log(`[TVMAZE] descriptions added: ${stats.addedDescriptions}`)
-            console.log(`[TVMAZE] truncated descriptions found: ${stats.truncatedDescriptionsFound}`)
-            console.log(`[TVMAZE] truncated descriptions recovered: ${stats.truncatedDescriptionsRecovered}`)
-            console.log(`[TVMAZE] original TVGuide backend lookups: ${stats.backendLookups}`)
-            console.log(`[TVMAZE] original TVGuide backend details found: ${stats.backendDetailsFound}`)
-            console.log(`[TVMAZE] original TVGuide backend details missing: ${stats.backendDetailsMissing}`)
+            console.log('')
+            console.log('============================================================')
+            console.log('[TVGUIDE + TVMAZE] enrichment complete')
+            console.log('============================================================')
+            console.log(`[ENRICHMENT] programmes scanned: ${stats.programmes}`)
+            console.log(`[ENRICHMENT] movies: ${stats.movies}`)
+            console.log(`[ENRICHMENT] TV shows: ${stats.shows}`)
+            console.log(`[TVGUIDE] show backend lookups: ${stats.tvGuideShowLookups}`)
+            console.log(`[TVGUIDE] movie backend lookups: ${stats.tvGuideMovieLookups}`)
+            console.log(`[TVGUIDE] season backend lookups: ${stats.tvGuideSeasonLookups}`)
+            console.log(`[TVGUIDE] matched episodes: ${stats.tvGuideEpisodeMatches}`)
+            console.log(`[TVGUIDE] episode descriptions recovered: ${stats.tvGuideEpisodeDescriptions}`)
+            console.log(`[TVGUIDE] movie descriptions recovered: ${stats.tvGuideMovieDescriptions}`)
+            console.log(`[TVGUIDE] episode numbering recovered: ${stats.tvGuideEpisodeNumbersRecovered}`)
+            console.log(`[TVGUIDE] episode dates recovered: ${stats.tvGuideEpisodeDatesRecovered}`)
+            console.log(`[TVGUIDE] series descriptions used: ${stats.tvGuideSeriesDescriptions}`)
+            console.log(`[TVGUIDE] backend misses: ${stats.tvGuideMisses}`)
+            console.log(`[TVMAZE] show searches: ${stats.tvmazeShowSearches}`)
+            console.log(`[TVMAZE] shows matched: ${stats.tvmazeShowsMatched}`)
+            console.log(`[TVMAZE] episode matches: ${stats.tvmazeEpisodeMatches}`)
+            console.log(`[TVMAZE] episode descriptions recovered: ${stats.tvmazeEpisodeDescriptions}`)
+            console.log(`[TVMAZE] series descriptions used: ${stats.tvmazeSeriesDescriptions}`)
+            console.log(`[REPEATED SYNOPSIS] shows detected: ${stats.repeatedGenericShows}`)
+            console.log(`[REPEATED SYNOPSIS] affected episodes: ${stats.repeatedGenericEpisodes}`)
+            console.log(`[ENRICHMENT] descriptions replaced: ${stats.descriptionsReplaced}`)
+            console.log(`[ENRICHMENT] categories added: ${stats.categoriesAdded}`)
+            console.log(`[ENRICHMENT] dates added: ${stats.datesAdded}`)
+            console.log(`[ENRICHMENT] unresolved episodes: ${stats.episodesUnmatched}`)
+            console.log('============================================================')
           }
 
           main().catch(err => {
@@ -1956,6 +3085,7 @@ jobs:
             process.exit(1)
           })
           EOF
+
       - name: Validate TiviMate output
         run: |
           CH=$(grep -c '<channel ' guides/tvguidetivimateguide.xml || true)
@@ -1980,8 +3110,7 @@ jobs:
             echo "Invalid TiviMate output - no descriptions"
             exit 1
           fi
-
-      - name: Inject curated TiviMate logos into generated guide
+                - name: Inject curated TiviMate logos into generated guide
         run: |
           node <<'EOF'
           const fs = require('fs')
