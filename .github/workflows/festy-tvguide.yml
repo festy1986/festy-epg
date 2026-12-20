@@ -17,10 +17,25 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
+      - name: Test Gracenote connection
+        run: |
+          URL='https://tvlistings.gracenote.com/api/grid?lineupId=USA-ME18440-DEFAULT&timespan=3&headendId=ME18440&country=USA&timezone=&device=X&postalCode=04102&isOverride=true&time=1797764400&pref=16,128&userId=-&aid=orbebb&languagecode=en-us'
+
+          if curl -sS --max-time 30 \
+            -o /tmp/gracenote-test.json \
+            -w 'HTTP status: %{http_code}\n' \
+            "$URL"; then
+            head -c 1500 /tmp/gracenote-test.json
+            echo
+          else
+            echo "::warning::Gracenote connection test failed at the network level."
+          fi
+
       - name: Checkout repo
         uses: actions/checkout@v4
         with:
-          fetch-depth: 0
+          fetch-depth: 1
+          fetch-tags: false
 
       - name: Clone IPTV-org EPG engine
         run: |
@@ -1940,7 +1955,7 @@ jobs:
           for attempt in 1 2 3 4 5 6 7 8 9 10; do
             echo "Publish attempt $attempt"
 
-            git fetch origin main
+            git fetch --depth=1 --no-tags origin +refs/heads/main:refs/remotes/origin/main
             git reset --hard origin/main
             tar -xzf "$PACKAGE" -C .
 
@@ -1968,4 +1983,3 @@ jobs:
 
           echo "Publish failed after 10 attempts"
           exit 1
-
