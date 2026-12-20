@@ -115,6 +115,8 @@ jobs:
           tvGuideSeriesDescriptions: 0,
           tvGuideMisses: 0,
           tvmazeShowSearches: 0,
+          tvmazeSkippedResolved: 0,
+          tvmazeFallbackProgrammes: 0,
           tvmazeMovieSearches: 0,
           tvmazeMovieDescriptions: 0,
           moviesUnresolved: 0,
@@ -232,6 +234,38 @@ jobs:
             .replace(/&/g, 'and')
             .replace(/[^a-z0-9]+/g, ' ')
             .trim()
+        }
+
+        // Only use close episode-title variants when a code or original airdate
+        // independently agrees. Never match series or unrelated titles this way.
+        function relatedEpisodeTitle(a, b) {
+          a = normalize(a); b = normalize(b)
+          if (!a || !b) return false
+          if (a === b) return true
+          // Do not confuse parts, sequels, or numbered episode titles.
+          const numbers = t => t.match(/\b(?:\d+|i{2,3}|iv|vi{0,3}|ix|x)\b/g) || []
+          if (numbers(a).join(',') !== numbers(b).join(',')) return false
+          const words = t => new Set(t.split(' ').filter(w => !/^(?:a|an|the|and|or|to|of|in|on|at|for|with|from|by|is|it|as|s)$/.test(w)))
+          const x = words(a), y = words(b)
+          const common = [...x].filter(w => y.has(w)).length
+          const smaller = Math.min(x.size,y.size), larger = Math.max(x.size,y.size)
+          if (smaller > 0 && common === x.size && common === y.size) return true
+          return smaller >= 3 && common >= 3 && common / smaller >= 0.8 && common / larger >= 0.5
+        }
+        function episodeTitleEvidence(title, titles) {
+          const exact = Boolean(title && titles.has(title))
+          const related = exact || Boolean(title && [...titles].some(other => relatedEpisodeTitle(title, other)))
+          return { exact, related }
+        }
+        function episodeDateEvidence(date, dates) {
+          const exact = Boolean(date && dates.has(date))
+          // Original air date can differ by one calendar day between sources.
+          const nearby = exact || Boolean(date && [...dates].some(other => Math.abs(Date.parse(date)-Date.parse(other)) <= 86400000))
+          return { exact, nearby }
+        }
+        function completeEpisodeCode(code) {
+          const m = String(code || '').match(/^S(\d+)E(\d+)$/i)
+          return Boolean(m && Number(m[1]) > 0 && Number(m[2]) > 0)
         }
 
         function cleanDescription(value) {
@@ -412,7 +446,7 @@ jobs:
         }
 
         function parseProgrammeDescription(block) {
-          return parsePackedDescription(getTag(block, 'desc'), getSourceMetadata(block).episodeTitle)
+          return parsePackedDescription(getTag(block, 'desc'), getSourceMetadata(block).episodeTitle || getTag(block, 'sub-title'))
         }
 
         function packDescription(title, code, body, date) {
@@ -470,10 +504,6 @@ jobs:
             const url = new URL(raw, 'https://backend.tvguide.com')
             if (url.hostname !== 'backend.tvguide.com' || url.pathname === '/') return ''
             url.hash = ''
-        EOF
-    - name: Write TVGuide and TVMaze enrichment script (part 2 of 6)
-      run: |
-        cat >> "$RUNNER_TEMP/tvguide-enrichment.js" <<'EOF'
             return url.toString()
           } catch {
             return ''
@@ -505,6 +535,10 @@ jobs:
                   }
                 })
               if (response.status === 404) return null
+        EOF
+    - name: Write TVGuide and TVMaze enrichment script (part 2 of 6)
+      run: |
+        cat >> "$RUNNER_TEMP/tvguide-enrichment.js" <<'EOF'
 
               if ([403, 408, 429].includes(response.status) || response.status >= 500) {
                 throw new Error(`HTTP ${response.status}`)
@@ -748,7 +782,8 @@ jobs:
             ''
           )
           const alternate = cleanDescription(episode?.seasonDescription || '')
-          if (!usableDescription(original)) return alternate || original
+          if (!usableDescription(original) && usableDescription(alternate)) return alternate
+          if (!usableDescription(original)) return original || alternate
           // The seasonDescription is an alternate source for the same record,
           // not permission to substitute unrelated wording for a valid synopsis.
           const prefix = normalizeSynopsisForPrefix(original)
@@ -838,22 +873,21 @@ jobs:
             const desc = normalizeSynopsisForPrefix(getBackendEpisodeDescription(episode))
             const codeMatch = s !== '' && e !== '' && codes.has(`${Number(s)}:${Number(e)}`)
             const numberMatch = e !== '' && numbers.has(String(Number(e)))
-            const titleMatch = Boolean(title && titles.has(title))
-            const dateMatch = Boolean(date && dates.has(date))
-            const titleConflict = title && titles.size && !titleMatch
-            const dateConflict = date && dates.size && !dateMatch
+            const te = episodeTitleEvidence(title, titles), de = episodeDateEvidence(date, dates)
+            const titleMatch = te.exact, dateMatch = de.exact
+            const closeTitle = te.related && (codeMatch || dateMatch)
+            const titleConflict = title && titles.size && !titleMatch && !closeTitle
+            const dateConflict = date && dates.size && !(dateMatch || (de.nearby && (codeMatch || titleMatch)))
+            const uniqueTitle = titleMatch && title.split(' ').length >= 3 && new Set(episodes.filter(other =>
+              normalize(getBackendEpisodeTitle(other)) === title).map(other => getBackendEpisodeSeason(other)+':'+getBackendEpisodeNumber(other)+'|'+getBackendEpisodeDate(other))).size === 1
             const prefixMatch = Boolean(original && desc && desc.length > original.length && desc.startsWith(original))
             // An equal generic synopsis is not episode-match evidence.
             if (!(prefixMatch && !titleConflict && !dateConflict ||
-                  titleMatch && dateMatch ||
+                  (titleMatch || closeTitle) && dateMatch ||
                   codeMatch && !titleConflict && !dateConflict ||
-        EOF
-    - name: Write TVGuide and TVMaze enrichment script (part 3 of 6)
-      run: |
-        cat >> "$RUNNER_TEMP/tvguide-enrichment.js" <<'EOF'
-                  titleMatch && !dateConflict && (numberMatch || !codes.size))) continue
-            const score = (prefixMatch ? 160 : 0) + (titleMatch ? 90 : 0) +
-              (dateMatch ? 100 : 0) + (codeMatch ? 60 : 0) + (numberMatch ? 10 : 0)
+                  titleMatch && !dateConflict && (numberMatch || !codes.size || uniqueTitle))) continue
+            const score = (prefixMatch ? 160 : 0) + (titleMatch ? 90 : closeTitle ? 65 : 0) +
+              (dateMatch ? 100 : de.nearby ? 45 : 0) + (codeMatch ? 60 : 0) + (numberMatch ? 10 : 0)
             ranked.push({ episode, score, prefixMatch, length: desc.length })
           }
           ranked.sort((a, b) => b.score - a.score || (a.prefixMatch && b.prefixMatch ? a.length - b.length : 0))
@@ -862,6 +896,10 @@ jobs:
           if (ranked.length > 1 && ranked[0].score === ranked[1].score) {
             const a = ranked[0].episode, b = ranked[1].episode
             const sharedId = getBackendEpisodeIds(a).some(id => getBackendEpisodeIds(b).includes(id))
+        EOF
+    - name: Write TVGuide and TVMaze enrichment script (part 3 of 6)
+      run: |
+        cat >> "$RUNNER_TEMP/tvguide-enrichment.js" <<'EOF'
             const sameEpisode = sharedId || (getBackendEpisodeSeason(a) === getBackendEpisodeSeason(b) &&
               getBackendEpisodeNumber(a) !== '' && getBackendEpisodeNumber(a) === getBackendEpisodeNumber(b) &&
               normalize(getBackendEpisodeTitle(a)) === normalize(getBackendEpisodeTitle(b)) &&
@@ -1007,24 +1045,27 @@ jobs:
           const recoveredTitle = getBackendEpisodeTitle(matched)
           const recoveredDate = getBackendEpisodeDate(matched)
           const normalizedTitle = normalize(recoveredTitle)
-          const matchingTitle = Boolean(normalizedTitle && evidence.titles.has(normalizedTitle))
-          const matchingDate = Boolean(recoveredDate && evidence.dates.has(recoveredDate))
           const matchingCode = Boolean(recoveredSeason !== '' && recoveredNumber !== '' &&
             evidence.codes.has(String(Number(recoveredSeason))+':'+String(Number(recoveredNumber))))
+          const te = episodeTitleEvidence(normalizedTitle, evidence.titles)
+          const de = episodeDateEvidence(recoveredDate, evidence.dates)
+          const matchingTitle = te.exact || (te.related && (matchingCode || de.exact))
+          const matchingDate = de.exact || (de.nearby && (matchingCode || te.exact))
           const titleConflict = Boolean(normalizedTitle && evidence.titles.size && !matchingTitle)
           const dateConflict = Boolean(recoveredDate && evidence.dates.size && !matchingDate)
           const codeConflict = Boolean(recoveredSeason !== '' && recoveredNumber !== '' && evidence.codes.size && !matchingCode)
-          const sameCodeCount = matchingCode ? allEpisodes.filter(({episode}) =>
-            getBackendEpisodeSeason(episode) === String(recoveredSeason) &&
-            getBackendEpisodeNumber(episode) === String(recoveredNumber)).length : 0
-          const sameTitleCount = matchingTitle ? allEpisodes.filter(({episode})=>normalize(getBackendEpisodeTitle(episode))===normalizedTitle).length : 0
+          const sameCodeCount = matchingCode ? new Set(allEpisodes.filter(({episode}) =>
+            Number(getBackendEpisodeSeason(episode)) === Number(recoveredSeason) &&
+            Number(getBackendEpisodeNumber(episode)) === Number(recoveredNumber)).map(({episode}) =>
+            normalize(getBackendEpisodeTitle(episode)) + '|' + getBackendEpisodeDate(episode))).size : 0
+          const sameTitleCount = matchingTitle ? new Set(allEpisodes.filter(({episode})=>normalize(getBackendEpisodeTitle(episode))===normalizedTitle).map(({episode})=>getBackendEpisodeSeason(episode)+':'+getBackendEpisodeNumber(episode)+'|'+getBackendEpisodeDate(episode))).size : 0
           const sameTitleDate = matchingTitle && matchingDate
-          const uniqueTitleOnly = matchingTitle && sameTitleCount === 1 && !evidence.codes.size && !evidence.dates.size
+          const uniqueTitleOnly = te.exact && sameTitleCount === 1 && (!evidence.codes.size && !evidence.dates.size || normalizedTitle.split(' ').length >= 3 && !dateConflict)
           const uniqueId = exactIdMatches.length === 1 && matchedByExactId
           // Independently verify identity before accepting differently worded synopses.
           // Title/date can corroborate an episode even if provider season numbering differs.
           const identityVerified = !titleConflict && !dateConflict &&
-            (sameTitleDate || (!codeConflict && (uniqueId || uniqueTitleOnly || (matchingCode && sameCodeCount === 1))))
+            (sameTitleDate || uniqueTitleOnly || (!codeConflict && (uniqueId || (matchingCode && sameCodeCount === 1))))
           const identity = {uniqueId,matchingTitle,matchingDate,matchingCode,titleConflict,dateConflict,codeConflict,sameCodeCount,sameTitleCount}
 
           const original = normalizeSynopsisForPrefix(originalDescription)
@@ -1132,7 +1173,8 @@ jobs:
           const strong = Boolean(recovered.strongCorrection)
           const oldSeason = parsed.episodeCode.match(/^S(\d+)/i)?.[1] || ''
           const oldEpisode = parsed.episodeCode.match(/E(\d+)$/i)?.[1] || ''
-          const title = strong ? recovered.episodeTitle || parsed.episodeTitle : parsed.episodeTitle || recovered.episodeTitle
+          // An existing TVGuide title is retained; enrichment fills only a missing title.
+          const title = parsed.episodeTitle || recovered.episodeTitle
           const newSeason = explicitNumber(recovered.seasonNumber)
           const newEpisode = explicitNumber(recovered.episodeNumber)
           const completeNumber = newSeason !== '' && newEpisode !== '' && Number(newSeason) >= 1 && Number(newEpisode) >= 1
@@ -1149,6 +1191,8 @@ jobs:
             (recovered.strongDateCorrection && recovered.airDate ? formatDateDisplay(recovered.airDate) : parsed.dateText || formatDateDisplay(recovered.airDate))
           const packed = packDescription(title, buildEpisodeCode(season, episode), parsed.body, date)
           let updated = packed !== getTag(block, 'desc') ? setTag(block, 'desc', packed) : block
+          if (title && !parsed.episodeTitle && !getSourceMetadata(block).episodeTitle && !getTag(updated,'sub-title'))
+            updated = setTag(updated,'sub-title',title)
           if (season && episode) updated = addEpisodeXmltvNumber(updated, season, episode, strong)
           if (recovered.airDate) {
             if (date && !parsed.dateText) stats.tvGuideEpisodeDatesRecovered++
@@ -1161,6 +1205,10 @@ jobs:
           const type = String(show?.type || '').toLowerCase()
           return /^(?:movie|film|tv movie|television movie|tv film|made.for.tv movie)$/i.test(type)
         }
+        EOF
+    - name: Write TVGuide and TVMaze enrichment script (part 4 of 6)
+      run: |
+        cat >> "$RUNNER_TEMP/tvguide-enrichment.js" <<'EOF'
 
         function tvmazeShowIsMiniseries(show) {
           const type = String(show?.type || '').toLowerCase()
@@ -1205,10 +1253,6 @@ jobs:
 
         async function tvmazeSearchShow(title) {
           const candidates = (await tvmazeSearchCandidates(title)).filter(show => !tvmazeShowIsMovieLike(show))
-        EOF
-    - name: Write TVGuide and TVMaze enrichment script (part 4 of 6)
-      run: |
-        cat >> "$RUNNER_TEMP/tvguide-enrichment.js" <<'EOF'
           return candidates.length === 1 ? candidates[0] : null
         }
 
@@ -1349,21 +1393,22 @@ jobs:
             const s = explicitNumber(episode.season), n = explicitNumber(episode.number)
             const title = normalize(episode.name), date = getTvmazeEpisodeDate(episode)
             const codeMatch = s !== '' && n !== '' && ev.codes.has(`${Number(s)}:${Number(n)}`)
-            const titleMatch = Boolean(title && ev.titles.has(title))
-            const dateMatch = Boolean(date && ev.dates.has(date))
-            const titleConflict = title && ev.titles.size && !titleMatch
-            const dateConflict = date && ev.dates.size && !dateMatch
+            const te = episodeTitleEvidence(title, ev.titles), de = episodeDateEvidence(date, ev.dates)
+            const titleMatch = te.exact, dateMatch = de.exact
+            const closeTitle = te.related && (codeMatch || dateMatch)
+            const titleConflict = title && ev.titles.size && !titleMatch && !closeTitle
+            const dateConflict = date && ev.dates.size && !(dateMatch || (de.nearby && (codeMatch || titleMatch)))
             const episodeNoMatch = n !== '' && ev.numbers.has(String(Number(n)))
             const prefix = normalizeSynopsisForPrefix(ev.originalBody)
             const candidate = normalizeSynopsisForPrefix(getTvmazeEpisodeSummary(episode))
             const prefixMatch = Boolean(!record.repeatedGeneric && prefix && candidate && candidate.startsWith(prefix) && candidate.length > prefix.length)
             // No schedule-date-only matching, no requirement that TVMaze wording
             // continue TVGuide. The dates here are original air dates only.
-            if (!(titleMatch && dateMatch ||
+            if (!((titleMatch || closeTitle) && dateMatch ||
                   codeMatch && !titleConflict && !dateConflict ||
                   titleMatch && !dateConflict && (episodeNoMatch || !ev.codes.size) ||
                   prefixMatch && !titleConflict && !dateConflict)) continue
-            const score = (titleMatch ? 120 : 0) + (dateMatch ? 140 : 0) +
+            const score = (titleMatch ? 120 : closeTitle ? 90 : 0) + (dateMatch ? 140 : de.nearby ? 60 : 0) +
               (codeMatch ? 100 : 0) + (episodeNoMatch ? 15 : 0) + (prefixMatch ? 80 : 0)
             ranked.push({ episode, score })
           }
@@ -1527,10 +1572,6 @@ jobs:
         }
 
         function shouldUseTvmazeEpisodeSummary(episode, record, repeatedGeneric) {
-        EOF
-    - name: Write TVGuide and TVMaze enrichment script (part 5 of 6)
-      run: |
-        cat >> "$RUNNER_TEMP/tvguide-enrichment.js" <<'EOF'
           const existingBody = getEpisodeBody(record.block)
           const summary = getTvmazeEpisodeSummary(episode)
 
@@ -1539,15 +1580,12 @@ jobs:
           if (repeatedGeneric) {
             return tvmazeEpisodeHasUsableSummary(episode, getEpisodeBody(record.originalBlock))
           }
+        EOF
+    - name: Write TVGuide and TVMaze enrichment script (part 5 of 6)
+      run: |
+        cat >> "$RUNNER_TEMP/tvguide-enrichment.js" <<'EOF'
 
-          if (!usableDescription(existingBody)) return true
-          if (isCappedSynopsis(existingBody)) {
-            const old = normalizeSynopsisForPrefix(existingBody)
-            const next = normalizeSynopsisForPrefix(summary)
-            return next.length > old.length && next.startsWith(old)
-          }
-
-          return false
+          return !usableDescription(existingBody)
         }
 
         function buildEnrichedEpisodeDescription(existingDescription, episode, record) {
@@ -1759,10 +1797,26 @@ jobs:
 
             const originalDescription = getEpisodeBody(originalBlock)
             const parsed = parseProgrammeDescription(originalBlock)
-            const hasCode = /^S\d+E\d+$/i.test(parsed.episodeCode)
-            const needsBackend = record.repeatedGeneric || !usableDescription(originalDescription) ||
-              isCappedSynopsis(originalDescription) || !hasCode || !parsed.episodeTitle ||
-              (!parsed.dateText && !getDateFromDetails(record.backendDetails))
+            const details = record.backendDetails || {}
+            const refreshed = details.refreshedDetails || {}
+            const direct = {episodeTitle:details.episodeTitle || refreshed.episodeTitle || '',
+              seasonNumber:explicitNumber(details.seasonNumber,details.season,refreshed.seasonNumber,refreshed.season),
+              episodeNumber:explicitNumber(details.episodeNumber,details.episode,refreshed.episodeNumber,refreshed.episode),
+              airDate:getDateFromDetails(details) || getDateFromDetails(refreshed)}
+            const schedule = getSourceMetadata(originalBlock).scheduleMetadata || {}
+            const detailSource = getSourceMetadata(originalBlock).detailsMetadata || {}
+            const completePair = x => Number(x.seasonNumber)>0 && Number(x.episodeNumber)>0
+            if (completePair(schedule) && completePair(detailSource) &&
+                (Number(schedule.seasonNumber)!==Number(detailSource.seasonNumber) || Number(schedule.episodeNumber)!==Number(detailSource.episodeNumber))) record.backendConflict = true
+            const originalCode = getEpisodeCodeFromDescription(parsed.episodeCode)
+            if (originalCode && direct.seasonNumber && direct.episodeNumber && Number(direct.episodeNumber)>0 && Number(direct.seasonNumber)>0 &&
+                (Number(originalCode.season)!==Number(direct.seasonNumber) || Number(originalCode.number)!==Number(direct.episodeNumber))) record.backendConflict = true
+            if (direct.episodeTitle || direct.seasonNumber || direct.episodeNumber || direct.airDate)
+              record.block = updateEpisodeMetadata(record.block,direct)
+            const currentMeta = parseProgrammeDescription(record.block)
+            const needsBackend = record.backendConflict || record.repeatedGeneric || !usableDescription(originalDescription) ||
+              isCappedSynopsis(originalDescription) || !completeEpisodeCode(currentMeta.episodeCode) || !currentMeta.episodeTitle ||
+              (!currentMeta.dateText && !getSourceMetadata(record.block).suppressDisplayDate && !getTag(record.block,'date'))
             // The main show was requested for every identified show. Season lookups
             // run when synopsis/episode metadata needs cross-checking, including
             // repeated generic descriptions with already complete-looking metadata.
@@ -1773,11 +1827,12 @@ jobs:
                 const originalSeason = parsed.episodeCode.match(/^S(\d+)/i)?.[1]
                 const originalEpisode = parsed.episodeCode.match(/E(\d+)$/i)?.[1]
                 const originalDate = normalizeDate(parsed.dateText) || getDateFromDetails(record.backendDetails)
-                record.backendConflict = Boolean(
+                // Title variations are not, by themselves, a reason to call TVMaze.
+                // Independently verified inconsistent numbering/date is a real conflict.
+                record.backendConflict = Boolean(record.backendConflict ||
                   originalSeason && recovered.seasonNumber && Number(originalSeason) !== Number(recovered.seasonNumber) ||
                   originalEpisode && recovered.episodeNumber && Number(originalEpisode) !== Number(recovered.episodeNumber) ||
-                  parsed.episodeTitle && recovered.episodeTitle && normalize(parsed.episodeTitle) !== normalize(recovered.episodeTitle) ||
-                  originalDate && recovered.airDate && originalDate !== recovered.airDate
+                  originalDate && recovered.airDate && !episodeDateEvidence(recovered.airDate,new Set([originalDate])).nearby
                 )
                 if (record.backendConflict) console.log(`[TVGUIDE METADATA CONFLICT] ${title} | original=${parsed.episodeCode} | backend=S${recovered.seasonNumber}E${recovered.episodeNumber}`)
                 const raw = cleanDescription(recovered.description)
@@ -1803,6 +1858,10 @@ jobs:
                   recoveredDate:recovered.airDate,recoveredIds:recovered.exactEpisodeId,identity:recovered.identity,
                   originalLength:originalDescription.length,backendLength:raw.length,decision,accepted})
                 console.log('[SYNOPSIS DECISION] '+title+' | '+decision+' | original chars='+originalDescription.length+' | backend chars='+raw.length)
+        EOF
+    - name: Write TVGuide and TVMaze enrichment script (part 6 of 6)
+      run: |
+        cat >> "$RUNNER_TEMP/tvguide-enrichment.js" <<'EOF'
                 if (accepted) {
                   const current = parseProgrammeDescription(record.block)
                   record.block = setTag(record.block, 'desc', packDescription(current.episodeTitle, current.episodeCode, cleaned, current.dateText))
@@ -1817,6 +1876,9 @@ jobs:
                 // title/date. No invented code for specials or title-only programmes.
                 record.block = updateEpisodeMetadata(record.block, recovered)
                 if (parseProgrammeDescription(record.block).episodeCode !== beforeCode) stats.tvGuideEpisodeNumbersRecovered++
+                // If strong backend evidence already repaired the conflict, no second opinion is needed.
+                if (recovered.strongCorrection && completeEpisodeCode(parseProgrammeDescription(record.block).episodeCode) &&
+                    !recovered.identity?.dateConflict) record.backendConflict = false
               }
             } else if (needsBackend && !record.showId) {
               logEpisodeMiss(record.backendDetails, record.block, '', 'no usable show ID', [], [], false)
@@ -1833,12 +1895,8 @@ jobs:
             if (record.movie) {
               const current = getTag(record.block, 'desc')
               const body = parsePackedDescription(current).body
-              if (!isCompleteMovieDescription(body) || (record.descriptionSource === 'original TVGuide scrape' && isCappedSynopsis(body))) {
+              if (!isCompleteMovieDescription(body)) {
                 const recovered = await recoverTvmazeMovie(record)
-        EOF
-    - name: Write TVGuide and TVMaze enrichment script (part 6 of 6)
-      run: |
-        cat >> "$RUNNER_TEMP/tvguide-enrichment.js" <<'EOF'
                 const oldPrefix = normalizeSynopsisForPrefix(body)
                 const newPrefix = normalizeSynopsisForPrefix(recovered?.description)
                 if (recovered && usableDescription(recovered.description) && (!isCompleteMovieDescription(body) || newPrefix.length > oldPrefix.length && newPrefix.startsWith(oldPrefix))) {
@@ -1861,10 +1919,23 @@ jobs:
 
             const block = record.block
             const parsed = parseProgrammeDescription(block)
-            const needsTvmaze = !usableDescription(parsed.body) || (record.descriptionSource === 'original TVGuide scrape' && isCappedSynopsis(parsed.body)) || record.repeatedGeneric || record.backendConflict ||
-              !/^S\d+E\d+$/i.test(parsed.episodeCode) || !parsed.episodeTitle ||
-              (!parsed.dateText && !getSourceMetadata(block).suppressDisplayDate && !getTag(block, 'date'))
-            if (!needsTvmaze) continue
+            const reasons = []
+            if (!usableDescription(parsed.body)) reasons.push('missing/incomplete synopsis')
+            if (record.repeatedGeneric) reasons.push('repeated generic synopsis')
+            if (record.backendConflict) reasons.push('unresolved episode identity conflict')
+            if (!completeEpisodeCode(parsed.episodeCode)) reasons.push('missing SxxExx')
+            if (!parsed.episodeTitle) reasons.push('missing episode title')
+            if (!parsed.dateText && !getSourceMetadata(block).suppressDisplayDate && !getTag(block, 'date')) reasons.push('missing original airdate')
+            record.tvmazeReasons = reasons
+            trace.note('tvmaze-routing',{title,channel:programmeAttr(block,'channel'),start:programmeAttr(block,'start'),
+              synopsisSource:record.descriptionSource,episodeCode:parsed.episodeCode,episodeTitle:parsed.episodeTitle,
+              decision: reasons.length ? 'fallback' : 'skip - TVGuide resolved',reasons})
+            if (!reasons.length) {
+              stats.tvmazeSkippedResolved++
+              continue
+            }
+            stats.tvmazeFallbackProgrammes++
+            console.log('[TVMAZE FALLBACK] '+title+' | '+reasons.join('; '))
             const { show, episode } = await selectTvmazeSeries(record)
             record.tvmazeShow = show
             record.tvmazeEpisode = episode
@@ -1895,7 +1966,7 @@ jobs:
                 matchedSeason && matchedNumber &&
                 Number(record.backendRecovery.seasonNumber) === Number(matchedSeason) &&
                 Number(record.backendRecovery.episodeNumber) === Number(matchedNumber) &&
-                normalize(record.backendRecovery.episodeTitle) && normalize(record.backendRecovery.episodeTitle) === normalize(episode.name) &&
+                relatedEpisodeTitle(record.backendRecovery.episodeTitle, episode.name) &&
                 record.backendRecovery.airDate && record.backendRecovery.airDate === getTvmazeEpisodeDate(episode))
               record.block = updateEpisodeMetadata(record.block, {
                 episodeTitle: episode.name || '', seasonNumber: matchedSeason, episodeNumber: matchedNumber,
@@ -1939,7 +2010,7 @@ jobs:
             const finalMeta = parseProgrammeDescription(record.block)
             trace.note('final-sources',{title:record.title,channel:programmeAttr(record.originalBlock,'channel'),start:programmeAttr(record.originalBlock,'start'),
               finalSource:record.descriptionSource,finalEpisodeTitle:finalMeta.episodeTitle,finalCode:finalMeta.episodeCode,
-              finalDate:finalMeta.dateText,finalSynopsisUsable:usableDescription(finalMeta.body),
+              finalDate:finalMeta.dateText,finalSynopsisUsable:usableDescription(finalMeta.body),tvmazeReasons:record.tvmazeReasons||[],
               tvmazeShowId:record.tvmazeShow?.id??null,tvmazeEpisodeId:record.tvmazeEpisode?.id??null})
             record.block = removeTag(record.block, 'url')
             parts[record.index] = record.block
@@ -1984,6 +2055,8 @@ jobs:
           console.log(`[TVMAZE] movie descriptions recovered: ${stats.tvmazeMovieDescriptions}`)
           console.log(`[TVMAZE] movies unresolved after both sources: ${stats.moviesUnresolved}`)
           console.log(`[TVMAZE] show searches: ${stats.tvmazeShowSearches}`)
+          console.log('[TVMAZE] television programmes skipped because TVGuide resolved them: '+stats.tvmazeSkippedResolved)
+          console.log('[TVMAZE] television programmes requiring fallback: '+stats.tvmazeFallbackProgrammes)
           console.log(`[TVMAZE] shows matched: ${stats.tvmazeShowsMatched}`)
           console.log(`[TVMAZE] episode matches: ${stats.tvmazeEpisodeMatches}`)
           console.log(`[TVMAZE] episode descriptions recovered: ${stats.tvmazeEpisodeDescriptions}`)
@@ -2919,14 +2992,14 @@ jobs:
         final={(x['channel'],x['start']):x for x in rows('final-sources')}
         fields=['title','channel','start','episodeTitle','episodeCode','airDate','showId','episodeIds','reason',
                 'seasonsChecked','candidateCount','closest','showBackendUrl','programmeDetailsUrl',
-                'finalSource','finalEpisodeTitle','finalCode','finalDate','finalSynopsisUsable','tvmazeShowId','tvmazeEpisodeId']
+                'finalSource','finalEpisodeTitle','finalCode','finalDate','finalSynopsisUsable','tvmazeShowId','tvmazeEpisodeId','tvmazeReasons']
         for name,records in [('backend-episode-misses.csv',misses),('backend-episode-unavailable.csv',unavailable)]:
             with (d/name).open('w',encoding='utf-8-sig',newline='') as f:
                 writer=csv.DictWriter(f,fieldnames=fields,extrasaction='ignore')
                 writer.writeheader()
                 for x in records:
                     row={**x,**final.get((x['channel'],x['start']),{})}
-                    for field in ['episodeIds','seasonsChecked','closest']:row[field]=json.dumps(row.get(field,[]),ensure_ascii=False)
+                    for field in ['episodeIds','seasonsChecked','closest','tvmazeReasons']:row[field]=json.dumps(row.get(field,[]),ensure_ascii=False)
                     # Prevent spreadsheet formula interpretation when viewing title text.
                     for key,val in list(row.items()):
                         if isinstance(val,str) and val.startswith(('=','+','-','@')):row[key]="'"+val
@@ -2968,5 +3041,6 @@ jobs:
           ${{ runner.temp }}/tvguide-test/episode-unavailable.jsonl
           ${{ runner.temp }}/tvguide-test/synopsis-decisions.jsonl
           ${{ runner.temp }}/tvguide-test/final-sources.jsonl
+          ${{ runner.temp }}/tvguide-test/tvmaze-routing.jsonl
         if-no-files-found: warn
         retention-days: 7
