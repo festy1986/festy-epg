@@ -290,7 +290,8 @@ jobs:
 
                     const title = cleanTitle(item.title || details.title || '')
                     const episodeTitle = cleanSpaces(details.episodeTitle || details.subtitle || details.subTitle || '')
-                    const description = cleanSpaces(details.description || item.description || '')
+                    const rawSynopsis = cleanSpaces(details.description || item.description || '')
+                    const description = stripActorParentheticals(rawSynopsis)
 
                     const seasonNumber = details.seasonNumber || details.season || ''
                     const episodeNumber = details.episodeNumber || details.episode || ''
@@ -342,6 +343,8 @@ jobs:
                       title,
                       start: Number(item.startTime) * 1000,
                       desc: finalDescription,
+                      rawSynopsis,
+                      synopsis: description,
                       template,
                       episodeTitle: (programType === 'series' || programType === 'miniseries') ? episodeTitle : '',
                       episodeCode: (programType === 'series' || programType === 'miniseries') ? episodeCode : ''
@@ -672,6 +675,34 @@ jobs:
               .replace(/\s*\((New|Live|Repeat)\)\s*$/i, '')
               .replace(/\s*[-–—]\s*(New|Live|Repeat)\s*$/i, '')
               .trim()
+          }
+
+          // Remove likely cast credits in parentheses, not dates, part numbers, locations,
+          // political affiliations or explanatory parentheses. Works even if the grid lacks cast credits.
+          function stripActorParentheticals(value) {
+            const text = String(value || '')
+            const nameToken = /^(?:\p{Lu}[\p{L}\p{M}'’.-]*|\p{Lu}\.|Jr\.?|Sr\.?|II|III|IV)$/u
+            const particles = new Set(['de','del','da','di','du','la','le','van','von','the'])
+            const excluded = /\b(?:part|chapter|episode|season|volume|version|edition|remake|original|live|final|premiere|county|city|state|island|river|mountain|street|road|avenue|beach|park|lake|university|college|school|hospital|station|team|network|channel|company|national|international|new york|los angeles|san francisco|san diego|new jersey|new england|new orleans|united states|united kingdom|north america|south america|north pole|south pole|extremely|formidable)\b/i
+            function likelyName(s) {
+              s = s.trim().replace(/^(?:guest star|guest starring|voiced by|voice of|played by|portrayed by|starring)\s+/i,'')
+              if (!s || excluded.test(s) || /^(?:the|a|an)\s/i.test(s) || /^[A-Z]-/.test(s) || /[0-9:;\/]/.test(s)) return false
+              // A quoted nickname in a credit is acceptable, but quoted work titles alone are not.
+              const nick = /["“][^"”]+["”]/.test(s)
+              s = s.replace(/["“][^"”]+["”]/g,'').trim()
+              if (/^[A-Z]{2,}$/.test(s)) return false
+              const words=s.split(/\s+/)
+              if (words.length===1 && nick) return nameToken.test(words[0])
+              if (words.length<2 || words.length>5) return false
+              return words.every((w,i)=>nameToken.test(w) || (i>0&&i<words.length-1&&particles.has(w.toLowerCase()))) &&
+                words.filter(w=>nameToken.test(w)).length>=2 &&
+                !words.some(w=>/^[A-Z]{2,}$/.test(w)&&!['II','III','IV'].includes(w))
+            }
+            return text.replace(/\s*\(([^()]*)\)/g,(whole,inside)=>{
+              // Split multiple cast names, but not commas inside quoted nicknames.
+              const list=inside.match(/(?:[^,"“]+|["“][^"”]*["”])+/g)||[]
+              return list.length && list.every(likelyName) ? '' : whole
+            }).replace(/\s+([.,!?;:])/g,'$1').replace(/\s{2,}/g,' ').trim()
           }
 
           function cleanSpaces(value) {
@@ -1087,7 +1118,11 @@ jobs:
                       name = clean_body(credit.get("name")).casefold()
                       if name:
                           names.add(name)
-              return re.sub(r"\s*\(([^()]*)\)", lambda m: "" if m.group(1).strip().casefold() in names else m.group(0), body)
+              def credited(m):
+                  value = m.group(1).strip().casefold()
+                  parts = [p.strip() for p in re.split(r",|\s+and\s+", value)]
+                  return "" if value in names or (parts and all(p in names for p in parts)) else m.group(0)
+              return re.sub(r"\s*\(([^()]*)\)", credited, body)
 
           donor = Path(os.environ["RUNNER_TEMP"]) / "gracenote-synopses.json"
           def export_schedule(schedule, label):
@@ -1266,17 +1301,54 @@ jobs:
             process.exit(0)
           }
           const xml = fs.readFileSync(guidePath, 'utf8')
+          // Remove likely cast credits in parentheses, not dates, part numbers, locations,
+          // political affiliations or explanatory parentheses. Works even if the grid lacks cast credits.
+          function stripActorParentheticals(value) {
+            const text = String(value || '')
+            const nameToken = /^(?:\p{Lu}[\p{L}\p{M}'’.-]*|\p{Lu}\.|Jr\.?|Sr\.?|II|III|IV)$/u
+            const particles = new Set(['de','del','da','di','du','la','le','van','von','the'])
+            const excluded = /\b(?:part|chapter|episode|season|volume|version|edition|remake|original|live|final|premiere|county|city|state|island|river|mountain|street|road|avenue|beach|park|lake|university|college|school|hospital|station|team|network|channel|company|national|international|new york|los angeles|san francisco|san diego|new jersey|new england|new orleans|united states|united kingdom|north america|south america|north pole|south pole|extremely|formidable)\b/i
+            function likelyName(s) {
+              s = s.trim().replace(/^(?:guest star|guest starring|voiced by|voice of|played by|portrayed by|starring)\s+/i,'')
+              if (!s || excluded.test(s) || /^(?:the|a|an)\s/i.test(s) || /^[A-Z]-/.test(s) || /[0-9:;\/]/.test(s)) return false
+              // A quoted nickname in a credit is acceptable, but quoted work titles alone are not.
+              const nick = /["“][^"”]+["”]/.test(s)
+              s = s.replace(/["“][^"”]+["”]/g,'').trim()
+              if (/^[A-Z]{2,}$/.test(s)) return false
+              const words=s.split(/\s+/)
+              if (words.length===1 && nick) return nameToken.test(words[0])
+              if (words.length<2 || words.length>5) return false
+              return words.every((w,i)=>nameToken.test(w) || (i>0&&i<words.length-1&&particles.has(w.toLowerCase()))) &&
+                words.filter(w=>nameToken.test(w)).length>=2 &&
+                !words.some(w=>/^[A-Z]{2,}$/.test(w)&&!['II','III','IV'].includes(w))
+            }
+            return text.replace(/\s*\(([^()]*)\)/g,(whole,inside)=>{
+              // Split multiple cast names, but not commas inside quoted nicknames.
+              const list=inside.match(/(?:[^,"“]+|["“][^"”]*["”])+/g)||[]
+              return list.length && list.every(likelyName) ? '' : whole
+            }).replace(/\s+([.,!?;:])/g,'$1').replace(/\s{2,}/g,' ').trim()
+          }
+
           const airings = new Map()
           const donorRows = JSON.parse(fs.readFileSync(donorPath, 'utf8'))
           for (const row of donorRows) {
             if (!row.channel || !Number.isFinite(row.start) || !titleKey(row.title)) continue
             const k = key(row.channel, row.start, row.title)
             const rows = airings.get(k) || []
-            rows.push({ ...row, desc: clean(row.desc) })
+            rows.push({ ...row, desc: stripActorParentheticals(clean(row.desc)) })
             airings.set(k, rows)
           }
+          function completeShortSynopsis(value) {
+            const body = clean(value)
+            const ending = body.replace(/["'’”\)\]]+\s*$/u,'').trim()
+            return body.length > 0 && body.length < 198 &&
+              !/^(?:n\/a|tba|to be announced|no (?:description|synopsis)(?: available)?)[.!?]?$/i.test(body) &&
+              /[.!?]$/.test(ending) && !/(?:\.{2,}|…)$/.test(ending) &&
+              !/\b(?:mr|mrs|ms|dr|st|jr|sr|vs)\.$/i.test(ending)
+          }
+
           let scanned = 0, matched = 0, used = 0, changed = 0, same = 0, missing = 0,
-            noDesc = 0, conflict = 0, noMetadata = 0, episodeConfirmed = 0, episodeDifferent = 0
+            noDesc = 0, conflict = 0, noMetadata = 0, episodeConfirmed = 0, episodeDifferent = 0, keptComplete = 0, keptMoreDetailed = 0
           const protectedRows = []
           const longRows = new Map()
           const result = xml.replace(/<programme\b([^>]*)>([\s\S]*?)<\/programme>/gi, (block, attrs) => {
@@ -1285,18 +1357,30 @@ jobs:
             const title = tag(block, 'title')
             const start = utcStart(attr(attrs, 'start'))
             const candidates = airings.get(key(channel, start, title))
-            if (!candidates) { missing++; return block }
-            matched++
+            if (candidates) matched++
+            else missing++
             const original = tag(block, 'desc')
             const entries = metadata.get(metaKey(title, start, original)) || []
             const exact = entries.filter(m => m.channel === channel)
             const usable = exact.length ? exact : entries.filter(m => !m.channel)
             const templates = new Set(usable.map(m => m.template))
-            if (templates.size !== 1) { noMetadata++; return block }
+            if (templates.size !== 1) { if (candidates) noMetadata++; return block }
             const m = usable[0]
-            if (typeof m.template !== 'string' || m.template.split(marker).length !== 2) { noMetadata++; return block }
+            if (typeof m.template !== 'string' || m.template.split(marker).length !== 2) { if (candidates) noMetadata++; return block }
+            const [prefix, suffix] = m.template.split(marker)
+            const originalBody = clean(m.synopsis)
+            const rawBody = clean(m.rawSynopsis)
+            const dateText = suffix.match(/\(([^)]+)\)\s*$/)?.[1] || ''
+            function retainOriginal() {
+              // Protect the untouched TVGuide body from TVMaze's packed-description heuristics.
+              if (originalBody) protectedRows.push(JSON.stringify({block, episodeTitle:m.episodeTitle || '',
+                episodeCode:m.episodeCode || '', body:originalBody, dateText}))
+              return block
+            }
+            if (!candidates) return retainOriginal()
+            if (completeShortSynopsis(rawBody)) { keptComplete++; return retainOriginal() }
             let valid = candidates.filter(c => c.desc)
-            if (!valid.length) { noDesc++; return block }
+            if (!valid.length) { noDesc++; return retainOriginal() }
             const wantedEpisode = titleKey(m.episodeTitle)
             const confirmed = wantedEpisode ? valid.filter(c => titleKey(c.episodeTitle) === wantedEpisode) : []
             if (confirmed.length) { valid = confirmed; episodeConfirmed++ }
@@ -1304,9 +1388,10 @@ jobs:
             // Episode titles corroborate matching; differing SxxExx never prevents a match.
             const ids = new Set(valid.map(c => c.tms).filter(Boolean))
             const episodeNames = new Set(valid.map(c => titleKey(c.episodeTitle)).filter(Boolean))
-            if (ids.size > 1 || episodeNames.size > 1) { conflict++; return block }
+            if (ids.size > 1 || episodeNames.size > 1) { conflict++; return retainOriginal() }
             const source = valid.sort((a, b) => b.desc.length - a.desc.length)[0]
-            const [prefix, suffix] = m.template.split(marker)
+            // Do not exchange a detailed TVGuide plot for a shorter generic grid blurb.
+            if (originalBody && source.desc.length <= originalBody.length) { keptMoreDetailed++; return retainOriginal() }
             const finalDesc = prefix + source.desc + suffix
             const newBlock = /<desc\b[^>]*>[\s\S]*?<\/desc>/i.test(block)
               ? block.replace(/(<desc\b[^>]*>)[\s\S]*?(<\/desc>)/i, (_, open, close) => open + encode(finalDesc) + close)
@@ -1333,6 +1418,8 @@ jobs:
           console.log('[GRACENOTE] Episode titles confirmed: ' + episodeConfirmed + ' | Different episode-title wording: ' + episodeDifferent)
           console.log('[GRACENOTE] Gracenote synopses used: ' + used + ' (' + (100 * used / Math.max(1, scanned)).toFixed(2) + '%)')
           console.log('[GRACENOTE] Changed: ' + changed + ' | Already identical: ' + same)
+          console.log('[GRACENOTE] Complete TVGuide synopses under 198 retained: ' + keptComplete)
+          console.log('[GRACENOTE] TVGuide synopsis at least as detailed as donor (length) retained: ' + keptMoreDetailed)
           console.log('[GRACENOTE] TVGuide fallback: no airing=' + missing + ', no synopsis=' + noDesc + ', conflicting stations=' + conflict + ', metadata unavailable=' + noMetadata)
           console.log('[GRACENOTE] Unique synopses over 500 characters (reported only, never cut): ' + longRows.size)
           for (const r of [...longRows.values()].sort((a,b) => b.length-a.length)) {
@@ -1643,6 +1730,34 @@ jobs:
             return date.replace(/-/g, '')
           }
 
+          // Remove likely cast credits in parentheses, not dates, part numbers, locations,
+          // political affiliations or explanatory parentheses. Works even if the grid lacks cast credits.
+          function stripActorParentheticals(value) {
+            const text = String(value || '')
+            const nameToken = /^(?:\p{Lu}[\p{L}\p{M}'’.-]*|\p{Lu}\.|Jr\.?|Sr\.?|II|III|IV)$/u
+            const particles = new Set(['de','del','da','di','du','la','le','van','von','the'])
+            const excluded = /\b(?:part|chapter|episode|season|volume|version|edition|remake|original|live|final|premiere|county|city|state|island|river|mountain|street|road|avenue|beach|park|lake|university|college|school|hospital|station|team|network|channel|company|national|international|new york|los angeles|san francisco|san diego|new jersey|new england|new orleans|united states|united kingdom|north america|south america|north pole|south pole|extremely|formidable)\b/i
+            function likelyName(s) {
+              s = s.trim().replace(/^(?:guest star|guest starring|voiced by|voice of|played by|portrayed by|starring)\s+/i,'')
+              if (!s || excluded.test(s) || /^(?:the|a|an)\s/i.test(s) || /^[A-Z]-/.test(s) || /[0-9:;\/]/.test(s)) return false
+              // A quoted nickname in a credit is acceptable, but quoted work titles alone are not.
+              const nick = /["“][^"”]+["”]/.test(s)
+              s = s.replace(/["“][^"”]+["”]/g,'').trim()
+              if (/^[A-Z]{2,}$/.test(s)) return false
+              const words=s.split(/\s+/)
+              if (words.length===1 && nick) return nameToken.test(words[0])
+              if (words.length<2 || words.length>5) return false
+              return words.every((w,i)=>nameToken.test(w) || (i>0&&i<words.length-1&&particles.has(w.toLowerCase()))) &&
+                words.filter(w=>nameToken.test(w)).length>=2 &&
+                !words.some(w=>/^[A-Z]{2,}$/.test(w)&&!['II','III','IV'].includes(w))
+            }
+            return text.replace(/\s*\(([^()]*)\)/g,(whole,inside)=>{
+              // Split multiple cast names, but not commas inside quoted nicknames.
+              const list=inside.match(/(?:[^,"“]+|["“][^"”]*["”])+/g)||[]
+              return list.length && list.every(likelyName) ? '' : whole
+            }).replace(/\s+([.,!?;:])/g,'$1').replace(/\s{2,}/g,' ').trim()
+          }
+
           function cleanTvmazeSummary(value) {
             return decodeXml(String(value || '')
               .replace(/<[^>]+>/g, ' ')
@@ -1798,7 +1913,7 @@ jobs:
             // If TVGuide already gave a real description body, leave it untouched.
             // If the body is missing or the whole desc was only metadata, add only the missing synopsis.
             if (!bodyPart) {
-              bodyPart = episodeSummary || showSummary || ''
+              bodyPart = stripActorParentheticals(episodeSummary || showSummary || '')
             }
 
             // If TVGuide already put the date/year at the end, leave it.
