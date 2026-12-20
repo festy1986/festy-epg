@@ -246,7 +246,7 @@ jobs:
           module.exports = {
             site: 'tvguide.com',
             delay: 200,
-            days: 1,
+            days: 14,
 
             url({ date, channel }) {
               const [providerId, sourceId] = String(channel.site_id).split('#')
@@ -771,7 +771,7 @@ jobs:
             npm run grab -- \
               --channels=sites/tvguide.com/festy-tivimate.channels.xml \
               --output="../guides/tvguidetivimateguide.${PASS_NAME}.xml" \
-              --days=1 \
+              --days=14 \
               --maxConnections="$MAX_CONNECTIONS" \
               2>&1 | tee "../guides/tvguidetivimateguide.${PASS_NAME}.log"
 
