@@ -654,7 +654,7 @@ jobs:
             return false
           }
 
-          async function recoverTvGuideEpisode(item, details, originalDescription) {
+                    async function recoverTvGuideEpisode(item, details, originalDescription) {
             const parentId = getShowIdFromProgramme(item, details)
             if (!parentId) return null
 
@@ -699,9 +699,7 @@ jobs:
             if (!seasons.length) return null
 
             const seasonNumbers = [...new Set(
-              seasons
-                .map(getSeasonNumber)
-                .filter(Boolean)
+              seasons.map(getSeasonNumber).filter(Boolean)
             )]
 
             seasonNumbers.sort((a, b) => {
@@ -710,28 +708,29 @@ jobs:
               return Number(a) - Number(b)
             })
 
-            // Do not accept the first match found. Collect candidates from
-            // every season, then rank them together so an earlier season
-            // cannot hide a stronger match in a later season.
             const allCandidates = []
+            const wantedTitle = normalizeEpisodeTitle(episodeTitle)
+            const original = normalizeSynopsisForPrefix(originalDescription)
 
             for (const season of seasonNumbers) {
               const seasonItem = await getTvGuideSeason(parentId, season)
-              const episodes = getBackendEpisodes(seasonItem)
+              const episodes = seasonItem?.episodes ||
+                seasonItem?.data?.episodes ||
+                seasonItem?.item?.episodes ||
+                seasonItem?.data?.item?.episodes ||
+                []
 
-              if (!episodes.length) continue
+              if (!Array.isArray(episodes) || !episodes.length) continue
 
               for (const episode of episodes) {
-                const backendId = getBackendEpisodeId(episode)
+                const backendId = getEpisodeIdFromBackendEpisode(episode)
                 const exactId = Boolean(episodeId && backendId && episodeId === backendId)
 
-                const candidateSeason = getBackendEpisodeSeason(episode)
-                const candidateNumber = getBackendEpisodeNumber(episode)
-                const candidateTitle = normalize(getBackendEpisodeTitle(episode))
-                const wantedTitle = normalize(episodeTitle || getPackedEpisodeTitle(getTag(item.xml || '', 'desc')))
-                const candidateDate = getBackendEpisodeDate(episode)
-                const candidateDescription = normalizeSynopsisForPrefix(getBackendEpisodeDescription(episode))
-                const original = normalizeSynopsisForPrefix(originalDescription)
+                const candidateSeason = getEpisodeSeason(episode)
+                const candidateNumber = getEpisodeNumber(episode)
+                const candidateTitle = normalizeEpisodeTitle(getEpisodeTitle(episode))
+                const candidateDate = getEpisodeAirDate(episode)
+                const candidateDescription = normalizeSynopsisForPrefix(getEpisodeDescription(episode))
 
                 const seasonMatches = Boolean(
                   seasonNumber &&
@@ -746,7 +745,7 @@ jobs:
                 )
 
                 const titleMatches = Boolean(wantedTitle && candidateTitle === wantedTitle)
-                const dateMatches = Boolean(airDate && candidateDate === airDate)
+                const dateMatches = Boolean(airDate && candidateDate && candidateDate === airDate)
                 const prefixMatches = Boolean(
                   original &&
                   candidateDescription &&
@@ -775,6 +774,48 @@ jobs:
                     prefixMatches
                   })
                 }
+              }
+            }
+
+            allCandidates.sort((a, b) => b.score - a.score)
+
+            if (!allCandidates.length) {
+              console.log(`[TVGUIDE EPISODE MISS] ${item?.title || 'Unknown title'} | show=${parentId} | seasons checked=${seasonNumbers.length}`)
+              return null
+            }
+
+            const best = allCandidates[0]
+            const tiedBest = allCandidates.filter(candidate => candidate.score === best.score)
+
+            if (tiedBest.length !== 1) {
+              console.log(`[TVGUIDE EPISODE AMBIGUOUS] ${item?.title || 'Unknown title'} | show=${parentId} | top score=${best.score} | candidates=${tiedBest.length}`)
+              return null
+            }
+
+            const matched = best.episode
+            const recoveredDescription = getEpisodeDescription(matched)
+            const recoveredSeason = getEpisodeSeason(matched) || best.season
+            const recoveredNumber = getEpisodeNumber(matched)
+            const recoveredTitle = getEpisodeTitle(matched)
+            const recoveredDate = getEpisodeAirDate(matched)
+
+            console.log(
+              `[TVGUIDE EPISODE MATCH] ${item?.title || 'Unknown title'} | show=${parentId} | season=${recoveredSeason} | episode=${recoveredNumber || recoveredTitle || 'unknown'} | score=${best.score} | exactId=${best.exactId} | prefix=${best.prefixMatches}`
+            )
+
+            return {
+              episode: matched,
+              description: recoveredDescription,
+              seasonNumber: recoveredSeason,
+              episodeNumber: recoveredNumber,
+              episodeTitle: recoveredTitle,
+              airDate: recoveredDate,
+              show,
+              prefixMatch: best.prefixMatches,
+              exactId: best.exactId,
+              matchScore: best.score
+            }
+          }
               }
             }
 
