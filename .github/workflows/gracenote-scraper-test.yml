@@ -20,7 +20,7 @@ jobs:
     timeout-minutes: 8
     env:
       SCRAPER: ${{ inputs.scraper }}
-      LINEUP_ID: USA-ME18440-DEFAULT
+      LINEUP_ID: USA-ME18440-X
       POSTAL_CODE: "04102"
       COUNTRY: USA
       TZ: America/New_York
