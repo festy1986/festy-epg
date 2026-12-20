@@ -109,6 +109,7 @@ jobs:
           tvGuideEpisodeMatches: 0,
           tvGuideMovieDescriptions: 0,
           tvGuideEpisodeDescriptions: 0,
+          tvGuideAlternateEpisodeDescriptions: 0,
           tvGuideEpisodeNumbersRecovered: 0,
           tvGuideEpisodeDatesRecovered: 0,
           tvGuideSeriesDescriptions: 0,
@@ -647,12 +648,13 @@ jobs:
         function getEpisodeIds(details, block) {
           const source = getSourceMetadata(block)
           const url = getOriginalTvGuideDetailsUrl(block)
+          const showIds = getShowIdCandidates(details, block)
           return uniqueIds([
-            source.episodeId, details?.episodeId, details?.entertainmentProductId,
+            source.episodeId, details?.episodeId, details?.entertainmentProductId, details?.mcoId, details?.refreshedDetails?.mcoId,
             details?.programId, details?.programDetailsId, details?.id,
-            capturedIds(block, /(?:^|\.)(?:episodeId|programId|programDetailsId|entertainmentProductId|episode\.id|entertainmentProduct\.id)$/i),
+            capturedIds(block, /(?:^|\.)(?:episodeId|programId|programDetailsId|entertainmentProductId|mcoId|episode\.id|entertainmentProduct\.id)$/i),
             url.match(/programdetails\/(?:tvguide\/)?(\d+)/i)?.[1]
-          ])
+          ]).filter(id => !showIds.includes(id))
         }
 
         function getEpisodeId(details, block) {
@@ -868,6 +870,29 @@ jobs:
           }
           return ranked[0].episode
         }
+        function logEpisodeMiss(details, block, showId, reason, seasons = [], candidates = [], counted = true) {
+          const parsed = parseProgrammeDescription(block)
+          const source = getSourceMetadata(block)
+          const evidence = episodeEvidenceForRecord(block, details)
+          const title = getTag(block, 'title')
+          const closest = candidates.map(({episode,season})=>{
+            const name=getBackendEpisodeTitle(episode), date=getBackendEpisodeDate(episode)
+            const code=String(getBackendEpisodeSeason(episode)||season)+':'+String(getBackendEpisodeNumber(episode)||'')
+            return {episodeTitle:name,airDate:date,code,ids:getBackendEpisodeIds(episode),
+              score:(evidence.titles.has(normalize(name))?4:0)+(evidence.dates.has(date)?4:0)+(evidence.codes.has(code)?3:0)}
+          }).filter(c=>c.score>0).sort((a,b)=>b.score-a.score).slice(0,6)
+          const miss={title,channel:programmeAttr(block,'channel'),start:programmeAttr(block,'start'),
+            episodeTitle:parsed.episodeTitle||source.episodeTitle||details?.episodeTitle||'',
+            episodeCode:parsed.episodeCode||'',airDate:normalizeDate(parsed.dateText)||getDateFromDetails(details)||'',
+            showId:showId||'',episodeIds:getEpisodeIds(details,block),reason,counted,
+            seasonsChecked:seasons,candidateCount:candidates.length,closest,
+            showBackendUrl:showId?'https://backend.tvguide.com/shows/tvguide/'+encodeURIComponent(showId)+'/web':'',
+            programmeDetailsUrl:getOriginalTvGuideDetailsUrl(block)?trace.safeUrl(getOriginalTvGuideDetailsUrl(block)):'',
+            scheduleIds:source.scheduleIds||{},detailsIds:source.detailsIds||{}}
+          trace.note(counted?'episode-misses':'episode-unavailable',miss)
+          console.log('[EPISODE MISS DETAIL] '+JSON.stringify(miss))
+        }
+
         async function recoverTvGuideEpisode(details, block, originalDescription, preferredShowId = '') {
           const showId = preferredShowId || getShowId(details, block)
           if (!showId) return null
@@ -891,6 +916,7 @@ jobs:
           const show = await getTvGuideShow(showId)
           const seasons = getSeasonList(show)
           if (!seasons.length && !evidence.seasons.size && !seasonNumber) {
+            logEpisodeMiss(details, block, showId, 'no season list or season number', [], [], false)
             console.log(`[TVGUIDE SHOW HAS NO SEASONS] ${getTag(block, 'title')} | show=${showId}`)
             return null
           }
@@ -920,6 +946,7 @@ jobs:
           }
 
           if (!allEpisodes.length) {
+            logEpisodeMiss(details, block, showId, 'no episode records returned', seasonNumbers, allEpisodes)
             console.log(`[TVGUIDE EPISODE MISS] ${getTag(block, 'title')} | show=${showId} | seasons checked=${seasonNumbers.length} | no episodes returned`)
             stats.tvGuideMisses++
             return null
@@ -964,6 +991,7 @@ jobs:
           }
 
           if (!matchedEntry) {
+            logEpisodeMiss(details, block, showId, exactIdMatches.length > 1 ? 'ambiguous episode ID' : 'no unique reliable episode match', seasonNumbers, allEpisodes)
             console.log(
               `[TVGUIDE EPISODE MISS] ${getTag(block, 'title')} | show=${showId} | seasons checked=${seasonNumbers.length}`
             )
@@ -978,6 +1006,26 @@ jobs:
           const recoveredNumber = getBackendEpisodeNumber(matched)
           const recoveredTitle = getBackendEpisodeTitle(matched)
           const recoveredDate = getBackendEpisodeDate(matched)
+          const normalizedTitle = normalize(recoveredTitle)
+          const matchingTitle = Boolean(normalizedTitle && evidence.titles.has(normalizedTitle))
+          const matchingDate = Boolean(recoveredDate && evidence.dates.has(recoveredDate))
+          const matchingCode = Boolean(recoveredSeason !== '' && recoveredNumber !== '' &&
+            evidence.codes.has(String(Number(recoveredSeason))+':'+String(Number(recoveredNumber))))
+          const titleConflict = Boolean(normalizedTitle && evidence.titles.size && !matchingTitle)
+          const dateConflict = Boolean(recoveredDate && evidence.dates.size && !matchingDate)
+          const codeConflict = Boolean(recoveredSeason !== '' && recoveredNumber !== '' && evidence.codes.size && !matchingCode)
+          const sameCodeCount = matchingCode ? allEpisodes.filter(({episode}) =>
+            getBackendEpisodeSeason(episode) === String(recoveredSeason) &&
+            getBackendEpisodeNumber(episode) === String(recoveredNumber)).length : 0
+          const sameTitleCount = matchingTitle ? allEpisodes.filter(({episode})=>normalize(getBackendEpisodeTitle(episode))===normalizedTitle).length : 0
+          const sameTitleDate = matchingTitle && matchingDate
+          const uniqueTitleOnly = matchingTitle && sameTitleCount === 1 && !evidence.codes.size && !evidence.dates.size
+          const uniqueId = exactIdMatches.length === 1 && matchedByExactId
+          // Independently verify identity before accepting differently worded synopses.
+          // Title/date can corroborate an episode even if provider season numbering differs.
+          const identityVerified = !titleConflict && !dateConflict &&
+            (sameTitleDate || (!codeConflict && (uniqueId || uniqueTitleOnly || (matchingCode && sameCodeCount === 1))))
+          const identity = {uniqueId,matchingTitle,matchingDate,matchingCode,titleConflict,dateConflict,codeConflict,sameCodeCount,sameTitleCount}
 
           const original = normalizeSynopsisForPrefix(originalDescription)
           const recovered = normalizeSynopsisForPrefix(description)
@@ -1006,6 +1054,8 @@ jobs:
             airDate: recoveredDate,
             prefixMatch,
             exactId: matchedByExactId,
+            identityVerified,
+            identity,
             strongDateCorrection: prefixMatch && matchedByExactId,
             // A title/date match identifies the episode but does not prove that
             // different season numbering is wrong. Keep original SxxExx in that case.
@@ -1738,16 +1788,29 @@ jobs:
                 const continuation = Boolean((!usableDescription(originalDescription) || isCappedSynopsis(originalDescription)) &&
                   originalPrefix && recoveredPrefix.length > originalPrefix.length &&
                   recoveredPrefix.startsWith(originalPrefix) && usableDescription(raw))
-                // For a normal episode accept only a complete verified continuation,
-                // or a usable description for a uniquely identified missing synopsis.
-                // For repeated generic descriptions the later TVMaze hierarchy wins.
-                if (!record.repeatedGeneric && usableDescription(cleaned) && (continuation || missing)) {
+                // Keep complete original descriptions. A verified episode may supply a
+                // differently worded complete backend description for an incomplete original.
+                // Repeated generic descriptions still go to TVMaze first.
+                const alternate = !usableDescription(originalDescription) && recovered.identityVerified
+                const accepted = !record.repeatedGeneric && usableDescription(cleaned) && (continuation || (missing && recovered.identityVerified) || alternate)
+                const decision = record.repeatedGeneric ? 'TVMaze repeated-generic priority' :
+                  !usableDescription(cleaned) ? 'backend synopsis missing/incomplete' :
+                  accepted ? (continuation ? 'verified continuation' : missing ? 'missing original' : 'verified alternate') :
+                  usableDescription(originalDescription) ? 'complete original preserved' : 'alternate identity not sufficiently verified'
+                trace.note('synopsis-decisions',{title,channel:programmeAttr(originalBlock,'channel'),start:programmeAttr(originalBlock,'start'),
+                  episodeTitle:parsed.episodeTitle,originalCode:parsed.episodeCode,originalDate,showId:record.showId,
+                  recoveredTitle:recovered.episodeTitle,recoveredCode:'S'+recovered.seasonNumber+'E'+recovered.episodeNumber,
+                  recoveredDate:recovered.airDate,recoveredIds:recovered.exactEpisodeId,identity:recovered.identity,
+                  originalLength:originalDescription.length,backendLength:raw.length,decision,accepted})
+                console.log('[SYNOPSIS DECISION] '+title+' | '+decision+' | original chars='+originalDescription.length+' | backend chars='+raw.length)
+                if (accepted) {
                   const current = parseProgrammeDescription(record.block)
                   record.block = setTag(record.block, 'desc', packDescription(current.episodeTitle, current.episodeCode, cleaned, current.dateText))
                   record.descriptionSource = 'TVGuide episode'
                   stats.tvGuideEpisodeDescriptions++
+                  if (!continuation && !missing && alternate) stats.tvGuideAlternateEpisodeDescriptions++
                   stats.descriptionsReplaced++
-                  console.log(`[TVGUIDE EPISODE SYNOPSIS RECOVERED] ${title} | verified continuation or missing original`)
+                  console.log(`[TVGUIDE EPISODE SYNOPSIS RECOVERED] ${title} | ${decision}`)
                 }
                 const beforeCode = parseProgrammeDescription(record.block).episodeCode
                 // If a season item has no explicit episode number, this only fills
@@ -1756,6 +1819,7 @@ jobs:
                 if (parseProgrammeDescription(record.block).episodeCode !== beforeCode) stats.tvGuideEpisodeNumbersRecovered++
               }
             } else if (needsBackend && !record.showId) {
+              logEpisodeMiss(record.backendDetails, record.block, '', 'no usable show ID', [], [], false)
               console.log(`[TVGUIDE SHOW ID MISSING] ${title} | trying TVMaze recovery when needed`)
             }
             record.block = addCategoryIfMissing(record.block, 'Series')
@@ -1872,6 +1936,11 @@ jobs:
               const after = parseProgrammeDescription(record.block)
               console.log(`[SOURCE AUDIT] ${record.title} | synopsis=${record.descriptionSource || 'original TVGuide scrape'} | numbering=${before.episodeCode || 'missing'} -> ${after.episodeCode || 'missing'} | date=${before.dateText || 'missing'} -> ${after.dateText || 'missing'}`)
             }
+            const finalMeta = parseProgrammeDescription(record.block)
+            trace.note('final-sources',{title:record.title,channel:programmeAttr(record.originalBlock,'channel'),start:programmeAttr(record.originalBlock,'start'),
+              finalSource:record.descriptionSource,finalEpisodeTitle:finalMeta.episodeTitle,finalCode:finalMeta.episodeCode,
+              finalDate:finalMeta.dateText,finalSynopsisUsable:usableDescription(finalMeta.body),
+              tvmazeShowId:record.tvmazeShow?.id??null,tvmazeEpisodeId:record.tvmazeEpisode?.id??null})
             record.block = removeTag(record.block, 'url')
             parts[record.index] = record.block
           }
@@ -1902,6 +1971,7 @@ jobs:
           console.log(`[TVGUIDE] season backend lookups: ${stats.tvGuideSeasonLookups}`)
           console.log(`[TVGUIDE] matched episodes: ${stats.tvGuideEpisodeMatches}`)
           console.log(`[TVGUIDE] episode descriptions recovered: ${stats.tvGuideEpisodeDescriptions}`)
+          console.log('[TVGUIDE] verified alternate episode descriptions: '+stats.tvGuideAlternateEpisodeDescriptions)
           console.log(`[TVGUIDE] movie descriptions recovered: ${stats.tvGuideMovieDescriptions}`)
           console.log(`[TVGUIDE] episode numbering recovered: ${stats.tvGuideEpisodeNumbersRecovered}`)
           console.log(`[TVGUIDE] episode dates recovered: ${stats.tvGuideEpisodeDatesRecovered}`)
@@ -2808,7 +2878,7 @@ jobs:
     - name: Summarize backend access, ID handoff and recovery
       run: |
         python3 - <<'PYREPORT'
-        import os,pathlib,collections,json,re
+        import os,pathlib,collections,json,re,csv
         d=pathlib.Path(os.environ['RUNNER_TEMP'])/'tvguide-test'
         def rows(name):
             p=d/(name+'.jsonl')
@@ -2844,6 +2914,30 @@ jobs:
         out+=['','## Missing selected IDs (by title/type)']
         missing=[x for x in ids if not (x['movieIds'] if x['classifiedAs']=='movie' else x['showIds'])]
         for (title,typ),n in collections.Counter((x['title'],x['classifiedAs']) for x in missing).most_common(100):out.append(f'- {title} ({typ}): {n}')
+        misses=rows('episode-misses')
+        unavailable=rows('episode-unavailable')
+        final={(x['channel'],x['start']):x for x in rows('final-sources')}
+        fields=['title','channel','start','episodeTitle','episodeCode','airDate','showId','episodeIds','reason',
+                'seasonsChecked','candidateCount','closest','showBackendUrl','programmeDetailsUrl',
+                'finalSource','finalEpisodeTitle','finalCode','finalDate','finalSynopsisUsable','tvmazeShowId','tvmazeEpisodeId']
+        for name,records in [('backend-episode-misses.csv',misses),('backend-episode-unavailable.csv',unavailable)]:
+            with (d/name).open('w',encoding='utf-8-sig',newline='') as f:
+                writer=csv.DictWriter(f,fieldnames=fields,extrasaction='ignore')
+                writer.writeheader()
+                for x in records:
+                    row={**x,**final.get((x['channel'],x['start']),{})}
+                    for field in ['episodeIds','seasonsChecked','closest']:row[field]=json.dumps(row.get(field,[]),ensure_ascii=False)
+                    # Prevent spreadsheet formula interpretation when viewing title text.
+                    for key,val in list(row.items()):
+                        if isinstance(val,str) and val.startswith(('=','+','-','@')):row[key]="'"+val
+                    writer.writerow(row)
+        out+=['','## Backend episode misses (all counted listings)']
+        out.append(f'- {len(misses)} unmatched listings after checking seasons. See backend-episode-misses.csv for each listing, IDs, season numbers, closest candidates, URL and final recovery outcome.')
+        for (title,show),n in collections.Counter((x['title'],x['showId']) for x in misses).most_common():
+            out.append(f'- {title}: {n} | show ID {show}')
+        out+=['','## Backend unavailable (not counted as season matching misses)',f'- {len(unavailable)} listings missing a usable show ID or season information. See backend-episode-unavailable.csv.']
+        out+=['','## Backend synopsis acceptance decisions']
+        for decision,n in collections.Counter(x['decision'] for x in rows('synopsis-decisions')).most_common():out.append(f'- {decision}: {n}')
         out+=['','## Production enrichment counters (if completed)']
         p=d/'enrichment.log'
         if p.exists():
@@ -2868,5 +2962,11 @@ jobs:
           ${{ runner.temp }}/tvguide-test/requests.jsonl
           ${{ runner.temp }}/tvguide-test/season-parsing.jsonl
           ${{ runner.temp }}/tvguide-test/id-audit.jsonl
+          ${{ runner.temp }}/tvguide-test/backend-episode-misses.csv
+          ${{ runner.temp }}/tvguide-test/backend-episode-unavailable.csv
+          ${{ runner.temp }}/tvguide-test/episode-misses.jsonl
+          ${{ runner.temp }}/tvguide-test/episode-unavailable.jsonl
+          ${{ runner.temp }}/tvguide-test/synopsis-decisions.jsonl
+          ${{ runner.temp }}/tvguide-test/final-sources.jsonl
         if-no-files-found: warn
         retention-days: 7
