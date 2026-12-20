@@ -20,7 +20,7 @@ jobs:
     timeout-minutes: 8
     env:
       SCRAPER: ${{ inputs.scraper }}
-      LINEUP_ID: USA-ME18440-X
+      LINEUP_ID: USA-ME18440-DEFAULT
       POSTAL_CODE: "04102"
       COUNTRY: USA
       TZ: America/New_York
@@ -43,6 +43,42 @@ jobs:
               ;;
             *) echo "Unknown scraper"; exit 1 ;;
           esac
+
+      - name: Configure exact Spectrum lineup
+        if: inputs.scraper == 'gracenote2epg'
+        run: |
+          "$RUNNER_TEMP/gracenote-venv/bin/python" - <<'PY'
+          from pathlib import Path
+          import importlib
+
+          def replace_once(module_name, old, new):
+              module = importlib.import_module(module_name)
+              path = Path(module.__file__)
+              source = path.read_text()
+              if source.count(old) != 1:
+                  raise RuntimeError(f"Expected exactly one match in {path.name}: {old}")
+              path.write_text(source.replace(old, new, 1))
+
+          # v2.0.0 otherwise uses the literal headendId "lineupId".
+          replace_once(
+              "gracenote2epg.config.lineup",
+              """\"headend_id\": \"lineupId\",  # Always literal 'lineupId' for API""",
+              '"headend_id": "ME18440",  # Spectrum Cumberland County'
+          )
+          # This provider's real lineup ends in DEFAULT but is cable, not OTA.
+          replace_once(
+              "gracenote2epg.config.lineup",
+              '"device_type": device_type,  # Auto-detected device type',
+              '"device_type": "X",  # Spectrum cable device'
+          )
+          # Use the listing preferences shown in the working Spectrum browser grid.
+          replace_once(
+              "gracenote2epg.downloader.guide",
+              '("pref", "-"),',
+              '("pref", "16,128"),'
+          )
+          print("Configured: lineupId=USA-ME18440-DEFAULT, headendId=ME18440, device=X, pref=16,128")
+          PY
 
       - name: Run limited guide test
         run: |
@@ -110,6 +146,35 @@ jobs:
           print("Nonempty synopses:", len(descriptions))
           print("Synopses over 200 characters:", sum(len(d) > 200 for d in descriptions))
           print("Longest synopsis:", max(map(len, descriptions), default=0), "characters")
+          print("\n=== CHANNELS RETURNED ===")
+          station_names = {}
+          for c in channels:
+              names = [x.text.strip() for x in c.findall("display-name") if x.text]
+              station_names[c.get("id")] = " / ".join(names) or c.get("id", "")
+          for station, label in sorted(station_names.items(), key=lambda x: x[1].lower()):
+              print(f"{station}: {label}")
+
+          print("\n=== SYNOPSES OVER 500 CHARACTERS ===")
+          long_rows = {}
+          long_airings = 0
+          for n in programmes:
+              desc = (n.findtext("desc") or "").strip()
+              if len(desc) <= 500:
+                  continue
+              long_airings += 1
+              title = n.findtext("title") or "(no title)"
+              episode = n.findtext("sub-title") or ""
+              station = station_names.get(n.get("channel"), n.get("channel", ""))
+              key = (title, episode, desc)
+              if key not in long_rows:
+                  long_rows[key] = set()
+              long_rows[key].add(station)
+          print("Airings over 500 characters:", long_airings)
+          print("Unique title/episode/synopsis combinations:", len(long_rows))
+          for (title, episode, desc), stations in sorted(long_rows.items(), key=lambda item: -len(item[0][2])):
+              print(f"{len(desc)} characters | {title} | {episode or '(no episode title)'} | {', '.join(sorted(stations))}")
+              print(desc)
+          print("=== END LONG SYNOPSES ===\n")
           print("RESULT:", "XMLTV WITH SYNOPSES" if programmes and descriptions else "NO USABLE SYNOPSES")
           if not programmes or not descriptions:
               raise SystemExit(1)
