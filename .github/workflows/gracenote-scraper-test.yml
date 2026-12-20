@@ -25,7 +25,7 @@ jobs:
       COUNTRY: USA
       TZ: America/New_York
       PYTHONUNBUFFERED: "1"
-      OUTPUT_FILE: ${{ runner.temp }}/gracenote-test.xml
+      OUTPUT_FILE: /tmp/gracenote-test.xml
     steps:
       - name: Install selected public scraper
         run: |
