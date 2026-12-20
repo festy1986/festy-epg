@@ -17,20 +17,6 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Test Gracenote connection
-        run: |
-          URL='https://tvlistings.gracenote.com/api/grid?lineupId=USA-ME18440-DEFAULT&timespan=3&headendId=ME18440&country=USA&timezone=&device=X&postalCode=04102&isOverride=true&time=1797764400&pref=16,128&userId=-&aid=orbebb&languagecode=en-us'
-
-          if curl -sS --max-time 30 \
-            -o /tmp/gracenote-test.json \
-            -w 'HTTP status: %{http_code}\n' \
-            "$URL"; then
-            head -c 1500 /tmp/gracenote-test.json
-            echo
-          else
-            echo "::warning::Gracenote connection test failed at the network level."
-          fi
-
       - name: Checkout repo
         uses: actions/checkout@v4
         with:
@@ -893,10 +879,335 @@ jobs:
 
           cd ..
 
-      - name: Use Gracenote synopses for matching TVGuide airings
+      - name: Restore Gracenote detail cache
+        uses: actions/cache/restore@v4
+        continue-on-error: true
+        with:
+          path: |
+            ~/gracenote2epg/cache/series
+            ~/gracenote2epg/cache/movies
+          key: gracenote-spectrum-v2-filtered-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            gracenote-spectrum-v2-filtered-
+
+      - name: Install and configure tested Gracenote Spectrum connection
+        id: gracenote_setup
+        continue-on-error: true
+        run: |
+          set -euo pipefail
+          python3 -m venv "$RUNNER_TEMP/gracenote-venv"
+          "$RUNNER_TEMP/gracenote-venv/bin/pip" install "gracenote2epg @ git+https://github.com/th0ma7/gracenote2epg.git@v2.0.0"
+          "$RUNNER_TEMP/gracenote-venv/bin/python" - <<'PY'
+          from pathlib import Path
+          import importlib
+
+          def replace_once(module_name, old, new):
+              module = importlib.import_module(module_name)
+              path = Path(module.__file__)
+              source = path.read_text()
+              if source.count(old) != 1:
+                  raise RuntimeError(f"Expected exactly one match in {path.name}: {old}")
+              path.write_text(source.replace(old, new, 1))
+
+          # v2.0.0 otherwise uses the literal headendId "lineupId".
+          replace_once(
+              "gracenote2epg.config.lineup",
+              """\"headend_id\": \"lineupId\",  # Always literal 'lineupId' for API""",
+              '"headend_id": "ME18440",  # Spectrum Cumberland County'
+          )
+          # This provider's real lineup ends in DEFAULT but is cable, not OTA.
+          replace_once(
+              "gracenote2epg.config.lineup",
+              '"device_type": device_type,  # Auto-detected device type',
+              '"device_type": "X",  # Spectrum cable device'
+          )
+          # Use the listing preferences shown in the working Spectrum browser grid.
+          replace_once(
+              "gracenote2epg.downloader.guide",
+              '("pref", "-"),',
+              '("pref", "16,128"),'
+          )
+          print("Configured: lineupId=USA-ME18440-DEFAULT, headendId=ME18440, device=X, pref=16,128")
+          PY
+
+      - name: Download raw Gracenote synopses from Spectrum grid
+        if: steps.gracenote_setup.outcome == 'success'
+        continue-on-error: true
         env:
-          GRACENOTE_LINEUPS: ${{ vars.GRACENOTE_LINEUPS }}
-          GRACENOTE_STATIONS: ${{ vars.GRACENOTE_STATIONS }}
+          MAX_NEW_SERIES: "150"
+          PYTHONUNBUFFERED: "1"
+          TZ: America/New_York
+        run: |
+          set -euo pipefail
+          rm -f "$RUNNER_TEMP/gracenote-synopses.json"
+          cat > "$RUNNER_TEMP/filtered-gracenote.py" <<'PY'
+
+          import json
+          import logging
+          import os
+          import re
+          import sys
+          import unicodedata
+          from pathlib import Path
+          import xml.etree.ElementTree as ET
+          from gracenote2epg.parser.guide import GuideParser
+          from gracenote2epg.downloader.series import SeriesDownloader
+          from gracenote2epg.__main__ import main
+          from gracenote2epg.parser import DataParser, SeriesParser
+          from gracenote2epg.xmltv import XmltvGenerator
+          from datetime import datetime, timezone
+          import html
+
+          aliases = json.loads(r'''{"MS.NOW.us":["MSNBC"],"ESPN.NEWS.us":["ESPNEWS"],"CBS.SPORTS.NETWORK.us":["CBSSN"],"USA.NETWORK.us":["USA"],"PARAMOUNT.NETWORK.us":["PAR","PARMT","PARAMOUNT"],"COMEDY.CENTRAL.us":["COM"],"BBC.AMERICA.us":["BBCA"],"FOOD.NETWORK.us":["FOOD"],"TRAVEL.CHANNEL.us":["TRAV"],"DISCOVERY.LIFE.us":["DLIF","DLIFE"],"DISCOVERY.FAMILY.us":["DFC","DISCFAM"],"DISCOVERY.SCIENCE.us":["SCI","SCIENCE","SCIENCE CHANNEL"],"INVESTIGATION.DISCOVERY.us":["ID","IDHD"],"ANIMAL.PLANET.us":["AP","APL"],"NATIONAL.GEOGRAPHIC.us":["NATGEO","NGC"],"NAT.GEO.WILD.us":["NGWILD","NATGEOWILD"],"SMITHSONIAN.CHANNEL.us":["SMITH","SMITHSONIAN"],"THE.WEATHER.CHANNEL.us":["TWC","WEATHER CHANNEL"],"WE.us":["WETV","WE TV"],"OXYGEN.us":["OXY"],"LIFETIME.us":["LIFE"],"LMN.us":["LIFETIME MOVIE NETWORK"],"POP.us":["POPTV"],"VICE.us":["VICELAND","VICE TV"],"GREAT.AMERICAN.FAMILY.us":["GAF","GREAT AMERICAN FAMILY"],"DISNEY.CHANNEL.us":["DISN","DISNEY"],"CARTOON.NETWORK.us":["TOON","CN"],"NICKELODEON.us":["NICK"],"HALLMARK.CHANNEL.us":["HALL","HALLMARK"],"HALLMARK.MYSTERY.us":["HMM","HALLMARK MOVIES AND MYSTERIES"],"GAME.SHOW.NETWORK.us":["GSN"],"COOKING.CHANNEL.us":["COOK"],"OUTDOOR.CHANNEL.us":["OUTD"],"AMERICAN.HEROES.CHANNEL.us":["AHC"],"CRIME.AND.INVESTIGATION.us":["CI","CRIME INVESTIGATION NETWORK"],"CINEMAX.us":["MAX"],"PARAMOUNTPLUS.WITH.SHOWTIME.us":["SHOW","SHOWTIME","PARAMOUNT+ SHOWTIME"],"SHOWTIME.2.us":["SHO2"],"SHOWTIME.EXTREME.us":["SHOX"],"SHOWTIME.FAMILY.ZONE.us":["SHOF"],"SHOWTIME.NEXT.us":["SHON"],"SHOWTIME.WOMEN.us":["SHOWOM"],"SHOWTIME.SHOWCASE.us":["SHOC"],"THE.MOVIE.CHANNEL.us":["TMC"],"TMC.XTRA.us":["TMCX"],"STARZ.EDGE.us":["STZED"],"STARZ.CINEMA.us":["STZCI"],"STARZ.COMEDY.us":["STZCO"],"STARZ.ENCORE.us":["ENCORE","STZEN"],"STARZ.ENCORE.ACTION.us":["STZEA","ENCAC"],"STARZ.ENCORE.BLACK.us":["STZEB","ENCBK"],"STARZ.ENCORE.CLASSIC.us":["STZEC","ENCCL"],"STARZ.ENCORE.SUSPENSE.us":["STZES","ENCSU"],"STARZ.ENCORE.FAMILY.us":["STZEF","ENCFA"],"STARZ.INBLACK.us":["STZIB"],"STARZ.KIDS.And.FAMILY.us":["STZKF","STARZ KIDS FAMILY"],"MGM+.us":["MGMPLUS","EPIX"],"MGMPLUS.HITS.us":["MGMH","EPIX HITS"],"MGMPLUS.MARQUEE.us":["MGMM","EPIX2"],"MGMPLUS.DRIVE.IN.us":["MGMD","EPIX DRIVE IN"],"MOVIEPLEX.us":["Mplex"],"INDIEPLEX.us":["IPLEX"],"RETRPLEXHD.us":["RPLEX","RETROPLEX"],"NECN.us":["NEW ENGLAND CABLE NEWS"],"FS1.us":["FOX SPORTS 1"],"FS2.us":["FOX SPORTS 2"],"A&E.us":["AETV","A AND E","A&E"],"FX.MOVIE.CHANNEL.us":["FXM"],"MAGNOLIA.NETWORK.us":["MAGN","MAGNOLIA"],"DESTINATION.AMERICA.us":["DA","DESTAM"],"FOX.NEWS.CHANNEL.us":["FNC","FOX NEWS"],"HALLMARK.DRAMA.us":["HALLMARK FAMILY","HALLDR","HALLFAM"],"UPTV.us":["UP","UP TV"],"HBO.HITS.us":["HBO2"],"HBO.DRAMA.us":["HBOSIG","HBO SIGNATURE"],"HBO.COMEDY.us":["HBOC"],"CINEMAX.HITS.us":["MOMAX","MOREMAX"],"CINEMAX.ACTION.us":["AMAX","ACTIONMAX"],"SHOXBET.us":["SHOBET","SHOWTIME BET"],"NESN.PLUS.us":["NESN+"],"NBC.SPORTS.BOSTON.us":["NBCSB","NBC SPORTS BOSTON"],"NFL.NETWORK.us":["NFLN"],"NHL.NETWORK.us":["NHLN"],"MLB.NETWORK.us":["MLBN"],"NBA.TV.us":["NBATV"],"TV.LAND.us":["TVLAND"],"DISCOVERY.CHANNEL.us":["DISC","DSC","DISCOVERY"],"FREEFRM.us":["FREEFORM","FREEFRM"],"FYIHD.us":["FYI"],"HIST.us":["HISTORY","HISTORY CHANNEL"],"CINESONY.us":["CINE SONY"],"WPXT-DT2.us":["WPXTDT2"]}''')
+          source = Path(os.environ["GITHUB_WORKSPACE"]) / "guides/tvguidetivimate.xml"
+
+          def normalize(name):
+              name = re.sub(r"\.us$", "", str(name or ""), flags=re.I)
+              name = unicodedata.normalize("NFKC", name).lower().replace("&", " and ").replace("+", " plus ")
+              name = re.sub(r"\b(?:hd|sd|east|eastern)\b", "", name)
+              return "".join(c for c in name if c.isalnum())
+
+          channels = {}
+          name_index = {}
+          for c in ET.parse(source).getroot().findall("channel"):
+              cid = c.get("id") or c.get("xmltv_id")
+              if not cid:
+                  continue
+              names = [cid, *[n.text or "" for n in c.findall("display-name")], *aliases.get(cid, [])]
+              channels[cid] = names
+              for name in names:
+                  key = normalize(name)
+                  if key:
+                      name_index.setdefault(key, set()).add(cid)
+
+          if not channels:
+              raise RuntimeError("No curated TVGuide channels found; refusing extended downloads")
+
+          print(f"[FILTER] Wanted TVGuide channels: {len(channels)}", flush=True)
+          seen_stations = set()
+          matched_ids = set()
+          raw_stations = {}
+          station_overrides = {'11699': 'ABC.us', '76126': 'ASPIRE.us', '11473': 'CBS.us', '18433': 'CINEMAX.ACTION.us', '25620': 'CINEMAX.CLASSICS.us', '10121': 'CINEMAX.HITS.us', '10138': 'CMT.us', '10149': 'COMEDY.CENTRAL.us', '48543': 'CRIME.AND.INVESTIGATION.us', '16617': 'DESTINATION.AMERICA.us', '16125': 'DISCOVERY.LIFE.us', '59615': 'FREEFRM.us', '16062': 'GREAT.AMERICAN.FAMILY.us', '105723': 'HALLMARK.DRAMA.us', '61522': 'HALLMARK.MYSTERY.us', '10243': 'HBO.DRAMA.us', '10241': 'HBO.HITS.us', '18431': 'HBO.MOVIES.us', '49751': 'INDIEPLEX.us', '18774': 'ION.us', '65669': 'MGM+.us', '68409': 'MGMPLUS.DRIVE.IN.us', '73075': 'MGMPLUS.HITS.us', '74320': 'MGMPLUS.MARQUEE.us', '67331': 'NAT.GEO.WILD.us', '49198': 'NBC.SPORTS.BOSTON.us', '11366': 'NBC.us', '11000': 'NECN.us', '63516': 'NESN.PLUS.us', '34710': 'NFL.NETWORK.us', '58570': 'NHL.NETWORK.us', '11006': 'NICKELODEON.us', '11115': 'PARAMOUNTPLUS.WITH.SHOWTIME.us', '11328': 'PBS.us', '49767': 'RETRPLEXHD.us', '18086': 'SHOWTIME.EXTREME.us', '25274': 'SHOWTIME.FAMILY.ZONE.us', '25270': 'SHOWTIME.NEXT.us', '16153': 'SHOWTIME.SHOWCASE.us', '25272': 'SHOWTIME.WOMEN.us', '34901': 'STARZ.COMEDY.us', '16311': 'STARZ.EDGE.us', '14871': 'STARZ.ENCORE.ACTION.us', '14870': 'STARZ.ENCORE.BLACK.us', '14764': 'STARZ.ENCORE.CLASSIC.us', '102903': 'STARZ.ENCORE.FAMILY.us', '14766': 'STARZ.ENCORE.SUSPENSE.us', '10178': 'STARZ.ENCORE.us', '19635': 'STARZ.KIDS.And.FAMILY.us', '11187': 'THE.WEATHER.CHANNEL.us'}
+          station_to_channel = {}
+
+          def filter_station(self, station_data):
+              call = str(station_data.get("callSign") or "")
+              affiliate = str(station_data.get("affiliateName") or "")
+              sid = str(station_data.get("channelId") or call)
+              number = str(station_data.get("channelNo") or "")
+              raw_stations[(sid, number)] = (call, affiliate)
+              # Verified Spectrum station IDs from the one-day inventory.
+              # Preserve user-facing TVGuide channel IDs; match actual stations only.
+              exact_id = station_overrides.get(sid)
+              if exact_id and exact_id in channels:
+                  station_to_channel[sid] = exact_id
+                  if sid not in seen_stations:
+                      seen_stations.add(sid)
+                      matched_ids.add(exact_id)
+                      print(f"[FILTER] {exact_id} <- {call} / {sid} / {affiliate} (explicit station ID)", flush=True)
+                  return True
+              # Never treat explicitly labeled western feeds as eastern feeds.
+              if re.search(r"\b(?:west|pacific)\b", call + " " + affiliate, re.I):
+                  return False
+              keys = [normalize(call)]
+              if re.search(r"[PS]$", call, re.I) and normalize(call[:-1]) in name_index and keys[0] not in name_index:
+                  # P or S alone is not a reliable same-feed alias; still try known names below.
+                  if call.upper().endswith("P"):
+                      return False
+              if re.search(r"(HD|SD)$", call, re.I):
+                  keys.append(normalize(call[:-2]))
+              # Local network affiliates must match their actual callsign, not just ABC/NBC/PBS.
+              if not re.fullmatch(r"[KW][A-Z]{2,4}(?:[- ]?(?:DT|TV|LD|CD)\d*)?", call, re.I):
+                  keys.append(normalize(affiliate))
+              for key in keys:
+                  matches = name_index.get(key, set())
+                  if len(matches) == 1:
+                      cid = next(iter(matches))
+                      sid = str(station_data.get("channelId") or call)
+                      station_to_channel[sid] = cid
+                      if sid not in seen_stations:
+                          seen_stations.add(sid)
+                          matched_ids.add(cid)
+                          print(f"[FILTER] {cid} <- {call} / {sid} / {affiliate}", flush=True)
+                      return True
+              return False
+
+          GuideParser._should_process_station = filter_station
+
+          # Limit only NEW details. Already cached series remain available for all airings.
+          original_identify = SeriesDownloader._identify_series_to_download
+          def limited_identify(self, unique_series):
+              missing = sorted(original_identify(self, unique_series), key=lambda sid: (not str(sid).startswith("MV"), str(sid)))
+              limit = max(0, int(os.environ.get("MAX_NEW_SERIES", "150")))
+              logging.info("[BUDGET] Missing series: %d | this run: %d | deferred: %d",
+                           len(missing), min(limit, len(missing)), max(0, len(missing)-limit))
+              return missing[:limit]
+          SeriesDownloader._identify_series_to_download = limited_identify
+
+          original_download = SeriesDownloader.download_series_details
+          def single_worker(self, series_list, workers=1, threshold=None):
+              return original_download(self, series_list, workers=1, threshold=threshold)
+          SeriesDownloader.download_series_details = single_worker
+
+
+          # This is the real Spectrum grid. Export raw synopsis records, not a second EPG.
+          # Use episode-specific details only when the scraper actually matched the TMS episode.
+          # Never let a generic series overview overwrite an available episode synopsis.
+          # Movie overview pages use the MV prefix plus eight digits as programSeriesId.
+          # The full airing ID is twelve digits. Some grid records omit seriesId.
+          original_parse_episode = GuideParser._parse_single_episode
+          def ensure_movie_overview_id(self, event):
+              e = original_parse_episode(self, event)
+              if e and re.fullmatch(r"MV\d{12}", str(e.get("epid") or "")):
+                  e["epseries"] = e["epid"][:10]
+              return e
+          GuideParser._parse_single_episode = ensure_movie_overview_id
+
+          original_apply_series = SeriesParser._apply_series_description
+          def guarded_series(self, e, details, series_id):
+              if str(e.get("epid") or "").startswith("EP") or e.get("eptitle"):
+                  if str(e.get("epdesc") or "").strip():
+                      return
+              original_apply_series(self, e, details, series_id)
+          SeriesParser._apply_series_description = guarded_series
+
+          def clean_body(value):
+              if not isinstance(value, str):
+                  return ""
+              value = " ".join(html.unescape(value).split())
+              if re.fullmatch(r"(?:n/a|no (?:description|synopsis)(?: available)?|tba|to be announced)[.!]?", value, re.I):
+                  return ""
+              return value
+
+          def remove_cast(body, e):
+              # Remove parenthetical actor names only when Gracenote credits identify them.
+              names = set()
+              for credit in e.get("epcredits") or []:
+                  if isinstance(credit, dict) and str(credit.get("role") or "").lower() in ("actor", "actress", "cast", "voice", "voice actor"):
+                      name = clean_body(credit.get("name")).casefold()
+                      if name:
+                          names.add(name)
+              return re.sub(r"\s*\(([^()]*)\)", lambda m: "" if m.group(1).strip().casefold() in names else m.group(0), body)
+
+          donor = Path(os.environ["RUNNER_TEMP"]) / "gracenote-synopses.json"
+          def export_schedule(schedule, label):
+              rows = []
+              for station, entries in schedule.items():
+                  channel = station_to_channel.get(str(station))
+                  if not channel:
+                      continue
+                  for epkey, e in entries.items():
+                      if not isinstance(e, dict) or not e.get("epshow"):
+                          continue
+                      try:
+                          start = int(float(e["epstart"]) * 1000)
+                      except (KeyError, TypeError, ValueError):
+                          continue
+                      grid = clean_body(e.get("epdesc"))
+                      extended = clean_body(e.get("epseriesdesc"))
+                      movie = str(e.get("epid") or "").startswith("MV")
+                      # The movie overview is the same programSeriesId-based detail
+                      # used on Gracenote's website, not the short schedule blurb.
+                      if movie and extended:
+                          body, source_kind = extended, "movie overview"
+                      elif extended and len(extended) >= len(grid):
+                          body, source_kind = extended, "episode/series overview"
+                      else:
+                          body, source_kind = grid, "grid fallback"
+                      body = remove_cast(body, e)
+                      rows.append(dict(channel=channel, station=str(station), start=start,
+                                       title=e["epshow"], episodeTitle=e.get("eptitle") or "",
+                                       tms=e.get("epid") or "", desc=body, source=source_kind))
+                      if str(e.get("epid") or "").startswith("MV00027370"):
+                          print(f"[GHOSTBUSTERS II] Grid={len(grid)} | Overview={len(extended)} | Selected={len(body)} characters | {source_kind}", flush=True)
+              if rows:
+                  temporary = donor.with_suffix(".tmp")
+                  temporary.write_text(json.dumps(rows, ensure_ascii=False), encoding="utf-8")
+                  temporary.replace(donor)
+                  print(f"[GRACENOTE] {label}: {len(rows)} airings, {sum(bool(r['desc']) for r in rows)} with synopses", flush=True)
+                  print("[GRACENOTE] Sources: " + ", ".join(f"{kind}={sum(r['source'] == kind and bool(r['desc']) for r in rows)}" for kind in ("movie overview", "episode/series overview", "grid fallback")), flush=True)
+
+          # Match the actual dates in the selected TVGuide scrape, not the runner's local clock.
+          def xmltv_time(value):
+              m = re.fullmatch(r"(\d{14})(?:\s*([+-]\d{4}))?", value or "")
+              if not m:
+                  raise ValueError(f"Invalid XMLTV time: {value}")
+              return int(datetime.strptime(m[1] + (m[2] or "+0000"), "%Y%m%d%H%M%S%z").timestamp())
+
+          guide = Path(os.environ["GITHUB_WORKSPACE"]) / "guides/tvguidetivimateguide.xml"
+          starts = [xmltv_time(p.get("start")) for p in ET.parse(guide).getroot().findall("programme")]
+          if not starts:
+              raise RuntimeError("Selected TVGuide has no airings")
+          begin = min(starts) // 10800 * 10800
+          blocks = max(starts) // 10800 - begin // 10800 + 1
+          if not 1 <= blocks <= 128:
+              raise RuntimeError(f"Unexpected TVGuide date window: {blocks} blocks")
+          print(f"[GRACENOTE] Spectrum coverage: {datetime.fromtimestamp(begin, timezone.utc).isoformat()} | {blocks} three-hour blocks", flush=True)
+
+          original_guide = DataParser.download_and_parse_guide
+          def aligned_guide(self, grid_time_start, day_hours, config_manager, refresh_hours=48):
+              result = original_guide(self, begin, blocks, config_manager, refresh_hours)
+              export_schedule(self.get_schedule(), "Grid only")
+              # The existing cache is useful even if new detail requests are stopped later.
+              self._apply_series_details_to_schedule()
+              export_schedule(self.get_schedule(), "Grid and cached details")
+              return result
+          DataParser.download_and_parse_guide = aligned_guide
+
+          # Skip the scraper's own XMLTV formatting entirely. TVGuide is the only published guide.
+          def export_only(self, schedule, config, xmltv_file):
+              export_schedule(schedule, "Final raw synopsis data")
+              self.station_count = len(schedule)
+              self.episode_count = sum(1 for v in schedule.values() for e in v.values() if isinstance(e, dict))
+              print("[GRACENOTE] Raw synopsis JSON exported; no donor XMLTV generated.", flush=True)
+              return donor.exists()
+          XmltvGenerator.generate_xmltv = export_only
+
+          try:
+              status = main()
+          finally:
+              print(f"[FILTER] Matched {len(matched_ids)}/{len(channels)} curated TVGuide channels; {len(seen_stations)} Gracenote stations.", flush=True)
+              print("[FILTER] Unmatched TVGuide IDs: " + ", ".join(sorted(set(channels)-matched_ids)), flush=True)
+          sys.exit(status)
+          PY
+          python3 - <<'PY'
+          import os, signal, subprocess, sys, re
+          temp = os.environ["RUNNER_TEMP"]
+          cmd = [temp + "/gracenote-venv/bin/python", temp + "/filtered-gracenote.py",
+                 "--days", "1", "--zip", "04102", "--lineupid", "USA-ME18440-DEFAULT",
+                 "--output", temp + "/gracenote-unused.xml", "--console"]
+          p = subprocess.Popen(cmd, cwd=temp, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                               text=True, bufsize=1, start_new_session=True)
+          try:
+              for line in p.stdout:
+                  print(line, end="", flush=True)
+                  if re.search(r"HTTP\s+(?:403|405|429)\b|(?:status|response|failed to fetch)\s*[:=]?\s*(?:403|405|429)\b|Too Many Requests|WAF block detected|human verification|CAPTCHA", line, re.I):
+                      print("::warning::Gracenote rate limit or access refusal; stopping new requests. Keeping any previously exported donor data.", flush=True)
+                      os.killpg(p.pid, signal.SIGTERM)
+                      try:
+                          p.wait(timeout=10)
+                      except subprocess.TimeoutExpired:
+                          os.killpg(p.pid, signal.SIGKILL)
+                          p.wait()
+                      sys.exit(1)
+              sys.exit(p.wait())
+          finally:
+              if p.poll() is None:
+                  os.killpg(p.pid, signal.SIGKILL)
+                  p.wait()
+          PY
+
+      - name: Save Gracenote detail cache
+        if: ${{ !cancelled() && steps.gracenote_setup.outcome == 'success' }}
+        uses: actions/cache/save@v4
+        continue-on-error: true
+        with:
+          path: |
+            ~/gracenote2epg/cache/series
+            ~/gracenote2epg/cache/movies
+          key: gracenote-spectrum-v2-filtered-${{ github.run_id }}-${{ github.run_attempt }}
+
+      - name: Use Gracenote synopses for matching TVGuide airings
         run: |
           node <<'EOF'
           const fs = require('fs')
@@ -915,8 +1226,6 @@ jobs:
           const clean = s => String(s || '').replace(/[\x00-\x08\x0b\x0c\x0e-\x1f]/g, '').replace(/\s+/g, ' ').trim()
           const titleKey = s => clean(s).normalize('NFKC').toLowerCase().replace(/&/g, ' and ')
             .replace(/['’‘]/g, '').replace(/[^\p{L}\p{N}]+/gu, ' ').trim()
-          const channelKey = s => titleKey(String(s || '').replace(/\.us$/i, '').replace(/\+/g, ' plus ')
-            .replace(/\b(?:hd|sd|east|eastern)\b/gi, '')).replace(/ /g, '')
           const attr = (attrs, name) => {
             const m = attrs.match(new RegExp('(?:^|\\s)' + name + '=([\'"\u0022])([^]*?)\\1', 'i'))
             return m ? decode(m[2]) : ''
@@ -931,103 +1240,11 @@ jobs:
             const offset = m[7] ? (Number(m[8]) * 60 + Number(m[9])) * (m[7] === '+' ? 1 : -1) : 0
             return Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5], +m[6]) - offset * 60000
           }
-          const aliases = {
-            'MS.NOW.us': ['MSNBC'], 'ESPN.NEWS.us': ['ESPNEWS'],
-            'CBS.SPORTS.NETWORK.us': ['CBSSN'], 'USA.NETWORK.us': ['USA'],
-            'PARAMOUNT.NETWORK.us': ['PAR','PARMT','PARAMOUNT'], 'COMEDY.CENTRAL.us': ['COM'],
-            'BBC.AMERICA.us': ['BBCA'], 'FOOD.NETWORK.us': ['FOOD'], 'TRAVEL.CHANNEL.us': ['TRAV'],
-            'DISCOVERY.LIFE.us': ['DLIF','DLIFE'], 'DISCOVERY.FAMILY.us': ['DFC','DISCFAM'],
-            'DISCOVERY.SCIENCE.us': ['SCI','SCIENCE','SCIENCE CHANNEL'],
-            'INVESTIGATION.DISCOVERY.us': ['ID','IDHD'], 'ANIMAL.PLANET.us': ['AP','APL'],
-            'NATIONAL.GEOGRAPHIC.us': ['NATGEO','NGC'], 'NAT.GEO.WILD.us': ['NGWILD','NATGEOWILD'],
-            'SMITHSONIAN.CHANNEL.us': ['SMITH','SMITHSONIAN'], 'THE.WEATHER.CHANNEL.us': ['TWC','WEATHER CHANNEL'],
-            'WE.us': ['WETV','WE TV'], 'OXYGEN.us': ['OXY'], 'LIFETIME.us': ['LIFE'],
-            'LMN.us': ['LIFETIME MOVIE NETWORK'], 'POP.us': ['POPTV'], 'VICE.us': ['VICELAND','VICE TV'],
-            'GREAT.AMERICAN.FAMILY.us': ['GAF','GREAT AMERICAN FAMILY'],
-            'DISNEY.CHANNEL.us': ['DISN','DISNEY'], 'CARTOON.NETWORK.us': ['TOON','CN'],
-            'NICKELODEON.us': ['NICK'], 'HALLMARK.CHANNEL.us': ['HALL','HALLMARK'],
-            'HALLMARK.MYSTERY.us': ['HMM','HALLMARK MOVIES AND MYSTERIES'],
-            'GAME.SHOW.NETWORK.us': ['GSN'], 'COOKING.CHANNEL.us': ['COOK'],
-            'OUTDOOR.CHANNEL.us': ['OUTD'], 'AMERICAN.HEROES.CHANNEL.us': ['AHC'],
-            'CRIME.AND.INVESTIGATION.us': ['CI','CRIME INVESTIGATION NETWORK'],
-            'CINEMAX.us': ['MAX'], 'PARAMOUNTPLUS.WITH.SHOWTIME.us': ['SHOW','SHOWTIME','PARAMOUNT+ SHOWTIME'],
-            'SHOWTIME.2.us': ['SHO2'], 'SHOWTIME.EXTREME.us': ['SHOX'],
-            'SHOWTIME.FAMILY.ZONE.us': ['SHOF'], 'SHOWTIME.NEXT.us': ['SHON'],
-            'SHOWTIME.WOMEN.us': ['SHOWOM'], 'SHOWTIME.SHOWCASE.us': ['SHOC'],
-            'THE.MOVIE.CHANNEL.us': ['TMC'], 'TMC.XTRA.us': ['TMCX'],
-            'STARZ.EDGE.us': ['STZED'], 'STARZ.CINEMA.us': ['STZCI'],
-            'STARZ.COMEDY.us': ['STZCO'], 'STARZ.ENCORE.us': ['ENCORE','STZEN'],
-            'STARZ.ENCORE.ACTION.us': ['STZEA','ENCAC'], 'STARZ.ENCORE.BLACK.us': ['STZEB','ENCBK'],
-            'STARZ.ENCORE.CLASSIC.us': ['STZEC','ENCCL'], 'STARZ.ENCORE.SUSPENSE.us': ['STZES','ENCSU'],
-            'STARZ.ENCORE.FAMILY.us': ['STZEF','ENCFA'], 'STARZ.INBLACK.us': ['STZIB'],
-            'STARZ.KIDS.And.FAMILY.us': ['STZKF','STARZ KIDS FAMILY'],
-            'MGM+.us': ['MGMPLUS','EPIX'], 'MGMPLUS.HITS.us': ['MGMH','EPIX HITS'],
-            'MGMPLUS.MARQUEE.us': ['MGMM','EPIX2'], 'MGMPLUS.DRIVE.IN.us': ['MGMD','EPIX DRIVE IN'],
-            'MOVIEPLEX.us': ['Mplex'], 'INDIEPLEX.us': ['IPLEX'], 'RETRPLEXHD.us': ['RPLEX','RETROPLEX'],
-            'NECN.us': ['NEW ENGLAND CABLE NEWS'], 'FS1.us': ['FOX SPORTS 1'], 'FS2.us': ['FOX SPORTS 2'],
-            'A&E.us': ['AETV','A AND E','A&E'], 'FX.MOVIE.CHANNEL.us': ['FXM'],
-            'MAGNOLIA.NETWORK.us': ['MAGN','MAGNOLIA'], 'DESTINATION.AMERICA.us': ['DA','DESTAM'],
-            'FOX.NEWS.CHANNEL.us': ['FNC','FOX NEWS'], 'HALLMARK.DRAMA.us': ['HALLMARK FAMILY','HALLDR','HALLFAM'],
-            'UPTV.us': ['UP','UP TV'], 'HBO.HITS.us': ['HBO2'], 'HBO.DRAMA.us': ['HBOSIG','HBO SIGNATURE'],
-            'HBO.COMEDY.us': ['HBOC'],
-            'CINEMAX.HITS.us': ['MOMAX','MOREMAX'], 'CINEMAX.ACTION.us': ['AMAX','ACTIONMAX'],
-            'SHOXBET.us': ['SHOBET','SHOWTIME BET'],
-            'NESN.PLUS.us': ['NESN+'], 'NBC.SPORTS.BOSTON.us': ['NBCSB','NBC SPORTS BOSTON'],
-            'NFL.NETWORK.us': ['NFLN'], 'NHL.NETWORK.us': ['NHLN'], 'MLB.NETWORK.us': ['MLBN'],
-            'NBA.TV.us': ['NBATV'], 'TV.LAND.us': ['TVLAND'], 'DISCOVERY.CHANNEL.us': ['DISC','DSC','DISCOVERY'],
-            'FREEFRM.us': ['FREEFORM','FREEFRM'], 'FYIHD.us': ['FYI'], 'HIST.us': ['HISTORY','HISTORY CHANNEL'],
-            'CINESONY.us': ['CINE SONY'], 'WPXT-DT2.us': ['WPXTDT2']
+          const programmeTitleKey = title => {
+            const k = titleKey(title)
+            return ['mayday air disaster', 'mayday air disasters', 'air disasters'].includes(k) ? 'air disasters' : k
           }
-          // Optional exact station IDs can be configured without changing any published channel ID.
-          const overrides = JSON.parse(process.env.GRACENOTE_STATIONS || '{}')
-          const stationIds = new Map()
-          const channelNames = new Map()
-          const xml = fs.readFileSync(guidePath, 'utf8')
-          for (const m of xml.matchAll(/<channel\b([^>]*)>([\s\S]*?)<\/channel>/gi)) {
-            const id = attr(m[1], 'id')
-            if (!id) continue
-            const names = [id, ...[...m[2].matchAll(/<display-name\b[^>]*>([\s\S]*?)<\/display-name>/gi)].map(x => decode(x[1])), ...(aliases[id] || [])]
-            for (const name of names) {
-              const k = channelKey(name)
-              if (!k) continue
-              if (!channelNames.has(k)) channelNames.set(k, new Set())
-              channelNames.get(k).add(id)
-            }
-            for (const sid of [].concat(overrides[id] || [])) {
-              if (!stationIds.has(String(sid))) stationIds.set(String(sid), new Set())
-              stationIds.get(String(sid)).add(id)
-            }
-          }
-          function mappedChannels(ch) {
-            const forced = stationIds.get(String(ch.channelId))
-            if (forced) return [...forced]
-            const call = clean(ch.callSign)
-            // Do not use a generic affiliate name for a local station, or a west feed for an east channel.
-            if (/\b(?:west|pacific)\b/i.test(call + ' ' + ch.affiliateName)) return []
-            const keys = [channelKey(call)]
-            if (/(?:P|W)(?:HD|SD)?$/i.test(call)) {
-              const base = channelKey(call.replace(/(?:P|W)(?:HD|SD)?$/i, ''))
-              if (base && channelNames.has(base) && !channelNames.has(keys[0])) return []
-            }
-            if (/HD$/i.test(call)) keys.push(channelKey(call.slice(0, -2)))
-            if (/SD$/i.test(call)) keys.push(channelKey(call.slice(0, -2)))
-            if (!/^[KW][A-Z]{2,4}(?:[- ]?(?:DT|TV|LD|CD)\d*)?$/i.test(call)) {
-              keys.push(channelKey(ch.affiliateName))
-            }
-            for (const k of keys) {
-              const ids = channelNames.get(k)
-              if (ids?.size === 1) return [...ids]
-            }
-            return []
-          }
-          function getDescription(p) {
-            for (const field of ['longDescription','longDesc','description','synopsis','shortDesc']) {
-              const value = typeof p[field] === 'string' ? clean(p[field]) : ''
-              if (value && !/^(?:n\/a|no (?:description|synopsis)(?: available)?|tba|to be announced)$/i.test(value)) return value
-            }
-            return ''
-          }
-          const key = (channel, start, title) => JSON.stringify([channel, start, titleKey(title)])
+          const key = (channel, start, title) => JSON.stringify([channel, start, programmeTitleKey(title)])
           const metaKey = (title, start, desc) => JSON.stringify([titleKey(title), start, clean(desc)])
           const metadata = new Map()
           if (fs.existsSync(metadataPath)) {
@@ -1040,149 +1257,89 @@ jobs:
               metadata.set(k, list)
             }
           }
+
+          const path = require('path')
+          const donorPath = path.join(process.env.RUNNER_TEMP, 'gracenote-synopses.json')
+          fs.writeFileSync(protectedPath, '')
+          if (!fs.existsSync(donorPath)) {
+            console.warn('::warning::No Gracenote donor data; keeping original TVGuide.')
+            process.exit(0)
+          }
+          const xml = fs.readFileSync(guidePath, 'utf8')
           const airings = new Map()
-          const mapped = new Set()
-          const mappedDetails = new Map()
-          const unmapped = new Set()
-          const programmes = [...xml.matchAll(/<programme\b([^>]*)>([\s\S]*?)<\/programme>/gi)]
-          const starts = programmes.map(m => utcStart(attr(m[1], 'start'))).filter(Number.isFinite)
-          const stops = programmes.map(m => utcStart(attr(m[1], 'stop'))).filter(Number.isFinite)
-          const sleep = ms => new Promise(resolve => setTimeout(resolve, ms))
-          const lineups = (process.env.GRACENOTE_LINEUPS || 'USA-ME18440-DEFAULT@04102')
-            .split(',').map(x => x.trim()).filter(Boolean).map(x => {
-              const [id, zip = '04102'] = x.split('@')
-              return { id, zip, headend: id === 'USA-lineupId-DEFAULT' ? 'lineupId' : id.replace(/^USA-/, '').replace(/-[A-Z]+$/, '') }
-            })
-          async function fetchGrid(lineup, time) {
-            const params = new URLSearchParams({
-              lineupId: lineup.id, headendId: lineup.headend, postalCode: lineup.zip,
-              country: 'USA', timezone: '', timespan: '6', time: String(time / 1000),
-              isOverride: 'true', pref: '16,128', aid: 'orbebb', languagecode: 'en-us', device: 'X', userId: '-'
-            })
-            const url = 'https://tvlistings.gracenote.com/api/grid?' + params
-            for (let attempt = 1; attempt <= 3; attempt++) {
-              try {
-                const response = await fetch(url, {
-                  headers: { 'User-Agent': 'Mozilla/5.0', Accept: 'application/json', Referer: 'https://tvlistings.gracenote.com/' },
-                  signal: AbortSignal.timeout(25000)
-                })
-                if (!response.ok) throw new Error('HTTP ' + response.status)
-                const data = await response.json()
-                if (!Array.isArray(data.channels) || !data.channels.length) throw new Error('no channels')
-                return data.channels
-              } catch (err) {
-                if (attempt === 3) {
-                  console.warn('[GRACENOTE] Failed ' + lineup.id + ' ' + lineup.zip + ' ' + new Date(time).toISOString() + ': ' + err.message)
-                  return null
-                }
-                await sleep(attempt * 2000)
-              }
-            }
+          const donorRows = JSON.parse(fs.readFileSync(donorPath, 'utf8'))
+          for (const row of donorRows) {
+            if (!row.channel || !Number.isFinite(row.start) || !titleKey(row.title)) continue
+            const k = key(row.channel, row.start, row.title)
+            const rows = airings.get(k) || []
+            rows.push({ ...row, desc: clean(row.desc) })
+            airings.set(k, rows)
           }
-          async function main() {
-            fs.writeFileSync(protectedPath, '')
-            if (!starts.length) throw new Error('No valid TVGuide programme times')
-            const windowMs = 6 * 3600000
-            const begin = Math.floor(Math.min(...starts) / windowMs) * windowMs
-            const end = Math.max(...starts, ...stops)
-            let success = 0, failed = 0
-            for (const lineup of lineups) {
-              const tasks = []
-              for (let t = begin; t < end; t += windowMs) tasks.push(t)
-              let lineSuccess = 0
-              console.log('[GRACENOTE] Fetching ' + lineup.id + ' ZIP ' + lineup.zip + ' (' + tasks.length + ' windows)')
-              for (let i = 0; i < tasks.length; i += 3) {
-                const results = await Promise.all(tasks.slice(i, i + 3).map(t => fetchGrid(lineup, t)))
-                for (const channels of results) {
-                  if (!channels) { failed++; continue }
-                  success++; lineSuccess++
-                  for (const ch of channels) {
-                    const ids = mappedChannels(ch)
-                    if (!ids.length) continue
-                    for (const id of ids) {
-                      mapped.add(id)
-                      if (!mappedDetails.has(id)) mappedDetails.set(id, new Set())
-                      mappedDetails.get(id).add(ch.callSign + '/' + ch.channelId)
-                      for (const event of ch.events || []) {
-                        const p = event.program || {}
-                        const start = Date.parse(event.startTime)
-                        if (!Number.isFinite(start) || !titleKey(p.title)) continue
-                        const k = key(id, start, p.title)
-                        const desc = getDescription(p)
-                        const list = airings.get(k) || new Map()
-                        const station = String(ch.channelId)
-                        const previous = list.get(station)
-                        if (!previous || (!previous.desc && desc)) list.set(station, { desc, tms: p.tmsId || p.id || '' })
-                        airings.set(k, list)
-                      }
-                    }
-                  }
-                }
-                if (i === 0 && !lineSuccess && results.every(x => !x)) {
-                  console.warn('[GRACENOTE] Skipping unavailable lineup ' + lineup.id)
-                  break
-                }
-                await sleep(250)
-              }
-              console.log('[GRACENOTE] Successful windows for ' + lineup.id + ': ' + lineSuccess)
+          let scanned = 0, matched = 0, used = 0, changed = 0, same = 0, missing = 0,
+            noDesc = 0, conflict = 0, noMetadata = 0, episodeConfirmed = 0, episodeDifferent = 0
+          const protectedRows = []
+          const longRows = new Map()
+          const result = xml.replace(/<programme\b([^>]*)>([\s\S]*?)<\/programme>/gi, (block, attrs) => {
+            scanned++
+            const channel = attr(attrs, 'channel')
+            const title = tag(block, 'title')
+            const start = utcStart(attr(attrs, 'start'))
+            const candidates = airings.get(key(channel, start, title))
+            if (!candidates) { missing++; return block }
+            matched++
+            const original = tag(block, 'desc')
+            const entries = metadata.get(metaKey(title, start, original)) || []
+            const exact = entries.filter(m => m.channel === channel)
+            const usable = exact.length ? exact : entries.filter(m => !m.channel)
+            const templates = new Set(usable.map(m => m.template))
+            if (templates.size !== 1) { noMetadata++; return block }
+            const m = usable[0]
+            if (typeof m.template !== 'string' || m.template.split(marker).length !== 2) { noMetadata++; return block }
+            let valid = candidates.filter(c => c.desc)
+            if (!valid.length) { noDesc++; return block }
+            const wantedEpisode = titleKey(m.episodeTitle)
+            const confirmed = wantedEpisode ? valid.filter(c => titleKey(c.episodeTitle) === wantedEpisode) : []
+            if (confirmed.length) { valid = confirmed; episodeConfirmed++ }
+            else if (wantedEpisode && valid.some(c => titleKey(c.episodeTitle))) episodeDifferent++
+            // Episode titles corroborate matching; differing SxxExx never prevents a match.
+            const ids = new Set(valid.map(c => c.tms).filter(Boolean))
+            const episodeNames = new Set(valid.map(c => titleKey(c.episodeTitle)).filter(Boolean))
+            if (ids.size > 1 || episodeNames.size > 1) { conflict++; return block }
+            const source = valid.sort((a, b) => b.desc.length - a.desc.length)[0]
+            const [prefix, suffix] = m.template.split(marker)
+            const finalDesc = prefix + source.desc + suffix
+            const newBlock = /<desc\b[^>]*>[\s\S]*?<\/desc>/i.test(block)
+              ? block.replace(/(<desc\b[^>]*>)[\s\S]*?(<\/desc>)/i, (_, open, close) => open + encode(finalDesc) + close)
+              : block.replace(/<\/programme>$/i, '<desc lang="en">' + encode(finalDesc) + '</desc></programme>')
+            used++
+            if (finalDesc === original) same++
+            else changed++
+            protectedRows.push(JSON.stringify({ block: newBlock, episodeTitle: m.episodeTitle || '', episodeCode: m.episodeCode || '',
+              body: source.desc, dateText: suffix.match(/\(([^)]+)\)\s*$/)?.[1] || '' }))
+            if (source.desc.length > 500) {
+              const k = JSON.stringify([title, m.episodeTitle || '', source.desc])
+              if (!longRows.has(k)) longRows.set(k, { title, episode: m.episodeTitle || '', length: source.desc.length, channels: new Set() })
+              longRows.get(k).channels.add(channel)
             }
-            let scanned = 0, matched = 0, used = 0, changed = 0, same = 0, missing = 0, noDesc = 0, conflict = 0, noMetadata = 0
-            const protectedRows = []
-            const result = xml.replace(/<programme\b([^>]*)>([\s\S]*?)<\/programme>/gi, (block, attrs) => {
-              scanned++
-              const channel = attr(attrs, 'channel')
-              const title = tag(block, 'title')
-              const start = utcStart(attr(attrs, 'start'))
-              const candidates = airings.get(key(channel, start, title))
-              if (!candidates) { missing++; return block }
-              matched++
-              const valid = [...candidates.values()].filter(c => c.desc)
-              if (!valid.length) { noDesc++; return block }
-              // Multiple HD/SD copies of the same station can be present. Reject conflicting programme IDs.
-              const tmsIds = new Set(valid.map(c => c.tms).filter(Boolean))
-              if (tmsIds.size > 1) { conflict++; return block }
-              const source = valid.sort((a, b) => b.desc.length - a.desc.length)[0]
-              const original = tag(block, 'desc')
-              const entries = metadata.get(metaKey(title, start, original)) || []
-              const exact = entries.filter(m => m.channel === channel)
-              const usable = exact.length ? exact : entries.filter(m => !m.channel)
-              const templates = new Set(usable.map(m => m.template))
-              if (templates.size !== 1) { noMetadata++; return block }
-              const m = usable[0]
-              if (!m.template || !m.template.includes(marker)) { noMetadata++; return block }
-              const [prefix, suffix] = m.template.split(marker)
-              const finalDesc = prefix + source.desc + suffix
-              const newBlock = /<desc\b[^>]*>[\s\S]*?<\/desc>/i.test(block)
-                ? block.replace(/(<desc\b[^>]*>)[\s\S]*?(<\/desc>)/i, (_, open, close) => open + encode(finalDesc) + close)
-                : block.replace(/<\/programme>$/i, '<desc lang="en">' + encode(finalDesc) + '</desc></programme>')
-              used++
-              if (finalDesc === original) same++
-              else changed++
-              protectedRows.push(JSON.stringify({ block: newBlock, episodeTitle: m.episodeTitle || '', episodeCode: m.episodeCode || '',
-                body: source.desc, dateText: suffix.match(/\(([^)]+)\)\s*$/)?.[1] || '' }))
-              return newBlock
-            })
-            fs.writeFileSync(protectedPath, protectedRows.join('\n'))
-            fs.writeFileSync(guidePath, result)
-            const allIds = new Set([...channelNames.values()].flatMap(s => [...s]))
-            for (const id of allIds) {
-              if (!mapped.has(id)) unmapped.add(id)
-              else console.log('[GRACENOTE] Channel ' + id + ' -> ' + [...mappedDetails.get(id)].join(', '))
-            }
-            console.log('[GRACENOTE] Successful/failed grid windows: ' + success + '/' + failed)
-            console.log('[GRACENOTE] Channels mapped: ' + mapped.size + '/' + allIds.size)
-            console.log('[GRACENOTE] Unmapped channels: ' + [...unmapped].join(', '))
-            console.log('[GRACENOTE] Programmes scanned: ' + scanned)
-            console.log('[GRACENOTE] Same-channel/title/airtime matches: ' + matched)
-            console.log('[GRACENOTE] Gracenote synopses used: ' + used + ' (' + (100 * used / scanned).toFixed(2) + '%)')
-            console.log('[GRACENOTE] Changed: ' + changed + ' | Already identical: ' + same)
-            console.log('[GRACENOTE] TVGuide fallback: no airing=' + missing + ', no synopsis=' + noDesc + ', conflicting stations=' + conflict + ', metadata unavailable=' + noMetadata)
-            if (!used) console.warn('::warning::No Gracenote synopses used; original TVGuide retained.')
-          }
-          main().catch(err => {
-            console.error('[GRACENOTE] ' + err.stack)
-            process.exitCode = 1
+            return newBlock
           })
+          fs.writeFileSync(protectedPath, protectedRows.join('\n'))
+          const tempGuide = guidePath + '.gracenote-tmp'
+          fs.writeFileSync(tempGuide, result)
+          fs.renameSync(tempGuide, guidePath)
+          console.log('[GRACENOTE] Donor airings indexed: ' + donorRows.length)
+          console.log('[GRACENOTE] Programmes scanned: ' + scanned)
+          console.log('[GRACENOTE] Same-channel/title/airtime matches: ' + matched)
+          console.log('[GRACENOTE] Episode titles confirmed: ' + episodeConfirmed + ' | Different episode-title wording: ' + episodeDifferent)
+          console.log('[GRACENOTE] Gracenote synopses used: ' + used + ' (' + (100 * used / Math.max(1, scanned)).toFixed(2) + '%)')
+          console.log('[GRACENOTE] Changed: ' + changed + ' | Already identical: ' + same)
+          console.log('[GRACENOTE] TVGuide fallback: no airing=' + missing + ', no synopsis=' + noDesc + ', conflicting stations=' + conflict + ', metadata unavailable=' + noMetadata)
+          console.log('[GRACENOTE] Unique synopses over 500 characters (reported only, never cut): ' + longRows.size)
+          for (const r of [...longRows.values()].sort((a,b) => b.length-a.length)) {
+            console.log(r.length + ' characters | ' + r.title + ' | ' + (r.episode || '(no episode title)') + ' | ' + [...r.channels].join(', '))
+          }
+          if (!used) console.warn('::warning::No Gracenote synopses used; original TVGuide retained.')
+
           EOF
 
       - name: Fill missing TiviMate metadata from TVMaze
@@ -1304,7 +1461,7 @@ jobs:
             if (!hasAnyCategory(block)) return true
             const desc = getTag(block, 'desc')
             if (!desc) return true
-            const parsed = parsePackedDescription(desc)
+            const parsed = gracenoteParts.get(block) || parsePackedDescription(desc)
             if (!parsed.body) return true
             const series = hasCategory(block, 'Series') || hasCategory(block, 'Miniseries')
             if (series && (!parsed.episodeTitle || !/^S\d+E\d+$/i.test(parsed.episodeCode))) return true
