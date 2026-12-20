@@ -231,7 +231,7 @@ jobs:
             `<?xml version="1.0" encoding="UTF-8"?>\n<channels>\n${out.join('\n')}\n</channels>\n`
           )
           EOF
-                - name: Write enriched TVGuide config
+      - name: Write enriched TVGuide config
         run: |
           cat > epg/sites/tvguide.com/tvguide.com.config.js <<'EOF'
           const axios = require('axios')
@@ -605,7 +605,7 @@ jobs:
             ).trim()
           }
           EOF
-                - name: Complete TVGuide config helpers
+      - name: Complete TVGuide config helpers
         run: |
           cat >> epg/sites/tvguide.com/tvguide.com.config.js <<'EOF'
 
@@ -1345,7 +1345,7 @@ jobs:
           done
 
           cd ..
-                - name: Enrich TiviMate metadata from TVGuide backend and TVMaze
+      - name: Enrich TiviMate metadata from TVGuide backend and TVMaze
         run: |
           node <<'EOF'
           const fs = require('fs')
