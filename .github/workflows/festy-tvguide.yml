@@ -238,13 +238,14 @@ jobs:
           cat > epg/sites/tvguide.com/tvguide.com.config.js <<'EOF'
           const axios = require('axios')
           const dayjs = require('dayjs')
+          const fs = require('fs')
 
           const SCHEDULE_TIMEOUT = Number(process.env.TVGUIDE_SCHEDULE_TIMEOUT || 8000)
 
           module.exports = {
             site: 'tvguide.com',
             delay: 200,
-            days: 14,
+            days: 7,
 
             url({ date, channel }) {
               const [providerId, sourceId] = String(channel.site_id).split('#')
@@ -327,6 +328,18 @@ jobs:
                       releaseYear,
                       suppressDisplayDate
                     })
+
+                    // Retain title-only episode metadata privately for the synopsis-only patch.
+                    // This does not alter the generated XML or the selected scrape.
+                    if (episodeTitle && !episodeCode &&
+                        (programType === 'series' || programType === 'miniseries')) {
+                      fs.appendFileSync('/tmp/tvguide-tivimate-episode-titles.jsonl', JSON.stringify({
+                        title,
+                        start: Number(item.startTime) * 1000,
+                        desc: finalDescription,
+                        episodeTitle: cleanPackedDescription(episodeTitle)
+                      }) + '\n')
+                    }
 
                     const program = {
                       title,
@@ -695,6 +708,7 @@ jobs:
         run: |
           cd epg
 
+          rm -f /tmp/tvguide-tivimate-episode-titles.jsonl
           rm -f ../guides/tvguidetivimateguide.xml
           rm -f ../guides/tvguidetivimateguide.pass*.xml
           rm -f ../guides/tvguidetivimateguide.pass*.log
@@ -718,7 +732,7 @@ jobs:
             npm run grab -- \
               --channels=sites/tvguide.com/festy-tivimate.channels.xml \
               --output="../guides/tvguidetivimateguide.${PASS_NAME}.xml" \
-              --days=14 \
+              --days=7 \
               --maxConnections="$MAX_CONNECTIONS" \
               2>&1 | tee "../guides/tvguidetivimateguide.${PASS_NAME}.log"
 
@@ -854,11 +868,10 @@ jobs:
 
           cd ..
 
-      - name: Patch cut-off synopses from TVPassport
+      - name: Patch synopses from matching TVPassport airings
         run: |
           node <<'EOF'
           const fs = require('fs')
-
           const tvguidePath = 'guides/tvguidetivimateguide.xml'
           const passportPath = 'guides/TVPassport.xml'
 
@@ -867,106 +880,217 @@ jobs:
             process.exit(0)
           }
 
-          const decode = s => String(s || '')
-            .replace(/&amp;/g, '&').replace(/&quot;/g, '"')
-            .replace(/&apos;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>')
-
-          const encode = s => String(s || '')
-            .replace(/&/g, '&amp;').replace(/"/g, '&quot;')
+          const decode = s => String(s || '').replace(/&(#x[0-9a-f]+|#\d+|amp|quot|apos|lt|gt);/gi, (whole, entity) => {
+            const named = { amp: '&', quot: '"', apos: "'", lt: '<', gt: '>' }
+            if (entity[0] !== '#') return named[entity.toLowerCase()] || whole
+            const n = entity[1].toLowerCase() === 'x'
+              ? parseInt(entity.slice(2), 16) : Number(entity.slice(1))
+            return Number.isInteger(n) && n >= 0 && n <= 0x10ffff ? String.fromCodePoint(n) : whole
+          })
+          const encode = s => String(s || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;')
             .replace(/</g, '&lt;').replace(/>/g, '&gt;')
-
-          const norm = s => decode(s).toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9]+/g, ' ').trim()
-
-          function splitDesc(raw) {
-            const text = decode(raw).replace(/\s+/g, ' ').trim()
-            const dateMatch = text.match(/\s*\((\d{1,2}\/\d{1,2}\/\d{4}|\d{4})\)\s*$/)
-            const datePart = dateMatch ? dateMatch[0].trim() : ''
-            const noDate = dateMatch ? text.slice(0, dateMatch.index).trim() : text
-
-            const firstDot = noDate.match(/^(.+?)(?:\.\s+|$)/)
-            const first = firstDot ? firstDot[1].trim() : ''
-            const rest = firstDot && firstDot[0].length < noDate.length ? noDate.slice(firstDot[0].length).trim() : ''
-
-            const epCodeMatch = first.match(/^(.+?)\s+-\s+(S\d+E\d+|S\d+|E\d+)$/i)
-            if (epCodeMatch) {
-              return { epTitle: epCodeMatch[1].trim(), epCode: epCodeMatch[2].toUpperCase(), body: rest, datePart }
+          const clean = s => String(s || '').replace(/\s+/g, ' ').trim()
+          const norm = s => clean(s).normalize('NFKC').toLowerCase()
+            .replace(/[‘’]/g, "'").replace(/[“”]/g, '"')
+            .replace(/[‐‑–—]/g, '-')
+          const titleKey = s => norm(s).replace(/&/g, ' and ').replace(/[^\p{L}\p{N}]+/gu, ' ').trim()
+          const channelNameKey = s => titleKey(s)
+            .replace(/\b(?:hd|sd)\b/g, '').replace(/\s+/g, ' ').trim()
+          const attr = (attrs, name) => {
+            const m = attrs.match(new RegExp('\\b' + name + '=["\']([^"\']*)["\']', 'i'))
+            return m ? decode(m[1]) : ''
+          }
+          const tag = (block, name) => {
+            const m = block.match(new RegExp('<' + name + '\\b[^>]*>([\\s\\S]*?)<\\/' + name + '>', 'i'))
+            return m ? decode(m[1]).trim() : ''
+          }
+          function utcStart(value) {
+            const m = value.match(/^(\d{4})(\d{2})(\d{2})(\d{2})(\d{2})(\d{2})\s*([+-])(\d{2})(\d{2})$/)
+            if (!m) return null
+            const offset = (Number(m[8]) * 60 + Number(m[9])) * (m[7] === '+' ? 1 : -1)
+            return Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5], +m[6]) - offset * 60000
+          }
+          function channels(xml) {
+            const out = new Map()
+            for (const m of xml.matchAll(/<channel\b([^>]*)>([\s\S]*?)<\/channel>/gi)) {
+              const id = attr(m[1], 'id')
+              if (id) out.set(id, channelNameKey(tag(m[2], 'display-name')))
             }
-            if (rest && first.length <= 85 && !/^S\d+E\d+$/i.test(first)) {
-              return { epTitle: first, epCode: '', body: rest, datePart }
-            }
-            return { epTitle: '', epCode: '', body: noDate, datePart }
+            return out
           }
 
-                const passportXml = fs.readFileSync(passportPath, 'utf8')
-          const lookup = new Map()
-
-          for (const m of passportXml.matchAll(/<programme\b([^>]*)>([\s\S]*?)<\/programme>/gi)) {
-            const attrs = m[1]
-            const body = m[2]
-            const titleM = body.match(/<title\b[^>]*>([\s\S]*?)<\/title>/i)
-            const descM = body.match(/<desc\b[^>]*>([\s\S]*?)<\/desc>/i)
-            if (!titleM || !descM) continue
-
-            const titleNorm = norm(titleM[1])
-            const parsed = splitDesc(descM[1])
-            if (!titleNorm || !parsed.body) continue
-
-            if (parsed.epTitle) {
-              const epKey = `ep:${titleNorm}|${norm(parsed.epTitle)}`
-              const prev = lookup.get(epKey) || ''
-              if (parsed.body.length > prev.length) lookup.set(epKey, parsed.body)
-            }
-
-            const startM = attrs.match(/\bstart="(\d{10})/i)
-            if (startM) {
-              const timeKey = `time:${titleNorm}|${startM[1]}`
-              const prev = lookup.get(timeKey) || ''
-              if (parsed.body.length > prev.length) lookup.set(timeKey, parsed.body)
-            }
-          }
-
-          let accepted = 0
-          let rejected = 0
-
+          const passportXml = fs.readFileSync(passportPath, 'utf8')
           let tvguideXml = fs.readFileSync(tvguidePath, 'utf8')
+          const passportChannels = channels(passportXml)
+          const tvguideChannels = channels(tvguideXml)
+
+          // Explicit aliases for different XMLTV IDs used by the same network.
+          const aliases = {
+            'A&E.us': 'AANDE.us',
+            'FREEFRM.us': 'FREEFORM.us',
+            'CBS.SPORTS.NETWORK.us': 'CBSSportsNetworkUSA.us@SD',
+            'USA.NETWORK.us': 'USA.us',
+            'NATIONAL.GEOGRAPHIC.us': 'NAT.GEO.us',
+            'WE.us': 'WE.TV.us',
+            'COOKING.CHANNEL.us': 'CookingChannel.us@SD',
+            'PARAMOUNTPLUS.WITH.SHOWTIME.us': 'PARAMOUNT.PLUS.SHOWTIME.us',
+            'NECN.us': 'NEW.ENGLAND.CABLE.NEWS.us',
+            'FS1.us': 'FOX.SPORTS.1.us',
+            'FS2.us': 'FOX.SPORTS.2.us',
+            'FX.MOVIE.CHANNEL.us': 'FXM.us',
+            'HBO.DRAMA.us': 'HBOSignature.us@East',
+            'SHOXBET.us': 'SHOWTIME.BET.us',
+            'NHL.NETWORK.us': 'NHLNetwork.us@SD',
+            'NBA.TV.us': 'NBATV.us@SD',
+            'DISCOVERY.CHANNEL.us': 'DiscoveryChannel.us@East',
+            'HIST.us': 'HISTORY.CHANNEL.us',
+            'WPXT-DT2.us': 'hi-heroes-icons-network-hd/33483'
+          }
+          const channelMap = new Map()
+          for (const [id, name] of tvguideChannels) {
+            if (passportChannels.has(id)) {
+              channelMap.set(id, id)
+            } else if (Object.hasOwn(aliases, id) && passportChannels.has(aliases[id])) {
+              channelMap.set(id, aliases[id])
+            } else if (name) {
+              const sameName = [...passportChannels].filter(([, n]) => n === name)
+              if (sameName.length === 1) channelMap.set(id, sameName[0][0])
+            }
+          }
+
+          function parseDesc(block, knownEpisodeTitle = '') {
+            const desc = tag(block, 'desc')
+            const dateMatch = desc.match(/\s*\((?:\d{1,2}\/\d{1,2}\/\d{4}|\d{4})\)\s*$/)
+            const date = dateMatch ? dateMatch[0] : ''
+            const body = dateMatch ? desc.slice(0, dateMatch.index).trimEnd() : desc
+            const subtitle = tag(block, 'sub-title') || knownEpisodeTitle
+            const coded = body.match(/^(?:(.{1,180}?)\s+-\s+)?(S\d+E\d+|S\d+|E\d+)(?:\.\s*|$)/i)
+            if (coded) return [{ prefix: coded[0], epTitle: coded[1] || subtitle,
+              body: body.slice(coded[0].length).trim(), date, explicit: true }]
+            // A short first sentence alone is NOT proof of an episode title.
+            // A title-only prefix is recognized only when corroborated by metadata.
+            const options = [{ prefix: '', epTitle: subtitle, body, date, explicit: !body }]
+            if (subtitle && (body === subtitle || body.startsWith(subtitle + '. '))) {
+              const end = body === subtitle ? subtitle.length : subtitle.length + 2
+              return [{ prefix: body.slice(0, end), epTitle: subtitle, body: body.slice(end), date, explicit: true }]
+            }
+            const series = /<category\b[^>]*>\s*(?:series|miniseries)\s*<\/category>/i.test(block)
+            if (series) {
+              const split = body.match(/^(.{1,180}?)\.(?:\s+([\s\S]+)|$)/)
+              if (split) options.push({ prefix: body.slice(0, body.length - (split[2] || '').length),
+                epTitle: split[1], body: split[2] || '', date, explicit: false })
+            }
+            return options
+          }
+          function needsSynopsis(body) {
+            const text = body.trim()
+            if (!text || text.length >= 195) return true
+            if (/…|\.\.\./.test(text.slice(-5))) return true
+            return !/[.!?]["'’”\)\]]*$/.test(text)
+          }
+
+          // The original scrape records title-only prefixes separately so a synopsis
+          // with different wording can still be swapped without losing its episode title.
+          const knownTitles = new Map()
+          const metadataPath = '/tmp/tvguide-tivimate-episode-titles.jsonl'
+          const metadataKey = (title, start, desc) => JSON.stringify([titleKey(title), start, clean(desc)])
+          if (fs.existsSync(metadataPath)) {
+            for (const line of fs.readFileSync(metadataPath, 'utf8').split('\n')) {
+              if (!line) continue
+              try {
+                const entry = JSON.parse(line)
+                knownTitles.set(metadataKey(entry.title, entry.start, entry.desc), entry.episodeTitle)
+              } catch {}
+            }
+          }
+
+          const lookup = new Map()
+          const key = (channel, start, title) => JSON.stringify([channel, start, title])
+          for (const m of passportXml.matchAll(/<programme\b([^>]*)>([\s\S]*?)<\/programme>/gi)) {
+            const channel = attr(m[1], 'channel')
+            const start = utcStart(attr(m[1], 'start'))
+            const title = titleKey(tag(m[2], 'title'))
+            if (!channel || start === null || !title) continue
+            const k = key(channel, start, title)
+            const values = lookup.get(k) || []
+            values.push(...parseDesc(m[2]).filter(p => p.body))
+            lookup.set(k, values)
+          }
+
+          let scanned = 0
+          let matched = 0
+          let eligible = 0
+          let patched = 0
+          let complete = 0
+          let noLongerSynopsis = 0
+          let eligibleWithoutMatch = 0
           tvguideXml = tvguideXml.replace(/<programme\b([^>]*)>([\s\S]*?)<\/programme>/gi, (block, attrs) => {
-            const titleM = block.match(/<title\b[^>]*>([\s\S]*?)<\/title>/i)
-            const descM = block.match(/<desc\b([^>]*)>([\s\S]*?)<\/desc>/i)
-            if (!titleM || !descM) return block
+            scanned++
+            const channel = channelMap.get(attr(attrs, 'channel'))
+            const start = utcStart(attr(attrs, 'start'))
+            const title = titleKey(tag(block, 'title'))
+            const candidates = channel && start !== null && title
+              ? lookup.get(key(channel, start, title)) || [] : []
+            if (candidates.length) matched++
 
-            const parsed = splitDesc(descM[1])
-            const isCutOff = parsed.body.length >= 190 || (parsed.body.length > 0 && !/[.!?"')]$/.test(parsed.body))
-            if (!isCutOff) return block
+            const knownTitle = knownTitles.get(metadataKey(tag(block, 'title'), start, tag(block, 'desc')))
+            const originalOptions = parseDesc(block, knownTitle)
+            // Resolve title-only metadata before checking synopsis length. Matching
+            // episode titles here only helps separate metadata; it never gates an airing match.
+            const original = originalOptions.find(o => o.prefix && o.explicit)
+              || originalOptions.find(o => o.prefix && o.epTitle &&
+                candidates.some(c => c.epTitle && titleKey(c.epTitle) === titleKey(o.epTitle)))
+              || originalOptions[0]
 
-            const titleNorm = norm(titleM[1])
-            const startM = attrs.match(/\bstart="(\d{10})/i)
-
-            const candidate =
-              (parsed.epTitle ? lookup.get(`ep:${titleNorm}|${norm(parsed.epTitle)}`) : '') ||
-              (startM ? lookup.get(`time:${titleNorm}|${startM[1]}`) : '') ||
-              ''
-
-            if (!candidate || candidate.length <= parsed.body.length) {
-              rejected++
+            if (!needsSynopsis(original.body)) {
+              complete++
+              return block
+            }
+            eligible++
+            if (!candidates.length) {
+              eligibleWithoutMatch++
               return block
             }
 
-            accepted++
-            const prefix = parsed.epTitle && parsed.epCode
-              ? `${parsed.epTitle} - ${parsed.epCode}`
-              : (parsed.epTitle || parsed.epCode)
-
-            const rebuilt = [prefix, candidate].filter(Boolean).join('. ')
-            const finalDesc = parsed.datePart ? `${rebuilt} ${parsed.datePart}` : rebuilt
-
-            return block.replace(/<desc\b[^>]*>[\s\S]*?<\/desc>/i, `<desc lang="en">${encode(finalDesc)}</desc>`)
+            // Prefer the explicit or corroborated metadata split for a Passport airing.
+            // No comparison of synopsis wording is performed.
+            let best = null
+            for (const source of candidates) {
+              if (!source.explicit && source.prefix && !(original.epTitle && source.epTitle &&
+                titleKey(original.epTitle) === titleKey(source.epTitle))) continue
+              const hasCorroboratedSplit = !source.prefix && original.epTitle &&
+                candidates.some(c => c.prefix && c.epTitle &&
+                  titleKey(c.epTitle) === titleKey(original.epTitle) &&
+                  source.body.startsWith(c.prefix) && source.body.slice(c.prefix.length).trim() === c.body)
+              if (hasCorroboratedSplit) continue
+              if (!source.body || source.body.length <= original.body.length) continue
+              if (!best || source.body.length > best.source.body.length) best = { original, source }
+            }
+            if (!best) {
+              noLongerSynopsis++
+              return block
+            }
+            const { source } = best
+            const prefix = original.prefix
+              ? original.prefix.trimEnd().replace(/\.?$/, '.') + ' ' : ''
+            const finalDesc = prefix + source.body + original.date
+            patched++
+            if (/<desc\b[^>]*>[\s\S]*?<\/desc>/i.test(block)) {
+              return block.replace(/(<desc\b[^>]*>)[\s\S]*?(<\/desc>)/i,
+                (_, open, close) => open + encode(finalDesc) + close)
+            }
+            return block.replace(/<\/programme>$/i, '<desc lang="en">' + encode(finalDesc) + '</desc></programme>')
           })
-
           fs.writeFileSync(tvguidePath, tvguideXml)
-          console.log('============================================================')
-          console.log(`[TVPASSPORT PATCH] Cut-off synopses accepted & patched: ${accepted}`)
-          console.log(`[TVPASSPORT PATCH] Cut-off synopses rejected (no match/shorter): ${rejected}`)
-          console.log('============================================================')
+          console.log('[TVPASSPORT PATCH] Programmes scanned: ' + scanned)
+          console.log('[TVPASSPORT PATCH] Channels mapped: ' + channelMap.size)
+          console.log('[TVPASSPORT PATCH] Indexed Passport airings: ' + lookup.size)
+          console.log('[TVPASSPORT PATCH] Same-channel/title/airtime matches: ' + matched)
+          console.log('[TVPASSPORT PATCH] Synopses enriched: ' + patched)
+          console.log('[TVPASSPORT PATCH] Eligible for synopsis recovery: ' + eligible)
+          console.log('[TVPASSPORT PATCH] Complete shorter synopses retained: ' + complete)
+          console.log('[TVPASSPORT PATCH] Eligible airings without a matching Passport listing: ' + eligibleWithoutMatch)
+          console.log('[TVPASSPORT PATCH] Matched eligible airings without a longer synopsis: ' + noLongerSynopsis)
           EOF
 
       - name: Fill missing TiviMate metadata from TVMaze
@@ -1077,17 +1201,13 @@ jobs:
 
           function needsTvmaze(block) {
             if (!hasAnyCategory(block)) return true
-
             const desc = getTag(block, 'desc')
             if (!desc) return true
-
-            // Strict rule: TVMaze may only fill fields TVGuide did not find.
-            // It must not rebuild descriptions because an episode title/code is missing.
-            // The only packed-desc edit allowed after TVGuide is appending a missing airdate.
-            const hasPackedDisplayDate = /\((\d{1,2}\/\d{1,2}\/\d{4}|\d{4})\)\s*$/.test(desc)
-            if (!hasPackedDisplayDate) return true
-
-            return false
+            const parsed = parsePackedDescription(desc)
+            if (!parsed.body) return true
+            const series = hasCategory(block, 'Series') || hasCategory(block, 'Miniseries')
+            if (series && (!parsed.episodeTitle || !/^S\d+E\d+$/i.test(parsed.episodeCode))) return true
+            return !parsed.dateText
           }
 
           function tvmazeShowIsMovieLike(show) {
@@ -1343,7 +1463,7 @@ jobs:
           }
 
           function splitTrailingDisplayDate(desc) {
-            const cleaned = cleanPackedTvmazeDescription(desc)
+            const cleaned = String(desc || '').trim()
             const match = cleaned.match(/\s*\((\d{1,2}\/\d{1,2}\/\d{4}|\d{4})\)\s*$/)
             if (!match) return { body: cleaned, dateText: '' }
             return {
@@ -1355,35 +1475,16 @@ jobs:
           function parsePackedDescription(desc) {
             const split = splitTrailingDisplayDate(desc)
             const withoutDate = split.body
-            const firstSentence = withoutDate.match(/^(.+?)(?:\.\s+|$)/)
-            const first = firstSentence ? firstSentence[1].trim() : ''
-            const rest = firstSentence && firstSentence[0].length < withoutDate.length
-              ? withoutDate.slice(firstSentence[0].length).trim()
-              : ''
-
-            const prefixMatch = first.match(/^(.+?)\s+-\s+(S\d+E\d+|S\d+|E\d+)$/i)
-            if (prefixMatch) {
+            const coded = withoutDate.match(/^(?:(.{1,180}?)\s+-\s+)?(S\d+E\d+|S\d+|E\d+)(?:\.\s*|$)/i)
+            if (coded) {
               return {
-                episodeTitle: prefixMatch[1].trim(),
-                episodeCode: prefixMatch[2].toUpperCase(),
-                body: rest,
+                episodeTitle: coded[1] || '',
+                episodeCode: coded[2].toUpperCase(),
+                body: withoutDate.slice(coded[0].length).trim(),
                 dateText: split.dateText,
                 hadPrefix: true
               }
             }
-
-            const codeOnlyMatch = first.match(/^(S\d+E\d+|S\d+|E\d+)$/i)
-            if (codeOnlyMatch) {
-              return {
-                episodeTitle: '',
-                episodeCode: codeOnlyMatch[1].toUpperCase(),
-                body: rest,
-                dateText: split.dateText,
-                hadPrefix: true
-              }
-            }
-
-            // A first sentence that exactly matches the TVMaze episode name is an existing title-only prefix.
             return {
               episodeTitle: '',
               episodeCode: '',
@@ -1394,7 +1495,7 @@ jobs:
           }
 
           function buildTvmazePackedDescription(existingDesc, show, episode, block) {
-            const existing = cleanPackedTvmazeDescription(existingDesc)
+            const existing = String(existingDesc || '').trim()
             const parsed = parsePackedDescription(existing)
 
             const episodeName = cleanTvmazeSummary(episode?.name || '')
@@ -1428,11 +1529,17 @@ jobs:
             // If it is missing and TVMaze has it, add only that missing code.
             if (!codePart && episodeCode && !descHasEpisodeCode(existing, episode?.season, episode?.number)) {
               codePart = episodeCode
+            } else if (episodeCode && /^S\d+$/i.test(codePart) &&
+                       Number(codePart.slice(1)) === Number(episode?.season)) {
+              codePart = episodeCode
+            } else if (episodeCode && /^E\d+$/i.test(codePart) &&
+                       Number(codePart.slice(1)) === Number(episode?.number)) {
+              codePart = episodeCode
             }
 
             // If TVGuide already gave a real description body, leave it untouched.
             // If the body is missing or the whole desc was only metadata, add only the missing synopsis.
-            if (!bodyPart || bodyPart === titlePart || bodyPart === codePart || bodyPart === `${titlePart} - ${codePart}`) {
+            if (!bodyPart) {
               bodyPart = episodeSummary || showSummary || ''
             }
 
@@ -1447,15 +1554,11 @@ jobs:
             else if (titlePart) parts.push(titlePart)
             else if (codePart) parts.push(codePart)
 
-            if (bodyPart) {
-              const bodyNorm = normalize(bodyPart)
-              const prefixNorm = normalize(parts[0] || '')
-              if (!prefixNorm || bodyNorm !== prefixNorm) parts.push(bodyPart)
-            }
+            if (bodyPart) parts.push(bodyPart)
 
-            let desc = cleanPackedTvmazeDescription(parts.join('. '))
+            let desc = parts.join('. ')
             if (datePart) desc = desc ? `${desc} (${datePart})` : `(${datePart})`
-            return cleanPackedTvmazeDescription(desc)
+            return desc
           }
 
           function replaceTag(block, tag, value) {
