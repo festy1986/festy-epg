@@ -1,0 +1,116 @@
+name: Gracenote Scraper Test
+
+on:
+  workflow_dispatch:
+    inputs:
+      scraper:
+        description: "Which public Gracenote scraper to test"
+        required: true
+        type: choice
+        default: gracenote2epg
+        options:
+          - gracenote2epg
+          - zap2xml
+
+permissions: {}
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    env:
+      SCRAPER: ${{ inputs.scraper }}
+      LINEUP_ID: USA-ME18440-DEFAULT
+      POSTAL_CODE: "04102"
+      COUNTRY: USA
+      TZ: America/New_York
+      PYTHONUNBUFFERED: "1"
+      OUTPUT_FILE: ${{ runner.temp }}/gracenote-test.xml
+    steps:
+      - name: Install selected public scraper
+        run: |
+          set -euo pipefail
+          case "$SCRAPER" in
+            gracenote2epg)
+              python3 -m venv "$RUNNER_TEMP/gracenote-venv"
+              "$RUNNER_TEMP/gracenote-venv/bin/pip" install "gracenote2epg @ git+https://github.com/th0ma7/gracenote2epg.git@v2.0.0"
+              ;;
+            zap2xml)
+              git clone --depth=1 https://github.com/jef/zap2xml.git "$RUNNER_TEMP/zap2xml"
+              cd "$RUNNER_TEMP/zap2xml"
+              npm ci
+              npm run build
+              ;;
+            *) echo "Unknown scraper"; exit 1 ;;
+          esac
+
+      - name: Run limited guide test
+        run: |
+          python3 - <<'PY'
+          import os, shlex, signal, subprocess, sys, re
+          scraper = os.environ["SCRAPER"]
+          temp = os.environ["RUNNER_TEMP"]
+          out = os.environ["OUTPUT_FILE"]
+          env = dict(os.environ)
+          if scraper == "gracenote2epg":
+              cmd = [temp + "/gracenote-venv/bin/tv_grab_gracenote2epg",
+                     "--days", "1", "--zip", env["POSTAL_CODE"],
+                     "--lineupid", env["LINEUP_ID"], "--output", out, "--console"]
+              cwd = temp
+          else:
+              env["TIMESPAN"] = "6"
+              env["USER_AGENT"] = "zap2xml/2.2.0"
+              cmd = ["node", "dist/index.js"]
+              cwd = temp + "/zap2xml"
+
+          print("Testing:", scraper, "Lineup:", env["LINEUP_ID"], flush=True)
+          print("Command:", shlex.join(cmd), flush=True)
+          p = subprocess.Popen(cmd, cwd=cwd, env=env, stdout=subprocess.PIPE,
+                               stderr=subprocess.STDOUT, text=True, bufsize=1,
+                               start_new_session=True)
+          try:
+              for line in p.stdout:
+                  print(line, end="", flush=True)
+                  if re.search(r"\b(?:403|405)\b.{0,40}(?:Forbidden|Method Not Allowed)|HTTP\s+(?:403|405)\b|(?:status|response|failed to fetch)\s*[:=]?\s*(?:403|405)\b|WAF block detected|human verification|CAPTCHA", line, re.I):
+                      print("Access challenge or refusal reported; stopping this test.", flush=True)
+                      os.killpg(p.pid, signal.SIGTERM)
+                      p.wait(timeout=10)
+                      sys.exit(1)
+              sys.exit(p.wait())
+          finally:
+              if p.poll() is None:
+                  os.killpg(p.pid, signal.SIGKILL)
+                  p.wait()
+          PY
+
+      - name: Inspect generated XMLTV
+        if: always()
+        run: |
+          python3 - <<'PY'
+          import os
+          import xml.etree.ElementTree as ET
+
+          p = os.environ["OUTPUT_FILE"]
+          if not os.path.isfile(p) or not os.path.getsize(p):
+              print("RESULT: No XMLTV file produced.")
+              raise SystemExit(1)
+
+          try:
+              root = ET.parse(p).getroot()
+          except ET.ParseError as err:
+              print("RESULT: Invalid XMLTV:", err)
+              raise SystemExit(1)
+
+          programmes = root.findall("programme")
+          channels = root.findall("channel")
+          descriptions = [(n.findtext("desc") or "").strip() for n in programmes]
+          descriptions = [d for d in descriptions if d]
+          print("Channels:", len(channels))
+          print("Programmes:", len(programmes))
+          print("Nonempty synopses:", len(descriptions))
+          print("Synopses over 200 characters:", sum(len(d) > 200 for d in descriptions))
+          print("Longest synopsis:", max(map(len, descriptions), default=0), "characters")
+          print("RESULT:", "XMLTV WITH SYNOPSES" if programmes and descriptions else "NO USABLE SYNOPSES")
+          if not programmes or not descriptions:
+              raise SystemExit(1)
+          PY
