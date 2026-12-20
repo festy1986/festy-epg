@@ -12,12 +12,13 @@ on:
           - gracenote2epg
           - zap2xml
 
-permissions: {}
+permissions:
+  contents: read
 
 jobs:
   test:
     runs-on: ubuntu-latest
-    timeout-minutes: 8
+    timeout-minutes: 10
     env:
       SCRAPER: ${{ inputs.scraper }}
       LINEUP_ID: USA-ME18440-DEFAULT
@@ -26,7 +27,28 @@ jobs:
       TZ: America/New_York
       PYTHONUNBUFFERED: "1"
       OUTPUT_FILE: /tmp/gracenote-test.xml
+      MAX_NEW_SERIES: "150"
     steps:
+      - name: Checkout only the curated TVGuide channel list
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          fetch-tags: false
+          persist-credentials: false
+          sparse-checkout: guides/tvguidetivimate.xml
+          sparse-checkout-cone-mode: false
+
+      - name: Restore Gracenote detail cache
+        if: inputs.scraper == 'gracenote2epg'
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            ~/gracenote2epg/cache/series
+            ~/gracenote2epg/cache/movies
+          key: gracenote-spectrum-v2-filtered-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            gracenote-spectrum-v2-filtered-
+
       - name: Install selected public scraper
         run: |
           set -euo pipefail
@@ -80,6 +102,105 @@ jobs:
           print("Configured: lineupId=USA-ME18440-DEFAULT, headendId=ME18440, device=X, pref=16,128")
           PY
 
+      - name: Prepare channel filter and request budget
+        if: inputs.scraper == 'gracenote2epg'
+        run: |
+          cat > "$RUNNER_TEMP/filtered-gracenote.py" <<'PY'
+
+          import json
+          import logging
+          import os
+          import re
+          import sys
+          import unicodedata
+          from pathlib import Path
+          import xml.etree.ElementTree as ET
+          from gracenote2epg.parser.guide import GuideParser
+          from gracenote2epg.downloader.series import SeriesDownloader
+          from gracenote2epg.__main__ import main
+
+          aliases = json.loads(r'''{"MS.NOW.us":["MSNBC"],"ESPN.NEWS.us":["ESPNEWS"],"CBS.SPORTS.NETWORK.us":["CBSSN"],"USA.NETWORK.us":["USA"],"PARAMOUNT.NETWORK.us":["PAR","PARMT","PARAMOUNT"],"COMEDY.CENTRAL.us":["COM"],"BBC.AMERICA.us":["BBCA"],"FOOD.NETWORK.us":["FOOD"],"TRAVEL.CHANNEL.us":["TRAV"],"DISCOVERY.LIFE.us":["DLIF","DLIFE"],"DISCOVERY.FAMILY.us":["DFC","DISCFAM"],"DISCOVERY.SCIENCE.us":["SCI","SCIENCE","SCIENCE CHANNEL"],"INVESTIGATION.DISCOVERY.us":["ID","IDHD"],"ANIMAL.PLANET.us":["AP","APL"],"NATIONAL.GEOGRAPHIC.us":["NATGEO","NGC"],"NAT.GEO.WILD.us":["NGWILD","NATGEOWILD"],"SMITHSONIAN.CHANNEL.us":["SMITH","SMITHSONIAN"],"THE.WEATHER.CHANNEL.us":["TWC","WEATHER CHANNEL"],"WE.us":["WETV","WE TV"],"OXYGEN.us":["OXY"],"LIFETIME.us":["LIFE"],"LMN.us":["LIFETIME MOVIE NETWORK"],"POP.us":["POPTV"],"VICE.us":["VICELAND","VICE TV"],"GREAT.AMERICAN.FAMILY.us":["GAF","GREAT AMERICAN FAMILY"],"DISNEY.CHANNEL.us":["DISN","DISNEY"],"CARTOON.NETWORK.us":["TOON","CN"],"NICKELODEON.us":["NICK"],"HALLMARK.CHANNEL.us":["HALL","HALLMARK"],"HALLMARK.MYSTERY.us":["HMM","HALLMARK MOVIES AND MYSTERIES"],"GAME.SHOW.NETWORK.us":["GSN"],"COOKING.CHANNEL.us":["COOK"],"OUTDOOR.CHANNEL.us":["OUTD"],"AMERICAN.HEROES.CHANNEL.us":["AHC"],"CRIME.AND.INVESTIGATION.us":["CI","CRIME INVESTIGATION NETWORK"],"CINEMAX.us":["MAX"],"PARAMOUNTPLUS.WITH.SHOWTIME.us":["SHOW","SHOWTIME","PARAMOUNT+ SHOWTIME"],"SHOWTIME.2.us":["SHO2"],"SHOWTIME.EXTREME.us":["SHOX"],"SHOWTIME.FAMILY.ZONE.us":["SHOF"],"SHOWTIME.NEXT.us":["SHON"],"SHOWTIME.WOMEN.us":["SHOWOM"],"SHOWTIME.SHOWCASE.us":["SHOC"],"THE.MOVIE.CHANNEL.us":["TMC"],"TMC.XTRA.us":["TMCX"],"STARZ.EDGE.us":["STZED"],"STARZ.CINEMA.us":["STZCI"],"STARZ.COMEDY.us":["STZCO"],"STARZ.ENCORE.us":["ENCORE","STZEN"],"STARZ.ENCORE.ACTION.us":["STZEA","ENCAC"],"STARZ.ENCORE.BLACK.us":["STZEB","ENCBK"],"STARZ.ENCORE.CLASSIC.us":["STZEC","ENCCL"],"STARZ.ENCORE.SUSPENSE.us":["STZES","ENCSU"],"STARZ.ENCORE.FAMILY.us":["STZEF","ENCFA"],"STARZ.INBLACK.us":["STZIB"],"STARZ.KIDS.And.FAMILY.us":["STZKF","STARZ KIDS FAMILY"],"MGM+.us":["MGMPLUS","EPIX"],"MGMPLUS.HITS.us":["MGMH","EPIX HITS"],"MGMPLUS.MARQUEE.us":["MGMM","EPIX2"],"MGMPLUS.DRIVE.IN.us":["MGMD","EPIX DRIVE IN"],"MOVIEPLEX.us":["Mplex"],"INDIEPLEX.us":["IPLEX"],"RETRPLEXHD.us":["RPLEX","RETROPLEX"],"NECN.us":["NEW ENGLAND CABLE NEWS"],"FS1.us":["FOX SPORTS 1"],"FS2.us":["FOX SPORTS 2"],"A&E.us":["AETV","A AND E","A&E"],"FX.MOVIE.CHANNEL.us":["FXM"],"MAGNOLIA.NETWORK.us":["MAGN","MAGNOLIA"],"DESTINATION.AMERICA.us":["DA","DESTAM"],"FOX.NEWS.CHANNEL.us":["FNC","FOX NEWS"],"HALLMARK.DRAMA.us":["HALLMARK FAMILY","HALLDR","HALLFAM"],"UPTV.us":["UP","UP TV"],"HBO.HITS.us":["HBO2"],"HBO.DRAMA.us":["HBOSIG","HBO SIGNATURE"],"HBO.COMEDY.us":["HBOC"],"CINEMAX.HITS.us":["MOMAX","MOREMAX"],"CINEMAX.ACTION.us":["AMAX","ACTIONMAX"],"SHOXBET.us":["SHOBET","SHOWTIME BET"],"NESN.PLUS.us":["NESN+"],"NBC.SPORTS.BOSTON.us":["NBCSB","NBC SPORTS BOSTON"],"NFL.NETWORK.us":["NFLN"],"NHL.NETWORK.us":["NHLN"],"MLB.NETWORK.us":["MLBN"],"NBA.TV.us":["NBATV"],"TV.LAND.us":["TVLAND"],"DISCOVERY.CHANNEL.us":["DISC","DSC","DISCOVERY"],"FREEFRM.us":["FREEFORM","FREEFRM"],"FYIHD.us":["FYI"],"HIST.us":["HISTORY","HISTORY CHANNEL"],"CINESONY.us":["CINE SONY"],"WPXT-DT2.us":["WPXTDT2"]}''')
+          source = Path(os.environ["GITHUB_WORKSPACE"]) / "guides/tvguidetivimate.xml"
+
+          def normalize(name):
+              name = re.sub(r"\.us$", "", str(name or ""), flags=re.I)
+              name = unicodedata.normalize("NFKC", name).lower().replace("&", " and ").replace("+", " plus ")
+              name = re.sub(r"\b(?:hd|sd|east|eastern)\b", "", name)
+              return "".join(c for c in name if c.isalnum())
+
+          channels = {}
+          name_index = {}
+          for c in ET.parse(source).getroot().findall("channel"):
+              cid = c.get("id") or c.get("xmltv_id")
+              if not cid:
+                  continue
+              names = [cid, *[n.text or "" for n in c.findall("display-name")], *aliases.get(cid, [])]
+              channels[cid] = names
+              for name in names:
+                  key = normalize(name)
+                  if key:
+                      name_index.setdefault(key, set()).add(cid)
+
+          if not channels:
+              raise RuntimeError("No curated TVGuide channels found; refusing extended downloads")
+
+          print(f"[FILTER] Wanted TVGuide channels: {len(channels)}", flush=True)
+          seen_stations = set()
+          matched_ids = set()
+
+          def filter_station(self, station_data):
+              call = str(station_data.get("callSign") or "")
+              affiliate = str(station_data.get("affiliateName") or "")
+              # Never treat explicitly labeled western feeds as eastern feeds.
+              if re.search(r"\b(?:west|pacific)\b", call + " " + affiliate, re.I):
+                  return False
+              keys = [normalize(call)]
+              if re.search(r"[PS]$", call, re.I) and normalize(call[:-1]) in name_index and keys[0] not in name_index:
+                  # P or S alone is not a reliable same-feed alias; still try known names below.
+                  if call.upper().endswith("P"):
+                      return False
+              if re.search(r"(HD|SD)$", call, re.I):
+                  keys.append(normalize(call[:-2]))
+              # Local network affiliates must match their actual callsign, not just ABC/NBC/PBS.
+              if not re.fullmatch(r"[KW][A-Z]{2,4}(?:[- ]?(?:DT|TV|LD|CD)\d*)?", call, re.I):
+                  keys.append(normalize(affiliate))
+              for key in keys:
+                  matches = name_index.get(key, set())
+                  if len(matches) == 1:
+                      cid = next(iter(matches))
+                      sid = str(station_data.get("channelId") or call)
+                      if sid not in seen_stations:
+                          seen_stations.add(sid)
+                          matched_ids.add(cid)
+                          print(f"[FILTER] {cid} <- {call} / {sid} / {affiliate}", flush=True)
+                      return True
+              return False
+
+          GuideParser._should_process_station = filter_station
+
+          # Limit only NEW details. Already cached series remain available for all airings.
+          original_identify = SeriesDownloader._identify_series_to_download
+          def limited_identify(self, unique_series):
+              missing = sorted(original_identify(self, unique_series))
+              limit = max(0, int(os.environ.get("MAX_NEW_SERIES", "150")))
+              logging.info("[BUDGET] Missing series: %d | this run: %d | deferred: %d",
+                           len(missing), min(limit, len(missing)), max(0, len(missing)-limit))
+              return missing[:limit]
+          SeriesDownloader._identify_series_to_download = limited_identify
+
+          original_download = SeriesDownloader.download_series_details
+          def single_worker(self, series_list, workers=1, threshold=None):
+              return original_download(self, series_list, workers=1, threshold=threshold)
+          SeriesDownloader.download_series_details = single_worker
+
+          try:
+              status = main()
+          finally:
+              print(f"[FILTER] Matched {len(matched_ids)}/{len(channels)} curated TVGuide channels; {len(seen_stations)} Gracenote stations.", flush=True)
+              print("[FILTER] Unmatched TVGuide IDs: " + ", ".join(sorted(set(channels)-matched_ids)), flush=True)
+          sys.exit(status)
+          PY
+
       - name: Run limited guide test
         run: |
           python3 - <<'PY'
@@ -89,7 +210,7 @@ jobs:
           out = os.environ["OUTPUT_FILE"]
           env = dict(os.environ)
           if scraper == "gracenote2epg":
-              cmd = [temp + "/gracenote-venv/bin/tv_grab_gracenote2epg",
+              cmd = [temp + "/gracenote-venv/bin/python", temp + "/filtered-gracenote.py",
                      "--days", "1", "--zip", env["POSTAL_CODE"],
                      "--lineupid", env["LINEUP_ID"], "--output", out, "--console"]
               cwd = temp
@@ -107,7 +228,7 @@ jobs:
           try:
               for line in p.stdout:
                   print(line, end="", flush=True)
-                  if re.search(r"\b(?:403|405)\b.{0,40}(?:Forbidden|Method Not Allowed)|HTTP\s+(?:403|405)\b|(?:status|response|failed to fetch)\s*[:=]?\s*(?:403|405)\b|WAF block detected|human verification|CAPTCHA", line, re.I):
+                  if re.search(r"\b(?:403|405|429)\b.{0,40}(?:Forbidden|Method Not Allowed)|HTTP\s+(?:403|405|429)\b|(?:status|response|failed to fetch)\s*[:=]?\s*(?:403|405|429)\b|Too Many Requests|WAF block detected|human verification|CAPTCHA", line, re.I):
                       print("Access challenge or refusal reported; stopping this test.", flush=True)
                       os.killpg(p.pid, signal.SIGTERM)
                       p.wait(timeout=10)
@@ -118,6 +239,15 @@ jobs:
                   os.killpg(p.pid, signal.SIGKILL)
                   p.wait()
           PY
+
+      - name: Save completed Gracenote detail cache
+        if: always() && inputs.scraper == 'gracenote2epg'
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            ~/gracenote2epg/cache/series
+            ~/gracenote2epg/cache/movies
+          key: gracenote-spectrum-v2-filtered-${{ github.run_id }}-${{ github.run_attempt }}
 
       - name: Inspect generated XMLTV
         if: always()
@@ -179,3 +309,4 @@ jobs:
           if not programmes or not descriptions:
               raise SystemExit(1)
           PY
+
