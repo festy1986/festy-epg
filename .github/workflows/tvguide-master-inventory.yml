@@ -115,7 +115,7 @@ jobs:
                   if not sid.isdigit():
                       skipped += 1
                       continue
-                  call = val(channel.get("callSign"), channel.get("callsign"), channel.get("shortName"), channel.get("callLetters"), item.get("callSign"))
+                  call = val(channel.get("callSign"), channel.get("callsign"), channel.get("shortName"), channel.get("callLetters"), channel.get("name"), item.get("callSign"))
                   name = val(channel.get("fullName"), channel.get("name"), channel.get("displayName"), item.get("fullName"), call)
                   lang = language_text(channel.get("language") or channel.get("languageCode") or channel.get("languages") or item.get("language"))
                   feed = val(channel.get("feed"), channel.get("timeZone"), channel.get("timezone"))
@@ -227,8 +227,19 @@ jobs:
                   if (nw and nw==norm(r["name"])) or (a["call_sign"] and norm(a["call_sign"])==norm(r["call_sign"])):
                       aliases.append(dict(ota_station_id=a["station_id"],ota_name=a["name"],candidate_provider=r["provider"],candidate_name=r["name"],candidate_site_id=r["site_id"],status="name or call sign only; verify schedule"))
           write_csv("tvguide-ota-alias-candidates.csv",aliases,["ota_station_id","ota_name","candidate_provider","candidate_name","candidate_site_id","status"])
-          raw=ET.parse("guides/tvguide.xml").getroot()
-          curated=ET.parse("guides/tvguidetivimate.xml").getroot()
+          def read_reference_xml(path):
+              xml=Path(path).read_text(encoding="utf-8-sig")
+              try:
+                  return ET.fromstring(xml)
+              except ET.ParseError:
+                  # Existing channel lists contain unescaped bare ampersands (e.g. A&E).
+                  # Repair in memory only, without changing any repository file.
+                  repaired=re.sub(r"&(?!amp;|lt;|gt;|apos;|quot;|#\d+;|#x[0-9a-fA-F]+;)", "&amp;", xml)
+                  root=ET.fromstring(repaired)
+                  print(f"::warning::Repaired invalid ampersands in memory for {path}")
+                  return root
+          raw=read_reference_xml("guides/tvguide.xml")
+          curated=read_reference_xml("guides/tvguidetivimate.xml")
           raw_index=defaultdict(set)
           for c in raw.findall("channel"):
               sid=c.get("site_id","").split("#")[-1]
