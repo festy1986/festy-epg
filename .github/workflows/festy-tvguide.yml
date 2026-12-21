@@ -348,9 +348,10 @@ jobs:
                     const episodeCode = buildEpisodeCode(seasonNumber, episodeNumber)
 
                     const releaseYear = details.releaseYear || details.year || ''
-                    const airDate =
-                      formatTVGuideDate(details.originalAirDate || details.airDate || details.episodeAirDate) ||
+                    let airDate =
+                      [details.originalAirDate,details.airDate,details.episodeAirDate,item.originalAirDate,item.airDate].map(formatTVGuideDate).find(Boolean) ||
                       formatUnixDate(details.originalAirTime || details.firstAired)
+                    const releaseDate = [details.releaseDate, details.originalReleaseDate, details.premiereDate, item.releaseDate, item.originalReleaseDate].map(formatTVGuideDate).find(Boolean)||''
 
                     const programType = classifyProgramType({
                       item,
@@ -361,6 +362,13 @@ jobs:
                       airDate,
                       releaseYear
                     })
+
+                    const isSpecial = !Number(seasonNumber) && !Number(episodeNumber) && (!episodeTitle || episodeTitle.toLowerCase()===title.toLowerCase()) &&
+                      (/special/i.test(String(details.type||item.type||'')) || /^(?:frosty the snowman|rudolph the red-nosed reindeer|a charlie brown christmas)$/i.test(title) || (String(releaseYear)==='1966'&&/how the grinch stole christmas!?$/i.test(title)))
+                    if(programType==='movie'||isSpecial){
+                      const year=String(releaseYear||'').match(/^\d{4}$/)?.[0]
+                      airDate=[airDate,releaseDate].find(d=>d&&(!year||d.endsWith(year)))||''
+                    }
 
                     const suppressDisplayDate = shouldSuppressDisplayDate({
                       title,
@@ -373,6 +381,7 @@ jobs:
 
                     const finalDescription = buildPackedDescription({
                       programType,
+                      isSpecial,
                       episodeTitle,
                       episodeCode,
                       description,
@@ -384,7 +393,7 @@ jobs:
                     // Record the exact TVGuide metadata separately, not in the XML.
                     // A placeholder lets the synopsis be replaced without guessing where an episode title ends.
                     const template = buildPackedDescription({
-                      programType, episodeTitle, episodeCode,
+                      programType, isSpecial, episodeTitle, episodeCode,
                       description: '__FESTY_SYNOPSIS__',
                       airDate, releaseYear, suppressDisplayDate
                     })
@@ -397,7 +406,7 @@ jobs:
                       imdbId: [details.imdbId,details.imdbID,details.imdb_id,item.imdbId,item.imdbID,item.imdb_id].map(String).find(v=>/^tt\d{7,10}$/.test(v))||'',
                       scheduleSynopsis: String(item.description || '').trim(),
                       programmeSynopsis: String(details.description || '').trim(),
-                      programType, seasonNumber, episodeNumber, airDate, releaseYear, suppressDisplayDate,
+                      programType, isSpecial, seasonNumber, episodeNumber, airDate, releaseYear, suppressDisplayDate,
                       showIds: collectShowIds(item, details),
                       movieIds: [...new Set([details.parentId,details.mcoId,item.parentId,item.mcoId].map(String).filter(x=>/^20\d{8}$/.test(x)))],
                       sportsEvent: Boolean(details.isSportsEvent || item.isSportsEvent),
@@ -684,11 +693,11 @@ jobs:
             return dayjs(`${m[3]}-${m[1].padStart(2, '0')}-${m[2].padStart(2, '0')}`)
           }
 
-          function buildPackedDescription({ programType, episodeTitle, episodeCode, description, airDate, releaseYear, suppressDisplayDate }) {
+          function buildPackedDescription({ programType, isSpecial, episodeTitle, episodeCode, description, airDate, releaseYear, suppressDisplayDate }) {
             const parts = []
 
             let prefix = ''
-            if (programType === 'series' || programType === 'miniseries') {
+            if (!isSpecial && (programType === 'series' || programType === 'miniseries')) {
               if (episodeTitle && episodeCode) prefix = `${episodeTitle} - ${episodeCode}`
               else if (episodeTitle) prefix = episodeTitle
               else if (episodeCode) prefix = episodeCode
@@ -699,9 +708,10 @@ jobs:
 
             let finalDescription = cleanPackedDescription(parts.join('. '))
 
-            if (programType === 'movie') {
-              if (releaseYear && !descriptionIncludesDisplayDate(finalDescription, releaseYear)) {
-                finalDescription = finalDescription ? `${finalDescription} (${releaseYear})` : `(${releaseYear})`
+            if (programType === 'movie' || isSpecial) {
+              const dateOrYear=airDate||releaseYear
+              if (dateOrYear && !descriptionIncludesDisplayDate(finalDescription, dateOrYear)) {
+                finalDescription = finalDescription ? `${finalDescription} (${dateOrYear})` : `(${dateOrYear})`
               }
               return finalDescription
             }
@@ -733,7 +743,7 @@ jobs:
           function descriptionIncludesDisplayDate(description, dateOrYear) {
             if (!description || !dateOrYear) return false
             const escaped = String(dateOrYear).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-            return new RegExp(`\\(${escaped}\\)\\s*$`).test(description) || description.includes(String(dateOrYear))
+            return new RegExp(`\\(${escaped}\\)\\s*$`).test(description)
           }
 
           function buildEpisodeCode(seasonNumber, episodeNumber) {
@@ -763,14 +773,16 @@ jobs:
             const particles = new Set(['de','del','da','di','du','la','le','van','von','the'])
             const excluded = /\b(?:part|chapter|episode|season|volume|version|edition|remake|original|live|final|premiere|county|city|state|island|river|mountain|street|road|avenue|beach|park|lake|university|college|school|hospital|station|team|network|channel|company|national|international|new york|los angeles|san francisco|san diego|new jersey|new england|new orleans|united states|united kingdom|north america|south america|north pole|south pole|extremely|formidable)\b/i
             function likelyName(s) {
-              s = s.trim().replace(/^(?:guest star|guest starring|voiced by|voice of|played by|portrayed by|starring)\s+/i,'')
-              if (!s || excluded.test(s) || /^(?:the|a|an)\s/i.test(s) || /^[A-Z]-/.test(s) || /[0-9:;\/]/.test(s)) return false
+              s = s.trim()
+              const explicitVoice = /^(?:the\s+)?(?:voiced by|voice of)\s+/i.test(s) || /,?\s+(?:voice|voice actor|voice actress)$/i.test(s)
+              s = s.replace(/^(?:guest star|guest starring|(?:the\s+)?(?:voiced by|voice of)|played by|portrayed by|starring)\s+/i,'').replace(/,?\s+(?:voice|voice actor|voice actress)$/i,'').trim()
+              if (!s || (!explicitVoice && excluded.test(s)) || /^(?:the|a|an)\s/i.test(s) || /^[A-Z]-/.test(s) || /[0-9:;\/]/.test(s)) return false
               // A quoted nickname in a credit is acceptable, but quoted work titles alone are not.
               const nick = /["“][^"”]+["”]/.test(s)
               s = s.replace(/["“][^"”]+["”]/g,'').trim()
               if (/^[A-Z]{2,}$/.test(s)) return false
               const words=s.split(/\s+/)
-              if (words.length===1 && nick) return nameToken.test(words[0])
+              if (words.length===1 && (nick||explicitVoice)) return nameToken.test(words[0])
               if (words.length<2 || words.length>5) return false
               return words.every((w,i)=>nameToken.test(w) || (i>0&&i<words.length-1&&particles.has(w.toLowerCase()))) &&
                 words.filter(w=>nameToken.test(w)).length>=2 &&
@@ -778,7 +790,7 @@ jobs:
             }
             return text.replace(/\s*\(([^()]*)\)/g,(whole,inside)=>{
               // Split multiple cast names, but not commas inside quoted nicknames.
-              const list=inside.match(/(?:[^,"“]+|["“][^"”]*["”])+/g)||[]
+              const list=inside.replace(/,\s*(voice(?: actor| actress)?)\s*$/i,' $1').match(/(?:[^,"“]+|["“][^"”]*["”])+/g)||[]
               return list.length && list.every(likelyName) ? '' : whole
             }).replace(/\s+([.,!?;:])/g,'$1').replace(/\s{2,}/g,' ').trim()
           }
@@ -793,9 +805,9 @@ jobs:
 
           function formatTVGuideDate(value) {
             const raw = String(value || '').trim()
-            if (!raw) return ''
+            if (!raw || /^\d{4}(?:-\d{1,2})?$/.test(raw)) return ''
 
-            const tvMatch = raw.match(/\/Date\((\d+)\)\//)
+            const tvMatch = raw.match(/\/Date\((-?\d+)(?:[+-]\d{4})?\)\//)
             if (tvMatch) {
               return dayjs(Number(tvMatch[1])).format('MM/DD/YYYY')
             }
@@ -1220,14 +1232,14 @@ jobs:
                   for row in json.loads((Path(os.environ["RUNNER_TEMP"])/"passport-synopses.json").read_text()):
                       passport.setdefault((row["channel"],row["start"],titlekey(row["title"])),[]).append(row["body"])
               except (OSError,ValueError): pass
-              def ideal(v): return complete(v) and 180<=len(v)<=220 and not re.search(r"\([^()]*\)",v or "")
+              def ideal(v): return complete(v) and 125<=len(v)<=175 and not re.search(r"\([^()]*\)",v or "")
               needs={}
               for line in meta_path.read_text().splitlines():
                   if not line.strip(): continue
                   m=json.loads(line)
                   movie=m.get("programType")=="movie"
                   original=m.get("synopsis") or ""
-                  if not movie and (complete(m.get("rawSynopsis") or "") and len(original)>25 or m.get("sportsEvent")): continue
+                  if not movie and (complete(m.get("rawSynopsis") or "") and 75<=len(original)<=225 or m.get("sportsEvent")): continue
                   if not movie and m.get("programType") not in ("series","miniseries"): continue
                   k=(m.get("channel"),m.get("start"),titlekey(m.get("title")))
                   local=[m.get("rawSynopsis") or "",m.get("scheduleSynopsis") or "",m.get("programmeSynopsis") or ""]+passport.get(k,[])
@@ -1440,14 +1452,16 @@ jobs:
             const particles = new Set(['de','del','da','di','du','la','le','van','von','the'])
             const excluded = /\b(?:part|chapter|episode|season|volume|version|edition|remake|original|live|final|premiere|county|city|state|island|river|mountain|street|road|avenue|beach|park|lake|university|college|school|hospital|station|team|network|channel|company|national|international|new york|los angeles|san francisco|san diego|new jersey|new england|new orleans|united states|united kingdom|north america|south america|north pole|south pole|extremely|formidable)\b/i
             function likelyName(s) {
-              s = s.trim().replace(/^(?:guest star|guest starring|voiced by|voice of|played by|portrayed by|starring)\s+/i,'')
-              if (!s || excluded.test(s) || /^(?:the|a|an)\s/i.test(s) || /^[A-Z]-/.test(s) || /[0-9:;\/]/.test(s)) return false
+              s = s.trim()
+              const explicitVoice = /^(?:the\s+)?(?:voiced by|voice of)\s+/i.test(s) || /,?\s+(?:voice|voice actor|voice actress)$/i.test(s)
+              s = s.replace(/^(?:guest star|guest starring|(?:the\s+)?(?:voiced by|voice of)|played by|portrayed by|starring)\s+/i,'').replace(/,?\s+(?:voice|voice actor|voice actress)$/i,'').trim()
+              if (!s || (!explicitVoice && excluded.test(s)) || /^(?:the|a|an)\s/i.test(s) || /^[A-Z]-/.test(s) || /[0-9:;\/]/.test(s)) return false
               // A quoted nickname in a credit is acceptable, but quoted work titles alone are not.
               const nick = /["“][^"”]+["”]/.test(s)
               s = s.replace(/["“][^"”]+["”]/g,'').trim()
               if (/^[A-Z]{2,}$/.test(s)) return false
               const words=s.split(/\s+/)
-              if (words.length===1 && nick) return nameToken.test(words[0])
+              if (words.length===1 && (nick||explicitVoice)) return nameToken.test(words[0])
               if (words.length<2 || words.length>5) return false
               return words.every((w,i)=>nameToken.test(w) || (i>0&&i<words.length-1&&particles.has(w.toLowerCase()))) &&
                 words.filter(w=>nameToken.test(w)).length>=2 &&
@@ -1455,7 +1469,7 @@ jobs:
             }
             return text.replace(/\s*\(([^()]*)\)/g,(whole,inside)=>{
               // Split multiple cast names, but not commas inside quoted nicknames.
-              const list=inside.match(/(?:[^,"“]+|["“][^"”]*["”])+/g)||[]
+              const list=inside.replace(/,\s*(voice(?: actor| actress)?)\s*$/i,' $1').match(/(?:[^,"“]+|["“][^"”]*["”])+/g)||[]
               return list.length && list.every(likelyName) ? '' : whole
             }).replace(/\s+([.,!?;:])/g,'$1').replace(/\s{2,}/g,' ').trim()
           }
@@ -1638,10 +1652,10 @@ jobs:
             })
             return valid.sort((a,b)=>byPreference({body:a.description},{body:b.description}))
           }
-          const prefTier=n=>n>=180&&n<=220?7:(n>=150&&n<180||n>220&&n<=250)?6:(n>=100&&n<150||n>250&&n<=300)?5:n>300&&n<=400?4:n>=75&&n<100?3:n>400?2:n>25?1:0
+          const prefTier=n=>n>=125&&n<=175?7:n>=176&&n<=225?6:(n>=75&&n<125||n>225&&n<=250)?5:n>250&&n<=300?4:n>300&&n<=400?3:n>400?2:n>0?1:0
           const ideal=body=>complete(body)&&prefTier(len(body))===7
           const sentenceCount=v=>strip(v).replace(/\b(?:Mr|Mrs|Ms|Dr|St|Jr|Sr|vs)\./gi,'').replace(/\b[A-Z]\./g,'').split(/[.!?]+[\"'’”)]*\s+/).filter(x=>x.trim()).length
-          const byPreference=(a,b)=>prefTier(len(b.body))-prefTier(len(a.body))||Number(sentenceCount(b.body)>1)-Number(sentenceCount(a.body)>1)||Math.abs(len(a.body)-200)-Math.abs(len(b.body)-200)
+          const byPreference=(a,b)=>prefTier(len(b.body))-prefTier(len(a.body))||Number(sentenceCount(b.body)>1)-Number(sentenceCount(a.body)>1)||Math.abs(len(a.body)-155)-Math.abs(len(b.body)-155)
           function airingDate(value){
             const v=String(value||'')
             if(/^\d{4}-\d{2}-\d{2}/.test(v))return v.slice(0,10)
@@ -1686,8 +1700,8 @@ jobs:
           // Build a show/season work queue once for the entire guide, not once per airing.
           const showMatches=new WeakMap()
           const episodeKey=m=>JSON.stringify([m.episodeTitle,m.episodeCode,m.airDate,m.episodeIds||[],m.rawSynopsis])
-          const selectionKey=(m,grid)=>JSON.stringify([...(m.programType==='movie'?[]:['tv-fallback-v4']),m.title,m.programType,m.movieIds,m.showIds,m.episodeIds,m.episodeTitle,m.episodeCode,m.airDate,m.rawSynopsis,m.scheduleSynopsis,m.programmeSynopsis,grid?.tms,grid?.desc,passportCandidates(m).map(x=>x.body),cachedCandidates(m).map(x=>[x.source,x.body]),overviewCandidates(m).map(x=>[x.seriesId,x.body])])
-          const needsRecovery=m=>!complete(m.rawSynopsis)||len(m.synopsis)<=25
+          const selectionKey=(m,grid)=>JSON.stringify([...(m.programType==='movie'?[]:['tv-fallback-v5-four-lines']),m.title,m.programType,m.movieIds,m.showIds,m.episodeIds,m.episodeTitle,m.episodeCode,m.airDate,m.rawSynopsis,m.scheduleSynopsis,m.programmeSynopsis,grid?.tms,grid?.desc,passportCandidates(m).map(x=>x.body),cachedCandidates(m).map(x=>[x.source,x.body]),overviewCandidates(m).map(x=>[x.seriesId,x.body])])
+          const needsRecovery=m=>!complete(m.rawSynopsis)||len(m.synopsis)<75||len(m.synopsis)>225
           async function parallel(items,fn){
             let current=0
             await Promise.all(Array.from({length:Math.min(workers,items.length)},async()=>{while(current<items.length){const item=items[current++];await fn(item)}}))
@@ -1926,11 +1940,11 @@ jobs:
           const movieAlternativePending=new Map()
           const movieYear=v=>Number(String(v||'').match(/^(\d{4})/)?.[1]||0)
           const imdbId=v=>/^tt\d{7,10}$/.test(String(v||''))?String(v):''
-          const withinMovieRange=n=>n>=180&&n<=220
+          const withinMovieRange=n=>n>=125&&n<=175
           const movieRank=prefTier
           const movieCompare=(a,b)=>movieRank(len(b.body))-movieRank(len(a.body))||
             Number(sentenceCount(b.body)>1)-Number(sentenceCount(a.body)>1)||
-            Math.abs(len(a.body)-200)-Math.abs(len(b.body)-200)||
+            Math.abs(len(a.body)-155)-Math.abs(len(b.body)-155)||
             ['movie-grid','movie-passport','original','movie-backend','movie-tmdb','movie-omdb','movie-overview'].indexOf(a.source)-['movie-grid','movie-passport','original','movie-backend','movie-tmdb','movie-omdb','movie-overview'].indexOf(b.source)
           const movieCandidates=(m,grid,backend)=>{
             const result=[]
@@ -2109,6 +2123,79 @@ jobs:
               selectionReason:selected?(ideal(selected.body)?'ideal verified synopsis locked':'best verified complete movie synopsis'):'no complete movie synopsis',
               candidateLengths:all.map(x=>({source:x.source,length:len(x.body),externalId:x.externalId,plot:x.plot})),movieExternalDiagnostics:external}
           }
+          const dateDir=path.join(root,'verified-release-dates-v1');fs.mkdirSync(dateDir,{recursive:true})
+          const datePending=new Map()
+          function normalizeFullDate(v){
+            const t=String(v||'').trim()
+            let iso=''
+            const dot=t.match(/^\/Date\((-?\d+)(?:[+-]\d{4})?\)\/$/)
+            const us=t.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/)
+            if(dot){const dt=new Date(Number(dot[1]));if(!Number.isNaN(dt.getTime()))iso=dt.toISOString().slice(0,10)}
+            else if(us)iso=us[3]+'-'+us[1].padStart(2,'0')+'-'+us[2].padStart(2,'0')
+            else if(/^\d{4}-\d{2}-\d{2}(?:$|T)/.test(t))iso=t.slice(0,10)
+            else if(/^\d{1,2} [A-Za-z]{3} \d{4}$/.test(t)){const dt=new Date(t+' UTC');if(!Number.isNaN(dt.getTime()))iso=dt.toISOString().slice(0,10)}
+            if(!iso)return ''
+            const dt=new Date(iso+'T00:00:00Z')
+            if(Number.isNaN(dt.getTime())||dt.toISOString().slice(0,10)!==iso)return ''
+            return iso.slice(5,7)+'/'+iso.slice(8,10)+'/'+iso.slice(0,4)
+          }
+          async function recoverReleaseDate(m){
+            const year=movieYear(m.releaseYear)
+            const identity=JSON.stringify([movieTitle(m.title),year,m.movieIds||[],m.showIds||[],m.imdbId||'',Boolean(m.isSpecial)])
+            const cached=readCache(dateDir,identity,()=>365)
+            if(cached)return cached.data
+            if(datePending.has(identity))return datePending.get(identity)
+            const task=(async()=>{
+              const accept=(v,source)=>{
+                const date=normalizeFullDate(v)
+                return date&&(!year||date.endsWith(String(year)))?{date,source}:null
+              }
+              const save=x=>{if(x)saveCache(dateDir,identity,x);return x}
+              const routes=[...(m.movieIds||[]).filter(movieId).map(id=>'/movies/tvguide/'+id+'/web'),...(m.isSpecial?(m.showIds||[]).filter(validId).map(id=>'/shows/tvguide/'+id+'/web'):[])]
+              for(const route of routes){
+                const r=await request(route),d=r.data
+                if(!d||movieTitle(d.title||d.name||d.entertainmentProduct?.name)!==movieTitle(m.title))continue
+                for(const v of [d.originalReleaseDate,d.releaseDate,d.originalAirDate,d.premiereDate,d.firstAired,d.episodeAirDate,d.airDate]){
+                  const x=accept(v,'tvguide-catalogue');if(x)return save(x)
+                }
+              }
+              if(!year)return null
+              if(tmdbCredential){
+                for(const type of (m.isSpecial?['tv','movie']:['movie'])){
+                const params={query:m.title,language:'en-US',include_adult:false}
+                params[type==='tv'?'first_air_date_year':'primary_release_year']=year
+                const q=await externalRequest('tmdb','/search/'+type,params)
+                const matches=(q.data?.results||[]).filter(x=>movieTitle(x.title||x.name)===movieTitle(m.title)&&movieYear(x.release_date||x.first_air_date)===year)
+                if(Number(q.data?.total_pages||0)===1&&matches.length===1){
+                  const id=matches[0].id
+                  if(type==='movie'){
+                    const d=(await externalRequest('tmdb','/movie/'+id,{language:'en-US'})).data
+                    if(d&&(!m.imdbId||!d.imdb_id||m.imdbId===d.imdb_id)){
+                      const dates=(await externalRequest('tmdb','/movie/'+id+'/release_dates')).data?.results||[]
+                      const us=dates.find(x=>x.iso_3166_1==='US')?.release_dates||[]
+                      const sorted=us.filter(x=>(m.isSpecial?[6]:[2,3]).includes(x.type)).map(x=>accept(x.release_date,m.isSpecial?'tmdb-us-television':'tmdb-us-theatrical')).filter(Boolean).sort((a,b)=>new Date(a.date)-new Date(b.date))
+                      if(sorted.length)return save(sorted[0])
+                    }
+                  }else{
+                    const d=(await externalRequest('tmdb','/tv/'+id,{language:'en-US'})).data
+                    if(d&&Number(d.number_of_episodes)===1&&(d.origin_country||[]).includes('US')){
+                      const x=accept(d.first_air_date,'tmdb-special-premiere');if(x)return save(x)
+                    }
+                  }
+                }
+              }
+              }
+              if(!m.isSpecial&&omdbCredential){
+                const q=await externalRequest('omdb','',m.imdbId?{i:m.imdbId,type:'movie',plot:'short',r:'json'}:{t:m.title,y:year,type:'movie',plot:'short',r:'json'})
+                const d=q.data
+                if(d&&movieTitle(d.Title)===movieTitle(m.title)&&movieYear(d.Year)===year&&(!m.imdbId||d.imdbID===m.imdbId)&&String(d.Type).toLowerCase()==='movie'){
+                  const x=accept(d.Released,'omdb-release-date');if(x)return save(x)
+                }
+              }
+              return null
+            })()
+            datePending.set(identity,task);return task
+          }
           function gridMatch(m,channel,start){
             const movieKey=JSON.stringify([channel,start,movieTitle(m.title)])
             let rows=m.programType==='movie'?(movieAirings.get(movieKey)||[]):(airings.get(key(channel,start,m.title))||[])
@@ -2149,16 +2236,16 @@ jobs:
               gridReasons.set(m,missReason||"no suitable grid synopsis");return null
             }
             // Duplicate feeds of the same confirmed programme can provide different text lengths.
-            // For duplicate descriptions of the same verified airing, prefer a full 200–350
+            // For duplicate descriptions of the same verified airing, prefer a full 125–175
             // character synopsis; otherwise prefer a meaningful complete description.
             const quality=r=>prefTier(len(r.desc))
-            rows.sort((a,b)=>quality(b)-quality(a)||Math.abs(len(a.desc)-200)-Math.abs(len(b.desc)-200))
+            rows.sort((a,b)=>quality(b)-quality(a)||Math.abs(len(a.desc)-155)-Math.abs(len(b.desc)-155))
             stats.gridMatches++;gridReasons.set(m,"matched grid airing")
             if(movie)for(const id of m.movieIds||[])saveCache(selectedDir,'movie-grid:'+id,rows[0])
             return rows[0]
           }
           function choice(m,grid,backend){
-            const orig=m.synopsis||'',origOK=complete(m.rawSynopsis),short=len(orig)<=25
+            const orig=m.synopsis||'',origOK=complete(m.rawSynopsis)&&complete(orig),short=len(orig)<75
             const g=grid&&complete(grid.desc)?strip(grid.desc):'',b=backend?.body&&complete(backend.body)?strip(backend.body):''
             if(m.programType==='movie'){
               if(g)return {body:g,source:'movie-grid'}
@@ -2166,13 +2253,14 @@ jobs:
               if(b)return {body:b,source:'movie-backend'}
               return {body:orig,source:'original',unresolved:!origOK||short}
             }
-            if(origOK&&(!short||nonEpisodic(m)))return {body:orig,source:'original',selectionReason:'complete original protected'}
+            if(origOK&&(ideal(orig)||nonEpisodic(m)))return {body:orig,source:'original',selectionReason:'complete original protected'}
             const all=[]
             const push=(body,source,kind,extra={})=>{
               if(!body||!complete(body)||len(body)<=0)return
               if(origOK&&short&&len(body)<=len(orig))return
               all.push({body,source,kind,...extra})
             }
+            if(origOK)all.push({body:orig,source:'original',kind:'original'})
             if(b)push(b,'tv-backend','continuation',{backendSeason:backend.season,backendId:backend.id})
             if(backend?.alternate?.body)push(strip(backend.alternate.body),'tv-backend','alternate',{backendSeason:backend.alternate.season,backendId:backend.alternate.id})
             for(const raw of [m.scheduleSynopsis,m.programmeSynopsis]){
@@ -2189,7 +2277,7 @@ jobs:
             all.sort((a,b)=>prefTier(len(b.body))-prefTier(len(a.body))||
               Number(b.kind==='continuation')-Number(a.kind==='continuation')||
               Number(sentenceCount(b.body)>1)-Number(sentenceCount(a.body)>1)||
-              Math.abs(len(a.body)-200)-Math.abs(len(b.body)-200)||
+              Math.abs(len(a.body)-155)-Math.abs(len(b.body)-155)||
               Number(b.source==='tv-backend')-Number(a.source==='tv-backend'))
             if(all.length){
               const selected=all[0]
@@ -2202,7 +2290,7 @@ jobs:
           async function lookup(m,grid){
             const movie=m.programType==='movie'
             if(movie&&grid)return choice(m,grid,null)
-            if(complete(m.rawSynopsis)&&len(m.synopsis)>25)return choice(m,grid,null)
+            if(complete(m.rawSynopsis)&&!needsRecovery(m))return choice(m,grid,null)
             const local=choice(m,grid,null)
             if(ideal(local.body))return local
             if(nonEpisodic(m))return choice(m,grid,null)
@@ -2248,7 +2336,7 @@ jobs:
               if(!grid&&passportCandidates(m).length)stats.passportRescues=(stats.passportRescues||0)+1
               if(m.programType==='movie')stats.movies++
               if(len(m.synopsis)<=25)stats.shortChecked++
-              if(!complete(m.rawSynopsis)||len(m.synopsis)<=25||m.programType==='movie')stats.eligible++
+              if(needsRecovery(m)||m.programType==='movie')stats.eligible++
               if(nonEpisodic(m))stats.nonEpisodic++
               jobs.push({i,block,m,grid,title,channel})
             }
@@ -2286,7 +2374,7 @@ jobs:
                 if(r.unresolved)stats.unresolved++
                 const suffix=m.template.split(marker)[1]
                 j.final=r;j.protectedIndex=protectedRows.length;j.outcomeIndex=outcomes.length
-                protectedRows.push(JSON.stringify({block:updated,episodeTitle:m.episodeTitle||'',episodeCode:m.episodeCode||'',body:r.body,source:r.source,backendKind:r.kind||'',dateText:suffix.match(/\(([^)]+)\)\s*$/)?.[1]||'',originalAirDate:m.airDate,suppressDisplayDate:m.suppressDisplayDate,unresolved:Boolean(r.unresolved),programType:m.programType,nonEpisodic:nonEpisodic(m)}))
+                protectedRows.push(JSON.stringify({block:updated,episodeTitle:m.episodeTitle||'',episodeCode:m.episodeCode||'',body:r.body,source:r.source,backendKind:r.kind||'',dateText:suffix.match(/\(([^)]+)\)\s*$/)?.[1]||'',originalAirDate:m.airDate,suppressDisplayDate:m.suppressDisplayDate,unresolved:Boolean(r.unresolved),seekBetter:!nonEpisodic(m)&&(len(r.body)<75||len(r.body)>225),isSpecial:m.isSpecial,programType:m.programType,nonEpisodic:nonEpisodic(m)}))
                 outcomes.push({title,channel,start:utcStart(attr(block.match(/^<programme\b([^>]*)>/i)?.[1]||"", "start")),programType:m.programType,programmeId:m.programmeId,showIds:m.showIds,movieIds:m.movieIds,gridReason:gridReasons.get(m)||"",passportReason:passportReasons.get(m)||"",passportCandidates:passportCandidates(m).map(x=>({length:len(x.body),episode:x.donorEpisode,channel:x.donorChannel})),gridDetails:gridDetails.get(m)||{},gridLength:grid?len(grid.desc):0,selectionReason:r.selectionReason||'',backendKind:r.kind||'',backendRoute:r.backendRoute||'',candidateLengths:r.candidateLengths||[],movieExternalDiagnostics:r.movieExternalDiagnostics||[],movieExternalId:r.externalId||'',moviePlot:r.plot||'',catalogueDiagnostic:r.catalogueDiagnostic||{},backendAttempts:r.backendAttempts||[],episode:m.episodeTitle,originalCode:m.episodeCode,originalDate:m.airDate,source:r.source,unresolved:Boolean(r.unresolved),reason:r.reason||'',backendSeason:r.backendSeason,backendId:r.backendId,originalLength:len(m.synopsis),newLength:len(r.body),complete:complete(r.body)})
                 if(++done%200===0)console.log('[MERGE PROGRESS] '+done+'/'+jobs.length+' requests='+stats.requests+' cached='+stats.cacheHits+' recovered='+(stats.tvBackend+stats.tvGrid+stats.movieGrid+stats.movieBackend+(stats.movieTMDB||0)+(stats.movieOMDB||0)))
               }
@@ -2298,7 +2386,7 @@ jobs:
             stats.secondPassChecked=0;stats.secondPassImproved=0
             for(const j of jobs){
               const {m,final:r}=j
-              if(!r||ideal(r.body)||m.programType!=='movie'&&r.source==='original'&&complete(m.rawSynopsis)&&(len(m.synopsis)>25||nonEpisodic(m)))continue
+              if(!r||ideal(r.body)||m.programType!=='movie'&&r.source==='original'&&complete(m.rawSynopsis)&&nonEpisodic(m))continue
               stats.secondPassChecked++
               const candidates=[...passportCandidates(m),...cachedCandidates(m)].filter(x=>complete(x.body)&&len(x.body)>25&&(!complete(r.body)||len(r.body)>25||len(x.body)>len(r.body)))
               candidates.sort(byPreference)
@@ -2306,7 +2394,7 @@ jobs:
               if(!best||complete(r.body)&&byPreference(best,r)>=0)continue
               const updated=render(j.block,m,best.body),row=JSON.parse(protectedRows[j.protectedIndex]),out=outcomes[j.outcomeIndex]
               parts[j.i]=updated
-              protectedRows[j.protectedIndex]=JSON.stringify({...row,block:updated,body:best.body,source:best.source,backendKind:best.kind||'',unresolved:false})
+              protectedRows[j.protectedIndex]=JSON.stringify({...row,block:updated,body:best.body,source:best.source,backendKind:best.kind||'',unresolved:false,seekBetter:len(best.body)<75||len(best.body)>225})
               Object.assign(out,{source:best.source,backendKind:best.kind||'',newLength:len(best.body),complete:true,unresolved:false,selectionReason:'verified repeat identity; second-pass improvement'})
               const old=sourceCounter[r.source]||'kept',next=sourceCounter[best.source]||'kept'
               stats[old]=(stats[old]||0)-1;stats[next]=(stats[next]||0)+1
@@ -2314,6 +2402,26 @@ jobs:
               stats.secondPassImproved++
             }
             console.log('[THREE SOURCE SECOND PASS] '+JSON.stringify({checked:stats.secondPassChecked,improved:stats.secondPassImproved,passportMatches:stats.passportMatches||0,passportRescues:stats.passportRescues||0}))
+            // Missing-only release dates: no changes to existing full dates or other metadata.
+            const dateStats={alreadyFull:0,eligible:0,recovered:0,unresolved:0}
+            movieMetaDeadline=Date.now()+5*60000
+            await parallel(jobs.filter(j=>j.m.programType==='movie'||j.m.isSpecial),async j=>{
+              const row=JSON.parse(protectedRows[j.protectedIndex]),m=j.m
+              if(normalizeFullDate(row.dateText)){dateStats.alreadyFull++;return}
+              dateStats.eligible++
+              const found=await recoverReleaseDate(m)
+              if(!found){dateStats.unresolved++;return}
+              const current=tag(parts[j.i],'desc')
+              const updatedText=(current.replace(/\s*\(\d{4}\)\s*$/,'').trim()+' ('+found.date+')').trim()
+              const updated=parts[j.i].replace(/(<desc\b[^>]*>)[\s\S]*?(<\/desc>)/i,(_,a,b)=>a+encode(updatedText)+b)
+              if(updated===parts[j.i]){dateStats.unresolved++;return}
+              parts[j.i]=updated
+              protectedRows[j.protectedIndex]=JSON.stringify({...row,block:updated,dateText:found.date})
+              Object.assign(outcomes[j.outcomeIndex],{recoveredDate:found.date,dateSource:found.source})
+              dateStats.recovered++
+            })
+            stats.releaseDates=dateStats
+            console.log('[RELEASE DATE RECOVERY] '+JSON.stringify(dateStats))
             fs.writeFileSync(protectedPath,protectedRows.join('\n'))
             fs.writeFileSync(guidePath,parts.join(''))
             fs.writeFileSync('/tmp/tvguide-backend-report.json',JSON.stringify({stats,outcomes},null,2))
@@ -2329,7 +2437,7 @@ jobs:
               const n=x.newLength,b=n<=25?'0-25':n<150?'26-149':n<200?'150-199':n<=350?'200-350':n<=400?'351-400':n<=500?'401-500':'501+'
               lengths[k][b]++
               if(!x.complete)lengths[k].incomplete++
-              if(x.complete&&n>=180&&n<=220)lengths[k].completeInPreferredRange++
+              if(x.complete&&n>=125&&n<=175)lengths[k].completeInPreferredRange++
             }
             fs.writeFileSync('/tmp/tvguide-synopsis-lengths.json',JSON.stringify(lengths,null,2))
             for(const [source,counts] of Object.entries(lengths))console.log('[SYNOPSIS LENGTHS] '+source+' '+JSON.stringify(counts))
@@ -2337,7 +2445,7 @@ jobs:
             fs.writeFileSync('/tmp/tvguide-movie-diagnostic.json',JSON.stringify(movies,null,2))
             const movieSources={}
             for(const x of movies)movieSources[x.source]=(movieSources[x.source]||0)+1
-            console.log('[MOVIE FINAL SUMMARY] '+JSON.stringify({total:movies.length,sources:movieSources,complete:movies.filter(x=>x.complete).length,preferred200to400:movies.filter(x=>x.complete&&x.newLength>=200&&x.newLength<=400).length,under75:movies.filter(x=>x.newLength<75).length,under100:movies.filter(x=>x.newLength<100).length,over400:movies.filter(x=>x.newLength>400).length,over500:movies.filter(x=>x.newLength>500).length,unresolved:movies.filter(x=>x.unresolved).length,metadataAPIs:movieMetaStats}))
+            console.log('[MOVIE FINAL SUMMARY] '+JSON.stringify({total:movies.length,sources:movieSources,complete:movies.filter(x=>x.complete).length,ideal125to175:movies.filter(x=>x.complete&&x.newLength>=125&&x.newLength<=175).length,preferred200to400:movies.filter(x=>x.complete&&x.newLength>=200&&x.newLength<=400).length,under75:movies.filter(x=>x.newLength<75).length,under100:movies.filter(x=>x.newLength<100).length,over400:movies.filter(x=>x.newLength>400).length,over500:movies.filter(x=>x.newLength>500).length,unresolved:movies.filter(x=>x.unresolved).length,metadataAPIs:movieMetaStats}))
             for(const x of movies)console.log('[MOVIE SOURCE] '+x.title+' | '+x.channel+' | '+x.start+' | '+x.source+' | '+(x.unresolved?'UNRESOLVED':'OK')+' | grid='+x.gridReason+' | backend='+(x.reason||'not needed')+' | IDs='+JSON.stringify(x.movieIds)+' | '+x.originalLength+' -> '+x.newLength)
             console.log('[GRID MATCH RATE] raw='+stats.rawGridMatches+'/'+stats.scanned+' ('+(100*stats.rawGridMatches/Math.max(1,stats.scanned)).toFixed(2)+'%) | usable='+stats.gridMatches+' | episode title conflicts rejected='+stats.gridEpisodeDifferent)
             for(const x of outcomes.filter(x=>x.newLength>500&&x.source!=='original').slice(0,50))console.log('[LONG SYNOPSIS] '+x.newLength+' | '+x.title+' | '+x.episode+' | '+x.source)
@@ -2472,9 +2580,9 @@ jobs:
 
           function needsTvmaze(block) {
             const p = backendParts.get(block)
-            if (!p || p.nonEpisodic) return false
+            if (!p || p.nonEpisodic || p.isSpecial) return false
             if (!['series','miniseries'].includes(p.programType)) return false
-            return p.unresolved || !p.body || !p.episodeTitle || !/^S\d+E\d+$/i.test(p.episodeCode) || (!p.dateText && !p.suppressDisplayDate)
+            return p.unresolved || p.seekBetter || !p.body || !p.episodeTitle || !/^S\d+E\d+$/i.test(p.episodeCode) || (!p.dateText && !p.suppressDisplayDate)
           }
 
           function tvmazeShowIsMovieLike(show) {
@@ -2611,14 +2719,16 @@ jobs:
             const particles = new Set(['de','del','da','di','du','la','le','van','von','the'])
             const excluded = /\b(?:part|chapter|episode|season|volume|version|edition|remake|original|live|final|premiere|county|city|state|island|river|mountain|street|road|avenue|beach|park|lake|university|college|school|hospital|station|team|network|channel|company|national|international|new york|los angeles|san francisco|san diego|new jersey|new england|new orleans|united states|united kingdom|north america|south america|north pole|south pole|extremely|formidable)\b/i
             function likelyName(s) {
-              s = s.trim().replace(/^(?:guest star|guest starring|voiced by|voice of|played by|portrayed by|starring)\s+/i,'')
-              if (!s || excluded.test(s) || /^(?:the|a|an)\s/i.test(s) || /^[A-Z]-/.test(s) || /[0-9:;\/]/.test(s)) return false
+              s = s.trim()
+              const explicitVoice = /^(?:the\s+)?(?:voiced by|voice of)\s+/i.test(s) || /,?\s+(?:voice|voice actor|voice actress)$/i.test(s)
+              s = s.replace(/^(?:guest star|guest starring|(?:the\s+)?(?:voiced by|voice of)|played by|portrayed by|starring)\s+/i,'').replace(/,?\s+(?:voice|voice actor|voice actress)$/i,'').trim()
+              if (!s || (!explicitVoice && excluded.test(s)) || /^(?:the|a|an)\s/i.test(s) || /^[A-Z]-/.test(s) || /[0-9:;\/]/.test(s)) return false
               // A quoted nickname in a credit is acceptable, but quoted work titles alone are not.
               const nick = /["“][^"”]+["”]/.test(s)
               s = s.replace(/["“][^"”]+["”]/g,'').trim()
               if (/^[A-Z]{2,}$/.test(s)) return false
               const words=s.split(/\s+/)
-              if (words.length===1 && nick) return nameToken.test(words[0])
+              if (words.length===1 && (nick||explicitVoice)) return nameToken.test(words[0])
               if (words.length<2 || words.length>5) return false
               return words.every((w,i)=>nameToken.test(w) || (i>0&&i<words.length-1&&particles.has(w.toLowerCase()))) &&
                 words.filter(w=>nameToken.test(w)).length>=2 &&
@@ -2626,7 +2736,7 @@ jobs:
             }
             return text.replace(/\s*\(([^()]*)\)/g,(whole,inside)=>{
               // Split multiple cast names, but not commas inside quoted nicknames.
-              const list=inside.match(/(?:[^,"“]+|["“][^"”]*["”])+/g)||[]
+              const list=inside.replace(/,\s*(voice(?: actor| actress)?)\s*$/i,' $1').match(/(?:[^,"“]+|["“][^"”]*["”])+/g)||[]
               return list.length && list.every(likelyName) ? '' : whole
             }).replace(/\s+([.,!?;:])/g,'$1').replace(/\s{2,}/g,' ').trim()
           }
@@ -2788,12 +2898,12 @@ jobs:
             // If the body is missing or the whole desc was only metadata, add only the missing synopsis.
             if (!bodyPart) {
               bodyPart = stripActorParentheticals(episodeSummary || (!parsed.episodeTitle && !parsed.episodeCode ? showSummary : '') || '')
-            } else if (parsed.unresolved && episode && episodeSummary &&
+            } else if ((parsed.unresolved || parsed.seekBetter) && episode && episodeSummary &&
                        /[.!?]["'’”)]*$/.test(episodeSummary) && !/(?:\.{2,}|…)["'’”)]*$/.test(episodeSummary)) {
               const recovered = stripActorParentheticals(episodeSummary)
-              const rank=n=>n>=180&&n<=220?7:(n>=150&&n<180||n>220&&n<=250)?6:(n>=100&&n<150||n>250&&n<=300)?5:n>300&&n<=400?4:n>=75&&n<100?3:n>400?2:n>25?1:0
+              const rank=n=>n>=125&&n<=175?7:n>=176&&n<=225?6:(n>=75&&n<125||n>225&&n<=250)?5:n>250&&n<=300?4:n>300&&n<=400?3:n>400?2:n>0?1:0
               const oldComplete=/[.!?]["'’”)]*$/.test(bodyPart)&&!/(?:\.{2,}|…)["'’”)]*$/.test(bodyPart)
-              if (!oldComplete || rank(recovered.length)>rank(bodyPart.length) || (rank(recovered.length)===rank(bodyPart.length)&&Math.abs(recovered.length-200)<Math.abs(bodyPart.length-200))) {
+              if (/[.!?]["'’”)]*$/.test(recovered) && (!oldComplete || rank(recovered.length)>rank(bodyPart.length) || (rank(recovered.length)===rank(bodyPart.length)&&Math.abs(recovered.length-155)<Math.abs(bodyPart.length-155)))) {
                 bodyPart = recovered
                 console.log('[TVMAZE SYNOPSIS RECOVERED] ' + getTag(block,'title') + ' | ' + episodeName)
               }
@@ -2980,8 +3090,8 @@ jobs:
               n=len(rows)
               def percent(v):return round(100*v/n,2) if n else 0
               complete=sum(ok for l,ok,_ in rows)
-              ideal=sum(ok and 180<=l<=220 for l,ok,_ in rows)
-              return dict(airings=n,nonempty=sum(l>0 for l,_,_ in rows),complete=complete,completePct=percent(complete),ideal180to220=ideal,idealPct=percent(ideal),complete100to300=sum(ok and 100<=l<=300 for l,ok,_ in rows),complete100to300Pct=percent(sum(ok and 100<=l<=300 for l,ok,_ in rows)),completeUnder100=sum(ok and l<100 for l,ok,_ in rows),over400=sum(l>400 for l,_,_ in rows),missing=sum(l==0 for l,_,_ in rows),sources=dict(Counter(src for _,_,src in rows)))
+              ideal=sum(ok and 125<=l<=175 for l,ok,_ in rows)
+              return dict(airings=n,nonempty=sum(l>0 for l,_,_ in rows),complete=complete,completePct=percent(complete),ideal125to175=ideal,legacyIdeal180to220=sum(ok and 180<=l<=220 for l,ok,_ in rows),idealPct=percent(ideal),complete100to300=sum(ok and 100<=l<=300 for l,ok,_ in rows),complete100to300Pct=percent(sum(ok and 100<=l<=300 for l,ok,_ in rows)),completeUnder100=sum(ok and l<100 for l,ok,_ in rows),over400=sum(l>400 for l,_,_ in rows),missing=sum(l==0 for l,_,_ in rows),sources=dict(Counter(src for _,_,src in rows)))
           report={"combined":summarize(rows),"movies":summarize(rows[:len(movies)]),"television":summarize(rows[len(movies):]),"unclassifiedOrMissingMetadata":merge_report["stats"]["scanned"]-len(movies)-len(television),"note":"Movie and series/miniseries airings only. Unclassified and missing metadata are disclosed separately. Completeness is a heuristic, not semantic accuracy. Preferred length is measured after actor cleanup."}
           Path("/tmp/tvguide-quality-summary.json").write_text(json.dumps(report,indent=2))
           print("[FINAL QUALITY] "+json.dumps(report))
