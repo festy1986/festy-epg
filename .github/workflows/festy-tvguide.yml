@@ -1697,6 +1697,102 @@ jobs:
             })())
             return seasonIndex.get(key)
           }
+          // Only reached when the regular show overview cannot supply its catalogue.
+          // Use the same shared request/season caches, throttling and deadline as the normal route.
+          const fallbackInventoryDir=path.join(root,'fallback-season-inventory-v1');fs.mkdirSync(fallbackInventoryDir,{recursive:true})
+          const rejectedAccess=r=>[403,405,429].includes(Number(r?.status))||r?.status==='access refused'
+          const isMissingSeason=r=>r.known&&!r.data&&(Number(r.status)===404||r.status==='cached 404')
+          async function recoverFailedSeriesInventory(id,g,observed,overview){
+            const detail={id,overviewStatus:overview.status,programdetailsStatus:'not attempted',verifiedDetails:false,inventorySeasons:[],probed:[],cachedSeasons:[],directSeasons:[],inventoryComplete:false}
+            const known=new Set([...observed].filter(n=>Number.isSafeInteger(n)&&n>=0))
+            const fallbackKey=JSON.stringify([id,g.k])
+            const prior=readCache(fallbackInventoryDir,fallbackKey,()=>180)?.data||{}
+            const cached=(prior.seasons||[]).filter(n=>Number.isSafeInteger(n)&&n>=0)
+            for(const n of cached)known.add(n)
+            detail.cachedSeasons=cached
+            const result=await request('/tvschedules/tvguide/programdetails/'+id+'/web')
+            detail.programdetailsStatus=result.status
+            const d=result.data
+            const name=d?.title||d?.name||d?.entertainmentProduct?.name
+            const verified=Boolean(d&&name&&titleKey(name)===g.k)
+            detail.verifiedDetails=verified
+            if(d&&name&&!verified){
+              detail.identityConflict=true
+              detail.directSeasons=[]
+              return detail
+            }
+            if(verified){
+              const inf=inventory(d)
+              detail.inventorySeasons=[...inf.seasons].sort((a,b)=>a-b)
+              for(const n of inf.seasons)known.add(n)
+              // Explicit full inventory/count is stronger than a set of links to individual seasons.
+              // Never infer completeness from an episode-level response or a partial list.
+              const declared=Number(d.numberOfSeasons??d.seasonCount??d.totalSeasons??d.entertainmentProduct?.numberOfSeasons??d.entertainmentProduct?.seasonCount??0)
+              detail.inventoryComplete=Number.isInteger(declared)&&declared>0&&declared<=100&&
+                Array.from({length:declared},(_,i)=>i+1).every(n=>inf.seasons.has(n))&&
+                [...observed].every(n=>inf.seasons.has(n))
+            }
+            // A valid response can reveal a different catalogue ID, but a title/ID conflict
+            // must never cause a cross-series merge. Only the original supplied ID is probed here.
+            // A fallback must warm the whole catalogue, even when programme details gives
+            // an inventory and even when every current airing already has an ideal synopsis.
+            if(blocked||rejectedAccess(result)||Date.now()>=deadline){
+              detail.directSeasons=[...known].sort((a,b)=>a-b)
+              saveCache(fallbackInventoryDir,fallbackKey,{seasons:cached,pending:true})
+              return detail
+            }
+            // Check season 1 and observed/listed seasons first, then walk the sequence.
+            // Only actual 404 responses establish absence; other failures remain retryable.
+            known.add(1)
+            known.add(0) // Specials can live in season zero.
+            const confirmed=new Set(cached)
+            const visited=new Map()
+            let interrupted=false
+            let terminal404s=0,tailErrors=0
+            const retrySeasons=new Set()
+            const probe=async n=>{
+              if(visited.has(n))return visited.get(n)
+              if(blocked||Date.now()>=deadline){interrupted=true;return null}
+              const r=await season(id,n)
+              visited.set(n,r)
+              const usable=Boolean(r.data&&r.rows.length)
+              detail.probed.push({season:n,status:r.status,rows:r.rows.length,usable})
+              if(usable){confirmed.add(n);known.add(n)}
+              else if(!isMissingSeason(r))retrySeasons.add(n)
+              return r
+            }
+            const initial=[...known].sort((a,b)=>a===1?-1:b===1?1:b-a)
+            for(const n of initial){
+              const r=await probe(n)
+              if(!r||rejectedAccess(r)){interrupted=true;break}
+            }
+            // No numerical season cap: cache every available folder until a terminal 404
+            // sequence beyond all discovered/observed seasons. Two extra 404s protect against
+            // numbering gaps. The existing shared request deadline and access refusal still apply.
+            const initialHigh=Math.max(1,...known)
+            for(let n=1;!interrupted;n++){
+              const r=await probe(n)
+              if(!r||rejectedAccess(r)){interrupted=true;break}
+              if(n>Math.max(initialHigh,...confirmed)&&isMissingSeason(r))terminal404s++
+              else terminal404s=0
+              if(terminal404s>=3){detail.endSeason=n-2;break}
+              if(n>Math.max(initialHigh,...confirmed)&&!(r.data&&r.rows.length)&&!isMissingSeason(r))tailErrors++
+              else tailErrors=0
+              if(tailErrors>=3){interrupted=true;detail.pausedForTransientErrors=true;break}
+            }
+            const pending=interrupted||terminal404s<3||retrySeasons.size>0
+            saveCache(fallbackInventoryDir,fallbackKey,{seasons:[...confirmed].sort((a,b)=>a-b),pending,retrySeasons:[...retrySeasons],endSeason:detail.endSeason||null})
+            detail.catalogueCacheComplete=!pending
+            detail.retrySeasons=[...retrySeasons]
+            // An interrupted or error-containing inventory cannot prove unique title identity.
+            if(pending)detail.inventoryComplete=false
+            else if(verified)detail.inventoryComplete=true
+            // Queue observed, explicitly listed, and successfully discovered seasons. Requests
+            // already made during discovery are reused by season(), not fetched a second time.
+            detail.discoveryBudgetReached=interrupted
+            detail.directSeasons=[...known].filter(n=>!visited.has(n)||!isMissingSeason(visited.get(n))).sort((a,b)=>a-b)
+            return detail
+          }
           // Build a show/season work queue once for the entire guide, not once per airing.
           const showMatches=new WeakMap()
           const episodeKey=m=>JSON.stringify([m.episodeTitle,m.episodeCode,m.airDate,m.episodeIds||[],m.rawSynopsis])
@@ -1707,13 +1803,20 @@ jobs:
             await Promise.all(Array.from({length:Math.min(workers,items.length)},async()=>{while(current<items.length){const item=items[current++];await fn(item)}}))
           }
           async function buildGroups(jobs){
-            const byTitle=new Map()
+            const byTitle=new Map(),pendingByTitle=new Map()
             for(const {m,grid} of jobs){
-              if(m.programType==='movie'||nonEpisodic(m)||!needsRecovery(m))continue
-              if(ideal(choice(m,grid,null).body)){stats.localLocked=(stats.localLocked||0)+1;continue}
-              const prior=readCache(selectedDir,selectionKey(m,grid),()=>90)?.data
-              if(prior?.source==='tv-backend'&&!prior.unresolved)continue
+              if(m.programType==='movie'||nonEpisodic(m))continue
               const k=titleKey(m.title)
+              if(!pendingByTitle.has(k)){
+                const verified=readCache(verifiedDir,k,()=>180)?.data||[]
+                const ids=new Set([...(idsByTitle.get(k)||[]),...(seedIds[k]||[]),...verified].map(String).filter(validId))
+                pendingByTitle.set(k,[...ids].some(id=>readCache(fallbackInventoryDir,JSON.stringify([id,k]),()=>180)?.data?.pending===true))
+              }
+              const warmPending=pendingByTitle.get(k)
+              if(!needsRecovery(m)&&!warmPending)continue
+              if(!warmPending&&ideal(choice(m,grid,null).body)){stats.localLocked=(stats.localLocked||0)+1;continue}
+              const prior=readCache(selectedDir,selectionKey(m,grid),()=>90)?.data
+              if(!warmPending&&prior?.source==='tv-backend'&&!prior.unresolved)continue
               if(!byTitle.has(k))byTitle.set(k,{k,title:m.title,members:new Map(),plans:[],seen:new Set(),certain:true,verified:[]})
               const g=byTitle.get(k),e=episodeKey(m)
               if(!g.members.has(e))g.members.set(e,{m,airings:[],matches:[],best:null,alternates:[],seenAlternates:new Set()})
@@ -1729,29 +1832,51 @@ jobs:
               for(const id of ids){
                 const s=await request('/shows/tvguide/'+id+'/web')
                 ;(g.attempts??=[]).push({id,status:s.status})
-                if(!s.known)g.certain=false
                 const name=s.data?.title||s.data?.name||s.data?.entertainmentProduct?.name
                 if(!s.data||!name||titleKey(name)!==g.k||s.data.id&&String(s.data.id)!==id){
-                  const supplied=(idsByTitle.get(g.k)||new Set()).has(id)||(seedIds[g.k]||[]).includes(id)
-                  // An unavailable show inventory does not imply its season endpoint is unavailable.
-                  if(supplied&&(!s.data||!name)&&![403,405,429].includes(Number(s.status))){
-                    g.certain=false
-                    const direct=new Set(observed)
-                    if(id==='1030090772')direct.add(1)
-                    for(const n of direct){
-                      const planKey=id+':'+n
-                      if(!g.seen.has(planKey)){g.seen.add(planKey);g.plans.push({id,n,priority:0,direct:true})}
+                  const supplied=(idsByTitle.get(g.k)||new Set()).has(id)||(seedIds[g.k]||[]).includes(id)||prior.includes(id)
+                  // A failed overview is not a failed series. Verify the alternate programme
+                  // details route, then discover individual seasons under the supplied ID.
+                  if(supplied&&(!s.data||!name)&&!rejectedAccess(s)&&!blocked&&Date.now()<deadline){
+                    stats.overviewFallbacks=(stats.overviewFallbacks||0)+1
+                    const fallback=await recoverFailedSeriesInventory(id,g,observed,s)
+                    g.attempts[g.attempts.length-1].fallback=fallback
+                    if(!fallback.inventoryComplete)g.certain=false
+                    if(fallback.verifiedDetails){g.verified.push(id);stats.seriesVerified++}
+                    if(fallback.directSeasons.length){
+                      stats.overviewFallbackPlanned=(stats.overviewFallbackPlanned||0)+1
+                      g.fallbackIds??=new Set();g.fallbackIds.add(id)
                     }
-                    g.attempts[g.attempts.length-1].directSeasons=[...direct]
-                  }
+                    for(const n of fallback.directSeasons){
+                      const planKey=id+':'+n
+                      if(!g.seen.has(planKey)){g.seen.add(planKey);g.plans.push({id,n,priority:observed.has(n)?0:1,direct:true})}
+                    }
+                    console.log('[SERIES OVERVIEW FALLBACK] '+JSON.stringify({title:g.title,...fallback}))
+                  }else g.certain=false
                   continue
                 }
+                if(!s.known)g.certain=false
                 g.verified.push(id);stats.seriesVerified++
                 const inf=inventory(s.data)
                 for(const alt of inf.ids)if(validId(alt))ids.add(alt)
                 // Never invent seasons beyond the reported inventory. Observed numbering can differ,
                 // so only add observed numbers when the catalogue does not publish an inventory.
                 if(!inf.seasons.size)g.certain=false
+                const warmPrevious=readCache(fallbackInventoryDir,JSON.stringify([id,g.k]),()=>180)?.data?.pending===true
+                if(warmPrevious&&!blocked&&Date.now()<deadline){
+                  // Finish previously interrupted warming even if the overview now succeeds.
+                  // The successful overview's inventory is a hint, not a season ceiling.
+                  const fallback=await recoverFailedSeriesInventory(id,g,new Set([...observed,...inf.seasons]),s)
+                  g.attempts[g.attempts.length-1].fallback=fallback
+                  if(!fallback.inventoryComplete)g.certain=false
+                  g.fallbackIds??=new Set();g.fallbackIds.add(id)
+                  for(const n of fallback.directSeasons){
+                    const planKey=id+':'+n
+                    if(!g.seen.has(planKey)){g.seen.add(planKey);g.plans.push({id,n,priority:observed.has(n)?0:1,direct:true})}
+                  }
+                  console.log('[SERIES OVERVIEW FALLBACK RESUMED] '+JSON.stringify({title:g.title,...fallback}))
+                  continue
+                }
                 const known=inf.seasons.size?[...inf.seasons]:[...observed]
                 for(const n of known){
                   const planKey=id+':'+n
@@ -1785,7 +1910,11 @@ jobs:
                 const batch=[]
                 for(const q of queues){
                   if(q.i>=q.plans.length)continue
-                  if(finished(q.g)){stats.seasonSkipped+=q.plans.length-q.i;q.i=q.plans.length;continue}
+                  if(finished(q.g)){
+                    // Normal plans may stop early; never skip a failsafe catalogue folder.
+                    while(q.i<q.plans.length&&!q.plans[q.i].direct){stats.seasonSkipped++;q.i++}
+                    if(q.i>=q.plans.length)continue
+                  }
                   remaining=true
                   batch.push({g:q.g,p:q.plans[q.i++]})
                 }
@@ -1795,6 +1924,10 @@ jobs:
                   if(!r.known){g.certain=false;return}
                   if(!r.data)return
                   stats.seasonLoaded++
+                  if(p.direct&&r.rows.length){
+                    stats.overviewFallbackSeasons=(stats.overviewFallbackSeasons||0)+1
+                    if(!g.fallbackRecovered){g.fallbackRecovered=true;stats.overviewFallbackRecovered=(stats.overviewFallbackRecovered||0)+1}
+                  }
                   const idx=indexRows(r.rows)
                   for(const e of g.members.values()){
                     if(e.best&&ideal(e.best.body))continue
@@ -1828,6 +1961,7 @@ jobs:
                   continuationLength:e.best?len(e.best.body):0,alternateLength:alternate?len(alternate.body):0,alternateReason:alt.reason}}
                 for(const m of e.airings)showMatches.set(m,back)
               }
+              if(g.fallbackIds?.size)console.log('[SERIES FALLBACK RESULT] '+JSON.stringify({title:g.title,seasonCatalogueRecovered:Boolean(g.fallbackRecovered),continuations:[...g.members.values()].filter(e=>e.best).length,verifiedAlternates:[...g.members.values()].filter(e=>{const a=chooseAlternate(e);return (g.certain||a.strong)&&Boolean(a.body)}).length}))
               catalogueReport.push({title:g.title,verifiedIds:g.verified,uniqueEpisodes:g.members.size,seasonPlans:g.plans.length,seasonsSearched:g.searched||0,recovered:[...g.members.values()].filter(e=>e.best).length,alternateEpisodes:[...g.members.values()].filter(e=>(g.certain||chooseAlternate(e).strong)&&chooseAlternate(e).body).length,certain:g.certain,reason:g.reason||'',attempts:g.attempts||[]})
             }
             console.log('[CATALOGUE] '+JSON.stringify({groups:stats.seriesGroups,verified:stats.seriesVerified,seasonsPlanned:stats.seasonPlans,seasonsLoaded:stats.seasonLoaded,seasonsSkipped:stats.seasonSkipped,deferred:stats.deferred}))
