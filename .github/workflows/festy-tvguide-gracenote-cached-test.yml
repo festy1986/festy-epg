@@ -1,4 +1,4 @@
-name: TVGuide Gracenote Fallback Test
+name: TVGuide Gracenote Movie Catalogue Test
 
 on:
   workflow_dispatch:
@@ -394,6 +394,7 @@ jobs:
                       start: Number(item.startTime) * 1000,
                       desc: finalDescription,
                       rawSynopsis: originalRawSynopsis,
+                      imdbId: [details.imdbId,details.imdbID,details.imdb_id,item.imdbId,item.imdbID,item.imdb_id].map(String).find(v=>/^tt\d{7,10}$/.test(v))||'',
                       scheduleSynopsis: String(item.description || '').trim(),
                       programmeSynopsis: String(details.description || '').trim(),
                       programType, seasonNumber, episodeNumber, airDate, releaseYear, suppressDisplayDate,
@@ -1084,7 +1085,7 @@ jobs:
                       rows.append(dict(channel=channel, station=str(station), start=start,
                                        title=e["epshow"], episodeTitle=e.get("eptitle") or "",
                                        tms=e.get("epid") or "", desc=grid,
-                                       year=e.get("_grid_year") or e.get("epyear") or "", source="grid"))
+                                       year=e.get("_grid_year") or e.get("epyear") or "", classification=e.get("epcategory") or e.get("eptype") or "", source="grid"))
               if rows:
                   temporary = donor.with_suffix(".tmp")
                   temporary.write_text(json.dumps(rows, ensure_ascii=False), encoding="utf-8")
@@ -1152,6 +1153,11 @@ jobs:
           PY
 
       - name: Merge grid synopses and recover verified backend descriptions
+        env:
+          TMDB_API_KEY: ${{ secrets.TMDB_API_KEY || secrets.TMDB_KEY || secrets.TMDB }}
+          TMDB_API_TOKEN: ${{ secrets.TMDB_API_TOKEN || secrets.TMDB_READ_ACCESS_TOKEN || secrets.TMDB_ACCESS_TOKEN || secrets.TMDB_TOKEN }}
+          OMDB_API_KEY: ${{ secrets.OMDB_API_KEY || secrets.OMDB_KEY || secrets.OMDB || secrets.OMDB_TOKEN }}
+          MOVIE_METADATA_MINUTES: ${{ inputs.guide_days == '14' && '25' || '8' }}
         run: |
           node <<'EOF'
           const fs = require('fs')
@@ -1248,7 +1254,14 @@ jobs:
           const norm=value=>clean(decode(value)).normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]/gu,'')
           const validId=x=>/^1\d{9}$/.test(String(x||''))
           const movieId=x=>/^20\d{8}$/.test(String(x||''))
-          const movieTitle=x=>titleKey(x).replace(/^dr seuss\s+/,'')
+          // Explicit equivalences observed in the real run; never remove arbitrary titles/prefixes.
+          const filmAliases=new Map([
+            ["stephen kings it","it"],["frozen ii","frozen 2"],["tim burtons the nightmare before christmas","the nightmare before christmas"],
+            ["birdman or the unexpected virtue of ignorance","birdman"],["tyler perrys acrimony","acrimony"],
+            ["john grishams the rainmaker","the rainmaker"],["indiana jones and the raiders of the lost ark","raiders of the lost ark"],
+            ["mouse hunt","mousehunt"],["george balanchines the nutcracker","the nutcracker"]
+          ])
+          const movieTitle=x=>{const k=titleKey(x).replace(/^dr seuss\s+/,'');return filmAliases.get(k)||k}
           const hash=x=>crypto.createHash('sha256').update(x).digest('hex')
           function readCache(dir,key,maxAge) {
             try {const x=JSON.parse(fs.readFileSync(path.join(dir,hash(key)+'.json'),'utf8'));if(Date.now()-x.at<maxAge(x.data)*days)return x}catch{}
@@ -1598,13 +1611,201 @@ jobs:
             // Retain raw grid snapshots only briefly (rolling schedules change).
             saveCache(rawGridDir,'grid:'+new Date().toISOString().slice(0,10),rows)
           }catch(e){console.warn('[GRID] unavailable; using TVGuide fallback')}
+          // Movie-only donors. The original TVGuide classification and display metadata are immutable.
+          const movieMetadataDir=path.join(root,'movie-metadata-v1');fs.mkdirSync(movieMetadataDir,{recursive:true})
+          const tmdbCredential=String(process.env.TMDB_API_TOKEN||process.env.TMDB_API_KEY||'').trim()
+          const omdbCredential=String(process.env.OMDB_API_KEY||'').trim()
+          const movieMetaStats={tmdbRequests:0,omdbRequests:0,cacheHits:0,errors:0,rateLimited:0,deferred:0}
+          const providers={tmdb:{wire:Promise.resolve(),next:0,blocked:false},omdb:{wire:Promise.resolve(),next:0,blocked:false}}
+          let movieMetaDeadline=0
+          const externalPending=new Map()
+          const movieAlternativePending=new Map()
+          const movieYear=v=>Number(String(v||'').match(/^(\d{4})/)?.[1]||0)
+          const imdbId=v=>/^tt\d{7,10}$/.test(String(v||''))?String(v):''
+          const withinMovieRange=n=>n>=200&&n<=400
+          const movieRank=n=>withinMovieRange(n)?5:n>=150&&n<200?4:n>400?3:n>=100?2:n>25?1:0
+          const movieCompare=(a,b)=>movieRank(len(b.body))-movieRank(len(a.body))||
+            Math.abs(len(a.body)-275)-Math.abs(len(b.body)-275)||
+            ['movie-grid','original','movie-backend','movie-tmdb','movie-omdb'].indexOf(a.source)-['movie-grid','original','movie-backend','movie-tmdb','movie-omdb'].indexOf(b.source)
+          const movieCandidates=(m,grid,backend)=>{
+            const result=[]
+            const add=(raw,source,extra={})=>{
+              const body=strip(raw)
+              if(raw&&complete(raw)&&complete(body)&&len(body)>0)result.push({body,source,...extra})
+            }
+            if(grid)add(grid.desc,'movie-grid')
+            add(m.rawSynopsis,'original')
+            if(backend?.body)add(backend.body,'movie-backend',{backendId:backend.id})
+            return result
+          }
+          const preferredGrid=grid=>grid&&complete(grid.desc)&&len(grid.desc)>25&&len(grid.desc)<=400
+          async function movieBaseline(m,grid){
+            if(preferredGrid(grid))return {candidates:movieCandidates(m,grid,null),reason:'complete Gracenote grid synopsis preferred'}
+            const back=await recoverMovie(m)
+            return {candidates:movieCandidates(m,grid,back),reason:back.reason,backendAttempts:back.attempts,backendId:back.id}
+          }
+          async function externalRequest(provider,route,params={}){
+            const credential=provider==='tmdb'?tmdbCredential:omdbCredential
+            if(!credential)return {reason:'credential not configured'}
+            const key=JSON.stringify([provider,route,params]),cached=readCache(movieMetadataDir,key,()=>90)
+            if(cached){movieMetaStats.cacheHits++;return {data:cached.data,reason:'cache hit'}}
+            if(externalPending.has(key))return externalPending.get(key)
+            const p=providers[provider]
+            const work=p.wire.then(async()=>{
+              if(p.blocked||Date.now()>=movieMetaDeadline){movieMetaStats.deferred++;return {reason:'provider unavailable or safety window reached'}}
+              const url=new URL(provider==='tmdb'?'https://api.themoviedb.org/3'+route:'https://www.omdbapi.com/')
+              for(const [k,v] of Object.entries(params))if(v!==''&&v!=null)url.searchParams.set(k,String(v))
+              const headers={Accept:'application/json'}
+              if(provider==='tmdb'){
+                if(/^[a-f0-9]{32}$/i.test(credential))url.searchParams.set('api_key',credential)
+                else headers.Authorization='Bearer '+credential.replace(/^Bearer\s+/i,'')
+              }else url.searchParams.set('apikey',credential)
+              for(let attempt=0;attempt<2;attempt++){
+                const wait=Math.max(0,p.next-Date.now())
+                if(Date.now()+wait>=movieMetaDeadline){movieMetaStats.deferred++;return {reason:'provider cooldown exceeds safety window'}}
+                if(wait)await sleep(wait)
+                p.next=Date.now()+250
+                movieMetaStats[provider+'Requests']++
+                try{
+                  const response=await fetch(url,{headers,signal:AbortSignal.timeout(10000)})
+                  if(response.status===401||response.status===403){p.blocked=true;movieMetaStats.errors++;return {reason:'HTTP '+response.status+' (authorization)'}}
+                  if(response.status===429||response.status===503){
+                    movieMetaStats.rateLimited++
+                    p.next=Math.max(p.next,Date.now()+Math.max(5000,retryAfter(response.headers?.get('retry-after'))))
+                    continue
+                  }
+                  if(!response.ok){movieMetaStats.errors++;return {reason:'HTTP '+response.status}}
+                  const data=await response.json()
+                  if(provider==='omdb'&&data.Response==='False'){
+                    const error=String(data.Error||'')
+                    if(/limit|key|unauthor/i.test(error)){p.blocked=true;movieMetaStats.errors++;return {reason:'OMDb quota or credential rejected'}}
+                    if(/not found|too many results/i.test(error))return {reason:'OMDb no unique result'}
+                    return {reason:'OMDb response unsuccessful'}
+                  }
+                  saveCache(movieMetadataDir,key,data)
+                  return {data,reason:'response accepted'}
+                }catch{movieMetaStats.errors++;p.next=Math.max(p.next,Date.now()+1000)}
+              }
+              return {reason:'request unsuccessful after retry'}
+            })
+            p.wire=work.catch(()=>{})
+            externalPending.set(key,work)
+            return work
+          }
+          // Catalogues have no shared airing identity. Require the same title and a unique release
+          // match; allow one-year variations only if there is no exact-year candidate.
+          function externalMatch(rows,m,source){
+            const title=movieTitle(m.title),year=movieYear(m.releaseYear)
+            const mapped=rows.map(x=>source==='tmdb'?{raw:x,id:String(x.id||''),titles:[x.title,x.original_title],year:movieYear(x.release_date)}:
+              {raw:x,id:imdbId(x.imdbID),titles:[x.Title],year:movieYear(x.Year)})
+            const exact=mapped.filter(x=>x.id&&x.titles.some(t=>movieTitle(t)===title))
+            const unique=[...new Map(exact.map(x=>[x.id,x])).values()]
+            const exactYear=year?unique.filter(x=>x.year===year):unique
+            const close=year?unique.filter(x=>x.year&&Math.abs(x.year-year)<=1):unique
+            const matches=exactYear.length?exactYear:close
+            return matches.length===1?matches[0]:null
+          }
+          async function externalMovieCandidates(m){
+            const key=JSON.stringify([m.movieIds||[],movieTitle(m.title),m.releaseYear||'',m.imdbId||''])
+            if(movieAlternativePending.has(key))return movieAlternativePending.get(key)
+            const task=(async()=>{
+              const candidates=[],diagnostics=[]
+              const add=(raw,source,extra={})=>{
+                const body=strip(raw)
+                if(complete(raw)&&complete(body)&&len(body)>0)candidates.push({body,source,...extra})
+              }
+              let verifiedImdb=imdbId(m.imdbId)
+              if(tmdbCredential){
+                let r=await externalRequest('tmdb','/search/movie',{query:m.title,language:'en-US',include_adult:false})
+                let rows=r.data?.results||[]
+                // Refuse a partial search when it could hide a same-title remake.
+                if(Number(r.data?.total_pages||0)>1){
+                  const year=movieYear(m.releaseYear)
+                  if(year){
+                    const yr=await externalRequest('tmdb','/search/movie',{query:m.title,language:'en-US',include_adult:false,primary_release_year:year})
+                    rows=Number(yr.data?.total_pages||0)<=1?(yr.data?.results||[]):[]
+                    r=yr
+                  }else rows=[]
+                }
+                // Alternate marketing title: retry only the deterministic, audited canonical alias.
+                if(!rows.some(x=>[x.title,x.original_title].some(t=>movieTitle(t)===movieTitle(m.title)))&&movieTitle(m.title)!==titleKey(m.title)){
+                  const alias=await externalRequest('tmdb','/search/movie',{query:movieTitle(m.title),language:'en-US',include_adult:false})
+                  if(Number(alias.data?.total_pages||0)<=1){rows=alias.data?.results||[];r=alias}
+                }
+                const match=externalMatch(rows,m,'tmdb')
+                if(match){
+                  const detail=await externalRequest('tmdb','/movie/'+match.id,{language:'en-US'})
+                  const d=detail.data
+                  if(d&&String(d.id)===match.id){
+                    const found=imdbId(d.imdb_id)
+                    if(!verifiedImdb||!found||found===verifiedImdb){
+                      verifiedImdb=verifiedImdb||found
+                      add(d.overview||match.raw.overview,'movie-tmdb',{externalId:match.id})
+                      diagnostics.push({source:'tmdb',id:match.id,year:match.year,reason:'verified title/release',length:len(d.overview||match.raw.overview)})
+                    }else diagnostics.push({source:'tmdb',reason:'IMDb ID conflicts'})
+                  }else diagnostics.push({source:'tmdb',reason:detail.reason})
+                }else diagnostics.push({source:'tmdb',reason:r.data?'no unique same-title/release match':r.reason})
+              }else diagnostics.push({source:'tmdb',reason:'credential not configured'})
+              if(omdbCredential){
+                // A known IMDb ID is stronger than a title search. Otherwise use the search list,
+                // not OMDb's first fuzzy title result, to guard against remakes.
+                let id=verifiedImdb
+                if(!id){
+                  const r=await externalRequest('omdb','',{s:m.title,type:'movie',r:'json'})
+                  let rows=r.data?.Search||[]
+                  if(Number(r.data?.totalResults||0)>10){
+                    const year=movieYear(m.releaseYear)
+                    if(year){
+                      const yr=await externalRequest('omdb','',{s:m.title,type:'movie',y:year,r:'json'})
+                      rows=Number(yr.data?.totalResults||0)<=10?(yr.data?.Search||[]):[]
+                    }else rows=[]
+                  }
+                  if(!rows.some(x=>movieTitle(x.Title)===movieTitle(m.title))&&movieTitle(m.title)!==titleKey(m.title)){
+                    const alias=await externalRequest('omdb','',{s:movieTitle(m.title),type:'movie',r:'json'})
+                    if(Number(alias.data?.totalResults||0)<=10)rows=alias.data?.Search||[]
+                  }
+                  id=externalMatch(rows,m,'omdb')?.id||''
+                }
+                if(id){
+                  for(const plot of ['short','full']){
+                    const r=await externalRequest('omdb','',{i:id,type:'movie',plot,r:'json'})
+                    const x=r.data,year=movieYear(m.releaseYear),other=movieYear(x?.Year)
+                    if(!x||imdbId(x.imdbID)!==id||movieTitle(x.Title)!==movieTitle(m.title)||(!verifiedImdb&&year&&(!other||Math.abs(year-other)>1))){
+                      diagnostics.push({source:'omdb',plot,reason:x?'title/IMDb/year mismatch':r.reason});break
+                    }
+                    add(x.Plot,'movie-omdb',{externalId:id,plot})
+                    diagnostics.push({source:'omdb',id,plot,year:other,reason:'verified title/IMDb ID',length:len(x.Plot)})
+                    if(withinMovieRange(len(x.Plot))&&complete(x.Plot))break
+                  }
+                }else diagnostics.push({source:'omdb',reason:'no unique same-title/release match'})
+              }else diagnostics.push({source:'omdb',reason:'credential not configured'})
+              return {candidates,diagnostics}
+            })()
+            movieAlternativePending.set(key,task)
+            return task
+          }
+          async function finalizeMovie(m,grid,baseline){
+            const all=[...baseline.candidates]
+            let external=[]
+            if(!preferredGrid(grid)){
+              const r=await externalMovieCandidates(m)
+              all.push(...r.candidates);external=r.diagnostics
+            }
+            const selected=preferredGrid(grid)?all.find(x=>x.source==='movie-grid'):all.sort(movieCompare)[0]
+            return {...(selected||{body:m.synopsis||'',source:'original'}),unresolved:!selected||len(selected.body)<=25,
+              reason:baseline.reason,backendAttempts:baseline.backendAttempts||[],backendId:baseline.backendId,
+              selectionReason:preferredGrid(grid)?'complete Gracenote preferred':selected?'best verified complete movie synopsis':'no complete movie synopsis',
+              candidateLengths:all.map(x=>({source:x.source,length:len(x.body),externalId:x.externalId,plot:x.plot})),movieExternalDiagnostics:external}
+          }
           function gridMatch(m,channel,start){
             const movieKey=JSON.stringify([channel,start,movieTitle(m.title)])
             let rows=m.programType==='movie'?(movieAirings.get(movieKey)||[]):(airings.get(key(channel,start,m.title))||[])
             const movie=m.programType==='movie'
             if(rows.length)stats.rawGridMatches++
             const originalRows=rows.length
-            const details={candidates:rows.map(r=>({title:r.title,episode:r.episodeTitle,id:r.tms,length:len(r.desc),complete:complete(r.desc)}))}
+            const details={candidates:rows.map(r=>({title:r.title,episode:r.episodeTitle,id:r.tms,classification:r.classification||String(r.tms||'').slice(0,2),length:len(r.desc),complete:complete(r.desc)}))}
+            if(movie&&rows.length)details.movieIdentity={sameChannel:true,sameStart:true,canonicalTitle:movieTitle(m.title),donorClassifications:[...new Set(rows.map(r=>r.classification||String(r.tms||'').slice(0,2)))]}
+
             if(!rows.length){
               details.channelAvailable=gridChannels.has(channel)
               details.sameSlot=(slots.get(JSON.stringify([channel,start]))||[]).map(r=>({title:r.title,episode:r.episodeTitle}))
@@ -1736,8 +1937,12 @@ jobs:
             const movieJobs=jobs.filter(j=>j.m.programType==='movie')
             const tvJobs=jobs.filter(j=>j.m.programType!=='movie')
             const movieResults=new WeakMap()
-            await parallel(movieJobs,async j=>movieResults.set(j,await lookup(j.m,j.grid)))
+            await parallel(movieJobs,async j=>movieResults.set(j,await movieBaseline(j.m,j.grid)))
             await buildGroups(tvJobs)
+            movieMetaDeadline=Date.now()+Math.max(1,Number(process.env.MOVIE_METADATA_MINUTES||8))*60000
+            console.log('[MOVIE METADATA] TMDB '+(tmdbCredential?'configured':'not configured')+' | OMDb '+(omdbCredential?'configured':'not configured'))
+            await parallel(movieJobs,async j=>movieResults.set(j,await finalizeMovie(j.m,j.grid,movieResults.get(j))))
+            console.log('[MOVIE METADATA STATS] '+JSON.stringify(movieMetaStats))
             fs.writeFileSync('/tmp/tvguide-catalogue-report.json',JSON.stringify(catalogueReport,null,2))
             jobs.sort((a,b)=>(b.m.programType==='movie')-(a.m.programType==='movie'))
             let index=0,done=0
@@ -1748,14 +1953,16 @@ jobs:
                 parts[i]=updated
                 if(r.source==='movie-grid')stats.movieGrid++
                 else if(r.source==='movie-backend')stats.movieBackend++
+                else if(r.source==='movie-tmdb')stats.movieTMDB=(stats.movieTMDB||0)+1
+                else if(r.source==='movie-omdb')stats.movieOMDB=(stats.movieOMDB||0)+1
                 else if(r.source==='tv-grid')stats.tvGrid++
                 else if(r.source==='tv-backend')stats.tvBackend++
                 else stats.kept++
                 if(r.unresolved)stats.unresolved++
                 const suffix=m.template.split(marker)[1]
                 protectedRows.push(JSON.stringify({block:updated,episodeTitle:m.episodeTitle||'',episodeCode:m.episodeCode||'',body:r.body,source:r.source,backendKind:r.kind||'',dateText:suffix.match(/\(([^)]+)\)\s*$/)?.[1]||'',originalAirDate:m.airDate,suppressDisplayDate:m.suppressDisplayDate,unresolved:Boolean(r.unresolved),programType:m.programType,nonEpisodic:nonEpisodic(m)}))
-                outcomes.push({title,channel,start:utcStart(attr(block.match(/^<programme\b([^>]*)>/i)?.[1]||"", "start")),programType:m.programType,programmeId:m.programmeId,showIds:m.showIds,movieIds:m.movieIds,gridReason:gridReasons.get(m)||"",gridDetails:gridDetails.get(m)||{},gridLength:grid?len(grid.desc):0,selectionReason:r.selectionReason||'',backendKind:r.kind||'',backendRoute:r.backendRoute||'',candidateLengths:r.candidateLengths||[],catalogueDiagnostic:r.catalogueDiagnostic||{},backendAttempts:r.backendAttempts||[],episode:m.episodeTitle,originalCode:m.episodeCode,originalDate:m.airDate,source:r.source,unresolved:Boolean(r.unresolved),reason:r.reason||'',backendSeason:r.backendSeason,backendId:r.backendId,originalLength:len(m.synopsis),newLength:len(r.body),complete:complete(r.body)})
-                if(++done%200===0)console.log('[MERGE PROGRESS] '+done+'/'+jobs.length+' requests='+stats.requests+' cached='+stats.cacheHits+' recovered='+(stats.tvBackend+stats.tvGrid+stats.movieGrid+stats.movieBackend))
+                outcomes.push({title,channel,start:utcStart(attr(block.match(/^<programme\b([^>]*)>/i)?.[1]||"", "start")),programType:m.programType,programmeId:m.programmeId,showIds:m.showIds,movieIds:m.movieIds,gridReason:gridReasons.get(m)||"",gridDetails:gridDetails.get(m)||{},gridLength:grid?len(grid.desc):0,selectionReason:r.selectionReason||'',backendKind:r.kind||'',backendRoute:r.backendRoute||'',candidateLengths:r.candidateLengths||[],movieExternalDiagnostics:r.movieExternalDiagnostics||[],movieExternalId:r.externalId||'',moviePlot:r.plot||'',catalogueDiagnostic:r.catalogueDiagnostic||{},backendAttempts:r.backendAttempts||[],episode:m.episodeTitle,originalCode:m.episodeCode,originalDate:m.airDate,source:r.source,unresolved:Boolean(r.unresolved),reason:r.reason||'',backendSeason:r.backendSeason,backendId:r.backendId,originalLength:len(m.synopsis),newLength:len(r.body),complete:complete(r.body)})
+                if(++done%200===0)console.log('[MERGE PROGRESS] '+done+'/'+jobs.length+' requests='+stats.requests+' cached='+stats.cacheHits+' recovered='+(stats.tvBackend+stats.tvGrid+stats.movieGrid+stats.movieBackend+(stats.movieTMDB||0)+(stats.movieOMDB||0)))
               }
             }
             await Promise.all(Array.from({length:workers},worker))
@@ -1780,6 +1987,9 @@ jobs:
             for(const [source,counts] of Object.entries(lengths))console.log('[SYNOPSIS LENGTHS] '+source+' '+JSON.stringify(counts))
             const movies=outcomes.filter(x=>x.programType==='movie')
             fs.writeFileSync('/tmp/tvguide-movie-diagnostic.json',JSON.stringify(movies,null,2))
+            const movieSources={}
+            for(const x of movies)movieSources[x.source]=(movieSources[x.source]||0)+1
+            console.log('[MOVIE FINAL SUMMARY] '+JSON.stringify({total:movies.length,sources:movieSources,complete:movies.filter(x=>x.complete).length,preferred200to400:movies.filter(x=>x.complete&&x.newLength>=200&&x.newLength<=400).length,over400:movies.filter(x=>x.newLength>400).length,over500:movies.filter(x=>x.newLength>500).length,unresolved:movies.filter(x=>x.unresolved).length,metadataAPIs:movieMetaStats}))
             for(const x of movies)console.log('[MOVIE SOURCE] '+x.title+' | '+x.channel+' | '+x.start+' | '+x.source+' | '+(x.unresolved?'UNRESOLVED':'OK')+' | grid='+x.gridReason+' | backend='+(x.reason||'not needed')+' | IDs='+JSON.stringify(x.movieIds)+' | '+x.originalLength+' -> '+x.newLength)
             console.log('[GRID MATCH RATE] raw='+stats.rawGridMatches+'/'+stats.scanned+' ('+(100*stats.rawGridMatches/Math.max(1,stats.scanned)).toFixed(2)+'%) | usable='+stats.gridMatches+' | episode title conflicts rejected='+stats.gridEpisodeDifferent)
             for(const x of outcomes.filter(x=>x.newLength>500&&x.source!=='original').slice(0,50))console.log('[LONG SYNOPSIS] '+x.newLength+' | '+x.title+' | '+x.episode+' | '+x.source)
