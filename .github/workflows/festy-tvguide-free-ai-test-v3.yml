@@ -1,10 +1,10 @@
-name: TVGuide Free AI Synopsis Test v2
+name: TVGuide Groq SDK Synopsis Test v3
 
 on:
   workflow_dispatch:
     inputs:
       test_groq_free:
-        description: 'Also test Groq (only if your GROQ_API_KEY is on a free-only account)'
+        description: 'Confirm GROQ_API_KEY belongs to a free-only account (no paid billing)'
         type: boolean
         default: false
 
@@ -14,12 +14,9 @@ permissions:
 jobs:
   compare:
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 12
     env:
-      LOCAL_MODEL: qwen2.5:7b-instruct
       GROQ_MODEL: openai/gpt-oss-20b
-      OLLAMA_NO_CLOUD: '1'
-      OLLAMA_HOST: 127.0.0.1:11434
     steps:
       - name: Prepare real guide examples and test script
         run: |
@@ -137,10 +134,14 @@ jobs:
           ]
           JSON
           cat > ai-synopsis-test/test.py <<'PYTHON'
-          import os, json, re, time, hashlib, pathlib, urllib.request, urllib.error, csv
+          import os, json, re, time, hashlib, pathlib, csv
+          import groq
+          from groq import Groq
 
           BASE = pathlib.Path('ai-synopsis-test')
-          RULES = 'v2-200-250'
+          RULES = 'v3-groq-sdk-200-250'
+          CLIENT = None
+          USAGE = []
           samples = json.loads((BASE/'samples.json').read_text())
           def clean(s, title):
               s = re.sub(r'^'+re.escape(title)+r'\.\s+', '', s, flags=re.I)
@@ -197,13 +198,8 @@ jobs:
           Return a JSON object containing only the synopsis string. Count characters as closely as possible before returning."""
           schema = {'type':'object','properties':{'synopsis':{'type':'string'}},'required':['synopsis'],'additionalProperties':False}
 
-          def req(url, data, headers=None, timeout=100):
-              request = urllib.request.Request(url, data=json.dumps(data).encode(),
-                  headers={'Content-Type':'application/json', **(headers or {})}, method='POST')
-              with urllib.request.urlopen(request, timeout=timeout) as res:
-                  return json.load(res)
-
           def request(provider, x, previous=None):
+              assert provider == 'groq'
               item = {'mode':x['mode'], 'source':x['cleaned_source'],
                       'source_details_to_retain':[name for name, _ in anchors.get(x['id'], [])]}
               if previous:
@@ -215,17 +211,16 @@ jobs:
                   }
               messages = [{'role':'system','content':prompt},
                           {'role':'user','content':json.dumps({'style_examples':examples,'listing_to_edit':item}, ensure_ascii=False)}]
-              if provider == 'local':
-                  v = req('http://127.0.0.1:11434/api/chat',
-                      {'model':os.environ['LOCAL_MODEL'],'messages':messages,'stream':False,'format':schema,
-                       'keep_alive':'5m','options':{'temperature':0.15 if not previous else 0.3,'num_ctx':4096,'num_predict':256,'num_thread':4}})
-                  return json.loads(v['message']['content'])['synopsis']
-              v = req('https://api.groq.com/openai/v1/chat/completions',
-                  {'model':os.environ['GROQ_MODEL'],'messages':messages,'temperature':0.15 if not previous else 0.3,
-                   'max_completion_tokens':1200,'reasoning_effort':'low',
-                   'response_format':{'type':'json_schema','json_schema':{'name':'synopsis','strict':True,'schema':schema}}},
-                  {'Authorization':'Bearer '+os.environ['GROQ_API_KEY']}, timeout=90)
-              return json.loads(v['choices'][0]['message']['content'])['synopsis']
+              # Official SDK, normal default endpoint and client headers. No automatic retries.
+              v = CLIENT.chat.completions.create(
+                  model=os.environ['GROQ_MODEL'], messages=messages,
+                  temperature=0.15 if not previous else 0.3,
+                  max_completion_tokens=1200, reasoning_effort='low',
+                  response_format={'type':'json_schema','json_schema':{'name':'synopsis','strict':True,'schema':schema}})
+              u = getattr(v, 'usage', None)
+              if u:
+                  USAGE.append({k:int(getattr(u,k,0) or 0) for k in ('prompt_tokens','completion_tokens','total_tokens')})
+              return json.loads(v.choices[0].message.content)['synopsis']
 
           def validate(x,s):
               if not isinstance(s,str): return 'missing output'
@@ -233,7 +228,7 @@ jobs:
               if s != s.strip() or '\n' in s: issues.append('invalid formatting')
               if not re.search(r"""[.!?]["'’”)]*$""",s) or re.search(r'\.\.\.$|…$',s): issues.append('unfinished sentence')
               minimum = 100 if x['mode']=='repair' else 200
-              if not minimum <= len(s) <= 250: issues.append(f'length {len(s)}; target 200–250 (repair minimum {minimum})')
+              if not minimum <= len(s) <= 250: issues.append(f'length {len(s)}; required {minimum}–250, ideal 200–250')
               if re.search(r'(?i)\bbased on (?:the |a |an )?(?:song|book|novel|play|story|comic|film|movie)\b|\b(?:voiced by|voice of|starring)\b|(?:^|\.\s+)(?:Animated|Comedy|Drama|Documentary)\.',s):
                   issues.append('credits or genre')
               if re.search(r'\bS\d+E\d+\b|\(\d{1,2}/\d{1,2}/\d{4}\)',s): issues.append('episode/date metadata')
@@ -255,8 +250,8 @@ jobs:
 
           def http_detail(e):
               # Capture structured errors; do not dump headers, HTML challenges, credentials or cookies.
-              raw = e.read(8192).decode('utf-8',errors='replace')
-              result = {'status':e.code}
+              raw = e.response.content[:8192].decode('utf-8',errors='replace')
+              result = {'status':e.status_code}
               try:
                   parsed = json.loads(raw)
                   err = parsed.get('error',{}) if isinstance(parsed,dict) else {}
@@ -269,7 +264,7 @@ jobs:
                       result['message']='HTML block or challenge response' + (' (Cloudflare indicated)' if 'cloudflare' in raw.lower() else '')
                   else: result['message']=scrub(raw)
               for field in ('x-request-id','cf-ray','server','retry-after'):
-                  if e.headers and e.headers.get(field): result[field]=scrub(e.headers.get(field))
+                  if e.response.headers.get(field): result[field]=scrub(e.response.headers.get(field))
               return result
 
           def run(provider):
@@ -278,7 +273,7 @@ jobs:
               states = {x['id']:[] for x in planned}
               errors=[]; cache={}; last_request=0
               max_requests=16
-              budget = 12*60 if provider=='local' else 6*60
+              budget = 6*60
               # Complete the first pass for every sample before retrying any rejection.
               for pass_no in (1,2):
                   for x in planned:
@@ -293,12 +288,16 @@ jobs:
                           draft=request(provider,x,history[-1] if history else None)
                           if not isinstance(draft,str): draft=''
                           reason=validate(x,draft)
-                      except urllib.error.HTTPError as e:
-                          reason=f'HTTP {e.code}'
+                      except groq.APIStatusError as e:
+                          reason=f'HTTP {e.status_code}'
                           error={'provider':provider,'id':x['id'],'attempt':pass_no,**http_detail(e)}
                           errors.append(error)
                           print('[AI HTTP ERROR]',json.dumps(error),flush=True)
-                          if provider=='groq' and e.code in (400,401,402,403,404,429): stopped=True
+                          stopped=True  # Do not retry any API refusal or rate limit.
+                      except groq.APIConnectionError as e:
+                          reason=type(e).__name__
+                          errors.append({'provider':provider,'id':x['id'],'attempt':pass_no,'message':reason})
+                          stopped=True
                       except Exception as e:
                           reason=type(e).__name__
                           errors.append({'provider':provider,'id':x['id'],'attempt':pass_no,'message':reason})
@@ -331,7 +330,8 @@ jobs:
                   'preferred_200_250':sum(x['accepted_format'] and 200<=x['rewrite_length']<=250 for x in results),
                   'protected':sum(x['mode'].startswith('protect') for x in results),
                   'seconds':round(time.monotonic()-started,2),'cache_entries':len(cache),'errors':len(errors),
-                  'halted':stopped}
+                  'halted':stopped,'sdk_version':getattr(groq,'__version__','unknown'),
+                  'reported_usage':{k:sum(u[k] for u in USAGE) for k in ('prompt_tokens','completion_tokens','total_tokens')}}
               for suffix,data in [('results',results),('cache-demo',cache),('metrics',metrics),('errors',errors)]:
                   (BASE/f'{provider}-{suffix}.json').write_text(json.dumps(data,indent=2,ensure_ascii=False))
               with (BASE/f'{provider}-results.csv').open('w',newline='') as f:
@@ -342,51 +342,45 @@ jobs:
               return metrics
 
           def main():
-              if os.environ.get('TRY_GROQ')=='true' and os.environ.get('GROQ_API_KEY'): run('groq')
-              else: print('Groq skipped (requires explicit opt-in and free-only key).')
-              if os.environ.get('LOCAL_READY')=='true': run('local')
-              else: print('Local test skipped or model setup failed.')
+              global CLIENT
+              if os.environ.get('TRY_GROQ')!='true':
+                  print('Groq skipped: explicit free-account confirmation is required.')
+                  with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as f:
+                      f.write('## Groq SDK test skipped\nEnable test_groq_free only with a free-only account. No requests sent.\n')
+                  return
+              if not os.environ.get('GROQ_API_KEY'):
+                  raise SystemExit('Missing GROQ_API_KEY repository secret; no requests sent.')
+              with Groq(api_key=os.environ['GROQ_API_KEY'], max_retries=0, timeout=45.0) as client:
+                  CLIENT=client
+                  m=run('groq')
               with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as f:
-                  f.write('## Free AI synopsis test v2\n\nNo guide files were changed. The fixture checks are not full factual validation. Cache entries are test-only and pending manual review.\n\n')
-                  for p in sorted(BASE.glob('*-metrics.json')):
-                      m=json.loads(p.read_text())
-                      f.write(f"- **{m['provider']} ({m['model']})**: {m['initial_passed']}/{m['eligible']} passed first pass; {m['format_passed']}/{m['eligible']} passed after retry; {m['preferred_200_250']} in 200–250 range, {m['protected']} protected, {m['requests']} requests, {m['seconds']} seconds, {m['errors']} request errors.\n")
-              if not list(BASE.glob('*-metrics.json')):
-                  raise SystemExit('No AI provider ran. Check local setup or enable the free Groq option.')
+                  f.write('## Groq official SDK synopsis test v3\n\nNo production guide or cache files changed. Manual factual review is still required.\n\n')
+                  f.write(f"- SDK version: {m['sdk_version']}\n- Model: {m['model']}\n- First pass: {m['initial_passed']}/{m['eligible']}\n- Passed after length/fixture retries: {m['format_passed']}/{m['eligible']}\n- Preferred 200–250: {m['preferred_200_250']}\n- Protected: {m['protected']}\n- Requests: {m['requests']}\n- Seconds including pacing: {m['seconds']}\n- Errors: {m['errors']}\n- Reported tokens: {m['reported_usage']['total_tokens']}\n")
+                  if m['halted']:
+                      f.write('\nAPI refusal or connection failure stopped the test. See groq-errors.json; do not retry blocked requests.\n')
 
           if __name__=='__main__': main()
           PYTHON
 
-      - name: Install and download local model (no AI API)
-        id: local_setup
-        continue-on-error: true
-        timeout-minutes: 10
-        run: |
-          set -euo pipefail
-          curl -fsSL https://ollama.com/install.sh -o /tmp/ollama-install.sh
-          sh /tmp/ollama-install.sh
-          # The installer may have started a system service. Use one explicitly local server.
-          if command -v systemctl >/dev/null; then sudo systemctl stop ollama || true; fi
-          nohup env OLLAMA_NO_CLOUD=1 OLLAMA_HOST=127.0.0.1:11434 ollama serve >/tmp/ollama.log 2>&1 &
-          for i in $(seq 1 30); do
-            if curl -fsS http://127.0.0.1:11434/api/tags >/dev/null; then break; fi
-            sleep 2
-          done
-          curl -fsS http://127.0.0.1:11434/api/tags >/dev/null
-          ollama pull "$LOCAL_MODEL"
-          echo "ready=true" >> "$GITHUB_OUTPUT"
+      - name: Install official Groq Python SDK
+        if: inputs.test_groq_free
+        run: python3 -m pip install --disable-pip-version-check groq
 
-      - name: Compare free model results
+      - name: Test Groq using its official SDK
+        if: inputs.test_groq_free
         env:
-          LOCAL_READY: ${{ steps.local_setup.outputs.ready }}
           TRY_GROQ: ${{ inputs.test_groq_free }}
-          GROQ_API_KEY: ${{ inputs.test_groq_free && secrets.GROQ_API_KEY || '' }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
         run: python3 ai-synopsis-test/test.py
+
+      - name: Report no free-account confirmation
+        if: inputs.test_groq_free == false
+        run: echo 'Groq test skipped. No API requests sent.' >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upload test report
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: tvguide-free-ai-synopsis-test-v2
+          name: tvguide-groq-sdk-synopsis-test-v3
           path: ai-synopsis-test/
           retention-days: 7
