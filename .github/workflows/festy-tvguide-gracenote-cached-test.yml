@@ -1,4 +1,4 @@
-name: TVGuide Gracenote Movie Catalogue Test
+name: TVGuide Gracenote Overview and Matching Test
 
 on:
   workflow_dispatch:
@@ -563,7 +563,7 @@ jobs:
             const walk = (obj, path = '', depth = 0) => {
               if (!obj || typeof obj !== 'object' || depth > 8) return
               for (const [k,v] of Object.entries(obj)) {
-                if (/^(parentId|showId|seriesId|mcoId)$/i.test(k) || (k === 'id' && /(?:show|series|parent)$/i.test(path))) add(v)
+                if (/^(parentId|showId|seriesId|mcoId|tvGuideShowId|seriesMcoId|parentMcoId|showMcoId)$/i.test(k) || (k === 'id' && (/(?:show|series|parent)$/i.test(path)||/^(?:show|series|tv show|television)$/i.test(String(obj.type||obj.entityType||''))))) add(v)
                 if (typeof v === 'string') for (const match of v.matchAll(/\/shows\/tvguide\/(\d+)/gi)) add(match[1])
                 if (typeof v === 'object') walk(v, k, depth + 1)
               }
@@ -928,7 +928,7 @@ jobs:
           print("Configured: lineupId=USA-ME18440-DEFAULT, headendId=ME18440, device=X, pref=16,128")
           PY
 
-      - name: Download Gracenote grid only (no extended descriptions)
+      - name: Download Gracenote grid and targeted overview alternatives
         timeout-minutes: 20
         if: steps.gracenote_setup.outcome == 'success'
         continue-on-error: true
@@ -956,7 +956,7 @@ jobs:
           from datetime import datetime, timezone
           import html
 
-          aliases = json.loads(r'''{"MS.NOW.us":["MSNBC"],"ESPN.NEWS.us":["ESPNEWS"],"CBS.SPORTS.NETWORK.us":["CBSSN"],"USA.NETWORK.us":["USA"],"PARAMOUNT.NETWORK.us":["PAR","PARMT","PARAMOUNT"],"COMEDY.CENTRAL.us":["COM"],"BBC.AMERICA.us":["BBCA"],"FOOD.NETWORK.us":["FOOD"],"TRAVEL.CHANNEL.us":["TRAV"],"DISCOVERY.LIFE.us":["DLIF","DLIFE"],"DISCOVERY.FAMILY.us":["DFC","DISCFAM"],"DISCOVERY.SCIENCE.us":["SCI","SCIENCE","SCIENCE CHANNEL"],"INVESTIGATION.DISCOVERY.us":["ID","IDHD"],"ANIMAL.PLANET.us":["AP","APL"],"NATIONAL.GEOGRAPHIC.us":["NATGEO","NGC"],"NAT.GEO.WILD.us":["NGWILD","NATGEOWILD"],"SMITHSONIAN.CHANNEL.us":["SMITH","SMITHSONIAN"],"THE.WEATHER.CHANNEL.us":["TWC","WEATHER CHANNEL"],"WE.us":["WETV","WE TV"],"OXYGEN.us":["OXY"],"LIFETIME.us":["LIFE"],"LMN.us":["LIFETIME MOVIE NETWORK"],"POP.us":["POPTV"],"VICE.us":["VICELAND","VICE TV"],"GREAT.AMERICAN.FAMILY.us":["GAF","GREAT AMERICAN FAMILY"],"DISNEY.CHANNEL.us":["DISN","DISNEY"],"CARTOON.NETWORK.us":["TOON","CN"],"NICKELODEON.us":["NICK"],"HALLMARK.CHANNEL.us":["HALL","HALLMARK"],"HALLMARK.MYSTERY.us":["HMM","HALLMARK MOVIES AND MYSTERIES"],"GAME.SHOW.NETWORK.us":["GSN"],"COOKING.CHANNEL.us":["COOK"],"OUTDOOR.CHANNEL.us":["OUTD"],"AMERICAN.HEROES.CHANNEL.us":["AHC"],"CRIME.AND.INVESTIGATION.us":["CI","CRIME INVESTIGATION NETWORK"],"CINEMAX.us":["MAX"],"PARAMOUNTPLUS.WITH.SHOWTIME.us":["SHOW","SHOWTIME","PARAMOUNT+ SHOWTIME"],"SHOWTIME.2.us":["SHO2"],"SHOWTIME.EXTREME.us":["SHOX"],"SHOWTIME.FAMILY.ZONE.us":["SHOF"],"SHOWTIME.NEXT.us":["SHON"],"SHOWTIME.WOMEN.us":["SHOWOM"],"SHOWTIME.SHOWCASE.us":["SHOC"],"THE.MOVIE.CHANNEL.us":["TMC"],"TMC.XTRA.us":["TMCX"],"STARZ.EDGE.us":["STZED"],"STARZ.CINEMA.us":["STZCI"],"STARZ.COMEDY.us":["STZCO"],"STARZ.ENCORE.us":["ENCORE","STZEN"],"STARZ.ENCORE.ACTION.us":["STZEA","ENCAC"],"STARZ.ENCORE.BLACK.us":["STZEB","ENCBK"],"STARZ.ENCORE.CLASSIC.us":["STZEC","ENCCL"],"STARZ.ENCORE.SUSPENSE.us":["STZES","ENCSU"],"STARZ.ENCORE.FAMILY.us":["STZEF","ENCFA"],"STARZ.INBLACK.us":["STZIB"],"STARZ.KIDS.And.FAMILY.us":["STZKF","STARZ KIDS FAMILY"],"MGM+.us":["MGMPLUS","EPIX"],"MGMPLUS.HITS.us":["MGMH","EPIX HITS"],"MGMPLUS.MARQUEE.us":["MGMM","EPIX2"],"MGMPLUS.DRIVE.IN.us":["MGMD","EPIX DRIVE IN"],"MOVIEPLEX.us":["Mplex"],"INDIEPLEX.us":["IPLEX"],"RETRPLEXHD.us":["RPLEX","RETROPLEX"],"NECN.us":["NEW ENGLAND CABLE NEWS"],"FS1.us":["FOX SPORTS 1"],"FS2.us":["FOX SPORTS 2"],"A&E.us":["AETV","A AND E","A&E"],"FX.MOVIE.CHANNEL.us":["FXM"],"MAGNOLIA.NETWORK.us":["MAGN","MAGNOLIA"],"DESTINATION.AMERICA.us":["DA","DESTAM"],"FOX.NEWS.CHANNEL.us":["FNC","FOX NEWS"],"HALLMARK.DRAMA.us":["HALLMARK FAMILY","HALLDR","HALLFAM"],"UPTV.us":["UP","UP TV"],"HBO.HITS.us":["HBO2"],"HBO.DRAMA.us":["HBOSIG","HBO SIGNATURE"],"HBO.COMEDY.us":["HBOC"],"CINEMAX.HITS.us":["MOMAX","MOREMAX"],"CINEMAX.ACTION.us":["AMAX","ACTIONMAX"],"SHOXBET.us":["SHOBET","SHOWTIME BET"],"NESN.PLUS.us":["NESN+"],"NBC.SPORTS.BOSTON.us":["NBCSB","NBC SPORTS BOSTON"],"NFL.NETWORK.us":["NFLN"],"NHL.NETWORK.us":["NHLN"],"MLB.NETWORK.us":["MLBN"],"NBA.TV.us":["NBATV"],"TV.LAND.us":["TVLAND"],"DISCOVERY.CHANNEL.us":["DISC","DSC","DISCOVERY"],"FREEFRM.us":["FREEFORM","FREEFRM"],"FYIHD.us":["FYI"],"HIST.us":["HISTORY","HISTORY CHANNEL"],"CINESONY.us":["CINE SONY"],"WPXT-DT2.us":["WPXTDT2"]}''')
+          aliases = json.loads(r'''{"MS.NOW.us":["MSNBC"],"ESPN.NEWS.us":["ESPNEWS"],"CBS.SPORTS.NETWORK.us":["CBSSN"],"USA.NETWORK.us":["USA"],"PARAMOUNT.NETWORK.us":["PAR","PARMT","PARAMOUNT"],"COMEDY.CENTRAL.us":["COM"],"BBC.AMERICA.us":["BBCA"],"FOOD.NETWORK.us":["FOOD"],"TRAVEL.CHANNEL.us":["TRAV"],"DISCOVERY.LIFE.us":["DLIF","DLIFE"],"DISCOVERY.FAMILY.us":["DFC","DISCFAM"],"DISCOVERY.SCIENCE.us":["SCI","SCIENCE","SCIENCE CHANNEL"],"INVESTIGATION.DISCOVERY.us":["ID","IDHD"],"ANIMAL.PLANET.us":["AP","APL"],"NATIONAL.GEOGRAPHIC.us":["NATGEO","NGC"],"NAT.GEO.WILD.us":["NGWILD","NATGEOWILD"],"SMITHSONIAN.CHANNEL.us":["SMITH","SMITHSONIAN"],"THE.WEATHER.CHANNEL.us":["TWC","WEATHER CHANNEL"],"WE.us":["WETV","WE TV"],"OXYGEN.us":["OXY"],"LIFETIME.us":["LIFE"],"LMN.us":["LIFETIME MOVIE NETWORK"],"POP.us":["POPTV"],"VICE.us":["VICELAND","VICE TV"],"GREAT.AMERICAN.FAMILY.us":["GAF","GREAT AMERICAN FAMILY"],"DISNEY.CHANNEL.us":["DISN","DISNEY"],"CARTOON.NETWORK.us":["TOON","CN"],"NICKELODEON.us":["NICK"],"HALLMARK.CHANNEL.us":["HALL","HALLMARK"],"HALLMARK.MYSTERY.us":["HMM","HALLMARK MOVIES AND MYSTERIES"],"GAME.SHOW.NETWORK.us":["GSN"],"COOKING.CHANNEL.us":["COOK"],"OUTDOOR.CHANNEL.us":["OUTD"],"AMERICAN.HEROES.CHANNEL.us":["AHC"],"CRIME.AND.INVESTIGATION.us":["CI","CRIME INVESTIGATION NETWORK"],"CINEMAX.us":["MAX"],"PARAMOUNTPLUS.WITH.SHOWTIME.us":["SHOW","SHOWTIME","PARAMOUNT+ SHOWTIME"],"SHOWTIME.2.us":["SHO2"],"SHOWTIME.EXTREME.us":["SHOX"],"SHOWTIME.FAMILY.ZONE.us":["SHOF"],"SHOWTIME.NEXT.us":["SHON"],"SHOWTIME.WOMEN.us":["SHOWOM"],"SHOWTIME.SHOWCASE.us":["SHOC"],"THE.MOVIE.CHANNEL.us":["TMC"],"TMC.XTRA.us":["TMCX"],"STARZ.EDGE.us":["STZED"],"STARZ.CINEMA.us":["STZCI"],"STARZ.COMEDY.us":["STZCO"],"STARZ.ENCORE.us":["ENCORE","STZEN"],"STARZ.ENCORE.ACTION.us":["STZEA","ENCAC"],"STARZ.ENCORE.BLACK.us":["STZEB","ENCBK"],"STARZ.ENCORE.CLASSIC.us":["STZEC","ENCCL"],"STARZ.ENCORE.SUSPENSE.us":["STZES","ENCSU"],"STARZ.ENCORE.FAMILY.us":["STZEF","ENCFA"],"STARZ.INBLACK.us":["STZIB"],"STARZ.KIDS.And.FAMILY.us":["STZKF","STARZ KIDS FAMILY"],"MGM+.us":["MGMPLUS","EPIX"],"MGMPLUS.HITS.us":["MGMH","EPIX HITS"],"MGMPLUS.MARQUEE.us":["MGMM","EPIX2"],"MGMPLUS.DRIVE.IN.us":["MGMD","EPIX DRIVE IN"],"MOVIEPLEX.us":["Mplex"],"INDIEPLEX.us":["IPLEX"],"RETRPLEXHD.us":["RPLEX","RETROPLEX"],"NECN.us":["NEW ENGLAND CABLE NEWS"],"FS1.us":["FOX SPORTS 1"],"FS2.us":["FOX SPORTS 2"],"A&E.us":["AETV","A AND E","A&E"],"FX.MOVIE.CHANNEL.us":["FXM"],"MAGNOLIA.NETWORK.us":["MAGN","MAGNOLIA"],"DESTINATION.AMERICA.us":["DA","DESTAM"],"FOX.NEWS.CHANNEL.us":["FNC","FOX NEWS"],"HALLMARK.DRAMA.us":["HALLMARK FAMILY","HALLDR","HALLFAM"],"UPTV.us":["UP","UP TV"],"HBO.HITS.us":["HBO2"],"HBO.DRAMA.us":["HBOSIG","HBO SIGNATURE"],"HBO.COMEDY.us":["HBOC"],"CINEMAX.HITS.us":["MOMAX","MOREMAX"],"CINEMAX.ACTION.us":["AMAX","ACTIONMAX"],"SHOXBET.us":["SHOBET","SHOXBET","SHOWTIME BET","SHOWTIME X BET","SHOWTIME BLACK","SHOBETE","SHOBETHD"],"NESN.PLUS.us":["NESN+"],"NBC.SPORTS.BOSTON.us":["NBCSB","NBC SPORTS BOSTON"],"NFL.NETWORK.us":["NFLN"],"NHL.NETWORK.us":["NHLN"],"MLB.NETWORK.us":["MLBN"],"NBA.TV.us":["NBATV"],"TV.LAND.us":["TVLAND"],"DISCOVERY.CHANNEL.us":["DISC","DSC","DISCOVERY"],"FREEFRM.us":["FREEFORM","FREEFRM"],"FYIHD.us":["FYI"],"HIST.us":["HISTORY","HISTORY CHANNEL"],"CINESONY.us":["CINE SONY"],"WPXT-DT2.us":["WPXTDT2"]}''')
           source = Path(os.environ["GITHUB_WORKSPACE"]) / "guides/tvguidetivimate.xml"
 
           def normalize(name):
@@ -1085,12 +1085,124 @@ jobs:
                       rows.append(dict(channel=channel, station=str(station), start=start,
                                        title=e["epshow"], episodeTitle=e.get("eptitle") or "",
                                        tms=e.get("epid") or "", desc=grid,
-                                       year=e.get("_grid_year") or e.get("epyear") or "", classification=e.get("epcategory") or e.get("eptype") or "", source="grid"))
+                                       seriesId=e.get("epseries") or "", year=e.get("_grid_year") or e.get("epyear") or "", classification=e.get("epcategory") or e.get("eptype") or "", source="grid"))
+              # Select the feed using real schedule overlap, never by shifting broadcast times.
+              guide_slots = {}
+              for p in ET.parse(source).getroot().findall("programme"):
+                  guide_slots[(p.get("channel"), xmltv_time(p.get("start")) * 1000)] = normalize(p.findtext("title"))
+              by_channel = {}
+              for r in rows:
+                  by_channel.setdefault(r["channel"], {}).setdefault(r["station"], []).append(r)
+              selected = []
+              for channel, stations in by_channel.items():
+                  scores = []
+                  for station, entries in stations.items():
+                      exact = sum(guide_slots.get((channel, x["start"])) == normalize(x["title"]) for x in entries)
+                      offsets = [sum(guide_slots.get((channel, x["start"] + h*3600000)) == normalize(x["title"]) for x in entries) for h in (-3, 3)]
+                      scores.append((exact, max(offsets), station, entries))
+                  scores.sort(key=lambda x: (-x[0], x[1], x[2]))
+                  best = scores[0]
+                  if best[1] >= 3 and best[0] == 0:
+                      print(f"[FEED] {channel}: station {best[2]} appears three hours out of phase; not used", flush=True)
+                      continue
+                  if len(scores)>1 and best[0] >= 3 and best[0]>scores[1][0]:
+                      selected.extend(best[3])
+                  else:
+                      # Preserve all same-schedule identities; ambiguous duplicate rows are rejected downstream.
+                      for score in scores:
+                          if not (score[0]==0 and score[1]>=3):
+                              selected.extend(score[3])
+                  if len(scores)>1 or channel=="SHOXBET.us":
+                      print(f"[FEED] {channel}: station exact/shifted scores {[(x[2],x[0],x[1]) for x in scores]}", flush=True)
+              rows=selected
               if rows:
                   temporary = donor.with_suffix(".tmp")
                   temporary.write_text(json.dumps(rows, ensure_ascii=False), encoding="utf-8")
                   temporary.replace(donor)
                   print(f"[GRACENOTE] {label}: {len(rows)} airings, {sum(bool(r['desc']) for r in rows)} with synopses", flush=True)
+              return rows
+
+          def download_overviews(parser, rows):
+              # Only unresolved/weak GRID candidates; no indiscriminate catalogue crawl.
+              meta_path = Path("/tmp/tvguide-tivimate-episode-titles.jsonl")
+              if not meta_path.exists():
+                  return
+              def titlekey(v):
+                  return "".join(c for c in unicodedata.normalize("NFKC",str(v or "")).casefold().replace("&","and") if c.isalnum())
+              def complete(v):
+                  return bool(re.search(r"[.!?][\"'’”)]*$",v or "")) and not re.search(r"(?:\.{2,}|…)[\"'’”)]*$",v or "")
+              def year(v):
+                  match=re.match(r"(\d{4})",str(v or ""))
+                  return match.group(1) if match else ""
+              by_slot, by_title = {}, {}
+              for r in rows:
+                  by_slot.setdefault((r["channel"],r["start"],titlekey(r["title"])),[]).append(r)
+                  by_title.setdefault(titlekey(r["title"]),[]).append(r)
+              needs={}
+              for line in meta_path.read_text().splitlines():
+                  if not line.strip(): continue
+                  m=json.loads(line)
+                  movie=m.get("programType")=="movie"
+                  original=m.get("synopsis") or ""
+                  if not movie and (complete(m.get("rawSynopsis") or "") and len(original)>=100 or m.get("sportsEvent")): continue
+                  if not movie and m.get("programType") not in ("series","miniseries"): continue
+                  k=(m.get("channel"),m.get("start"),titlekey(m.get("title")))
+                  matches=by_slot.get(k,[])
+                  if not movie:
+                      ep=titlekey(m.get("episodeTitle"))
+                      if not ep: continue
+                      matches=[r for r in matches if titlekey(r.get("episodeTitle"))==ep]
+                  if movie and not matches:
+                      y=year(m.get("releaseYear")) or str(m.get("airDate") or "")[-4:]
+                      matches=[r for r in by_title.get(k[2],[]) if re.fullmatch(r"\d{4}",y) and year(r.get("year"))==y and str(r.get("tms")).startswith("MV")]
+                  if movie:
+                      matches=[r for r in matches if str(r.get("tms")).startswith("MV")]
+                  ids={str(r.get("tms")) for r in matches if r.get("tms")}
+                  if len(ids)!=1: continue
+                  r=matches[0]
+                  grid=r.get("desc") or ""
+                  if complete(grid) and 150<=len(grid)<=400: continue
+                  sid=str(r.get("seriesId") or str(r.get("tms"))[:10])
+                  if movie: sid=str(r.get("tms"))[:10]
+                  if not re.fullmatch(r"(?:SH|MV)\d{8}",sid): continue
+                  needs.setdefault(sid,[]).append((k,r,movie))
+              overview_path=Path(os.environ["RUNNER_TEMP"])/"gracenote-overviews.json"
+              cache=Path(os.environ["TVGUIDE_CACHE_DIR"])/"gracenote-overview-v1"
+              cache.mkdir(parents=True,exist_ok=True)
+              import time
+              output=[]
+              # Movie alternatives first, with all unique identifiers deduplicated.
+              order=sorted(needs,key=lambda sid:not sid.startswith("MV"))
+              print(f"[OVERVIEW] targeted catalogue IDs: {len(order)}",flush=True)
+              overview_deadline=time.monotonic()+600
+              deferred=0
+              for sid in order:
+                  f=cache/(sid+".json")
+                  try: data=json.loads(f.read_text()) if time.time()-f.stat().st_mtime<90*86400 else None
+                  except (OSError,ValueError): data=None
+                  if not data:
+                      if time.monotonic()>=overview_deadline:
+                          deferred+=1
+                          continue
+                      parser.series_downloader.download_series_details([sid],workers=1)
+                      data=parser.series_downloader.get_cached_series_details(sid)
+                      if data:
+                          tmp=f.with_suffix(".tmp")
+                          tmp.write_text(json.dumps(data,ensure_ascii=False));tmp.replace(f)
+                  if not isinstance(data,dict): continue
+                  for k,r,movie in needs[sid]:
+                      bodies=[]
+                      if movie: bodies.append(data.get("seriesDescription"))
+                      for ep in data.get("upcomingEpisodeTab") or []:
+                          if isinstance(ep,dict) and str(ep.get("tmsID") or "").lower()==str(r.get("tms") or "").lower():
+                              bodies.append(ep.get("synopsis"))
+                      for body in bodies:
+                          body=clean_body(body)
+                          if body: output.append(dict(channel=k[0],start=k[1],title=r["title"],targetTitleKey=k[2],tms=r["tms"],seriesId=sid,body=body,movie=movie))
+                  # Save as we go, so a later access refusal cannot erase successful candidates.
+                  temp=overview_path.with_suffix(".tmp")
+                  temp.write_text(json.dumps(output,ensure_ascii=False));temp.replace(overview_path)
+              print(f"[OVERVIEW] exported {len(output)} candidate synopses; {deferred} uncached IDs deferred by time window",flush=True)
 
           # Match the actual dates in the selected TVGuide scrape, not the runner's local clock.
           def xmltv_time(value):
@@ -1112,9 +1224,9 @@ jobs:
           original_guide = DataParser.download_and_parse_guide
           def aligned_guide(self, grid_time_start, day_hours, config_manager, refresh_hours=48):
               result = original_guide(self, begin, blocks, config_manager, refresh_hours)
-              export_schedule(self.get_schedule(), "Grid only")
-              # Exit before the scraper can download or apply any series/movie overview.
-              print("[GRACENOTE] Grid saved; no extended detail downloads.", flush=True)
+              rows=export_schedule(self.get_schedule(), "Grid")
+              if rows: download_overviews(self, rows)
+              print("[GRACENOTE] Grid and available targeted overview candidates saved.", flush=True)
               raise SystemExit(0 if donor.exists() else 1)
           DataParser.download_and_parse_guide = aligned_guide
 
@@ -1123,6 +1235,7 @@ jobs:
           finally:
               print(f"[FILTER] Matched {len(matched_ids)}/{len(channels)} curated TVGuide channels; {len(seen_stations)} Gracenote stations.", flush=True)
               print("[FILTER] Unmatched TVGuide IDs: " + ", ".join(sorted(set(channels)-matched_ids)), flush=True)
+              (Path(os.environ["RUNNER_TEMP"])/"gracenote-station-inventory.json").write_text(json.dumps([dict(station=sid,number=number,call=call,affiliate=affiliate,mapped=station_to_channel.get(sid)) for (sid,number),(call,affiliate) in raw_stations.items()],ensure_ascii=False))
           sys.exit(status)
           PY
           python3 - <<'PY'
@@ -1176,6 +1289,26 @@ jobs:
           const clean = s => String(s || '').replace(/[\x00-\x08\x0b\x0c\x0e-\x1f]/g, '').replace(/\s+/g, ' ').trim()
           const titleKey = s => clean(s).normalize('NFKC').toLowerCase().replace(/&/g, ' and ')
             .replace(/['’‘]/g, '').replace(/[^\p{L}\p{N}]+/gu, ' ').trim()
+          const episodeCompact=s=>titleKey(s).replace(/\s+/g,'')
+          const episodeAliases=new Map([
+            ['catscuteapolooza','catscuteapalooza'],['welcomehomeracooned','welcomehomeraccooned'],
+            ['mumsanddadsmountmumandadasparagus','mumanddadsmountmumandadasparagus'],
+            ['pirateschickenratneighbours','pirateschickenratneighbors'],
+            ['cartagenacolombiajungeratsandreptiles','cartagenacolombiajungleratsandreptiles'],
+            ['capecodmassachuttes','capecodmassachusetts'],['thedoctorofdeath','doctorofdeath'],
+            ['afamilysstory','afamilystory'],['adventuresofhackidu','hackidu']
+          ])
+          const episodeSame=(a,b)=>{
+            const x=episodeCompact(a),y=episodeCompact(b)
+            if(!x||!y)return false
+            if((episodeAliases.get(x)||x)===(episodeAliases.get(y)||y))return true
+            const numbered=v=>titleKey(v).match(/^(?:season \d+ )?episode (\d+)$/)?.[1]
+            if(numbered(a)&&numbered(a)===numbered(b))return true
+            // Same full set of named sub-episodes; never equate a single part with all parts.
+            const segments=v=>String(v).split(';').map(x=>episodeCompact(x)).sort()
+            const aa=segments(a),bb=segments(b)
+            return aa.length>1&&aa.length===bb.length&&aa.every((v,i)=>v===bb[i])
+          }
           const attr = (attrs, name) => {
             const m = attrs.match(new RegExp('(?:^|\\s)' + name + '=([\'"\u0022])([^]*?)\\1', 'i'))
             return m ? decode(m[2]) : ''
@@ -1356,7 +1489,7 @@ jobs:
           }
           const idsByTitle=new Map()
           const verifiedDir=path.join(root,'verified-series');fs.mkdirSync(verifiedDir,{recursive:true})
-          const seedIds={'south park':['1030177962'],'maine cabin masters':['1000904316'],'lakefront bargain hunt renovation':['1000231495']}
+          const seedIds={'south park':['1030177962'],'maine cabin masters':['1000904316'],'lakefront bargain hunt renovation':['1000231495'],'home town':['1030090772']}
           for(const list of metadata.values())for(const m of list){
             const k=titleKey(m.title)
             if(!idsByTitle.has(k))idsByTitle.set(k,new Set())
@@ -1414,8 +1547,9 @@ jobs:
             })
             return valid.sort((a,b)=>byPreference({body:a.description},{body:b.description}))
           }
-          const prefTier=n=>n>=200&&n<=350?5:n>=150&&n<=400?4:n>400?3:n>=100?2:n>25?1:0
-          const byPreference=(a,b)=>prefTier(len(b.body))-prefTier(len(a.body))||Math.abs(len(a.body)-275)-Math.abs(len(b.body)-275)
+          const prefTier=n=>n>=200&&n<=400?5:n>=150&&n<200?4:n>=100&&n<150?3:n>400?2:n>25?1:0
+          const sentenceCount=v=>strip(v).replace(/\b(?:Mr|Mrs|Ms|Dr|St|Jr|Sr|vs)\./gi,'').replace(/\b[A-Z]\./g,'').split(/[.!?]+[\"'’”)]*\s+/).filter(x=>x.trim()).length
+          const byPreference=(a,b)=>prefTier(len(b.body))-prefTier(len(a.body))||Number(sentenceCount(b.body)>1)-Number(sentenceCount(a.body)>1)||Math.abs(len(a.body)-275)-Math.abs(len(b.body)-275)
           function airingDate(value){
             const v=String(value||'')
             if(/^\d{4}-\d{2}-\d{2}/.test(v))return v.slice(0,10)
@@ -1460,8 +1594,8 @@ jobs:
           // Build a show/season work queue once for the entire guide, not once per airing.
           const showMatches=new WeakMap()
           const episodeKey=m=>JSON.stringify([m.episodeTitle,m.episodeCode,m.airDate,m.episodeIds||[],m.rawSynopsis])
-          const selectionKey=(m,grid)=>JSON.stringify([...(m.programType==='movie'?[]:['tv-fallback-v2']),m.title,m.programType,m.movieIds,m.showIds,m.episodeIds,m.episodeTitle,m.episodeCode,m.airDate,m.rawSynopsis,m.scheduleSynopsis,m.programmeSynopsis,grid?.tms,grid?.desc])
-          const needsRecovery=m=>!complete(m.rawSynopsis)||len(m.synopsis)<=25
+          const selectionKey=(m,grid)=>JSON.stringify([...(m.programType==='movie'?[]:['tv-fallback-v3']),m.title,m.programType,m.movieIds,m.showIds,m.episodeIds,m.episodeTitle,m.episodeCode,m.airDate,m.rawSynopsis,m.scheduleSynopsis,m.programmeSynopsis,grid?.tms,grid?.desc,overviewCandidates(m).map(x=>[x.seriesId,x.body])])
+          const needsRecovery=m=>!complete(m.rawSynopsis)||len(m.synopsis)<100
           async function parallel(items,fn){
             let current=0
             await Promise.all(Array.from({length:Math.min(workers,items.length)},async()=>{while(current<items.length){const item=items[current++];await fn(item)}}))
@@ -1483,14 +1617,28 @@ jobs:
             await parallel(groups,async g=>{
               const prior=readCache(verifiedDir,g.k,()=>180)?.data||[]
               const ids=new Set([...(idsByTitle.get(g.k)||[]),...(seedIds[g.k]||[]),...prior].map(String).filter(validId))
-              if(!ids.size){g.certain=false;g.reason='no verified series ID';return}
+              if(!ids.size){g.certain=false;g.reason='no verified series ID';g.attempts=[{reason:'no explicit show ID in schedule or programme details',programmeIds:[...new Set([...g.members.values()].map(e=>e.m.programmeId))]}];return}
               const observed=new Set([...g.members.values()].map(x=>x.m.seasonNumber).filter(x=>x!==''&&x!==null&&x!==undefined&&Number.isInteger(+x)&&+x>=0).map(Number))
               for(const id of ids){
                 const s=await request('/shows/tvguide/'+id+'/web')
                 ;(g.attempts??=[]).push({id,status:s.status})
                 if(!s.known)g.certain=false
                 const name=s.data?.title||s.data?.name||s.data?.entertainmentProduct?.name
-                if(!s.data||!name||titleKey(name)!==g.k||s.data.id&&String(s.data.id)!==id)continue
+                if(!s.data||!name||titleKey(name)!==g.k||s.data.id&&String(s.data.id)!==id){
+                  const supplied=(idsByTitle.get(g.k)||new Set()).has(id)||(seedIds[g.k]||[]).includes(id)
+                  // An unavailable show inventory does not imply its season endpoint is unavailable.
+                  if(supplied&&(!s.data||!name)&&![403,405,429].includes(Number(s.status))){
+                    g.certain=false
+                    const direct=new Set(observed)
+                    if(id==='1030090772')direct.add(1)
+                    for(const n of direct){
+                      const planKey=id+':'+n
+                      if(!g.seen.has(planKey)){g.seen.add(planKey);g.plans.push({id,n,priority:0,direct:true})}
+                    }
+                    g.attempts[g.attempts.length-1].directSeasons=[...direct]
+                  }
+                  continue
+                }
                 g.verified.push(id);stats.seriesVerified++
                 const inf=inventory(s.data)
                 for(const alt of inf.ids)if(validId(alt))ids.add(alt)
@@ -1506,7 +1654,7 @@ jobs:
                 }
               }
               if(g.verified.length)saveCache(verifiedDir,g.k,[...new Set([...prior,...g.verified])])
-              else {g.certain=false;g.reason='no confirmed catalogue series'}
+              else {g.certain=false;g.reason=g.plans.length?'':'no confirmed catalogue series'}
               g.plans.sort((a,b)=>a.priority-b.priority||b.n-a.n)
               stats.seasonPlans+=g.plans.length
             })
@@ -1611,6 +1759,17 @@ jobs:
             // Retain raw grid snapshots only briefly (rolling schedules change).
             saveCache(rawGridDir,'grid:'+new Date().toISOString().slice(0,10),rows)
           }catch(e){console.warn('[GRID] unavailable; using TVGuide fallback')}
+          const overviewIndex=new Map()
+          const compactTitle=v=>String(v||'').normalize('NFKC').toLowerCase().replace(/&/g,'and').replace(/[^\p{L}\p{N}]/gu,'')
+          const overviewKey=(m)=>JSON.stringify([m.channel,m.start,compactTitle(m.title),m.programType==='movie'])
+          try{
+            for(const r of JSON.parse(fs.readFileSync(path.join(process.env.RUNNER_TEMP||'/tmp','gracenote-overviews.json'),'utf8'))){
+              const k=JSON.stringify([r.channel,r.start,r.targetTitleKey,r.movie])
+              if(!overviewIndex.has(k))overviewIndex.set(k,[])
+              overviewIndex.get(k).push(r)
+            }
+          }catch(e){console.log('[OVERVIEW] no exported alternatives')}
+          const overviewCandidates=m=>(overviewIndex.get(overviewKey(m))||[]).filter(r=>complete(r.body)&&len(r.body)>0)
           // Movie-only donors. The original TVGuide classification and display metadata are immutable.
           const movieMetadataDir=path.join(root,'movie-metadata-v1');fs.mkdirSync(movieMetadataDir,{recursive:true})
           const tmdbCredential=String(process.env.TMDB_API_TOKEN||process.env.TMDB_API_KEY||'').trim()
@@ -1623,10 +1782,11 @@ jobs:
           const movieYear=v=>Number(String(v||'').match(/^(\d{4})/)?.[1]||0)
           const imdbId=v=>/^tt\d{7,10}$/.test(String(v||''))?String(v):''
           const withinMovieRange=n=>n>=200&&n<=400
-          const movieRank=n=>withinMovieRange(n)?5:n>=150&&n<200?4:n>400?3:n>=100?2:n>25?1:0
+          const movieRank=n=>withinMovieRange(n)?5:n>=150&&n<200?4:n>=100&&n<150?3:n>400?2:n>25?1:0
           const movieCompare=(a,b)=>movieRank(len(b.body))-movieRank(len(a.body))||
+            Number(sentenceCount(b.body)>1)-Number(sentenceCount(a.body)>1)||
             Math.abs(len(a.body)-275)-Math.abs(len(b.body)-275)||
-            ['movie-grid','original','movie-backend','movie-tmdb','movie-omdb'].indexOf(a.source)-['movie-grid','original','movie-backend','movie-tmdb','movie-omdb'].indexOf(b.source)
+            ['movie-grid','original','movie-backend','movie-tmdb','movie-omdb','movie-overview'].indexOf(a.source)-['movie-grid','original','movie-backend','movie-tmdb','movie-omdb','movie-overview'].indexOf(b.source)
           const movieCandidates=(m,grid,backend)=>{
             const result=[]
             const add=(raw,source,extra={})=>{
@@ -1635,10 +1795,14 @@ jobs:
             }
             if(grid)add(grid.desc,'movie-grid')
             add(m.rawSynopsis,'original')
+            for(const raw of [m.scheduleSynopsis,m.programmeSynopsis]){
+              if(raw&&norm(raw)!==norm(m.rawSynopsis))add(raw,'movie-backend',{backendId:m.programmeId,route:'schedule/programdetails'})
+            }
             if(backend?.body)add(backend.body,'movie-backend',{backendId:backend.id})
+            for(const r of overviewCandidates(m))add(r.body,'movie-overview',{externalId:r.seriesId})
             return result
           }
-          const preferredGrid=grid=>grid&&complete(grid.desc)&&len(grid.desc)>25&&len(grid.desc)<=400
+          const preferredGrid=grid=>grid&&complete(grid.desc)&&len(grid.desc)>=150&&len(grid.desc)<=400
           async function movieBaseline(m,grid){
             if(preferredGrid(grid))return {candidates:movieCandidates(m,grid,null),reason:'complete Gracenote grid synopsis preferred'}
             const back=await recoverMovie(m)
@@ -1792,7 +1956,7 @@ jobs:
               all.push(...r.candidates);external=r.diagnostics
             }
             const selected=preferredGrid(grid)?all.find(x=>x.source==='movie-grid'):all.sort(movieCompare)[0]
-            return {...(selected||{body:m.synopsis||'',source:'original'}),unresolved:!selected||len(selected.body)<=25,
+            return {...(selected||{body:m.synopsis||'',source:'original'}),unresolved:!selected||len(selected.body)<100,
               reason:baseline.reason,backendAttempts:baseline.backendAttempts||[],backendId:baseline.backendId,
               selectionReason:preferredGrid(grid)?'complete Gracenote preferred':selected?'best verified complete movie synopsis':'no complete movie synopsis',
               candidateLengths:all.map(x=>({source:x.source,length:len(x.body),externalId:x.externalId,plot:x.plot})),movieExternalDiagnostics:external}
@@ -1817,9 +1981,9 @@ jobs:
             // Donor years, numbering, category labels, and dates are NEVER metadata authority.
             if(!movie&&m.episodeTitle){
               const wanted=titleKey(m.episodeTitle)
-              const confirmed=rows.filter(r=>titleKey(r.episodeTitle)===wanted)
+              const confirmed=rows.filter(r=>episodeSame(m.episodeTitle,r.episodeTitle))
               if(confirmed.length){rows=confirmed;stats.gridEpisodeConfirmed++}
-              else if(rows.some(r=>r.episodeTitle)){
+              else if(rows.some(r=>r.episodeTitle)&&wanted!==titleKey(m.title)){
                 stats.gridEpisodeDifferent++;gridReasons.set(m,'conflicting named episode');return null
               }
             }
@@ -1846,7 +2010,7 @@ jobs:
             return rows[0]
           }
           function choice(m,grid,backend){
-            const orig=m.synopsis||'',origOK=complete(m.rawSynopsis),short=len(orig)<=25
+            const orig=m.synopsis||'',origOK=complete(m.rawSynopsis),short=len(orig)<100
             const g=grid&&complete(grid.desc)?strip(grid.desc):'',b=backend?.body&&complete(backend.body)?strip(backend.body):''
             if(m.programType==='movie'){
               if(g)return {body:g,source:'movie-grid'}
@@ -1854,7 +2018,7 @@ jobs:
               if(b)return {body:b,source:'movie-backend'}
               return {body:orig,source:'original',unresolved:!origOK||short}
             }
-            if(origOK&&!short)return {body:orig,source:'original',selectionReason:'complete original protected'}
+            if(origOK&&(!short||nonEpisodic(m)))return {body:orig,source:'original',selectionReason:'complete original protected'}
             const all=[]
             const push=(body,source,kind,extra={})=>{
               if(!body||!complete(body)||len(body)<=0)return
@@ -1870,12 +2034,14 @@ jobs:
               push(body,'tv-backend',continuation?'continuation':'alternate',{backendId:m.programmeId,backendRoute:'schedule/programdetails'})
             }
             if(g)push(g,'tv-grid','grid')
+            for(const r of overviewCandidates(m))push(strip(r.body),'tv-overview','overview',{externalId:r.seriesId})
             // Ordered gates: suitable continuation, suitable backend A/B, then grid.
             // Keep weak/oversized candidates for a final comparative fallback.
             const gate=x=>x.source==='tv-backend'&&prefTier(len(x.body))===5?(x.kind==='continuation'?4:3):
               x.source==='tv-backend'&&prefTier(len(x.body))===4?(x.kind==='continuation'?2:1):0
             all.sort((a,b)=>gate(b)-gate(a)||prefTier(len(b.body))-prefTier(len(a.body))||
               Number(b.kind==='continuation')-Number(a.kind==='continuation')||
+              Number(sentenceCount(b.body)>1)-Number(sentenceCount(a.body)>1)||
               Math.abs(len(a.body)-275)-Math.abs(len(b.body)-275)||
               Number(b.source==='tv-backend')-Number(a.source==='tv-backend'))
             if(all.length){
@@ -1889,7 +2055,7 @@ jobs:
           async function lookup(m,grid){
             const movie=m.programType==='movie'
             if(movie&&grid)return choice(m,grid,null)
-            if(complete(m.rawSynopsis)&&len(m.synopsis)>25)return choice(m,grid,null)
+            if(complete(m.rawSynopsis)&&len(m.synopsis)>=100)return choice(m,grid,null)
             if(nonEpisodic(m))return choice(m,grid,null)
             // Cache selection inputs so changes to the donor or original synopsis trigger reevaluation.
             const k=selectionKey(m,grid)
@@ -1928,8 +2094,8 @@ jobs:
               if(typeof m.template!=='string'||m.template.split(marker).length!==2){stats.noMetadata++;continue}
               const grid=gridMatch(m,channel,start)
               if(m.programType==='movie')stats.movies++
-              if(len(m.synopsis)<=25)stats.shortChecked++
-              if(!complete(m.rawSynopsis)||len(m.synopsis)<=25||m.programType==='movie')stats.eligible++
+              if(len(m.synopsis)<100)stats.shortChecked++
+              if(!complete(m.rawSynopsis)||len(m.synopsis)<100||m.programType==='movie')stats.eligible++
               if(nonEpisodic(m))stats.nonEpisodic++
               jobs.push({i,block,m,grid,title,channel})
             }
@@ -1956,6 +2122,8 @@ jobs:
                 else if(r.source==='movie-tmdb')stats.movieTMDB=(stats.movieTMDB||0)+1
                 else if(r.source==='movie-omdb')stats.movieOMDB=(stats.movieOMDB||0)+1
                 else if(r.source==='tv-grid')stats.tvGrid++
+                else if(r.source==='movie-overview')stats.movieOverview=(stats.movieOverview||0)+1
+                else if(r.source==='tv-overview')stats.tvOverview=(stats.tvOverview||0)+1
                 else if(r.source==='tv-backend')stats.tvBackend++
                 else stats.kept++
                 if(r.unresolved)stats.unresolved++
@@ -1973,7 +2141,7 @@ jobs:
             for(const f of requestFailures)console.log('[BACKEND REQUEST ISSUE] '+JSON.stringify(f))
             console.log('[MERGE RESULTS] '+JSON.stringify(stats))
             const tv=outcomes.filter(x=>['series','miniseries'].includes(x.programType))
-            console.log('[TV SYNOPSIS FLOW] '+JSON.stringify({airings:tv.length,originalComplete:tv.filter(x=>x.source==='original'&&!x.unresolved).length,continuations:tv.filter(x=>x.backendKind==='continuation').length,backendAlternates:tv.filter(x=>x.backendKind==='alternate').length,gracenote:tv.filter(x=>x.source==='tv-grid').length,remainingForTVMaze:tv.filter(x=>x.unresolved).length,noContinuation:tv.filter(x=>x.catalogueDiagnostic.matchingRows!==undefined&&!x.catalogueDiagnostic.continuationLength).length,noVerifiedAlternate:tv.filter(x=>x.catalogueDiagnostic.matchingRows!==undefined&&!x.catalogueDiagnostic.alternateLength).length}))
+            console.log('[TV SYNOPSIS FLOW] '+JSON.stringify({airings:tv.length,originalComplete:tv.filter(x=>x.source==='original'&&!x.unresolved).length,continuations:tv.filter(x=>x.backendKind==='continuation').length,backendAlternates:tv.filter(x=>x.backendKind==='alternate').length,gracenote:tv.filter(x=>x.source==='tv-grid'||x.source==='tv-overview').length,gracenoteOverview:tv.filter(x=>x.source==='tv-overview').length,remainingForTVMaze:tv.filter(x=>x.unresolved).length,noContinuation:tv.filter(x=>x.catalogueDiagnostic.matchingRows!==undefined&&!x.catalogueDiagnostic.continuationLength).length,noVerifiedAlternate:tv.filter(x=>x.catalogueDiagnostic.matchingRows!==undefined&&!x.catalogueDiagnostic.alternateLength).length}))
             const lengths={}
             for(const x of outcomes){
               const k=x.programType+':'+x.source
@@ -1981,7 +2149,7 @@ jobs:
               const n=x.newLength,b=n<=25?'0-25':n<150?'26-149':n<200?'150-199':n<=350?'200-350':n<=400?'351-400':n<=500?'401-500':'501+'
               lengths[k][b]++
               if(!x.complete)lengths[k].incomplete++
-              if(x.complete&&n>=200&&n<=350)lengths[k].completeInPreferredRange++
+              if(x.complete&&n>=200&&n<=400)lengths[k].completeInPreferredRange++
             }
             fs.writeFileSync('/tmp/tvguide-synopsis-lengths.json',JSON.stringify(lengths,null,2))
             for(const [source,counts] of Object.entries(lengths))console.log('[SYNOPSIS LENGTHS] '+source+' '+JSON.stringify(counts))
@@ -1989,7 +2157,7 @@ jobs:
             fs.writeFileSync('/tmp/tvguide-movie-diagnostic.json',JSON.stringify(movies,null,2))
             const movieSources={}
             for(const x of movies)movieSources[x.source]=(movieSources[x.source]||0)+1
-            console.log('[MOVIE FINAL SUMMARY] '+JSON.stringify({total:movies.length,sources:movieSources,complete:movies.filter(x=>x.complete).length,preferred200to400:movies.filter(x=>x.complete&&x.newLength>=200&&x.newLength<=400).length,over400:movies.filter(x=>x.newLength>400).length,over500:movies.filter(x=>x.newLength>500).length,unresolved:movies.filter(x=>x.unresolved).length,metadataAPIs:movieMetaStats}))
+            console.log('[MOVIE FINAL SUMMARY] '+JSON.stringify({total:movies.length,sources:movieSources,complete:movies.filter(x=>x.complete).length,preferred200to400:movies.filter(x=>x.complete&&x.newLength>=200&&x.newLength<=400).length,under75:movies.filter(x=>x.newLength<75).length,under100:movies.filter(x=>x.newLength<100).length,over400:movies.filter(x=>x.newLength>400).length,over500:movies.filter(x=>x.newLength>500).length,unresolved:movies.filter(x=>x.unresolved).length,metadataAPIs:movieMetaStats}))
             for(const x of movies)console.log('[MOVIE SOURCE] '+x.title+' | '+x.channel+' | '+x.start+' | '+x.source+' | '+(x.unresolved?'UNRESOLVED':'OK')+' | grid='+x.gridReason+' | backend='+(x.reason||'not needed')+' | IDs='+JSON.stringify(x.movieIds)+' | '+x.originalLength+' -> '+x.newLength)
             console.log('[GRID MATCH RATE] raw='+stats.rawGridMatches+'/'+stats.scanned+' ('+(100*stats.rawGridMatches/Math.max(1,stats.scanned)).toFixed(2)+'%) | usable='+stats.gridMatches+' | episode title conflicts rejected='+stats.gridEpisodeDifferent)
             for(const x of outcomes.filter(x=>x.newLength>500&&x.source!=='original').slice(0,50))console.log('[LONG SYNOPSIS] '+x.newLength+' | '+x.title+' | '+x.episode+' | '+x.source)
@@ -2781,4 +2949,6 @@ jobs:
             /tmp/tvguide-synopsis-lengths.json
             /tmp/tvguide-request-errors.json
             /tmp/tvguide-final-synopsis-audit.json
+            ${{ runner.temp }}/gracenote-overviews.json
+            ${{ runner.temp }}/gracenote-station-inventory.json
           if-no-files-found: warn
