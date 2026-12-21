@@ -1,4 +1,4 @@
-name: TVGuide Gracenote Cached Synopsis Test
+name: TVGuide Backend and Movie Diagnostic Test
 
 on:
   workflow_dispatch:
@@ -1254,34 +1254,35 @@ jobs:
           const deadline=Date.now()+6*60*1000
           const workers=Math.max(1,Math.min(4,Number(process.env.TVGUIDE_BACKEND_WORKERS||4)))
           let blocked=false,nextStart=0
-          const pending=new Map(),seasonIndex=new Map(),outcomes=[]
+          const pending=new Map(),seasonIndex=new Map(),outcomes=[],probes=[],gridReasons=new WeakMap()
           function nonEpisodic(m) {
             return m.programType!=='movie'&&(m.sportsEvent||/^(?:paid programming|infomercial|college (?:basketball|football)|nfl football|nba basketball|nhl hockey|sportscenter|your news|local news|the 700 club|full court)(?:\b|$)/i.test(m.title)||(!m.episodeTitle&&!m.episodeCode&&/news|sports|paid programming/i.test(m.sourceType||'')))
           }
-          async function request(route) {
-            if(pending.has(route))return pending.get(route)
+          async function request(route,fresh=false) {
+            const pendingKey=(fresh?"fresh:":"")+route
+            if(pending.has(pendingKey))return pending.get(pendingKey)
             const work=(async()=>{
-              const hit=readCache(dir,route,x=>x===null?3:route.includes('/movies/')?90:route.includes('/seasons/')?14:30)
-              if(hit){stats.cacheHits++;return {data:hit.data,known:true}}
-              if(blocked||Date.now()>=deadline||stats.requests>=maxRequests){stats.deferred++;return {data:null,known:false}}
+              const hit=fresh?null:readCache(dir,route,x=>x===null?3:route.includes('/movies/')?90:route.includes('/seasons/')?14:30)
+              if(hit){stats.cacheHits++;return {data:hit.data,known:true,status:hit.data===null?"cached 404":"cached 200"}}
+              if(blocked||Date.now()>=deadline||stats.requests>=maxRequests){stats.deferred++;return {data:null,known:false,status:blocked?"blocked":"request/time budget"}}
               const at=Math.max(Date.now(),nextStart);nextStart=at+220
               await new Promise(r=>setTimeout(r,Math.max(0,at-Date.now())))
-              if(blocked||Date.now()>=deadline||stats.requests>=maxRequests){stats.deferred++;return {data:null,known:false}}
+              if(blocked||Date.now()>=deadline||stats.requests>=maxRequests){stats.deferred++;return {data:null,known:false,status:blocked?"blocked":"request/time budget"}}
               stats.requests++
               if(stats.requests%25===0)console.log('[BACKEND PROGRESS] requests='+stats.requests+' hits='+stats.cacheHits+' errors='+stats.errors)
               try {
                 const url=new URL(route,'https://backend.tvguide.com');url.searchParams.set('apiKey',apiKey)
                 const r=await fetch(url,{headers:{Referer:'https://www.tvguide.com/','User-Agent':'Mozilla/5.0'},signal:AbortSignal.timeout(8000)})
-                if(r.status===403||r.status===405||r.status===429){blocked=true;stats.errors++;console.warn('[BACKEND] HTTP '+r.status+'; stopping new requests');return {data:null,known:false}}
-                if(r.status===404){stats.notFound++;saveCache(dir,route,null);return {data:null,known:true}}
-                if(!r.ok){stats.errors++;return {data:null,known:false}}
+                if(r.status===403||r.status===405||r.status===429){blocked=true;stats.errors++;console.warn('[BACKEND] HTTP '+r.status+'; stopping new requests');return {data:null,known:false,status:r.status}}
+                if(r.status===404){stats.notFound++;saveCache(dir,route,null);return {data:null,known:true,status:404}}
+                if(!r.ok){stats.errors++;return {data:null,known:false,status:r.status}}
                 const json=await r.json()
-                if(json.errors?.length || !json.data){stats.errors++;return {data:null,known:false}}
+                if(json.errors?.length || !json.data){stats.errors++;return {data:null,known:false,status:"invalid API body"}}
                 const data=json.data.item??json.data
-                saveCache(dir,route,data);return {data,known:true}
-              }catch(e){stats.errors++;return {data:null,known:false}}
+                saveCache(dir,route,data);return {data,known:true,status:r.status,envelope:Object.keys(json.data||{}),keys:Object.keys(data||{})}
+              }catch(e){stats.errors++;return {data:null,known:false,status:e.name+":"+e.message}}
             })()
-            pending.set(route,work);return work
+            pending.set(pendingKey,work);return work
           }
           const idsByTitle=new Map(), seasonsByTitle=new Map()
           for(const list of metadata.values())for(const m of list){
@@ -1385,18 +1386,20 @@ jobs:
             return {reason:certain?'no verified continuation':'not fully searched',certain}
           }
           async function recoverMovie(m){
+            const attempts=[]
             for(const id of m.movieIds||[]){
               if(!movieId(id))continue
               const r=await request('/movies/tvguide/'+id+'/web')
               const movie=r.data
-              if(!movie)continue
-              if(String(movie.id||'')!==id||String(movie.type||'').toLowerCase()!=='movie')continue
-              const year=movie.premiereYear||movie.releaseYear
-              if(year&&m.releaseYear&&String(year)!==String(m.releaseYear))continue
-              const desc=movie.description
-              if(complete(desc))return {body:desc,id}
+              let reason=''
+              if(!movie)reason='no response: '+r.status
+              else if(String(movie.id||'')!==id||String(movie.type||'').toLowerCase()!=='movie')reason='catalogue identity/type mismatch'
+              else if((movie.premiereYear||movie.releaseYear)&&m.releaseYear&&String(movie.premiereYear||movie.releaseYear)!==String(m.releaseYear))reason='catalogue year mismatch'
+              else if(!complete(movie.description))reason='missing or incomplete catalogue synopsis'
+              else return {body:movie.description,id,reason:'movie catalogue accepted',attempts:[...attempts,{id,status:r.status,reason:'accepted'}]}
+              attempts.push({id,status:r.status,reason})
             }
-            return {}
+            return {reason:attempts.length?attempts.map(x=>x.reason).join('; '):'no valid movie catalogue ID',attempts}
           }
           const airings=new Map(), movieAirings=new Map()
           try {
@@ -1419,6 +1422,7 @@ jobs:
             const movie=m.programType==='movie'
             if(rows.length)stats.rawGridMatches++
             const originalRows=rows.length
+            let missReason=originalRows?"":"no same-channel/title/start grid entry"
             // Restore the former matching strategy: channel/title/airtime identifies the airing.
             // Prefer matching episode titles, but wording differences alone are not disqualifying.
             rows=rows.filter(r=>{
@@ -1426,7 +1430,7 @@ jobs:
               if(movie&&m.releaseYear&&r.year&&String(m.releaseYear)!==String(r.year))return false
               return true
             })
-            if(originalRows&&!rows.length)stats.gridTypeOrYearConflict++
+            if(originalRows&&!rows.length){stats.gridTypeOrYearConflict++;missReason="grid programme type or release year conflict"}
             if(!movie&&m.episodeTitle){
               const wanted=titleKey(m.episodeTitle)
               const confirmed=rows.filter(r=>titleKey(r.episodeTitle)===wanted)
@@ -1436,20 +1440,20 @@ jobs:
             // Reject competing programme identities before synopsis quality filtering.
             const ids=new Set(rows.map(r=>r.tms).filter(Boolean))
             const names=new Set(rows.map(r=>titleKey(r.episodeTitle)).filter(Boolean))
-            if(ids.size>1||names.size>1){stats.gridConflicts++;return null}
+            if(ids.size>1||names.size>1){stats.gridConflicts++;gridReasons.set(m,"ambiguous grid identity");return null}
             const eligible=rows.length
             rows=rows.filter(r=>complete(r.desc)&&(!movie||len(r.desc)>25))
-            if(eligible&&!rows.length)stats.gridNoCompleteDescription++
+            if(eligible&&!rows.length){stats.gridNoCompleteDescription++;missReason="grid description missing, incomplete or <=25 characters"}
             if(!rows.length){
               if(movie)for(const id of m.movieIds||[]){
                 const cached=readCache(selectedDir,'movie-grid:'+id,()=>90)?.data
-                if(cached&&(!cached.year||!m.releaseYear||String(cached.year)===String(m.releaseYear))&&movieTitle(cached.title)===movieTitle(m.title)&&complete(cached.desc)&&len(cached.desc)>25)return cached
+                if(cached&&(!cached.year||!m.releaseYear||String(cached.year)===String(m.releaseYear))&&movieTitle(cached.title)===movieTitle(m.title)&&complete(cached.desc)&&len(cached.desc)>25){gridReasons.set(m,"cached Gracenote movie synopsis");return cached}
               }
-              return null
+              gridReasons.set(m,missReason||"no suitable grid synopsis");return null
             }
             // Duplicate feeds of the same confirmed programme can provide different text lengths.
             rows.sort((a,b)=>len(b.desc)-len(a.desc))
-            stats.gridMatches++
+            stats.gridMatches++;gridReasons.set(m,"matched grid airing")
             if(movie)for(const id of m.movieIds||[])saveCache(selectedDir,'movie-grid:'+id,rows[0])
             return rows[0]
           }
@@ -1482,9 +1486,9 @@ jobs:
             if(selectedPending.has(k))return selectedPending.get(k)
             const work=(async()=>{
               const hit=readCache(selectedDir,k,x=>x.unresolved?3:90)
-              if(hit){stats.selectedHits++;return hit.data}
+              if(hit&&(!movie||hit.data.backendAttempts)){stats.selectedHits++;return hit.data}
               const back=movie?await recoverMovie(m):await recoverTV(m)
-              const result={...choice(m,grid,back),backendSeason:back.season,backendId:back.id,reason:back.reason}
+              const result={...choice(m,grid,back),backendSeason:back.season,backendId:back.id,reason:back.reason,backendAttempts:back.attempts}
               // Do not retain negative results if lookups errored, inventory was incomplete, or budget exhausted.
               if((!result.unresolved&&(result.source!=='tv-grid'||back.certain))||(!movie&&back.certain))saveCache(selectedDir,k,result)
               return result
@@ -1499,7 +1503,54 @@ jobs:
               block.replace(/(<desc\b[^>]*>)[\s\S]*?(<\/desc>)/i,(_,a,b)=>a+encode(finalDesc)+b):
               block.replace(/<\/programme>$/i,'<desc lang="en">'+encode(finalDesc)+'</desc></programme>')
           }
+
+          async function diagnostic(){
+            const targets=[
+              {name:'South Park',id:'1030177962',seasons:[18,23,27],programmes:['9001272494','9000245862']},
+              {name:'Maine Cabin Masters',id:'1000904316',seasons:[9,10],programmes:['9000383037']},
+              {name:'Lakefront Bargain Hunt Renovation',id:'1000231495',seasons:[4,5],programmes:[]}
+            ]
+            const prefixLength=(a,b)=>{let i=0;while(i<a.length&&i<b.length&&a[i]===b[i])i++;return i}
+            for(const t of targets){
+              const raw=[...metadata.values()].flat().filter(m=>titleKey(m.title)===titleKey(t.name))
+              const originals=[...new Map(raw.map(m=>[m.episodeTitle+'|'+m.rawSynopsis,m])).values()]
+              const summaries=originals.map(m=>({title:m.episodeTitle,code:m.episodeCode,programmeId:m.programmeId,showIds:m.showIds,episodeIds:m.episodeIds,length:len(m.rawSynopsis),complete:complete(m.rawSynopsis)}))
+              console.log('[TARGET ORIGINALS] '+t.name+' '+JSON.stringify(summaries))
+              const report={show:t.name,knownId:t.id,originals:summaries,requests:[],comparisons:[]}
+              probes.push(report)
+              const show=await request('/shows/tvguide/'+t.id+'/web',true)
+              const name=show.data?.title||show.data?.name||show.data?.entertainmentProduct?.name
+              report.requests.push({kind:'show',status:show.status,keys:show.keys,name,inventory:[...inventory(show.data).seasons],ids:[...inventory(show.data).ids]})
+              console.log('[TARGET HTTP] '+t.name+' show '+t.id+' status='+show.status+' name='+name+' nameMatches='+Boolean(name&&titleKey(name)===titleKey(t.name)))
+              for(const id of t.programmes){
+                const r=await request('/tvschedules/tvguide/programdetails/'+id+'/web',true)
+                const d=r.data||{}
+                report.requests.push({kind:'programme',id,status:r.status,keys:r.keys,episode:d.episodeTitle,showId:d.parentId,mcoId:d.mcoId,length:len(d.description),complete:complete(d.description)})
+                console.log('[TARGET HTTP] '+t.name+' programme '+id+' status='+r.status+' title='+d.episodeTitle+' parentId='+d.parentId+' mcoId='+d.mcoId+' chars='+len(d.description))
+                if(d.episodeTitle&&d.description&&!originals.some(m=>titleKey(m.episodeTitle)===titleKey(d.episodeTitle)))originals.push({episodeTitle:d.episodeTitle,rawSynopsis:d.description,episodeIds:[],episodeCode:''})
+              }
+              const seasonNumbers=[...new Set([...t.seasons,...originals.map(m=>Number(m.seasonNumber)).filter(n=>Number.isInteger(n)&&n>0&&n<=100)])].slice(0,8)
+              for(const n of seasonNumbers){
+                const r=await request('/shows/tvguide/'+t.id+'/seasons/'+n+'/web'+seasonQuery,true)
+                const rows=episodeRows(r.data)
+                report.requests.push({kind:'season',season:n,status:r.status,keys:r.keys,episodeCount:r.data?.episodes?.length,parsedRows:rows.length})
+                console.log('[TARGET HTTP] '+t.name+' season '+n+' status='+r.status+' episodes='+(r.data?.episodes?.length??'?')+' parsedRows='+rows.length+' keys='+JSON.stringify(r.keys))
+                for(const m of originals){
+                  const a=norm(m.rawSynopsis)
+                  const ranked=rows.map(row=>({title:row.title,id:row.id,length:len(row.description),complete:complete(row.description),sameTitle:titleKey(row.title)===titleKey(m.episodeTitle),prefix:!!a&&norm(row.description).startsWith(a),sharedPrefix:prefixLength(a,norm(row.description))}))
+                    .filter(x=>x.sameTitle||x.prefix||x.sharedPrefix>=25)
+                    .sort((x,y)=>Number(y.sameTitle)-Number(x.sameTitle)||y.sharedPrefix-x.sharedPrefix)
+                  const record={episode:m.episodeTitle,originalCode:m.episodeCode,season:n,originalLength:len(m.rawSynopsis),originalComplete:complete(m.rawSynopsis),accepted:candidates(rows,m).length,ranked:ranked.slice(0,8)}
+                  report.comparisons.push(record)
+                  if(ranked.length)console.log('[TARGET MATCH] '+t.name+' '+JSON.stringify(record))
+                }
+              }
+            }
+            fs.writeFileSync('/tmp/tvguide-target-diagnostic.json',JSON.stringify(probes,null,2))
+          }
+
           async function main(){
+            await diagnostic()
             const xml=fs.readFileSync(guidePath,'utf8'),parts=xml.split(/(<programme\b[^>]*>[\s\S]*?<\/programme>)/gi)
             const jobs=[],protectedRows=[]
             for(let i=0;i<parts.length;i++){
@@ -1533,7 +1584,7 @@ jobs:
                 if(r.unresolved)stats.unresolved++
                 const suffix=m.template.split(marker)[1]
                 protectedRows.push(JSON.stringify({block:updated,episodeTitle:m.episodeTitle||'',episodeCode:m.episodeCode||'',body:r.body,dateText:suffix.match(/\(([^)]+)\)\s*$/)?.[1]||'',originalAirDate:m.airDate,suppressDisplayDate:m.suppressDisplayDate,unresolved:Boolean(r.unresolved),programType:m.programType,nonEpisodic:nonEpisodic(m)}))
-                outcomes.push({title,channel,episode:m.episodeTitle,originalCode:m.episodeCode,originalDate:m.airDate,source:r.source,unresolved:Boolean(r.unresolved),reason:r.reason||'',backendSeason:r.backendSeason,backendId:r.backendId,originalLength:len(m.synopsis),newLength:len(r.body)})
+                outcomes.push({title,channel,start:utcStart(attr(block.match(/^<programme\b([^>]*)>/i)?.[1]||"", "start")),programType:m.programType,programmeId:m.programmeId,showIds:m.showIds,movieIds:m.movieIds,gridReason:gridReasons.get(m)||"",backendAttempts:r.backendAttempts||[],episode:m.episodeTitle,originalCode:m.episodeCode,originalDate:m.airDate,source:r.source,unresolved:Boolean(r.unresolved),reason:r.reason||'',backendSeason:r.backendSeason,backendId:r.backendId,originalLength:len(m.synopsis),newLength:len(r.body)})
                 if(++done%200===0)console.log('[MERGE PROGRESS] '+done+'/'+jobs.length+' requests='+stats.requests+' cached='+stats.cacheHits+' recovered='+(stats.tvBackend+stats.tvGrid+stats.movieGrid+stats.movieBackend))
               }
             }
@@ -1542,6 +1593,9 @@ jobs:
             fs.writeFileSync(guidePath,parts.join(''))
             fs.writeFileSync('/tmp/tvguide-backend-report.json',JSON.stringify({stats,outcomes},null,2))
             console.log('[MERGE RESULTS] '+JSON.stringify(stats))
+            const movies=outcomes.filter(x=>x.programType==='movie')
+            fs.writeFileSync('/tmp/tvguide-movie-diagnostic.json',JSON.stringify(movies,null,2))
+            for(const x of movies)console.log('[MOVIE SOURCE] '+x.title+' | '+x.channel+' | '+x.start+' | '+x.source+' | '+(x.unresolved?'UNRESOLVED':'OK')+' | grid='+x.gridReason+' | backend='+(x.reason||'not needed')+' | IDs='+JSON.stringify(x.movieIds)+' | '+x.originalLength+' -> '+x.newLength)
             console.log('[GRID MATCH RATE] raw='+stats.rawGridMatches+'/'+stats.scanned+' ('+(100*stats.rawGridMatches/Math.max(1,stats.scanned)).toFixed(2)+'%) | usable='+stats.gridMatches+' | wording differences accepted='+stats.gridEpisodeDifferent)
             for(const x of outcomes.filter(x=>x.newLength>500&&x.source!=='original').slice(0,50))console.log('[LONG SYNOPSIS] '+x.newLength+' | '+x.title+' | '+x.episode+' | '+x.source)
             const counts=new Map()
@@ -2298,4 +2352,6 @@ jobs:
             guides/tvguidetivimateguide.xml
             guides/tvguidetivimateguide.xml.gz
             /tmp/tvguide-backend-report.json
+            /tmp/tvguide-target-diagnostic.json
+            /tmp/tvguide-movie-diagnostic.json
           if-no-files-found: warn
