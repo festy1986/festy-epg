@@ -1249,7 +1249,7 @@ jobs:
             fs.writeFileSync(tmp,JSON.stringify({at:Date.now(),key,data}));fs.renameSync(tmp,file)
           }
           const apiKey='DI9elXhZ3bU6ujsA2gXEKOANyncXGUGc'
-          const stats={scanned:0,kept:0,eligible:0,movies:0,movieGrid:0,movieBackend:0,tvGrid:0,tvBackend:0,shortChecked:0,unresolved:0,noMetadata:0,nonEpisodic:0,requests:0,cacheHits:0,selectedHits:0,errors:0,notFound:0,deferred:0,gridRows:0,gridMatches:0,gridConflicts:0}
+          const stats={scanned:0,kept:0,eligible:0,movies:0,movieGrid:0,movieBackend:0,tvGrid:0,tvBackend:0,shortChecked:0,unresolved:0,noMetadata:0,nonEpisodic:0,requests:0,cacheHits:0,selectedHits:0,errors:0,notFound:0,deferred:0,gridRows:0,rawGridMatches:0,gridMatches:0,gridConflicts:0,gridEpisodeConfirmed:0,gridEpisodeDifferent:0,gridNoCompleteDescription:0,gridTypeOrYearConflict:0}
           const maxRequests=Number(process.env.TVGUIDE_BACKEND_LIMIT||450)
           const deadline=Date.now()+6*60*1000
           const workers=Math.max(1,Math.min(4,Number(process.env.TVGUIDE_BACKEND_WORKERS||4)))
@@ -1417,21 +1417,38 @@ jobs:
             const movieKey=JSON.stringify([channel,start,movieTitle(m.title)])
             let rows=m.programType==='movie'?(movieAirings.get(movieKey)||[]):(airings.get(key(channel,start,m.title))||[])
             const movie=m.programType==='movie'
+            if(rows.length)stats.rawGridMatches++
+            const originalRows=rows.length
+            // Restore the former matching strategy: channel/title/airtime identifies the airing.
+            // Prefer matching episode titles, but wording differences alone are not disqualifying.
             rows=rows.filter(r=>{
               if(movie!==String(r.tms||'').startsWith('MV'))return false
               if(movie&&m.releaseYear&&r.year&&String(m.releaseYear)!==String(r.year))return false
-              if(!movie&&m.episodeTitle&&r.episodeTitle&&titleKey(m.episodeTitle)!==titleKey(r.episodeTitle))return false
-              return complete(r.desc) && (!movie || len(r.desc)>25)
+              return true
             })
+            if(originalRows&&!rows.length)stats.gridTypeOrYearConflict++
+            if(!movie&&m.episodeTitle){
+              const wanted=titleKey(m.episodeTitle)
+              const confirmed=rows.filter(r=>titleKey(r.episodeTitle)===wanted)
+              if(confirmed.length){rows=confirmed;stats.gridEpisodeConfirmed++}
+              else if(rows.some(r=>r.episodeTitle))stats.gridEpisodeDifferent++
+            }
+            // Reject competing programme identities before synopsis quality filtering.
+            const ids=new Set(rows.map(r=>r.tms).filter(Boolean))
+            const names=new Set(rows.map(r=>titleKey(r.episodeTitle)).filter(Boolean))
+            if(ids.size>1||names.size>1){stats.gridConflicts++;return null}
+            const eligible=rows.length
+            rows=rows.filter(r=>complete(r.desc)&&(!movie||len(r.desc)>25))
+            if(eligible&&!rows.length)stats.gridNoCompleteDescription++
             if(!rows.length){
               if(movie)for(const id of m.movieIds||[]){
                 const cached=readCache(selectedDir,'movie-grid:'+id,()=>90)?.data
-                if(cached && (!cached.year||!m.releaseYear||String(cached.year)===String(m.releaseYear)) && movieTitle(cached.title)===movieTitle(m.title) && complete(cached.desc) && len(cached.desc)>25)return cached
+                if(cached&&(!cached.year||!m.releaseYear||String(cached.year)===String(m.releaseYear))&&movieTitle(cached.title)===movieTitle(m.title)&&complete(cached.desc)&&len(cached.desc)>25)return cached
               }
               return null
             }
-            const ids=new Set(rows.map(r=>r.tms).filter(Boolean))
-            if(ids.size>1||new Set(rows.map(r=>norm(r.desc))).size>1){stats.gridConflicts++;return null}
+            // Duplicate feeds of the same confirmed programme can provide different text lengths.
+            rows.sort((a,b)=>len(b.desc)-len(a.desc))
             stats.gridMatches++
             if(movie)for(const id of m.movieIds||[])saveCache(selectedDir,'movie-grid:'+id,rows[0])
             return rows[0]
@@ -1525,6 +1542,7 @@ jobs:
             fs.writeFileSync(guidePath,parts.join(''))
             fs.writeFileSync('/tmp/tvguide-backend-report.json',JSON.stringify({stats,outcomes},null,2))
             console.log('[MERGE RESULTS] '+JSON.stringify(stats))
+            console.log('[GRID MATCH RATE] raw='+stats.rawGridMatches+'/'+stats.scanned+' ('+(100*stats.rawGridMatches/Math.max(1,stats.scanned)).toFixed(2)+'%) | usable='+stats.gridMatches+' | wording differences accepted='+stats.gridEpisodeDifferent)
             for(const x of outcomes.filter(x=>x.newLength>500&&x.source!=='original').slice(0,50))console.log('[LONG SYNOPSIS] '+x.newLength+' | '+x.title+' | '+x.episode+' | '+x.source)
             const counts=new Map()
             for(const x of outcomes.filter(x=>x.unresolved)){const k=x.title+' | '+(x.reason||'no suitable synopsis');counts.set(k,(counts.get(k)||0)+1)}
