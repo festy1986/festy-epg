@@ -4,23 +4,28 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   inventory:
+    concurrency:
+      group: tvguide-provider-inventory-publish
+      cancel-in-progress: false
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
       - name: Checkout reference lists only
         uses: actions/checkout@v4
         with:
+          ref: main
           fetch-depth: 1
-          persist-credentials: false
+          persist-credentials: true
           sparse-checkout-cone-mode: false
           sparse-checkout: |
             /guides/tvguide.xml
             /guides/tvguidetivimate.xml
             /guides/OTALocalsguide.raw.xml
+            /config/tvguide-providers/
 
       - name: Collect and compare provider inventories
         run: |
@@ -278,3 +283,58 @@ jobs:
           name: tvguide-master-provider-inventory
           path: inventory-output/
           if-no-files-found: error
+
+      - name: Prepare permanent provider folders
+        run: |
+          python3 <<'PY'
+          import csv, shutil, re
+          import xml.etree.ElementTree as ET
+          from pathlib import Path
+          src=Path("inventory-output")
+          dest=Path("config/tvguide-providers")
+          with (src/"provider-status.csv").open(newline="",encoding="utf-8-sig") as f:
+              statuses=list(csv.DictReader(f))
+          if len(statuses)!=13 or any(s["status"]!="complete-source-response" or int(s["rows"])<=0 for s in statuses):
+              raise SystemExit("Incomplete provider inventory: preserving previously committed lists.")
+          root=ET.parse(src/"tvguide-master-inventory.xml").getroot()
+          groups=root.findall("provider")
+          if len(groups)!=13:
+              raise SystemExit("Expected all 13 provider groups.")
+          def slug(s):
+              return re.sub(r"[^a-z0-9]+","-",s.lower()).strip("-")
+          for p in groups:
+              name=slug(p.get("name"))
+              folder=dest/name
+              folder.mkdir(parents=True,exist_ok=True)
+              shutil.copyfile(src/"providers"/(name+".csv"),folder/"channels.csv")
+              shutil.copyfile(src/"providers"/(name+"-raw.json"),folder/"source.json")
+              ET.indent(p)
+              ET.ElementTree(p).write(folder/"channels.xml",encoding="utf-8",xml_declaration=True)
+              print(f"[SAVED] {folder}: {len(p.findall('channel'))} channel entries")
+          for name in ("tvguide-master-inventory.xml","tvguide-master-inventory.csv","tvguide-unique-channels.csv","tvguide-provider-exclusive.csv","tvguide-not-in-curated-exact.csv","tvguide-ota-matching.csv","tvguide-ota-alias-candidates.csv","tvguide-fast-candidates.csv","tvguide-all-unfiltered.csv","tvguide-excluded.csv","provider-status.csv"):
+              shutil.copyfile(src/name,dest/name)
+          PY
+
+      - name: Commit provider inventory to main only
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add --sparse -- config/tvguide-providers/
+          if git diff --cached --quiet; then
+            echo "Provider inventory unchanged."
+            exit 0
+          fi
+          git commit -m "Refresh TVGuide provider channel inventories"
+          for attempt in 1 2 3; do
+            if git push origin HEAD:refs/heads/main; then
+              echo "Provider lists saved on main."
+              exit 0
+            fi
+            if [ "$attempt" -eq 3 ]; then break; fi
+            git fetch origin main
+            git rebase origin/main
+            sleep "$attempt"
+          done
+          echo "Provider inventory publish failed."
+          exit 1
