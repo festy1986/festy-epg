@@ -1,4 +1,4 @@
-name: TVGuide Gracenote Catalogue Test
+name: TVGuide Gracenote Fallback Test
 
 on:
   workflow_dispatch:
@@ -394,12 +394,14 @@ jobs:
                       start: Number(item.startTime) * 1000,
                       desc: finalDescription,
                       rawSynopsis: originalRawSynopsis,
+                      scheduleSynopsis: String(item.description || '').trim(),
+                      programmeSynopsis: String(details.description || '').trim(),
                       programType, seasonNumber, episodeNumber, airDate, releaseYear, suppressDisplayDate,
                       showIds: collectShowIds(item, details),
                       movieIds: [...new Set([details.parentId,details.mcoId,item.parentId,item.mcoId].map(String).filter(x=>/^20\d{8}$/.test(x)))],
                       sportsEvent: Boolean(details.isSportsEvent || item.isSportsEvent),
                       sourceType: String(details.type || item.type || ''),
-                      programmeId: String(item.programDetails || '').match(/programdetails\/(\d+)/i)?.[1] || '',
+                      programmeId: String(item.programDetails || '').match(/programdetails\/(?:tvguide\/)?(\d+)/i)?.[1] || '',
                       episodeIds: [details.episodeId, item.episodeId, details.entertainmentProduct?.id, item.entertainmentProduct?.id].filter(Boolean).map(String),
                       synopsis: description,
                       template,
@@ -1263,7 +1265,7 @@ jobs:
           const workers=Math.max(1,Math.min(4,Number(process.env.TVGUIDE_BACKEND_WORKERS||4)))
           const sleep=ms=>new Promise(r=>setTimeout(r,ms))
           let blocked=false,nextStart=0,cooldownUntil=0,wire=Promise.resolve()
-          const pending=new Map(),seasonIndex=new Map(),outcomes=[],gridReasons=new WeakMap(),catalogueReport=[]
+          const pending=new Map(),seasonIndex=new Map(),outcomes=[],gridReasons=new WeakMap(),gridDetails=new WeakMap(),catalogueReport=[],requestFailures=[]
           Object.assign(stats,{retries:0,rateLimited:0,seriesGroups:0,seriesVerified:0,seasonPlans:0,seasonLoaded:0,seasonSkipped:0,gridTypeConflict:0})
           function retryAfter(value){
             if(!value)return 0
@@ -1323,8 +1325,8 @@ jobs:
                 if(!r){stats.deferred++;return {data:null,known:false,status:blocked?'access refused':'time window'}}
                 if(r.networkError){last=r.networkError;continue}
                 last=r.status
-                if(r.status===403||r.status===405){stats.errors++;return {data:null,known:false,status:r.status}}
-                if(r.status===404){stats.notFound++;saveCache(dir,route,null);return {data:null,known:true,status:404}}
+                if(r.status===403||r.status===405){stats.errors++;requestFailures.push({route,status:r.status,attempts:attempt+1});return {data:null,known:false,status:r.status}}
+                if(r.status===404){stats.notFound++;requestFailures.push({route,status:404,attempts:attempt+1});saveCache(dir,route,null);return {data:null,known:true,status:404}}
                 if([408,429,500,502,503,504].includes(r.status))continue
                 if(!r.ok)break
                 try{
@@ -1335,7 +1337,7 @@ jobs:
                   saveCache(dir,route,data);return {data,known:true,status:r.status}
                 }catch(e){last='invalid JSON: '+e.message}
               }
-              stats.errors++;return {data:null,known:false,status:last}
+              stats.errors++;requestFailures.push({route,status:last,attempts:3});return {data:null,known:false,status:last}
             })()
             pending.set(route,work);return work
           }
@@ -1379,7 +1381,10 @@ jobs:
               if(!Array.isArray(x)&&(x.entertainmentProduct?.type==='episode'||typeof x.episode==='number'||x.episodeNumber!=null||x.episodeTitle)){
                 const title=x.entertainmentProduct?.name||x.episodeTitle||x.subtitle||x.title||x.name||''
                 const id=String(x.entertainmentProduct?.id||x.episodeId||x.id||'')
-                for(const description of new Set([x.description,x.seasonDescription,x.longDescription,x.entertainmentProduct?.description]))if(typeof description==='string'&&description.trim())rows.push({title,id,description})
+                const date=String(x.originalAirDate||x.episodeAirDate||x.entertainmentProduct?.premiered||'').slice(0,10)
+                const number=String(x.episodeNumber??(typeof x.episode==='number'?x.episode:''))
+                const descs=[...new Set([x.description,x.seasonDescription,x.longDescription,x.entertainmentProduct?.description].filter(v=>typeof v==='string'&&v.trim()))]
+                for(const description of descs.length?descs:[''])rows.push({title,id,date,number,description})
               }
               for(const v of Object.values(x))if(typeof v==='object')walk(v,d+1)
             }
@@ -1387,16 +1392,48 @@ jobs:
           }
           function candidates(rows,m){
             const bases=[norm(m.rawSynopsis),norm(strip(m.rawSynopsis))],base=bases[0],wanted=titleKey(m.episodeTitle)
-            const short=len(m.rawSynopsis)<=25
             const valid=rows.filter(r=>{
               if(!complete(r.description))return false
               const id=(m.episodeIds||[]).includes(r.id), title=Boolean(wanted&&titleKey(r.title)===wanted)
               const texts=[norm(r.description),norm(strip(r.description))]
               const prefix=bases.some((b,i)=>b.length>=25&&texts[i].startsWith(b)&&texts[i].length>b.length)
-              if(short)return (id||title)&&len(r.description)>len(m.rawSynopsis)
               return prefix&&(id||title||!wanted&&base.length>=70)
             })
-            return valid.sort((a,b)=>len(a.description)-len(b.description))
+            return valid.sort((a,b)=>byPreference({body:a.description},{body:b.description}))
+          }
+          const prefTier=n=>n>=200&&n<=350?5:n>=150&&n<=400?4:n>400?3:n>=100?2:n>25?1:0
+          const byPreference=(a,b)=>prefTier(len(b.body))-prefTier(len(a.body))||Math.abs(len(a.body)-275)-Math.abs(len(b.body)-275)
+          function airingDate(value){
+            const v=String(value||'')
+            if(/^\d{4}-\d{2}-\d{2}/.test(v))return v.slice(0,10)
+            const m=v.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/)
+            return m?m[3]+'-'+m[1].padStart(2,'0')+'-'+m[2].padStart(2,'0'):''
+          }
+          function chooseAlternate(e){
+            const m=e.m,wanted=titleKey(m.episodeTitle),date=airingDate(m.airDate)
+            let rows=e.alternates||[]
+            if(!rows.length)return {reason:'episode title/ID not present in catalogue'}
+            const exact=rows.filter(r=>r.episodeId&&(m.episodeIds||[]).includes(r.episodeId))
+            let strong=exact.length>0
+            if(exact.length)rows=exact
+            else{
+              rows=rows.filter(r=>wanted&&titleKey(r.title)===wanted)
+              if(!rows.length)return {reason:'no verified episode title or ID'}
+              const dates=rows.filter(r=>date&&r.date===date)
+              if(dates.length){rows=dates;strong=true}
+              // Same title in multiple episodes is ambiguous unless the exact ID/date resolves it.
+              // Do not reject a unique title solely because season/episode numbering differs.
+              const identities=new Set(rows.map(r=>r.episodeId||JSON.stringify([r.season,r.number,r.date,r.title])))
+              if(identities.size>1){
+                const numberRows=rows.filter(r=>String(m.seasonNumber)===String(r.season)&&String(m.episodeNumber||m.episodeCode?.match(/E(\d+)$/i)?.[1]||'')===String(r.number)&&m.seasonNumber!==''&&Boolean(m.episodeNumber||m.episodeCode?.match(/E(\d+)$/i)))
+                const nids=new Set(numberRows.map(r=>r.episodeId||JSON.stringify([r.season,r.number,r.date,r.title])))
+                if(nids.size===1)rows=numberRows
+                else return {reason:'ambiguous repeated episode title'}
+              }
+            }
+            const valid=rows.filter(r=>complete(r.body)&&len(r.body)>0).sort(byPreference)
+            if(!valid.length)return {reason:rows.some(r=>r.body)?'matched episode has only incomplete catalogue synopses':'matched episode has no catalogue synopsis'}
+            return {...valid[0],strong,kind:'alternate',reason:'verified episode alternative'}
           }
           const seasonQuery='?componentName=tv-object-episodes&componentDisplayName=TV+Object+Episodes&componentType=TvObjectEpisodes&episodeDetails=true'
           async function season(id,n){
@@ -1410,7 +1447,7 @@ jobs:
           // Build a show/season work queue once for the entire guide, not once per airing.
           const showMatches=new WeakMap()
           const episodeKey=m=>JSON.stringify([m.episodeTitle,m.episodeCode,m.airDate,m.episodeIds||[],m.rawSynopsis])
-          const selectionKey=(m,grid)=>JSON.stringify([m.title,m.programType,m.movieIds,m.showIds,m.episodeIds,m.episodeTitle,m.episodeCode,m.airDate,m.rawSynopsis,grid?.tms,grid?.desc])
+          const selectionKey=(m,grid)=>JSON.stringify([...(m.programType==='movie'?[]:['tv-fallback-v2']),m.title,m.programType,m.movieIds,m.showIds,m.episodeIds,m.episodeTitle,m.episodeCode,m.airDate,m.rawSynopsis,m.scheduleSynopsis,m.programmeSynopsis,grid?.tms,grid?.desc])
           const needsRecovery=m=>!complete(m.rawSynopsis)||len(m.synopsis)<=25
           async function parallel(items,fn){
             let current=0
@@ -1425,7 +1462,7 @@ jobs:
               const k=titleKey(m.title)
               if(!byTitle.has(k))byTitle.set(k,{k,title:m.title,members:new Map(),plans:[],seen:new Set(),certain:true,verified:[]})
               const g=byTitle.get(k),e=episodeKey(m)
-              if(!g.members.has(e))g.members.set(e,{m,airings:[],matches:[],best:null})
+              if(!g.members.has(e))g.members.set(e,{m,airings:[],matches:[],best:null,alternates:[],seenAlternates:new Set()})
               g.members.get(e).airings.push(m)
             }
             const groups=[...byTitle.values()]
@@ -1437,6 +1474,7 @@ jobs:
               const observed=new Set([...g.members.values()].map(x=>x.m.seasonNumber).filter(x=>x!==''&&x!==null&&x!==undefined&&Number.isInteger(+x)&&+x>=0).map(Number))
               for(const id of ids){
                 const s=await request('/shows/tvguide/'+id+'/web')
+                ;(g.attempts??=[]).push({id,status:s.status})
                 if(!s.known)g.certain=false
                 const name=s.data?.title||s.data?.name||s.data?.entertainmentProduct?.name
                 if(!s.data||!name||titleKey(name)!==g.k||s.data.id&&String(s.data.id)!==id)continue
@@ -1468,7 +1506,7 @@ jobs:
               }
               return {titles,ids}
             }
-            const finished=g=>[...g.members.values()].every(e=>e.best&&len(e.best.body)<=400)
+            const finished=g=>[...g.members.values()].every(e=>e.best&&len(e.best.body)>=200&&len(e.best.body)<=350)
             // Round-robin by series: every show gets its observed seasons searched before any show
             // consumes the remaining window. Seasons are fetched once and then searched locally.
             for(const priority of [0,1]){
@@ -1491,11 +1529,18 @@ jobs:
                   stats.seasonLoaded++
                   const idx=indexRows(r.rows)
                   for(const e of g.members.values()){
-                    if(e.best&&len(e.best.body)<=400)continue
+                    if(e.best&&len(e.best.body)>=200&&len(e.best.body)<=350)continue
                     const m=e.m,t=titleKey(m.episodeTitle)
                     const rows=t?[...new Set([...(idx.titles.get(t)||[]),...(m.episodeIds||[]).flatMap(id=>idx.ids.get(id)||[])])]:r.rows
+                    for(const row of rows){
+                      const sameId=row.id&&(m.episodeIds||[]).includes(row.id)
+                      if(!sameId&&(!t||titleKey(row.title)!==t))continue
+                      const alt={body:row.description,season:p.n,id:p.id,episodeId:row.id,title:row.title,date:row.date,number:row.number}
+                      const ak=JSON.stringify(alt)
+                      if(!e.seenAlternates.has(ak)){e.seenAlternates.add(ak);e.alternates.push(alt)}
+                    }
                     const hit=candidates(rows,m)[0]
-                    if(hit&&(!e.best||len(hit.description)<len(e.best.body)))e.best={body:hit.description,season:p.n,id:p.id,certain:true}
+                    if(hit&&(!e.best||byPreference({body:hit.description},e.best)<0))e.best={body:hit.description,season:p.n,id:p.id,certain:true,kind:'continuation'}
                   }
                 })
               }
@@ -1504,10 +1549,18 @@ jobs:
             for(const g of groups){
               // A complete original stays protected. No-match results are not persisted.
               for(const e of g.members.values()){
-                const back=e.best||{reason:g.reason||(g.certain?'no verified continuation':'catalogue incomplete or deferred'),certain:g.certain}
+                const alt=chooseAlternate(e)
+                // An alternate with no exact ID/date needs a complete series search to rule out
+                // repeated episode titles. True continuations remain usable independently.
+                const alternate=(g.certain||alt.strong)&&alt.body?alt:null
+                const reason=g.reason||(e.best?'verified continuation':alternate?'no continuation; verified catalogue alternative':!g.certain?'catalogue incomplete or deferred':alt.reason)
+                const back={...(e.best||{}),continuation:e.best,alternate,certain:g.certain,reason,
+                  catalogueDiagnostic:{matchingRows:e.alternates.length,completeRows:e.alternates.filter(x=>complete(x.body)).length,
+                  lengths:[...new Set(e.alternates.map(x=>len(x.body)))].sort((a,b)=>a-b),
+                  continuationLength:e.best?len(e.best.body):0,alternateLength:alternate?len(alternate.body):0,alternateReason:alt.reason}}
                 for(const m of e.airings)showMatches.set(m,back)
               }
-              catalogueReport.push({title:g.title,verifiedIds:g.verified,uniqueEpisodes:g.members.size,seasonPlans:g.plans.length,seasonsSearched:g.searched||0,recovered:[...g.members.values()].filter(e=>e.best).length,certain:g.certain,reason:g.reason||''})
+              catalogueReport.push({title:g.title,verifiedIds:g.verified,uniqueEpisodes:g.members.size,seasonPlans:g.plans.length,seasonsSearched:g.searched||0,recovered:[...g.members.values()].filter(e=>e.best).length,alternateEpisodes:[...g.members.values()].filter(e=>(g.certain||chooseAlternate(e).strong)&&chooseAlternate(e).body).length,certain:g.certain,reason:g.reason||'',attempts:g.attempts||[]})
             }
             console.log('[CATALOGUE] '+JSON.stringify({groups:stats.seriesGroups,verified:stats.seriesVerified,seasonsPlanned:stats.seasonPlans,seasonsLoaded:stats.seasonLoaded,seasonsSkipped:stats.seasonSkipped,deferred:stats.deferred}))
           }
@@ -1526,13 +1579,17 @@ jobs:
             }
             return {reason:attempts.length?attempts.map(x=>x.reason).join('; '):'no valid movie catalogue ID',attempts}
           }
-          const airings=new Map(), movieAirings=new Map()
+          const airings=new Map(), movieAirings=new Map(),slots=new Map(),channelTitles=new Map(),gridChannels=new Set()
           try {
             const file=path.join(process.env.RUNNER_TEMP||'/tmp','gracenote-synopses.json')
             const rows=JSON.parse(fs.readFileSync(file,'utf8'))
             stats.gridRows=rows.length
             for(const r of rows){
               if(!r.channel||!Number.isFinite(r.start)||!r.title)continue
+              gridChannels.add(r.channel)
+              const slot=JSON.stringify([r.channel,r.start]),ct=JSON.stringify([r.channel,programmeTitleKey(r.title)])
+              if(!slots.has(slot))slots.set(slot,[]);slots.get(slot).push(r)
+              if(!channelTitles.has(ct))channelTitles.set(ct,[]);channelTitles.get(ct).push(r)
               const k=key(r.channel,r.start,r.title)
               if(!airings.has(k))airings.set(k,[])
               airings.get(k).push(r)
@@ -1547,6 +1604,13 @@ jobs:
             const movie=m.programType==='movie'
             if(rows.length)stats.rawGridMatches++
             const originalRows=rows.length
+            const details={candidates:rows.map(r=>({title:r.title,episode:r.episodeTitle,id:r.tms,length:len(r.desc),complete:complete(r.desc)}))}
+            if(!rows.length){
+              details.channelAvailable=gridChannels.has(channel)
+              details.sameSlot=(slots.get(JSON.stringify([channel,start]))||[]).map(r=>({title:r.title,episode:r.episodeTitle}))
+              details.nearTitle=(channelTitles.get(JSON.stringify([channel,programmeTitleKey(m.title)]))||[]).map(r=>({start:r.start,offsetMinutes:(r.start-start)/60000,episode:r.episodeTitle})).sort((a,b)=>Math.abs(a.offsetMinutes)-Math.abs(b.offsetMinutes)).slice(0,3)
+            }
+            gridDetails.set(m,details)
             let missReason=originalRows?"":"no same-channel/title/start grid entry"
             // A unique channel + exact start + normalized title is the airing identity.
             // Donor years, numbering, category labels, and dates are NEVER metadata authority.
@@ -1589,14 +1653,36 @@ jobs:
               if(b)return {body:b,source:'movie-backend'}
               return {body:orig,source:'original',unresolved:!origOK||short}
             }
-            if(origOK&&!short)return {body:orig,source:'original'}
-            if(short&&g&&len(g)>len(orig)&&(!b||((len(b)>350&&len(g)>=200&&len(g)<=350)||(len(b)>400&&len(g)>=150&&len(g)<len(b)))||(len(b)<200&&len(g)>len(b)&&len(g)<=350)))return {body:g,source:'tv-grid'}
-            if(b){
-              if((len(b)>350&&len(g)>=200&&len(g)<=350)||(len(b)>400&&len(g)>=150&&len(g)<len(b)))return {body:g,source:'tv-grid'}
-              return {body:b,source:'tv-backend'}
+            if(origOK&&!short)return {body:orig,source:'original',selectionReason:'complete original protected'}
+            const all=[]
+            const push=(body,source,kind,extra={})=>{
+              if(!body||!complete(body)||len(body)<=0)return
+              if(origOK&&short&&len(body)<=len(orig))return
+              all.push({body,source,kind,...extra})
             }
-            if(g&&(len(g)>=150||(short&&len(g)>len(orig))))return {body:g,source:'tv-grid'}
-            return {body:orig,source:'original',unresolved:!origOK||short}
+            if(b)push(b,'tv-backend','continuation',{backendSeason:backend.season,backendId:backend.id})
+            if(backend?.alternate?.body)push(strip(backend.alternate.body),'tv-backend','alternate',{backendSeason:backend.alternate.season,backendId:backend.alternate.id})
+            for(const raw of [m.scheduleSynopsis,m.programmeSynopsis]){
+              const body=strip(raw)
+              if(!body||norm(body)===norm(orig))continue
+              const continuation=norm(orig).length>=25&&norm(body).startsWith(norm(orig))&&len(body)>len(orig)
+              push(body,'tv-backend',continuation?'continuation':'alternate',{backendId:m.programmeId,backendRoute:'schedule/programdetails'})
+            }
+            if(g)push(g,'tv-grid','grid')
+            // Ordered gates: suitable continuation, suitable backend A/B, then grid.
+            // Keep weak/oversized candidates for a final comparative fallback.
+            const gate=x=>x.source==='tv-backend'&&prefTier(len(x.body))===5?(x.kind==='continuation'?4:3):
+              x.source==='tv-backend'&&prefTier(len(x.body))===4?(x.kind==='continuation'?2:1):0
+            all.sort((a,b)=>gate(b)-gate(a)||prefTier(len(b.body))-prefTier(len(a.body))||
+              Number(b.kind==='continuation')-Number(a.kind==='continuation')||
+              Math.abs(len(a.body)-275)-Math.abs(len(b.body)-275)||
+              Number(b.source==='tv-backend')-Number(a.source==='tv-backend'))
+            if(all.length){
+              const selected=all[0]
+              return {...selected,unresolved:len(selected.body)<100,selectionReason:len(selected.body)<100?'complete but short; TVMaze can improve':'complete preferred candidate',
+                candidateLengths:all.map(x=>({source:x.source,kind:x.kind,length:len(x.body)}))}
+            }
+            return {body:orig,source:'original',unresolved:!origOK||short,selectionReason:'no suitable complete donor'}
           }
           const selectedPending=new Map()
           async function lookup(m,grid){
@@ -1611,9 +1697,10 @@ jobs:
               const hit=readCache(selectedDir,k,x=>x.unresolved?3:90)
               if(hit&&(!movie||hit.data.backendAttempts)){stats.selectedHits++;return hit.data}
               const back=movie?await recoverMovie(m):(showMatches.get(m)||{reason:'catalogue not required',certain:false})
-              const result={...choice(m,grid,back),backendSeason:back.season,backendId:back.id,reason:back.reason,backendAttempts:back.attempts}
+              const picked=choice(m,grid,back)
+              const result={...picked,backendSeason:picked.backendSeason??back.season,backendId:picked.backendId??back.id,reason:back.reason,backendAttempts:back.attempts,catalogueDiagnostic:back.catalogueDiagnostic}
               // Do not retain negative results if lookups errored, inventory was incomplete, or budget exhausted.
-              if(!result.unresolved&&['movie-backend','tv-backend'].includes(result.source))saveCache(selectedDir,k,result)
+              if(!result.unresolved&&(result.source==='movie-backend'||(result.source==='tv-backend'&&(back.certain||result.kind==='continuation'&&prefTier(len(result.body))===5))))saveCache(selectedDir,k,result)
               return result
             })()
             selectedPending.set(k,work);return work
@@ -1666,8 +1753,8 @@ jobs:
                 else stats.kept++
                 if(r.unresolved)stats.unresolved++
                 const suffix=m.template.split(marker)[1]
-                protectedRows.push(JSON.stringify({block:updated,episodeTitle:m.episodeTitle||'',episodeCode:m.episodeCode||'',body:r.body,dateText:suffix.match(/\(([^)]+)\)\s*$/)?.[1]||'',originalAirDate:m.airDate,suppressDisplayDate:m.suppressDisplayDate,unresolved:Boolean(r.unresolved),programType:m.programType,nonEpisodic:nonEpisodic(m)}))
-                outcomes.push({title,channel,start:utcStart(attr(block.match(/^<programme\b([^>]*)>/i)?.[1]||"", "start")),programType:m.programType,programmeId:m.programmeId,showIds:m.showIds,movieIds:m.movieIds,gridReason:gridReasons.get(m)||"",backendAttempts:r.backendAttempts||[],episode:m.episodeTitle,originalCode:m.episodeCode,originalDate:m.airDate,source:r.source,unresolved:Boolean(r.unresolved),reason:r.reason||'',backendSeason:r.backendSeason,backendId:r.backendId,originalLength:len(m.synopsis),newLength:len(r.body),complete:complete(r.body)})
+                protectedRows.push(JSON.stringify({block:updated,episodeTitle:m.episodeTitle||'',episodeCode:m.episodeCode||'',body:r.body,source:r.source,backendKind:r.kind||'',dateText:suffix.match(/\(([^)]+)\)\s*$/)?.[1]||'',originalAirDate:m.airDate,suppressDisplayDate:m.suppressDisplayDate,unresolved:Boolean(r.unresolved),programType:m.programType,nonEpisodic:nonEpisodic(m)}))
+                outcomes.push({title,channel,start:utcStart(attr(block.match(/^<programme\b([^>]*)>/i)?.[1]||"", "start")),programType:m.programType,programmeId:m.programmeId,showIds:m.showIds,movieIds:m.movieIds,gridReason:gridReasons.get(m)||"",gridDetails:gridDetails.get(m)||{},gridLength:grid?len(grid.desc):0,selectionReason:r.selectionReason||'',backendKind:r.kind||'',backendRoute:r.backendRoute||'',candidateLengths:r.candidateLengths||[],catalogueDiagnostic:r.catalogueDiagnostic||{},backendAttempts:r.backendAttempts||[],episode:m.episodeTitle,originalCode:m.episodeCode,originalDate:m.airDate,source:r.source,unresolved:Boolean(r.unresolved),reason:r.reason||'',backendSeason:r.backendSeason,backendId:r.backendId,originalLength:len(m.synopsis),newLength:len(r.body),complete:complete(r.body)})
                 if(++done%200===0)console.log('[MERGE PROGRESS] '+done+'/'+jobs.length+' requests='+stats.requests+' cached='+stats.cacheHits+' recovered='+(stats.tvBackend+stats.tvGrid+stats.movieGrid+stats.movieBackend))
               }
             }
@@ -1675,7 +1762,11 @@ jobs:
             fs.writeFileSync(protectedPath,protectedRows.join('\n'))
             fs.writeFileSync(guidePath,parts.join(''))
             fs.writeFileSync('/tmp/tvguide-backend-report.json',JSON.stringify({stats,outcomes},null,2))
+            fs.writeFileSync('/tmp/tvguide-request-errors.json',JSON.stringify(requestFailures,null,2))
+            for(const f of requestFailures)console.log('[BACKEND REQUEST ISSUE] '+JSON.stringify(f))
             console.log('[MERGE RESULTS] '+JSON.stringify(stats))
+            const tv=outcomes.filter(x=>['series','miniseries'].includes(x.programType))
+            console.log('[TV SYNOPSIS FLOW] '+JSON.stringify({airings:tv.length,originalComplete:tv.filter(x=>x.source==='original'&&!x.unresolved).length,continuations:tv.filter(x=>x.backendKind==='continuation').length,backendAlternates:tv.filter(x=>x.backendKind==='alternate').length,gracenote:tv.filter(x=>x.source==='tv-grid').length,remainingForTVMaze:tv.filter(x=>x.unresolved).length,noContinuation:tv.filter(x=>x.catalogueDiagnostic.matchingRows!==undefined&&!x.catalogueDiagnostic.continuationLength).length,noVerifiedAlternate:tv.filter(x=>x.catalogueDiagnostic.matchingRows!==undefined&&!x.catalogueDiagnostic.alternateLength).length}))
             const lengths={}
             for(const x of outcomes){
               const k=x.programType+':'+x.source
@@ -1719,6 +1810,8 @@ jobs:
 
           const xml = fs.readFileSync(guidePath, 'utf8')
           const backendParts = new Map()
+          const finalAudit=[]
+          let currentMazeBody=null
           const backendPath = '/tmp/tvguide-backend-synopses.jsonl'
           if (fs.existsSync(backendPath)) {
             for (const line of fs.readFileSync(backendPath, 'utf8').split('\n')) {
@@ -2140,7 +2233,7 @@ jobs:
             } else if (parsed.unresolved && episode && episodeSummary &&
                        /[.!?]["'’”)]*$/.test(episodeSummary) && !/(?:\.{2,}|…)["'’”)]*$/.test(episodeSummary)) {
               const recovered = stripActorParentheticals(episodeSummary)
-              if (recovered.length > bodyPart.length || (parsed.unresolved && recovered.length >= 150)) {
+              if (recovered.length > bodyPart.length || (!/[.!?]["'’”)]*$/.test(bodyPart) && recovered.length > 25) || (parsed.unresolved && recovered.length >= 150)) {
                 bodyPart = recovered
                 console.log('[TVMAZE SYNOPSIS RECOVERED] ' + getTag(block,'title') + ' | ' + episodeName)
               }
@@ -2159,6 +2252,7 @@ jobs:
 
             if (bodyPart) parts.push(bodyPart)
 
+            currentMazeBody=bodyPart
             let desc = parts.join('. ')
             if (datePart) desc = desc ? `${desc} (${datePart})` : `(${datePart})`
             return desc
@@ -2220,7 +2314,17 @@ jobs:
               stats.programmes++
 
               let block = part
+              currentMazeBody=null
+              const prev=backendParts.get(part)
               const title = cleanTitleForSearch(getTag(block, 'title'))
+              const report=(reason)=>{
+                const before=prev?.body||'',after=currentMazeBody===null?before:currentMazeBody
+                const complete=/[.!?]["'’”)]*$/.test(after)&&!/(?:\.{2,}|…)["'’”)]*$/.test(after)
+                finalAudit.push({title,channel:part.match(/\bchannel="([^"]+)"/)?.[1]||'',start:part.match(/\bstart="([^"]+)"/)?.[1]||'',
+                  originalEpisode:prev?.episodeTitle||'',originalCode:prev?.episodeCode||'',programType:prev?.programType||'',reason,
+                  previousSource:prev?.source||'',previousBackendKind:prev?.backendKind||'',previousUnresolved:Boolean(prev?.unresolved),bodyChanged:before!==after,previousLength:[...before].length,finalLength:[...after].length,
+                  finalComplete:complete,metadataChanged:block!==part&&before===after,previouslyMissingMetadata:prev?{episodeTitle:!prev.episodeTitle,episodeCode:!/^S\d+E\d+$/i.test(prev.episodeCode),airDate:!prev.dateText&&!prev.suppressDisplayDate}:null})
+              }
 
               if (!title) {
                 out.push(block)
@@ -2234,7 +2338,7 @@ jobs:
               }
 
               if (!needsTvmaze(block)) {
-                out.push(block)
+                report('not required or non-episodic');out.push(block)
                 continue
               }
 
@@ -2242,7 +2346,7 @@ jobs:
               const show = await tvmazeSearchShow(title)
 
               if (!show) {
-                out.push(block)
+                report('no unique TVMaze show match or request unavailable');out.push(block)
                 continue
               }
 
@@ -2258,11 +2362,14 @@ jobs:
               const episode = findEpisodeForProgramme(episodes, block)
 
               block = enrichBlockMissingOnly(block, show, episode)
+              report(episode?'TVMaze episode matched':'no verified TVMaze episode')
               out.push(block)
             }
 
             fs.writeFileSync(guidePath, out.join(''))
             fs.writeFileSync(cachePath, JSON.stringify(cache, null, 2))
+            fs.writeFileSync('/tmp/tvguide-final-synopsis-audit.json',JSON.stringify(finalAudit,null,2))
+            console.log('[TVMAZE BODY AUDIT] '+JSON.stringify({bodyChanges:finalAudit.filter(x=>x.bodyChanged).length,previouslyUnresolved:finalAudit.filter(x=>x.previousUnresolved).length,stillIncomplete:finalAudit.filter(x=>x.previousUnresolved&&!x.finalComplete).length,completeButShort:finalAudit.filter(x=>x.previousUnresolved&&x.finalComplete&&x.finalLength<100).length,resolvedByTVMaze:finalAudit.filter(x=>x.previousUnresolved&&x.bodyChanged&&x.finalComplete&&x.finalLength>=100).length,originalOrProvisionalRetained:finalAudit.filter(x=>x.previousUnresolved&&!x.bodyChanged).length,metadataOnlyChanges:finalAudit.filter(x=>x.metadataChanged).length}))
 
             console.log('[TVMAZE CACHE] requests='+mazeRequests+' hits='+mazeHits+' deferred='+mazeDeferred)
             console.log('[TVMAZE] missing-only enrichment complete')
@@ -2462,4 +2569,6 @@ jobs:
             /tmp/tvguide-catalogue-report.json
             /tmp/tvguide-movie-diagnostic.json
             /tmp/tvguide-synopsis-lengths.json
+            /tmp/tvguide-request-errors.json
+            /tmp/tvguide-final-synopsis-audit.json
           if-no-files-found: warn
