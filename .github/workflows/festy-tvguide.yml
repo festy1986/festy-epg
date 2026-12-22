@@ -2094,7 +2094,7 @@ jobs:
           const root=process.env.TVGUIDE_CACHE_DIR || '/tmp/festy-synopsis-v3'
           fs.mkdirSync(root,{recursive:true})
           const dir=path.join(root,'catalogue');fs.mkdirSync(dir,{recursive:true})
-          const selectedDir=path.join(root,'selected-v10-revised-length-tiers');fs.mkdirSync(selectedDir,{recursive:true})
+          const selectedDir=path.join(root,'selected-v11-promote-100-124');fs.mkdirSync(selectedDir,{recursive:true})
           const rawGridDir=path.join(root,'grid');fs.mkdirSync(rawGridDir,{recursive:true})
           const days=86400000
           const complete=value=>{
@@ -2300,8 +2300,8 @@ jobs:
           }
           // Exact user preference order. Endpoints are deliberately non-overlapping:
           // 200-225, 226-250, 251-300, 175-199, 150-174, 125-149,
-          // 301-325, 326-350, 351-400, 401-500, 100-124, below 100, over 500.
-          const prefTier=n=>n>=200&&n<=225?12:n>=226&&n<=250?11:n>=251&&n<=300?10:n>=175&&n<=199?9:n>=150&&n<=174?8:n>=125&&n<=149?7:n>=301&&n<=325?6:n>=326&&n<=350?5:n>=351&&n<=400?4:n>=401&&n<=500?3:n>=100&&n<=124?2:n>=0&&n<=99?1:-1
+          // 301-325, 326-350, 351-400, 100-124, 401-500, below 100, over 500.
+          const prefTier=n=>n>=200&&n<=225?12:n>=226&&n<=250?11:n>=251&&n<=300?10:n>=175&&n<=199?9:n>=150&&n<=174?8:n>=125&&n<=149?7:n>=301&&n<=325?6:n>=326&&n<=350?5:n>=351&&n<=400?4:n>=401&&n<=500?2:n>=100&&n<=124?3:n>=0&&n<=99?1:-1
           const ideal=body=>complete(body)&&len(body)>=200&&len(body)<=225
           const sentenceCount=v=>strip(v).replace(/\b(?:Mr|Mrs|Ms|Dr|St|Jr|Sr|vs)\./gi,'').replace(/\b[A-Z]\./g,'').split(/[.!?]+[\"'’”)]*\s+/).filter(x=>x.trim()).length
           const tierTarget=n=>n>=200&&n<=225?212.5:n>=226&&n<=250?238:n>=251&&n<=300?275.5:n>=175&&n<=199?187:n>=150&&n<=174?162:n>=125&&n<=149?137:n>=301&&n<=325?313:n>=326&&n<=350?338:n>=351&&n<=400?375.5:n>=401&&n<=500?450.5:n>=100&&n<=124?112:n>500?500:Math.max(1,n)
@@ -2481,7 +2481,7 @@ jobs:
           // Build a show/season work queue once for the entire guide, not once per airing.
           const showMatches=new WeakMap()
           const episodeKey=m=>JSON.stringify([m.episodeTitle,m.episodeCode,m.airDate,m.episodeIds||[],m.rawSynopsis])
-          const selectionKey=(m,grid)=>JSON.stringify(['non-ai-cleanup-v7-revised-length-tiers',m.title,m.programType,m.movieIds,m.showIds,m.episodeIds,m.episodeTitle,m.episodeCode,m.airDate,m.rawSynopsis,m.scheduleSynopsis,m.programmeSynopsis,grid?.tms,grid?.desc,passportCandidates(m).map(x=>x.body),cachedCandidates(m).map(x=>[x.source,x.body]),overviewCandidates(m).map(x=>[x.seriesId,x.body])])
+          const selectionKey=(m,grid)=>JSON.stringify(['non-ai-cleanup-v8-promote-100-124',m.title,m.programType,m.movieIds,m.showIds,m.episodeIds,m.episodeTitle,m.episodeCode,m.airDate,m.rawSynopsis,m.scheduleSynopsis,m.programmeSynopsis,grid?.tms,grid?.desc,passportCandidates(m).map(x=>x.body),cachedCandidates(m).map(x=>[x.source,x.body]),overviewCandidates(m).map(x=>[x.seriesId,x.body])])
           const needsRecovery=m=>!usefulSynopsis(m.rawSynopsis,m)||!usefulSynopsis(m.synopsis,m)||len(cleanSynopsisBody(m.synopsis,m))<200||len(cleanSynopsisBody(m.synopsis,m))>225
           async function parallel(items,fn){
             let current=0
@@ -3538,7 +3538,7 @@ jobs:
             const code=String(p?.episodeCode||'').match(/^S(\d+)E(\d+)$/i)
             return p&&p.episodeTitle&&code?JSON.stringify([normalize(title),normalize(p.episodeTitle),'S'+Number(code[1])+'E'+Number(code[2])]):''
           }
-          const synopsisRank=n=>{const tier=n>=200&&n<=225?12:n>=226&&n<=250?11:n>=251&&n<=300?10:n>=175&&n<=199?9:n>=150&&n<=174?8:n>=125&&n<=149?7:n>=301&&n<=325?6:n>=326&&n<=350?5:n>=351&&n<=400?4:n>=401&&n<=500?3:n>=100&&n<=124?2:n>=0&&n<=99?1:-1;const target=n>=200&&n<=225?212.5:n>=226&&n<=250?238:n>=251&&n<=300?275.5:n>=175&&n<=199?187:n>=150&&n<=174?162:n>=125&&n<=149?137:n>=301&&n<=325?313:n>=326&&n<=350?338:n>=351&&n<=400?375.5:n>=401&&n<=500?450.5:n>=100&&n<=124?112:n>500?500:Math.max(1,n);return n<=25?-1e9:tier*1000-Math.min(999,Math.round(Math.abs(n-target)*10))}
+          const synopsisRank=n=>{const tier=n>=200&&n<=225?12:n>=226&&n<=250?11:n>=251&&n<=300?10:n>=175&&n<=199?9:n>=150&&n<=174?8:n>=125&&n<=149?7:n>=301&&n<=325?6:n>=326&&n<=350?5:n>=351&&n<=400?4:n>=401&&n<=500?2:n>=100&&n<=124?3:n>=0&&n<=99?1:-1;const target=n>=200&&n<=225?212.5:n>=226&&n<=250?238:n>=251&&n<=300?275.5:n>=175&&n<=199?187:n>=150&&n<=174?162:n>=125&&n<=149?137:n>=301&&n<=325?313:n>=326&&n<=350?338:n>=351&&n<=400?375.5:n>=401&&n<=500?450.5:n>=100&&n<=124?112:n>500?500:Math.max(1,n);return n<=25?-1e9:tier*1000-Math.min(999,Math.round(Math.abs(n-target)*10))}
           function buildSharedEpisodeDescription(block,p,body){
             const parsed=parsePackedDescription(getTag(block,'desc'))
             const titlePart=parsed.episodeTitle||p?.episodeTitle||''
@@ -4114,7 +4114,7 @@ jobs:
             if(/^(?:main news(?: at (?:noon|\d+))?|local news|news at noon|newscast|today'?s news)$/.test(value))return false
             return true
           }
-          const tier=n=>n>=200&&n<=225?12:n>=226&&n<=250?11:n>=251&&n<=300?10:n>=175&&n<=199?9:n>=150&&n<=174?8:n>=125&&n<=149?7:n>=301&&n<=325?6:n>=326&&n<=350?5:n>=351&&n<=400?4:n>=401&&n<=500?3:n>=100&&n<=124?2:n>=0&&n<=99?1:-1
+          const tier=n=>n>=200&&n<=225?12:n>=226&&n<=250?11:n>=251&&n<=300?10:n>=175&&n<=199?9:n>=150&&n<=174?8:n>=125&&n<=149?7:n>=301&&n<=325?6:n>=326&&n<=350?5:n>=351&&n<=400?4:n>=401&&n<=500?2:n>=100&&n<=124?3:n>=0&&n<=99?1:-1
           const sourceTier=s=>({'tv-grid':6,'movie-grid':8,'tv-passport':5,'movie-passport':7,original:6,'tv-backend':4,'movie-backend':5,'movie-tmdb':3,'movie-omdb':2,'tvmaze':2,'tv-overview':1,'movie-overview':1,'persistent-cache':5}[s]||0)
           const tierTarget=n=>n>=200&&n<=225?212.5:n>=226&&n<=250?238:n>=251&&n<=300?275.5:n>=175&&n<=199?187:n>=150&&n<=174?162:n>=125&&n<=149?137:n>=301&&n<=325?313:n>=326&&n<=350?338:n>=351&&n<=400?375.5:n>=401&&n<=500?450.5:n>=100&&n<=124?112:n>500?500:Math.max(1,n)
           const sentenceCount=s=>(cleanBody(s).match(/[.!?](?:["'’”)]*)?(?:\s|$)/g)||[]).length
@@ -4379,7 +4379,7 @@ jobs:
           def useful(s,title):
               return len(s)>25 and bool(re.search(r'[.!?]["\'’”)]*$',s)) and not re.search(r'(?:\.{2,}|…)$',s) and key(s)!=key(title)
           def rank(s):
-              n=len(s);return 12 if 200<=n<=225 else 11 if 226<=n<=250 else 10 if 251<=n<=300 else 9 if 175<=n<=199 else 8 if 150<=n<=174 else 7 if 125<=n<=149 else 6 if 301<=n<=325 else 5 if 326<=n<=350 else 4 if 351<=n<=400 else 3 if 401<=n<=500 else 2 if 100<=n<=124 else 1 if 0<=n<=99 else -1
+              n=len(s);return 12 if 200<=n<=225 else 11 if 226<=n<=250 else 10 if 251<=n<=300 else 9 if 175<=n<=199 else 8 if 150<=n<=174 else 7 if 125<=n<=149 else 6 if 301<=n<=325 else 5 if 326<=n<=350 else 4 if 351<=n<=400 else 2 if 401<=n<=500 else 3 if 100<=n<=124 else 1 if 0<=n<=99 else -1
           def utc(s):
               try:return int(datetime.datetime.strptime(s,'%Y%m%d%H%M%S %z').timestamp()*1000)
               except (ValueError,TypeError):return None
@@ -4515,15 +4515,18 @@ jobs:
               try:start=int(datetime.strptime(p.get("start"),"%Y%m%d%H%M%S %z").timestamp()*1000)
               except (TypeError,ValueError):continue
               guide_by_slot[(unescape(p.get("channel") or ""),start)]=p.findtext("desc") or ""
-          def body_from_desc(desc):
+          def body_from_desc(desc, episode=""):
               body=re.sub(r"\s+\((?:\d{1,2}/\d{1,2}/\d{4}|\d{4})\)\s*$","",desc or "").strip()
               body=re.sub(r"^(?:(?:.{1,180}?)\s+-\s+)?(?:S\d+E\d+|S\d+|E\d+)\.\s*","",body,flags=re.I)
+              episode=str(episode or '').strip()
+              if episode and body.startswith(episode+'. '):
+                  body=body[len(episode)+2:]
               return body.strip()
           recovery_sources={(r["channel"],r["start"]):"final-verified-donor" for r in json.loads(Path("/tmp/tvguide-over400-recovery.json").read_text()) if r["changed"]}
           def result(x):
               key=slot(x)
               desc=guide_by_slot.get(key,"")
-              body=body_from_desc(desc)
+              body=body_from_desc(desc,x.get("episode"))
               length=len(body)
               ok=bool(body) and length>25 and bool(re.search(r"[.!?][\"'’”)]*$",body)) and not bool(re.search(r"(?:\.{2,}|…)\s*[\"'’”)]*$",body))
               a=audit.get(key)
@@ -4576,7 +4579,7 @@ jobs:
               length,ok,src=result(x)
               if length<=400:continue
               desc=guide_by_slot.get(slot(x),'')
-              body=body_from_desc(desc)
+              body=body_from_desc(desc,x.get("episode"))
               same_slot=[]
               for donor_source,donor in donor_index.get(slot(x),[]):
                   donor_title=str(donor.get('title') or '')
@@ -4591,12 +4594,13 @@ jobs:
               for d in same_slot:
                   matches=[v for v in (rec or {}).get('decisions',[]) if str(v['donor'].get('title') or '')==d['title'] and str(v['donor'].get('episodeTitle') or '')==d['episode'] and str(v['donor'].get('body') or v['donor'].get('desc') or '')==d['body']]
                   d['recoveryDecisions']=matches
+                  d['cleanedLengths']=sorted(set(v['cleanedLength'] for v in matches if v.get('cleanedLength') is not None))
                   d['recoveryReasons']=sorted(set(reason for v in matches for reason in v['reasons'])) if matches else ['candidate absent from recovery slot' if rec else 'airing absent from recovery pass']
                   if d['titleEquivalent'] and d['episodeCorroborated'] and d['complete'] and 25<d['length']<length:
                       if not d['recoveryReasons']:d['recoveryReasons']=['selected or no rejection recorded; inspect final winner']
                       rejection_counts.update(d['recoveryReasons'])
                       for reason in d['recoveryReasons']:
-                          rejection_lengths[f"{reason} | {d['length']} chars"]+=1
+                          rejection_lengths[f"{reason} | raw {d['length']} chars | cleaned {d['cleanedLengths']}"]+=1
               same_slot.sort(key=lambda z:(not(z['titleEquivalent'] and z['episodeCorroborated'] and z['complete']),z['length']))
               over400.append(dict(title=x['title'],episode=x.get('episode'),channel=x['channel'],start=x['start'],programType=x.get('programType'),source=src,length=length,complete=ok,synopsis=body,
                   originalLength=x.get('originalLength'),gridLength=x.get('gridLength'),candidateLengths=x.get('candidateLengths',[]),candidateComparisons=x.get('candidateComparisons',[]),movieComparisons=x.get('movieComparisons',[]),
