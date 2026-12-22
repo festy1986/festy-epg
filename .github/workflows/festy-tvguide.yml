@@ -4448,23 +4448,38 @@ jobs:
                   # Preserve unnumbered named episode prefixes as well as numbered ones.
                   if not packed and episode and core.startswith(episode+'. '):
                       prefix=episode+'. ';cleaned=body(core[len(prefix):],title)
-                  candidates=[]; rejected=[]
-                  for r in rows[slot]:
-                      if not equivalent(r.get('title'),title):
-                          rejected.append('title mismatch');continue
-                      donor_ep=r.get('episodeTitle') or ''
-                      b=verified_body(r.get('body') or r.get('desc') or '',title,episode)
-                      if not b:
-                          rejected.append('incomplete or title-only');continue
-                      if episode and donor_ep and not equivalent(episode,donor_ep) and not synopsis_agrees(cleaned,b):
-                          rejected.append('conflicting episode without synopsis corroboration');continue
-                      candidates.append(b)
+                  candidates=[]; rejected=[]; decisions=[]
                   before=cleaned
-                  # Preserve the established preference for 401–500 over sub-175.
-                  for candidate in candidates:
-                      if len(candidate)<len(cleaned) and score(candidate)>score(cleaned):cleaned=candidate
+                  for r in rows[slot]:
+                      raw=r.get('body') or r.get('desc') or ''
+                      donor_ep=r.get('episodeTitle') or ''
+                      b=verified_body(raw,title,episode)
+                      detail=dict(donor=r,rawLength=len(raw),cleanedBody=b,cleanedLength=len(b),currentLength=len(before),currentScore=score(before),candidateScore=score(b) if b else None,titleEquivalent=equivalent(r.get('title'),title),episodeEquivalent=equivalent(episode,donor_ep),synopsisAgrees=synopsis_agrees(before,b),reasons=[])
+                      reasons=detail['reasons']
+                      if not detail['titleEquivalent']:reasons.append('title mismatch')
+                      if not b:
+                          probe=body(raw,title)
+                          if len(probe)<=25:reasons.append('body at most 25 characters')
+                          if not re.search(r'[.!?]["\'’”)]*$',probe):reasons.append('missing terminal punctuation')
+                          if re.search(r'(?:\.{2,}|…)$',probe):reasons.append('trailing ellipsis')
+                          if key(probe)==key(title):reasons.append('programme title only')
+                          if match_key(probe)==match_key(episode or ''):reasons.append('episode title only')
+                          if not reasons or reasons==['title mismatch']:reasons.append('verified_body cleanup or terminal punctuation validation failed')
+                      if episode and donor_ep and not detail['episodeEquivalent'] and not detail['synopsisAgrees']:reasons.append('conflicting episode without synopsis corroboration')
+                      decisions.append(detail)
+                      if reasons:rejected.extend(reasons);continue
+                      candidates.append((b,detail))
+                  for candidate,detail in candidates:
+                      detail['comparisonLength']=len(cleaned)
+                      detail['comparisonScore']=score(cleaned)
+                      if len(candidate)>=len(cleaned):detail['reasons'].append('not shorter than current winner')
+                      if score(candidate)<=score(cleaned):detail['reasons'].append('length preference score not higher than current winner')
+                      if not detail['reasons']:cleaned=candidate;detail['selectedDuringPass']=True
+                  for detail in decisions:
+                      detail['finalWinner']=bool(detail.get('selectedDuringPass') and detail['cleanedBody']==cleaned)
+                      if detail.get('selectedDuringPass') and not detail['finalWinner']:detail['reasons'].append('superseded by later candidate')
                   if cleaned!=before:rescued+=1
-                  recovery.append(dict(channel=slot[0],start=slot[1],title=title,episode=episode,oldLength=len(before),newLength=len(cleaned),candidateLengths=sorted(set(map(len,candidates))),rejected=rejected,changed=cleaned!=before))
+                  recovery.append(dict(channel=slot[0],start=slot[1],title=title,episode=episode,oldLength=len(before),newLength=len(cleaned),originalBody=before,finalBody=cleaned,candidateLengths=sorted(set(len(b) for b,_ in candidates)),rejected=rejected,decisions=decisions,changed=cleaned!=before))
               new=prefix+cleaned+suffix
               if new==d:return block
               changed+=1
@@ -4555,6 +4570,8 @@ jobs:
                   if ds is None:continue
                   dk=(unescape(str(donor.get('channel') or '')),ds)
                   donor_index.setdefault(dk,[]).append((source_name,donor))
+          recovery_index={(unescape(str(r['channel'])),int(r['start'])):r for r in json.loads(Path('/tmp/tvguide-over400-recovery.json').read_text()) if r['start'] is not None}
+          rejection_counts=Counter()
           over400=[]
           for x in merge:
               length,ok,src=result(x)
@@ -4571,6 +4588,14 @@ jobs:
                   donor_complete=bool(re.search(r'[.!?][\"\'’”)]*$',donor_body)) and not bool(re.search(r'(?:\.{2,}|…)[\"\'’”)]*$',donor_body))
                   donor_usable=donor_complete and len(donor_body)>25 and title_match_key(donor_body)!=title_match_key(donor_title)
                   same_slot.append(dict(source=donor_source,title=donor_title,episode=donor_ep,titleEquivalent=title_ok,episodeCorroborated=episode_ok,complete=donor_usable,length=len(donor_body),body=donor_body))
+              rec=recovery_index.get(slot(x))
+              for d in same_slot:
+                  matches=[v for v in (rec or {}).get('decisions',[]) if str(v['donor'].get('title') or '')==d['title'] and str(v['donor'].get('episodeTitle') or '')==d['episode'] and str(v['donor'].get('body') or v['donor'].get('desc') or '')==d['body']]
+                  d['recoveryDecisions']=matches
+                  d['recoveryReasons']=sorted(set(reason for v in matches for reason in v['reasons'])) if matches else ['candidate absent from recovery slot' if rec else 'airing absent from recovery pass']
+                  if d['titleEquivalent'] and d['episodeCorroborated'] and d['complete'] and 25<d['length']<length:
+                      if not d['recoveryReasons']:d['recoveryReasons']=['selected or no rejection recorded; inspect final winner']
+                      rejection_counts.update(d['recoveryReasons'])
               same_slot.sort(key=lambda z:(not(z['titleEquivalent'] and z['episodeCorroborated'] and z['complete']),z['length']))
               over400.append(dict(title=x['title'],episode=x.get('episode'),channel=x['channel'],start=x['start'],programType=x.get('programType'),source=src,length=length,complete=ok,synopsis=body,
                   originalLength=x.get('originalLength'),gridLength=x.get('gridLength'),candidateLengths=x.get('candidateLengths',[]),candidateComparisons=x.get('candidateComparisons',[]),movieComparisons=x.get('movieComparisons',[]),
@@ -4578,6 +4603,7 @@ jobs:
                   shorterEquivalentDonors=[d for d in same_slot if d['titleEquivalent'] and d['episodeCorroborated'] and d['complete'] and 25<d['length']<length]))
           over400.sort(key=lambda x:(-x['length'],x['title'],x['channel']))
           Path('/tmp/tvguide-over400-audit.json').write_text(json.dumps(over400,indent=2))
+          print('[OVER400 REJECTION REASONS] '+json.dumps(dict(rejection_counts)))
           long_synopses=[x for x in over400 if x['length']>500]
           Path('/tmp/tvguide-long-synopses.json').write_text(json.dumps(long_synopses,indent=2))
           print('[FINAL SYNOPSES OVER 400 AUDIT] '+json.dumps(dict(count=len(over400),over500=len(long_synopses),withShorterVerifiedSameSlotDonor=sum(bool(x['shorterEquivalentDonors']) for x in over400),file='/tmp/tvguide-over400-audit.json',note='Every 401+ synopsis includes source provenance, candidate comparison evidence, catalogue diagnostics and same-slot donor alternatives. No synopsis is truncated.')))
