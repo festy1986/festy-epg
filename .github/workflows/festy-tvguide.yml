@@ -364,7 +364,7 @@ jobs:
                     })
 
                     const isSpecial = !Number(seasonNumber) && !Number(episodeNumber) && (!episodeTitle || episodeTitle.toLowerCase()===title.toLowerCase()) &&
-                      (/special/i.test(String(details.type||item.type||'')) || /^(?:frosty the snowman|rudolph the red-nosed reindeer|a charlie brown christmas)$/i.test(title) || (String(releaseYear)==='1966'&&/how the grinch stole christmas!?$/i.test(title)))
+                      (/special/i.test(String(details.type||item.type||'')) || /^(?:frosty the snowman|rudolph the red-nosed reindeer|a charlie brown christmas|santa claus is comin['’]? to town)$/i.test(title) || (String(releaseYear)==='1966'&&/how the grinch stole christmas!?$/i.test(title)))
                     if(programType==='movie'||isSpecial){
                       const year=String(releaseYear||'').match(/^\d{4}$/)?.[0]
                       airDate=[airDate,releaseDate].find(d=>d&&(!year||d.endsWith(year)))||''
@@ -769,6 +769,7 @@ jobs:
           // political affiliations or explanatory parentheses. Works even if the grid lacks cast credits.
           function stripActorParentheticals(value) {
             const text = String(value || '')
+            const adaptation = /^(?:based on|adapted from|inspired by)\s+(?:(?:the|a|an)\s+)?(?:true\s+story|real\s+events|actual\s+events|song|book|novel|short\s+story|story|play|film|movie|comic(?:\s+book)?|musical|memoir|legend|fairy\s+tale|characters|works?)\b/i
             const nameToken = /^(?:\p{Lu}[\p{L}\p{M}'’.-]*|\p{Lu}\.|Jr\.?|Sr\.?|II|III|IV)$/u
             const particles = new Set(['de','del','da','di','du','la','le','van','von','the'])
             const excluded = /\b(?:part|chapter|episode|season|volume|version|edition|remake|original|live|final|premiere|county|city|state|island|river|mountain|street|road|avenue|beach|park|lake|university|college|school|hospital|station|team|network|channel|company|national|international|new york|los angeles|san francisco|san diego|new jersey|new england|new orleans|united states|united kingdom|north america|south america|north pole|south pole|extremely|formidable)\b/i
@@ -789,10 +790,16 @@ jobs:
                 !words.some(w=>/^[A-Z]{2,}$/.test(w)&&!['II','III','IV'].includes(w))
             }
             return text.replace(/\s*\(([^()]*)\)/g,(whole,inside)=>{
+              // Explicit voice/cast and adaptation credits are not plot text.
+              if (/^(?:(?:the\s+)?(?:voice\s+of|voiced\s+by)|played\s+by|portrayed\s+by|guest\s+starring|starring)(?:\s|$)/i.test(inside.trim()) ||
+                  /,\s*(?:voice|voice actor|voice actress)\s*$/i.test(inside) || adaptation.test(inside.trim())) return ''
               // Split multiple cast names, but not commas inside quoted nicknames.
               const list=inside.replace(/,\s*(voice(?: actor| actress)?)\s*$/i,' $1').match(/(?:[^,"“]+|["“][^"”]*["”])+/g)||[]
               return list.length && list.every(likelyName) ? '' : whole
-            }).replace(/\s+([.,!?;:])/g,'$1').replace(/\s{2,}/g,' ').trim()
+            }).replace(/(^|[.!?]\s+)(?:(?:Animated|Animation|Comedy|Drama|Documentary|Horror|Fantasy|Romance|Western|Action|Adventure|Thriller|Science Fiction|Sci-Fi|Family|Musical|Mystery|Crime|Biography)\s*[.!](?=\s|$)\s*)+/gi,'$1')
+              .replace(/(^|[.!?]\s+)((?:Based on|Adapted from|Inspired by)\s+[^.!?]+(?:[.!?]|$))/gi,(whole,boundary,credit)=>adaptation.test(credit.trim())?boundary:whole)
+              .replace(/(^|[.!?]\s+)(?:Voices?\s+(?:of|by)|Voice cast|Voices|Narrated by)\s*[: ]\s*[^.!?]+[.!?](?=\s|$)/gi,'$1')
+              .replace(/\s+([.,!?;:])/g,'$1').replace(/\s{2,}/g,' ').trim()
           }
 
           function cleanSpaces(value) {
@@ -947,6 +954,33 @@ jobs:
           for p in donor.findall("programme"):
               start=utc(p.get("start"))
               if start is not None:slots[(p.get("channel"),start)].append(p)
+          # Additional aliases must be confirmed against actual TVGuide airings.
+          wanted_feeds={
+              "ION.us":{"ion","iontelevision","wipl","wipldt","wpme","wpmedt","ionhd","iontv"},
+              "SHOXBET.us":{"shoxbet","shobet","showtimebet","showtimexbet","showtimeblack","shoxblk","shoblk","shobete","shobethd"}
+          }
+          def feed_key(v):
+              v=re.sub(r"(?:\.us)?@(?:east|eastern|hd|sd)$","",v or "",flags=re.I)
+              v=re.sub(r"\.us$","",v,flags=re.I)
+              return key(re.sub(r"\b(?:hd|sd|east|eastern)\b","",v,flags=re.I))
+          for cid,allowed in wanted_feeds.items():
+              if cid not in tc:continue
+              old=mapping.get(cid)
+              options={pid for pid,pnames in pc.items() if pid==old or feed_key(pid) in allowed or bool(pnames&allowed)}
+              options={pid for pid in options if not re.search(r"(?:@west|\bwest\b|pacific)",pid,re.I)}
+              airings=[(utc(p.get("start")),show(txt(p,"title"))) for p in master.findall("programme") if p.get("channel")==cid]
+              scores=[]
+              for pid in options:
+                  def hits(offset):
+                      return sum(any(show(txt(d,"title"))==title for d in slots.get((pid,t+offset),[])) for t,title in airings if t is not None and title)
+                  exact=hits(0);shift=max(hits(-10800000),hits(10800000))
+                  scores.append((exact,shift,pid))
+              scores.sort(key=lambda x:(-x[0],x[1],x[2]!=old,x[2]))
+              valid=[x for x in scores if x[0]>=2 and x[0]>=x[1]]
+              if valid and (len(valid)==1 or valid[0][0]>valid[1][0] or valid[0][2]==old):mapping[cid]=valid[0][2]
+              elif old in options and not any(x[2]==old and x[1]>=3 and x[0]<x[1] for x in scores):mapping[cid]=old
+              else:mapping.pop(cid,None)
+              print("[TVPASSPORT FEED] "+json.dumps({"channel":cid,"scores":scores,"selected":mapping.get(cid)}))
           rows=[];stats=defaultdict(int)
           for line in Path("/tmp/tvguide-tivimate-episode-titles.jsonl").read_text().splitlines():
               if not line:continue
@@ -1045,7 +1079,7 @@ jobs:
           from datetime import datetime, timezone
           import html
 
-          aliases = json.loads(r'''{"MS.NOW.us":["MSNBC"],"ESPN.NEWS.us":["ESPNEWS"],"CBS.SPORTS.NETWORK.us":["CBSSN"],"USA.NETWORK.us":["USA"],"PARAMOUNT.NETWORK.us":["PAR","PARMT","PARAMOUNT"],"COMEDY.CENTRAL.us":["COM"],"BBC.AMERICA.us":["BBCA"],"FOOD.NETWORK.us":["FOOD"],"TRAVEL.CHANNEL.us":["TRAV"],"DISCOVERY.LIFE.us":["DLIF","DLIFE"],"DISCOVERY.FAMILY.us":["DFC","DISCFAM"],"DISCOVERY.SCIENCE.us":["SCI","SCIENCE","SCIENCE CHANNEL"],"INVESTIGATION.DISCOVERY.us":["ID","IDHD"],"ANIMAL.PLANET.us":["AP","APL"],"NATIONAL.GEOGRAPHIC.us":["NATGEO","NGC"],"NAT.GEO.WILD.us":["NGWILD","NATGEOWILD"],"SMITHSONIAN.CHANNEL.us":["SMITH","SMITHSONIAN"],"THE.WEATHER.CHANNEL.us":["TWC","WEATHER CHANNEL"],"WE.us":["WETV","WE TV"],"OXYGEN.us":["OXY"],"LIFETIME.us":["LIFE"],"LMN.us":["LIFETIME MOVIE NETWORK"],"POP.us":["POPTV"],"VICE.us":["VICELAND","VICE TV"],"GREAT.AMERICAN.FAMILY.us":["GAF","GREAT AMERICAN FAMILY"],"DISNEY.CHANNEL.us":["DISN","DISNEY"],"CARTOON.NETWORK.us":["TOON","CN"],"NICKELODEON.us":["NICK"],"HALLMARK.CHANNEL.us":["HALL","HALLMARK"],"HALLMARK.MYSTERY.us":["HMM","HALLMARK MOVIES AND MYSTERIES"],"GAME.SHOW.NETWORK.us":["GSN"],"COOKING.CHANNEL.us":["COOK"],"OUTDOOR.CHANNEL.us":["OUTD"],"AMERICAN.HEROES.CHANNEL.us":["AHC"],"CRIME.AND.INVESTIGATION.us":["CI","CRIME INVESTIGATION NETWORK"],"CINEMAX.us":["MAX"],"PARAMOUNTPLUS.WITH.SHOWTIME.us":["SHOW","SHOWTIME","PARAMOUNT+ SHOWTIME"],"SHOWTIME.2.us":["SHO2"],"SHOWTIME.EXTREME.us":["SHOX"],"SHOWTIME.FAMILY.ZONE.us":["SHOF"],"SHOWTIME.NEXT.us":["SHON"],"SHOWTIME.WOMEN.us":["SHOWOM"],"SHOWTIME.SHOWCASE.us":["SHOC"],"THE.MOVIE.CHANNEL.us":["TMC"],"TMC.XTRA.us":["TMCX"],"STARZ.EDGE.us":["STZED"],"STARZ.CINEMA.us":["STZCI"],"STARZ.COMEDY.us":["STZCO"],"STARZ.ENCORE.us":["ENCORE","STZEN"],"STARZ.ENCORE.ACTION.us":["STZEA","ENCAC"],"STARZ.ENCORE.BLACK.us":["STZEB","ENCBK"],"STARZ.ENCORE.CLASSIC.us":["STZEC","ENCCL"],"STARZ.ENCORE.SUSPENSE.us":["STZES","ENCSU"],"STARZ.ENCORE.FAMILY.us":["STZEF","ENCFA"],"STARZ.INBLACK.us":["STZIB"],"STARZ.KIDS.And.FAMILY.us":["STZKF","STARZ KIDS FAMILY"],"MGM+.us":["MGMPLUS","EPIX"],"MGMPLUS.HITS.us":["MGMH","EPIX HITS"],"MGMPLUS.MARQUEE.us":["MGMM","EPIX2"],"MGMPLUS.DRIVE.IN.us":["MGMD","EPIX DRIVE IN"],"MOVIEPLEX.us":["Mplex"],"INDIEPLEX.us":["IPLEX"],"RETRPLEXHD.us":["RPLEX","RETROPLEX"],"NECN.us":["NEW ENGLAND CABLE NEWS"],"FS1.us":["FOX SPORTS 1"],"FS2.us":["FOX SPORTS 2"],"A&E.us":["AETV","A AND E","A&E"],"FX.MOVIE.CHANNEL.us":["FXM"],"MAGNOLIA.NETWORK.us":["MAGN","MAGNOLIA"],"DESTINATION.AMERICA.us":["DA","DESTAM"],"FOX.NEWS.CHANNEL.us":["FNC","FOX NEWS"],"HALLMARK.DRAMA.us":["HALLMARK FAMILY","HALLDR","HALLFAM"],"UPTV.us":["UP","UP TV"],"HBO.HITS.us":["HBO2"],"HBO.DRAMA.us":["HBOSIG","HBO SIGNATURE"],"HBO.COMEDY.us":["HBOC"],"CINEMAX.HITS.us":["MOMAX","MOREMAX"],"CINEMAX.ACTION.us":["AMAX","ACTIONMAX"],"SHOXBET.us":["SHOBET","SHOXBET","SHOWTIME BET","SHOWTIME X BET","SHOWTIME BLACK","SHOBETE","SHOBETHD"],"NESN.PLUS.us":["NESN+"],"NBC.SPORTS.BOSTON.us":["NBCSB","NBC SPORTS BOSTON"],"NFL.NETWORK.us":["NFLN"],"NHL.NETWORK.us":["NHLN"],"MLB.NETWORK.us":["MLBN"],"NBA.TV.us":["NBATV"],"TV.LAND.us":["TVLAND"],"DISCOVERY.CHANNEL.us":["DISC","DSC","DISCOVERY"],"FREEFRM.us":["FREEFORM","FREEFRM"],"FYIHD.us":["FYI"],"HIST.us":["HISTORY","HISTORY CHANNEL"],"CINESONY.us":["CINE SONY"],"WPXT-DT2.us":["WPXTDT2"]}''')
+          aliases = json.loads(r'''{"MS.NOW.us":["MSNBC"],"ESPN.NEWS.us":["ESPNEWS"],"CBS.SPORTS.NETWORK.us":["CBSSN"],"USA.NETWORK.us":["USA"],"PARAMOUNT.NETWORK.us":["PAR","PARMT","PARAMOUNT"],"COMEDY.CENTRAL.us":["COM"],"BBC.AMERICA.us":["BBCA"],"FOOD.NETWORK.us":["FOOD"],"TRAVEL.CHANNEL.us":["TRAV"],"DISCOVERY.LIFE.us":["DLIF","DLIFE"],"DISCOVERY.FAMILY.us":["DFC","DISCFAM"],"DISCOVERY.SCIENCE.us":["SCI","SCIENCE","SCIENCE CHANNEL"],"INVESTIGATION.DISCOVERY.us":["ID","IDHD"],"ANIMAL.PLANET.us":["AP","APL"],"NATIONAL.GEOGRAPHIC.us":["NATGEO","NGC"],"NAT.GEO.WILD.us":["NGWILD","NATGEOWILD"],"SMITHSONIAN.CHANNEL.us":["SMITH","SMITHSONIAN"],"THE.WEATHER.CHANNEL.us":["TWC","WEATHER CHANNEL"],"WE.us":["WETV","WE TV"],"OXYGEN.us":["OXY"],"LIFETIME.us":["LIFE"],"LMN.us":["LIFETIME MOVIE NETWORK"],"POP.us":["POPTV"],"VICE.us":["VICELAND","VICE TV"],"GREAT.AMERICAN.FAMILY.us":["GAF","GREAT AMERICAN FAMILY"],"DISNEY.CHANNEL.us":["DISN","DISNEY"],"CARTOON.NETWORK.us":["TOON","CN"],"NICKELODEON.us":["NICK"],"HALLMARK.CHANNEL.us":["HALL","HALLMARK"],"HALLMARK.MYSTERY.us":["HMM","HALLMARK MOVIES AND MYSTERIES"],"GAME.SHOW.NETWORK.us":["GSN"],"COOKING.CHANNEL.us":["COOK"],"OUTDOOR.CHANNEL.us":["OUTD"],"AMERICAN.HEROES.CHANNEL.us":["AHC"],"CRIME.AND.INVESTIGATION.us":["CI","CRIME INVESTIGATION NETWORK"],"CINEMAX.us":["MAX"],"PARAMOUNTPLUS.WITH.SHOWTIME.us":["SHOW","SHOWTIME","PARAMOUNT+ SHOWTIME"],"SHOWTIME.2.us":["SHO2"],"SHOWTIME.EXTREME.us":["SHOX"],"SHOWTIME.FAMILY.ZONE.us":["SHOF"],"SHOWTIME.NEXT.us":["SHON"],"SHOWTIME.WOMEN.us":["SHOWOM"],"SHOWTIME.SHOWCASE.us":["SHOC"],"THE.MOVIE.CHANNEL.us":["TMC"],"TMC.XTRA.us":["TMCX"],"STARZ.EDGE.us":["STZED"],"STARZ.CINEMA.us":["STZCI"],"STARZ.COMEDY.us":["STZCO"],"STARZ.ENCORE.us":["ENCORE","STZEN"],"STARZ.ENCORE.ACTION.us":["STZEA","ENCAC"],"STARZ.ENCORE.BLACK.us":["STZEB","ENCBK"],"STARZ.ENCORE.CLASSIC.us":["STZEC","ENCCL"],"STARZ.ENCORE.SUSPENSE.us":["STZES","ENCSU"],"STARZ.ENCORE.FAMILY.us":["STZEF","ENCFA"],"STARZ.INBLACK.us":["STZIB"],"STARZ.KIDS.And.FAMILY.us":["STZKF","STARZ KIDS FAMILY"],"MGM+.us":["MGMPLUS","EPIX"],"MGMPLUS.HITS.us":["MGMH","EPIX HITS"],"MGMPLUS.MARQUEE.us":["MGMM","EPIX2"],"MGMPLUS.DRIVE.IN.us":["MGMD","EPIX DRIVE IN"],"MOVIEPLEX.us":["Mplex"],"INDIEPLEX.us":["IPLEX"],"RETRPLEXHD.us":["RPLEX","RETROPLEX"],"NECN.us":["NEW ENGLAND CABLE NEWS"],"FS1.us":["FOX SPORTS 1"],"FS2.us":["FOX SPORTS 2"],"A&E.us":["AETV","A AND E","A&E"],"FX.MOVIE.CHANNEL.us":["FXM"],"MAGNOLIA.NETWORK.us":["MAGN","MAGNOLIA"],"DESTINATION.AMERICA.us":["DA","DESTAM"],"FOX.NEWS.CHANNEL.us":["FNC","FOX NEWS"],"HALLMARK.DRAMA.us":["HALLMARK FAMILY","HALLDR","HALLFAM"],"UPTV.us":["UP","UP TV"],"HBO.HITS.us":["HBO2"],"HBO.DRAMA.us":["HBOSIG","HBO SIGNATURE"],"HBO.COMEDY.us":["HBOC"],"CINEMAX.HITS.us":["MOMAX","MOREMAX"],"CINEMAX.ACTION.us":["AMAX","ACTIONMAX"],"ION.us":["WIPL","WIPL-DT","WPME","WPME-DT","ION TELEVISION"],"SHOXBET.us":["SHOBET","SHOXBET","SHOWTIME BET","SHOWTIME X BET","SHOWTIME BLACK","SHOBETE","SHOBETHD","SHOXBLK","SHOBLK","SHOWTIME BLACK EAST"],"NESN.PLUS.us":["NESN+"],"NBC.SPORTS.BOSTON.us":["NBCSB","NBC SPORTS BOSTON"],"NFL.NETWORK.us":["NFLN"],"NHL.NETWORK.us":["NHLN"],"MLB.NETWORK.us":["MLBN"],"NBA.TV.us":["NBATV"],"TV.LAND.us":["TVLAND"],"DISCOVERY.CHANNEL.us":["DISC","DSC","DISCOVERY"],"FREEFRM.us":["FREEFORM","FREEFRM"],"FYIHD.us":["FYI"],"HIST.us":["HISTORY","HISTORY CHANNEL"],"CINESONY.us":["CINE SONY"],"WPXT-DT2.us":["WPXTDT2"]}''')
           source = Path(os.environ["GITHUB_WORKSPACE"]) / "guides/tvguidetivimate.xml"
 
           def normalize(name):
@@ -1085,6 +1119,8 @@ jobs:
               raw_stations[(sid, number)] = (call, affiliate)
               # Verified Spectrum station IDs from the one-day inventory.
               # Preserve user-facing TVGuide channel IDs; match actual stations only.
+              if re.search(r"\b(?:west|pacific)\b", call + " " + affiliate, re.I):
+                  return False
               exact_id = station_overrides.get(sid)
               if exact_id and exact_id in channels:
                   station_to_channel[sid] = exact_id
@@ -1093,9 +1129,6 @@ jobs:
                       matched_ids.add(exact_id)
                       print(f"[FILTER] {exact_id} <- {call} / {sid} / {affiliate} (explicit station ID)", flush=True)
                   return True
-              # Never treat explicitly labeled western feeds as eastern feeds.
-              if re.search(r"\b(?:west|pacific)\b", call + " " + affiliate, re.I):
-                  return False
               keys = [normalize(call)]
               if re.search(r"[PS]$", call, re.I) and normalize(call[:-1]) in name_index and keys[0] not in name_index:
                   # P or S alone is not a reliable same-feed alias; still try known names below.
@@ -1177,7 +1210,7 @@ jobs:
                                        seriesId=e.get("epseries") or "", year=e.get("_grid_year") or e.get("epyear") or "", classification=e.get("epcategory") or e.get("eptype") or "", source="grid"))
               # Select the feed using real schedule overlap, never by shifting broadcast times.
               guide_slots = {}
-              for p in ET.parse(source).getroot().findall("programme"):
+              for p in ET.parse(guide).getroot().findall("programme"):
                   guide_slots[(p.get("channel"), xmltv_time(p.get("start")) * 1000)] = normalize(p.findtext("title"))
               by_channel = {}
               for r in rows:
@@ -1194,6 +1227,18 @@ jobs:
                   if best[1] >= 3 and best[0] == 0:
                       print(f"[FEED] {channel}: station {best[2]} appears three hours out of phase; not used", flush=True)
                       continue
+                  if channel in ("ION.us","SHOXBET.us"):
+                      confirmed=[x for x in scores if x[0]>=2 and x[0]>=x[1]]
+                      # Preserve known explicit station only when no measurable west-feed evidence.
+                      if not confirmed and channel=="ION.us":
+                          confirmed=[x for x in scores if x[2]=="18774" and x[1]<3]
+                      if confirmed:
+                          selected.extend(confirmed[0][3])
+                          if len(confirmed)>1 and confirmed[0][0]==confirmed[1][0]:
+                              for x in confirmed[1:]:
+                                  if x[0]==confirmed[0][0]: selected.extend(x[3])
+                      print(f"[FEED] {channel}: verified exact/shifted {[(x[2],x[0],x[1]) for x in scores]}; accepted {[(x[2],x[0]) for x in confirmed]}",flush=True)
+                      continue
                   if len(scores)>1 and best[0] >= 3 and best[0]>scores[1][0]:
                       selected.extend(best[3])
                   else:
@@ -1201,7 +1246,7 @@ jobs:
                       for score in scores:
                           if not (score[0]==0 and score[1]>=3):
                               selected.extend(score[3])
-                  if len(scores)>1 or channel=="SHOXBET.us":
+                  if len(scores)>1 or channel in ("SHOXBET.us","ION.us"):
                       print(f"[FEED] {channel}: station exact/shifted scores {[(x[2],x[0],x[1]) for x in scores]}", flush=True)
               rows=selected
               if rows:
@@ -1238,14 +1283,15 @@ jobs:
                   if not line.strip(): continue
                   m=json.loads(line)
                   movie=m.get("programType")=="movie"
+                  special=bool(m.get("isSpecial"))
                   original=m.get("synopsis") or ""
-                  if not movie and (complete(m.get("rawSynopsis") or "") and 75<=len(original)<=225 or m.get("sportsEvent")): continue
-                  if not movie and m.get("programType") not in ("series","miniseries"): continue
+                  if not movie and not special and (complete(m.get("rawSynopsis") or "") and 125<=len(original)<=225 or m.get("sportsEvent")): continue
+                  if not movie and not special and m.get("programType") not in ("series","miniseries"): continue
                   k=(m.get("channel"),m.get("start"),titlekey(m.get("title")))
                   local=[m.get("rawSynopsis") or "",m.get("scheduleSynopsis") or "",m.get("programmeSynopsis") or ""]+passport.get(k,[])
                   if any(ideal(v) for v in local): continue
                   matches=by_slot.get(k,[])
-                  if not movie:
+                  if not movie and not special:
                       ep=titlekey(m.get("episodeTitle"))
                       if not ep: continue
                       matches=[r for r in matches if titlekey(r.get("episodeTitle"))==ep]
@@ -1263,9 +1309,9 @@ jobs:
                   usable=[len(x) for x in local if complete(x)]
                   quality=0 if not usable else 1 if max(usable)<100 or min(usable)>400 else 2
                   sid=str(r.get("seriesId") or str(r.get("tms"))[:10])
-                  if movie: sid=str(r.get("tms"))[:10]
+                  if movie or special and str(r.get("tms")).startswith(("SH","MV")): sid=str(r.get("tms"))[:10]
                   if not re.fullmatch(r"(?:SH|MV)\d{8}",sid): continue
-                  needs.setdefault(sid,[]).append((k,r,movie,quality))
+                  needs.setdefault(sid,[]).append((k,r,movie,quality,special))
               overview_path=Path(os.environ["RUNNER_TEMP"])/"gracenote-overviews.json"
               cache=Path(os.environ["TVGUIDE_CACHE_DIR"])/"gracenote-overview-v1"
               cache.mkdir(parents=True,exist_ok=True)
@@ -1293,9 +1339,9 @@ jobs:
                           tmp=f.with_suffix(".tmp")
                           tmp.write_text(json.dumps(data,ensure_ascii=False));tmp.replace(f)
                   if not isinstance(data,dict): continue
-                  for k,r,movie,quality in needs[sid]:
+                  for k,r,movie,quality,special in needs[sid]:
                       bodies=[]
-                      if movie: bodies.append(data.get("seriesDescription"))
+                      if movie or special and str(r.get("tms")).startswith(("SH","MV")): bodies.append(data.get("seriesDescription"))
                       for ep in data.get("upcomingEpisodeTab") or []:
                           if isinstance(ep,dict) and str(ep.get("tmsID") or "").lower()==str(r.get("tms") or "").lower():
                               bodies.append(ep.get("synopsis"))
@@ -1448,6 +1494,7 @@ jobs:
           // political affiliations or explanatory parentheses. Works even if the grid lacks cast credits.
           function stripActorParentheticals(value) {
             const text = String(value || '')
+            const adaptation = /^(?:based on|adapted from|inspired by)\s+(?:(?:the|a|an)\s+)?(?:true\s+story|real\s+events|actual\s+events|song|book|novel|short\s+story|story|play|film|movie|comic(?:\s+book)?|musical|memoir|legend|fairy\s+tale|characters|works?)\b/i
             const nameToken = /^(?:\p{Lu}[\p{L}\p{M}'’.-]*|\p{Lu}\.|Jr\.?|Sr\.?|II|III|IV)$/u
             const particles = new Set(['de','del','da','di','du','la','le','van','von','the'])
             const excluded = /\b(?:part|chapter|episode|season|volume|version|edition|remake|original|live|final|premiere|county|city|state|island|river|mountain|street|road|avenue|beach|park|lake|university|college|school|hospital|station|team|network|channel|company|national|international|new york|los angeles|san francisco|san diego|new jersey|new england|new orleans|united states|united kingdom|north america|south america|north pole|south pole|extremely|formidable)\b/i
@@ -1468,10 +1515,16 @@ jobs:
                 !words.some(w=>/^[A-Z]{2,}$/.test(w)&&!['II','III','IV'].includes(w))
             }
             return text.replace(/\s*\(([^()]*)\)/g,(whole,inside)=>{
+              // Explicit voice/cast and adaptation credits are not plot text.
+              if (/^(?:(?:the\s+)?(?:voice\s+of|voiced\s+by)|played\s+by|portrayed\s+by|guest\s+starring|starring)(?:\s|$)/i.test(inside.trim()) ||
+                  /,\s*(?:voice|voice actor|voice actress)\s*$/i.test(inside) || adaptation.test(inside.trim())) return ''
               // Split multiple cast names, but not commas inside quoted nicknames.
               const list=inside.replace(/,\s*(voice(?: actor| actress)?)\s*$/i,' $1').match(/(?:[^,"“]+|["“][^"”]*["”])+/g)||[]
               return list.length && list.every(likelyName) ? '' : whole
-            }).replace(/\s+([.,!?;:])/g,'$1').replace(/\s{2,}/g,' ').trim()
+            }).replace(/(^|[.!?]\s+)(?:(?:Animated|Animation|Comedy|Drama|Documentary|Horror|Fantasy|Romance|Western|Action|Adventure|Thriller|Science Fiction|Sci-Fi|Family|Musical|Mystery|Crime|Biography)\s*[.!](?=\s|$)\s*)+/gi,'$1')
+              .replace(/(^|[.!?]\s+)((?:Based on|Adapted from|Inspired by)\s+[^.!?]+(?:[.!?]|$))/gi,(whole,boundary,credit)=>adaptation.test(credit.trim())?boundary:whole)
+              .replace(/(^|[.!?]\s+)(?:Voices?\s+(?:of|by)|Voice cast|Voices|Narrated by)\s*[: ]\s*[^.!?]+[.!?](?=\s|$)/gi,'$1')
+              .replace(/\s+([.,!?;:])/g,'$1').replace(/\s{2,}/g,' ').trim()
           }
 
           const path=require('path'),crypto=require('crypto')
@@ -1482,7 +1535,7 @@ jobs:
           const rawGridDir=path.join(root,'grid');fs.mkdirSync(rawGridDir,{recursive:true})
           const days=86400000
           const complete=value=>{
-            const end=clean(value).replace(/["'’”\])]+$/u,'').trim()
+            const end=stripActorParentheticals(clean(decode(value))).replace(/["'’”\])]+$/u,'').trim()
             return /[.!?]$/.test(end) && !/(?:\.{2,}|…)$/.test(end) && !/\b(?:Mr|Mrs|Ms|Dr|St|Jr|Sr|vs)\.$/i.test(end) &&
               !/^(?:n\/a|tba|to be announced|no (?:description|synopsis)(?: available)?)[.!?]?$/i.test(end)
           }
@@ -1796,8 +1849,8 @@ jobs:
           // Build a show/season work queue once for the entire guide, not once per airing.
           const showMatches=new WeakMap()
           const episodeKey=m=>JSON.stringify([m.episodeTitle,m.episodeCode,m.airDate,m.episodeIds||[],m.rawSynopsis])
-          const selectionKey=(m,grid)=>JSON.stringify([...(m.programType==='movie'?[]:['tv-fallback-v5-four-lines']),m.title,m.programType,m.movieIds,m.showIds,m.episodeIds,m.episodeTitle,m.episodeCode,m.airDate,m.rawSynopsis,m.scheduleSynopsis,m.programmeSynopsis,grid?.tms,grid?.desc,passportCandidates(m).map(x=>x.body),cachedCandidates(m).map(x=>[x.source,x.body]),overviewCandidates(m).map(x=>[x.seriesId,x.body])])
-          const needsRecovery=m=>!complete(m.rawSynopsis)||len(m.synopsis)<75||len(m.synopsis)>225
+          const selectionKey=(m,grid)=>JSON.stringify(['non-ai-cleanup-v1',m.title,m.programType,m.movieIds,m.showIds,m.episodeIds,m.episodeTitle,m.episodeCode,m.airDate,m.rawSynopsis,m.scheduleSynopsis,m.programmeSynopsis,grid?.tms,grid?.desc,passportCandidates(m).map(x=>x.body),cachedCandidates(m).map(x=>[x.source,x.body]),overviewCandidates(m).map(x=>[x.seriesId,x.body])])
+          const needsRecovery=m=>!complete(m.rawSynopsis)||!complete(m.synopsis)||len(m.synopsis)<(nonEpisodic(m)?75:125)||len(m.synopsis)>225
           async function parallel(items,fn){
             let current=0
             await Promise.all(Array.from({length:Math.min(workers,items.length)},async()=>{while(current<items.length){const item=items[current++];await fn(item)}}))
@@ -1805,7 +1858,7 @@ jobs:
           async function buildGroups(jobs){
             const byTitle=new Map(),pendingByTitle=new Map()
             for(const {m,grid} of jobs){
-              if(m.programType==='movie'||nonEpisodic(m))continue
+              if(m.programType==='movie'||m.isSpecial||nonEpisodic(m))continue
               const k=titleKey(m.title)
               if(!pendingByTitle.has(k)){
                 const verified=readCache(verifiedDir,k,()=>180)?.data||[]
@@ -1986,6 +2039,26 @@ jobs:
             if(found.length)return {...found.sort(byPreference)[0],reason:'movie catalogue accepted',attempts}
             return {reason:attempts.length?attempts.map(x=>x.reason).join('; '):'no valid movie catalogue ID',attempts}
           }
+          async function recoverSpecialOverview(m){
+            const out=[]
+            for(const id of [...new Set(m.showIds||[])].filter(validId)){
+              const r=await request('/shows/tvguide/'+id+'/web')
+              const d=r.data
+              if(!d||String(d.id||'')!==id||programmeTitleKey(d.title||d.name)!==programmeTitleKey(m.title))continue
+              const want=String(m.releaseYear||'').match(/^\d{4}/)?.[0]
+              const got=String(d.releaseYear||d.year||d.premiered||'').match(/^\d{4}/)?.[0]
+              if(want&&got&&want!==got)continue
+              for(const raw of [d.description,d.longDescription,d.shortDescription]){
+                if(complete(raw)&&len(raw)>0)out.push({body:strip(raw),id})
+              }
+            }
+            for(const id of (m.movieIds||[]).filter(movieId)){
+              const r=await request('/movies/tvguide/'+id+'/web'),d=r.data
+              if(d&&String(d.id||'')===id&&programmeTitleKey(d.title||d.name)===programmeTitleKey(m.title)&&complete(d.description))out.push({body:strip(d.description),id})
+            }
+            const best=out.sort(byPreference)[0]
+            return best?{alternate:best,reason:'verified standalone TVGuide overview'}:{reason:'no verified standalone overview'}
+          }
           const airings=new Map(), movieAirings=new Map(),slots=new Map(),channelTitles=new Map(),gridChannels=new Set()
           try {
             const file=path.join(process.env.RUNNER_TEMP||'/tmp','gracenote-synopses.json')
@@ -2035,6 +2108,10 @@ jobs:
               if(!keys.length&&year)keys.push(JSON.stringify(['movie-title-year',movieTitle(m.title),year]))
               return keys
             }
+            if(m.isSpecial){
+              const year=String(m.releaseYear||'').match(/^\d{4}$/)?.[0]||date.slice(0,4)
+              return year&&/^\d{4}$/.test(year)?[JSON.stringify(['standalone-special',t,year])]:[]
+            }
             if(nonEpisodic(m)||!ep||ep===t||/^(?:season \d+ )?episode \d+$/i.test(ep))return []
             const keys=(m.episodeIds||[]).filter(id=>/^6\d{9}$/.test(id)).map(id=>JSON.stringify(['episode',t,ep,id]))
             if(date)keys.push(JSON.stringify(['episode-date',t,ep,date]))
@@ -2045,7 +2122,7 @@ jobs:
             const all=[]
             for(const k of identityKeys(m)){
               const r=readCache(identityDir,k,()=>180)?.data
-              if(r&&complete(r.body)&&len(r.body)>0)all.push({...r,cachedFrom:r.source})
+              if(r&&complete(r.body)&&len(r.body)>0)all.push({...r,body:strip(r.body),cachedFrom:r.source})
             }
             return all
           }
@@ -2053,7 +2130,7 @@ jobs:
             if(!r||r.source==='original'||!complete(r.body)||len(r.body)<=25)return
             for(const k of identityKeys(m)){
               const previous=readCache(identityDir,k,()=>180)?.data
-              if(!previous||byPreference(r,previous)<0)saveCache(identityDir,k,{body:r.body,source:r.source,kind:r.kind,backendId:r.backendId,externalId:r.externalId})
+              if(!previous||byPreference(r,previous)<0)saveCache(identityDir,k,{body:strip(r.body),source:r.source,kind:r.kind,backendId:r.backendId,externalId:r.externalId})
             }
           }
           function recordPassport(m){
@@ -2084,7 +2161,7 @@ jobs:
             const result=[]
             const add=(raw,source,extra={})=>{
               const body=strip(raw)
-              if(raw&&complete(raw)&&complete(body)&&len(body)>0)result.push({body,source,...extra})
+              if(raw&&complete(raw)&&complete(body)&&len(body)>0)result.push({...extra,body,source})
             }
             if(grid)add(grid.desc,'movie-grid')
             for(const r of [...passportCandidates(m),...cachedCandidates(m)])add(r.body,r.source,r)
@@ -2379,7 +2456,7 @@ jobs:
             return rows[0]
           }
           function choice(m,grid,backend){
-            const orig=m.synopsis||'',origOK=complete(m.rawSynopsis)&&complete(orig),short=len(orig)<75
+            const orig=m.synopsis||'',origOK=complete(m.rawSynopsis)&&complete(orig),short=len(orig)<125
             const g=grid&&complete(grid.desc)?strip(grid.desc):'',b=backend?.body&&complete(backend.body)?strip(backend.body):''
             if(m.programType==='movie'){
               if(g)return {body:g,source:'movie-grid'}
@@ -2392,7 +2469,7 @@ jobs:
             const push=(body,source,kind,extra={})=>{
               if(!body||!complete(body)||len(body)<=0)return
               if(origOK&&short&&len(body)<=len(orig))return
-              all.push({body,source,kind,...extra})
+              all.push({...extra,body:strip(body),source,kind})
             }
             if(origOK)all.push({body:orig,source:'original',kind:'original'})
             if(b)push(b,'tv-backend','continuation',{backendSeason:backend.season,backendId:backend.id})
@@ -2428,6 +2505,10 @@ jobs:
             const local=choice(m,grid,null)
             if(ideal(local.body))return local
             if(nonEpisodic(m))return choice(m,grid,null)
+            if(m.isSpecial){
+              const back=await recoverSpecialOverview(m)
+              return {...choice(m,grid,back),reason:back.reason}
+            }
             // Cache selection inputs so changes to the donor or original synopsis trigger reevaluation.
             const k=selectionKey(m,grid)
             if(selectedPending.has(k))return selectedPending.get(k)
@@ -2508,8 +2589,8 @@ jobs:
                 if(r.unresolved)stats.unresolved++
                 const suffix=m.template.split(marker)[1]
                 j.final=r;j.protectedIndex=protectedRows.length;j.outcomeIndex=outcomes.length
-                protectedRows.push(JSON.stringify({block:updated,episodeTitle:m.episodeTitle||'',episodeCode:m.episodeCode||'',body:r.body,source:r.source,backendKind:r.kind||'',dateText:suffix.match(/\(([^)]+)\)\s*$/)?.[1]||'',originalAirDate:m.airDate,suppressDisplayDate:m.suppressDisplayDate,unresolved:Boolean(r.unresolved),seekBetter:!nonEpisodic(m)&&(len(r.body)<75||len(r.body)>225),isSpecial:m.isSpecial,programType:m.programType,nonEpisodic:nonEpisodic(m)}))
-                outcomes.push({title,channel,start:utcStart(attr(block.match(/^<programme\b([^>]*)>/i)?.[1]||"", "start")),programType:m.programType,programmeId:m.programmeId,showIds:m.showIds,movieIds:m.movieIds,gridReason:gridReasons.get(m)||"",passportReason:passportReasons.get(m)||"",passportCandidates:passportCandidates(m).map(x=>({length:len(x.body),episode:x.donorEpisode,channel:x.donorChannel})),gridDetails:gridDetails.get(m)||{},gridLength:grid?len(grid.desc):0,selectionReason:r.selectionReason||'',backendKind:r.kind||'',backendRoute:r.backendRoute||'',candidateLengths:r.candidateLengths||[],movieExternalDiagnostics:r.movieExternalDiagnostics||[],movieExternalId:r.externalId||'',moviePlot:r.plot||'',catalogueDiagnostic:r.catalogueDiagnostic||{},backendAttempts:r.backendAttempts||[],episode:m.episodeTitle,originalCode:m.episodeCode,originalDate:m.airDate,source:r.source,unresolved:Boolean(r.unresolved),reason:r.reason||'',backendSeason:r.backendSeason,backendId:r.backendId,originalLength:len(m.synopsis),newLength:len(r.body),complete:complete(r.body)})
+                protectedRows.push(JSON.stringify({block:updated,episodeTitle:m.episodeTitle||'',episodeCode:m.episodeCode||'',body:r.body,source:r.source,backendKind:r.kind||'',dateText:suffix.match(/\(([^)]+)\)\s*$/)?.[1]||'',originalAirDate:m.airDate,suppressDisplayDate:m.suppressDisplayDate,unresolved:Boolean(r.unresolved),seekBetter:!nonEpisodic(m)&&(len(r.body)<125||len(r.body)>225),isSpecial:m.isSpecial,programType:m.programType,nonEpisodic:nonEpisodic(m)}))
+                outcomes.push({title,channel,start:utcStart(attr(block.match(/^<programme\b([^>]*)>/i)?.[1]||"", "start")),programType:m.programType,isSpecial:Boolean(m.isSpecial),programmeId:m.programmeId,showIds:m.showIds,movieIds:m.movieIds,gridReason:gridReasons.get(m)||"",passportReason:passportReasons.get(m)||"",passportCandidates:passportCandidates(m).map(x=>({length:len(x.body),episode:x.donorEpisode,channel:x.donorChannel})),gridDetails:gridDetails.get(m)||{},gridLength:grid?len(grid.desc):0,selectionReason:r.selectionReason||'',backendKind:r.kind||'',backendRoute:r.backendRoute||'',candidateLengths:r.candidateLengths||[],movieExternalDiagnostics:r.movieExternalDiagnostics||[],movieExternalId:r.externalId||'',moviePlot:r.plot||'',catalogueDiagnostic:r.catalogueDiagnostic||{},backendAttempts:r.backendAttempts||[],episode:m.episodeTitle,originalCode:m.episodeCode,originalDate:m.airDate,source:r.source,unresolved:Boolean(r.unresolved),reason:r.reason||'',backendSeason:r.backendSeason,backendId:r.backendId,originalLength:len(m.synopsis),newLength:len(r.body),complete:complete(r.body)})
                 if(++done%200===0)console.log('[MERGE PROGRESS] '+done+'/'+jobs.length+' requests='+stats.requests+' cached='+stats.cacheHits+' recovered='+(stats.tvBackend+stats.tvGrid+stats.movieGrid+stats.movieBackend+(stats.movieTMDB||0)+(stats.movieOMDB||0)))
               }
             }
@@ -2528,7 +2609,7 @@ jobs:
               if(!best||complete(r.body)&&byPreference(best,r)>=0)continue
               const updated=render(j.block,m,best.body),row=JSON.parse(protectedRows[j.protectedIndex]),out=outcomes[j.outcomeIndex]
               parts[j.i]=updated
-              protectedRows[j.protectedIndex]=JSON.stringify({...row,block:updated,body:best.body,source:best.source,backendKind:best.kind||'',unresolved:false,seekBetter:len(best.body)<75||len(best.body)>225})
+              protectedRows[j.protectedIndex]=JSON.stringify({...row,block:updated,body:best.body,source:best.source,backendKind:best.kind||'',unresolved:false,seekBetter:len(best.body)<125||len(best.body)>225})
               Object.assign(out,{source:best.source,backendKind:best.kind||'',newLength:len(best.body),complete:true,unresolved:false,selectionReason:'verified repeat identity; second-pass improvement'})
               const old=sourceCounter[r.source]||'kept',next=sourceCounter[best.source]||'kept'
               stats[old]=(stats[old]||0)-1;stats[next]=(stats[next]||0)+1
@@ -2849,6 +2930,7 @@ jobs:
           // political affiliations or explanatory parentheses. Works even if the grid lacks cast credits.
           function stripActorParentheticals(value) {
             const text = String(value || '')
+            const adaptation = /^(?:based on|adapted from|inspired by)\s+(?:(?:the|a|an)\s+)?(?:true\s+story|real\s+events|actual\s+events|song|book|novel|short\s+story|story|play|film|movie|comic(?:\s+book)?|musical|memoir|legend|fairy\s+tale|characters|works?)\b/i
             const nameToken = /^(?:\p{Lu}[\p{L}\p{M}'’.-]*|\p{Lu}\.|Jr\.?|Sr\.?|II|III|IV)$/u
             const particles = new Set(['de','del','da','di','du','la','le','van','von','the'])
             const excluded = /\b(?:part|chapter|episode|season|volume|version|edition|remake|original|live|final|premiere|county|city|state|island|river|mountain|street|road|avenue|beach|park|lake|university|college|school|hospital|station|team|network|channel|company|national|international|new york|los angeles|san francisco|san diego|new jersey|new england|new orleans|united states|united kingdom|north america|south america|north pole|south pole|extremely|formidable)\b/i
@@ -2869,10 +2951,16 @@ jobs:
                 !words.some(w=>/^[A-Z]{2,}$/.test(w)&&!['II','III','IV'].includes(w))
             }
             return text.replace(/\s*\(([^()]*)\)/g,(whole,inside)=>{
+              // Explicit voice/cast and adaptation credits are not plot text.
+              if (/^(?:(?:the\s+)?(?:voice\s+of|voiced\s+by)|played\s+by|portrayed\s+by|guest\s+starring|starring)(?:\s|$)/i.test(inside.trim()) ||
+                  /,\s*(?:voice|voice actor|voice actress)\s*$/i.test(inside) || adaptation.test(inside.trim())) return ''
               // Split multiple cast names, but not commas inside quoted nicknames.
               const list=inside.replace(/,\s*(voice(?: actor| actress)?)\s*$/i,' $1').match(/(?:[^,"“]+|["“][^"”]*["”])+/g)||[]
               return list.length && list.every(likelyName) ? '' : whole
-            }).replace(/\s+([.,!?;:])/g,'$1').replace(/\s{2,}/g,' ').trim()
+            }).replace(/(^|[.!?]\s+)(?:(?:Animated|Animation|Comedy|Drama|Documentary|Horror|Fantasy|Romance|Western|Action|Adventure|Thriller|Science Fiction|Sci-Fi|Family|Musical|Mystery|Crime|Biography)\s*[.!](?=\s|$)\s*)+/gi,'$1')
+              .replace(/(^|[.!?]\s+)((?:Based on|Adapted from|Inspired by)\s+[^.!?]+(?:[.!?]|$))/gi,(whole,boundary,credit)=>adaptation.test(credit.trim())?boundary:whole)
+              .replace(/(^|[.!?]\s+)(?:Voices?\s+(?:of|by)|Voice cast|Voices|Narrated by)\s*[: ]\s*[^.!?]+[.!?](?=\s|$)/gi,'$1')
+              .replace(/\s+([.,!?;:])/g,'$1').replace(/\s{2,}/g,' ').trim()
           }
 
           function cleanTvmazeSummary(value) {
@@ -3226,10 +3314,31 @@ jobs:
               complete=sum(ok for l,ok,_ in rows)
               ideal=sum(ok and 125<=l<=175 for l,ok,_ in rows)
               return dict(airings=n,nonempty=sum(l>0 for l,_,_ in rows),complete=complete,completePct=percent(complete),ideal125to175=ideal,legacyIdeal180to220=sum(ok and 180<=l<=220 for l,ok,_ in rows),idealPct=percent(ideal),complete100to300=sum(ok and 100<=l<=300 for l,ok,_ in rows),complete100to300Pct=percent(sum(ok and 100<=l<=300 for l,ok,_ in rows)),completeUnder100=sum(ok and l<100 for l,ok,_ in rows),over400=sum(l>400 for l,_,_ in rows),missing=sum(l==0 for l,_,_ in rows),sources=dict(Counter(src for _,_,src in rows)))
-          report={"combined":summarize(rows),"movies":summarize(rows[:len(movies)]),"television":summarize(rows[len(movies):]),"unclassifiedOrMissingMetadata":merge_report["stats"]["scanned"]-len(movies)-len(television),"note":"Movie and series/miniseries airings only. Unclassified and missing metadata are disclosed separately. Completeness is a heuristic, not semantic accuracy. Preferred length is measured after actor cleanup."}
+          report={"specials":summarize([result(x) for x in merge if x.get("isSpecial")]),"combined":summarize(rows),"movies":summarize(rows[:len(movies)]),"television":summarize(rows[len(movies):]),"unclassifiedOrMissingMetadata":merge_report["stats"]["scanned"]-len(movies)-len(television),"note":"Movie and series/miniseries airings only. Unclassified and missing metadata are disclosed separately. Completeness is a heuristic, not semantic accuracy. Preferred length is measured after actor cleanup."}
           Path("/tmp/tvguide-quality-summary.json").write_text(json.dumps(report,indent=2))
           print("[FINAL QUALITY] "+json.dumps(report))
+          exceptions=[]
+          for x in merge:
+              if x["programType"] not in ("movie","series","miniseries") and not x.get("isSpecial"):continue
+              length,ok,src=result(x)
+              if ok and length>=125 and x["channel"] not in ("ION.us","SHOXBET.us"):continue
+              exceptions.append(dict(title=x["title"],episode=x.get("episode"),channel=x["channel"],start=x["start"],programType=x["programType"],length=length,complete=ok,source=src,gridReason=x.get("gridReason"),passportReason=x.get("passportReason"),backendReason=x.get("reason"),catalogue=x.get("catalogueDiagnostic"),finalReason=(audit.get(slot(x)) or {}).get("reason"),showIds=x.get("showIds"),movieIds=x.get("movieIds")))
+          Path("/tmp/tvguide-matching-exceptions.json").write_text(json.dumps(exceptions,indent=2))
+          print("[MATCHING EXCEPTIONS] "+json.dumps(dict(airings=len(exceptions),shortOrIncomplete=sum(not x["complete"] or x["length"]<125 for x in exceptions),gridReasons=dict(Counter(x.get("gridReason") or "not recorded" for x in exceptions)))))
           PY
+
+      - name: Upload synopsis matching exceptions
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
+        with:
+          name: tvguide-matching-exceptions
+          path: |
+            /tmp/tvguide-matching-exceptions.json
+            /tmp/tvguide-quality-summary.json
+            /tmp/tvguide-request-errors.json
+          retention-days: 7
+          if-no-files-found: ignore
 
       - name: Validate TiviMate output
         run: |
