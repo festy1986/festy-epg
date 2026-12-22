@@ -2078,7 +2078,7 @@ jobs:
           const root=process.env.TVGUIDE_CACHE_DIR || '/tmp/festy-synopsis-v3'
           fs.mkdirSync(root,{recursive:true})
           const dir=path.join(root,'catalogue');fs.mkdirSync(dir,{recursive:true})
-          const selectedDir=path.join(root,'selected-v5');fs.mkdirSync(selectedDir,{recursive:true})
+          const selectedDir=path.join(root,'selected-v6-progressive-200-225');fs.mkdirSync(selectedDir,{recursive:true})
           const rawGridDir=path.join(root,'grid');fs.mkdirSync(rawGridDir,{recursive:true})
           const days=86400000
           const complete=value=>{
@@ -2282,12 +2282,47 @@ jobs:
             })
             return valid.sort((a,b)=>byPreference({body:a.description},{body:b.description}))
           }
-          const prefTier=n=>n>=200&&n<=250?9:n>250&&n<=300?8:n>=175&&n<200?7:n>300&&n<=350?6:n>350&&n<=400?5:n>400&&n<=500?4:n>500?3:n>=150&&n<175?2:n>=100&&n<150?1:n>0?0:0
-          const ideal=body=>complete(body)&&len(body)>=200&&len(body)<=250
+          // Exact user preference order. Endpoints are deliberately non-overlapping:
+          // 200-225, 225-250 (exclusive 225), 250-300, 175-200 (exclusive 200),
+          // 300-350, 350-400, 400-500. Under 175 retains conservative legacy tiers.
+          const prefTier=n=>n>=200&&n<=225?10:n>225&&n<=250?9:n>250&&n<=300?8:n>=175&&n<200?7:n>300&&n<=350?6:n>350&&n<=400?5:n>400&&n<=500?4:n>500?3:n>=150&&n<175?2:n>=100&&n<150?1:n>0?0:0
+          const ideal=body=>complete(body)&&len(body)>=200&&len(body)<=225
           const sentenceCount=v=>strip(v).replace(/\b(?:Mr|Mrs|Ms|Dr|St|Jr|Sr|vs)\./gi,'').replace(/\b[A-Z]\./g,'').split(/[.!?]+[\"'’”)]*\s+/).filter(x=>x.trim()).length
-          const byPreference=(a,b)=>prefTier(len(b.body))-prefTier(len(a.body))||Number(sentenceCount(b.body)>1)-Number(sentenceCount(a.body)>1)||Math.abs(len(a.body)-225)-Math.abs(len(b.body)-225)
-          const sourceTier=source=>({'tv-grid':5,'movie-grid':5,'tv-passport':4,'movie-passport':4,original:3,'tv-backend':2,'movie-backend':2,'tv-overview':1,'movie-overview':1,'movie-tmdb':1,'movie-omdb':1}[source]||0)
-          const synopsisPreference=(a,b)=>byPreference(a,b)||sourceTier(b.source)-sourceTier(a.source)
+          const tierTarget=n=>n>=200&&n<=225?212.5:n>225&&n<=250?237.5:n>250&&n<=300?275:n>=175&&n<200?187.5:n>300&&n<=350?325:n>350&&n<=400?375:n>400&&n<=500?450:n>500?500:n>=150&&n<175?162.5:n>=100&&n<150?125:Math.max(1,n)
+          const sourceTier=source=>({'tv-grid':6,'movie-grid':8,'tv-passport':5,'movie-passport':7,original:6,'tv-backend':4,'movie-backend':5,'tvmaze':2,'movie-tmdb':3,'movie-omdb':2,'tv-overview':1,'movie-overview':1}[source]||0)
+          const synopsisPreference=(a,b)=>{
+            const overviewA=a.kind==='overview'||/overview$/.test(a.source||'')
+            const overviewB=b.kind==='overview'||/overview$/.test(b.source||'')
+            return Number(overviewA)-Number(overviewB)||
+              prefTier(len(b.body))-prefTier(len(a.body))||
+              Number(sentenceCount(b.body)>1)-Number(sentenceCount(a.body)>1)||
+              Math.abs(len(a.body)-tierTarget(len(a.body)))-Math.abs(len(b.body)-tierTarget(len(b.body)))||
+              Number(b.kind==='continuation')-Number(a.kind==='continuation')||
+              sourceTier(b.source)-sourceTier(a.source)||len(b.body)-len(a.body)
+          }
+          // Pairwise A/B elimination: candidates enter in the established source sequence;
+          // each stage's survivor competes with the current winner. Quality, not processing
+          // order, decides the winner; source priority is only a late tie-breaker.
+          const candidateStage=(candidate,movie=false)=>{
+            const s=candidate.source||''
+            const order=movie?['movie-grid','movie-passport','original','movie-backend','movie-tmdb','movie-omdb','movie-overview']:
+              ['original','tv-backend','tv-grid','tv-passport','tvmaze','tv-overview']
+            const i=order.indexOf(s)
+            return i<0?(s.includes('cache')?order.length-1:order.length):i
+          }
+          function progressiveSelect(items,movie=false){
+            const ordered=[...items].filter(x=>x&&x.body).sort((a,b)=>candidateStage(a,movie)-candidateStage(b,movie))
+            let winner=null
+            const comparisons=[]
+            for(const candidate of ordered){
+              if(!winner){winner=candidate;continue}
+              const result=synopsisPreference(candidate,winner)
+              comparisons.push({challenger:candidate.source,challengerLength:len(candidate.body),incumbent:winner.source,incumbentLength:len(winner.body),winner:result<0?candidate.source:winner.source})
+              if(result<0)winner=candidate
+            }
+            return {winner,comparisons}
+          }
+          const byPreference=(a,b)=>synopsisPreference(a,b)
           function airingDate(value){
             const v=String(value||'')
             if(/^\d{4}-\d{2}-\d{2}/.test(v))return v.slice(0,10)
@@ -2428,8 +2463,8 @@ jobs:
           // Build a show/season work queue once for the entire guide, not once per airing.
           const showMatches=new WeakMap()
           const episodeKey=m=>JSON.stringify([m.episodeTitle,m.episodeCode,m.airDate,m.episodeIds||[],m.rawSynopsis])
-          const selectionKey=(m,grid)=>JSON.stringify(['non-ai-cleanup-v4-universal-episode-reconcile-length-tiers',m.title,m.programType,m.movieIds,m.showIds,m.episodeIds,m.episodeTitle,m.episodeCode,m.airDate,m.rawSynopsis,m.scheduleSynopsis,m.programmeSynopsis,grid?.tms,grid?.desc,passportCandidates(m).map(x=>x.body),cachedCandidates(m).map(x=>[x.source,x.body]),overviewCandidates(m).map(x=>[x.seriesId,x.body])])
-          const needsRecovery=m=>!usefulSynopsis(m.rawSynopsis,m)||!usefulSynopsis(m.synopsis,m)||len(cleanSynopsisBody(m.synopsis,m))<200||len(cleanSynopsisBody(m.synopsis,m))>250
+          const selectionKey=(m,grid)=>JSON.stringify(['non-ai-cleanup-v5-progressive-ab-200-225',m.title,m.programType,m.movieIds,m.showIds,m.episodeIds,m.episodeTitle,m.episodeCode,m.airDate,m.rawSynopsis,m.scheduleSynopsis,m.programmeSynopsis,grid?.tms,grid?.desc,passportCandidates(m).map(x=>x.body),cachedCandidates(m).map(x=>[x.source,x.body]),overviewCandidates(m).map(x=>[x.seriesId,x.body])])
+          const needsRecovery=m=>!usefulSynopsis(m.rawSynopsis,m)||!usefulSynopsis(m.synopsis,m)||len(cleanSynopsisBody(m.synopsis,m))<200||len(cleanSynopsisBody(m.synopsis,m))>225
           async function parallel(items,fn){
             let current=0
             await Promise.all(Array.from({length:Math.min(workers,items.length)},async()=>{while(current<items.length){const item=items[current++];await fn(item)}}))
@@ -2446,7 +2481,6 @@ jobs:
               }
               const warmPending=pendingByTitle.get(k)
               if(!needsRecovery(m)&&!warmPending)continue
-              if(!warmPending&&ideal(choice(m,grid,null).body)){stats.localLocked=(stats.localLocked||0)+1;continue}
               const prior=readCache(selectedDir,selectionKey(m,grid),()=>90)?.data
               if(!warmPending&&prior?.source==='tv-backend'&&!prior.unresolved)continue
               if(!byTitle.has(k))byTitle.set(k,{k,title:m.title,members:new Map(),plans:[],seen:new Set(),certain:true,verified:[]})
@@ -2745,12 +2779,9 @@ jobs:
           const movieAlternativePending=new Map()
           const movieYear=v=>Number(String(v||'').match(/^(\d{4})/)?.[1]||0)
           const imdbId=v=>/^tt\d{7,10}$/.test(String(v||''))?String(v):''
-          const withinMovieRange=n=>n>=200&&n<=250
+          const withinMovieRange=n=>n>=200&&n<=400
           const movieRank=prefTier
-          const movieCompare=(a,b)=>movieRank(len(b.body))-movieRank(len(a.body))||
-            Number(sentenceCount(b.body)>1)-Number(sentenceCount(a.body)>1)||
-            Math.abs(len(a.body)-225)-Math.abs(len(b.body)-225)||
-            ['movie-grid','movie-passport','original','movie-backend','movie-tmdb','movie-omdb','movie-overview'].indexOf(a.source)-['movie-grid','movie-passport','original','movie-backend','movie-tmdb','movie-omdb','movie-overview'].indexOf(b.source)
+          const movieCompare=(a,b)=>synopsisPreference(a,b)
           const movieCandidates=(m,grid,backend)=>{
             const result=[]
             const add=(raw,source,extra={})=>{
@@ -2771,7 +2802,9 @@ jobs:
           const preferredGrid=grid=>grid&&ideal(grid.desc)
           async function movieBaseline(m,grid){
             const local=movieCandidates(m,grid,null)
-            if(local.some(x=>ideal(x.body)))return {candidates:local,reason:'ideal local or cached synopsis; no catalogue request'}
+            // Preserve the established efficient first-tier gate. Outside 200-225, continue
+            // to the TVGuide movie backend so its candidate can compete with Gracenote.
+            if(local.some(x=>ideal(x.body)))return {candidates:local,reason:'first-tier local synopsis; catalogue lookup not required'}
             const back=await recoverMovie(m)
             return {candidates:movieCandidates(m,grid,back),reason:back.reason,backendAttempts:back.attempts,backendId:back.id}
           }
@@ -2878,7 +2911,7 @@ jobs:
                   }else diagnostics.push({source:'tmdb',reason:detail.reason})
                 }else diagnostics.push({source:'tmdb',reason:r.data?'no unique same-title/release match':r.reason})
               }else diagnostics.push({source:'tmdb',reason:'credential not configured'})
-              if(candidates.some(x=>ideal(x.body)))return {candidates,diagnostics}
+              if(candidates.some(x=>len(x.body)>=200&&len(x.body)<=350&&usefulSynopsis(x.body,m)))return {candidates,diagnostics}
               if(omdbCredential){
                 // A known IMDb ID is stronger than a title search. Otherwise use the search list,
                 // not OMDb's first fuzzy title result, to guard against remakes.
@@ -2919,19 +2952,24 @@ jobs:
           }
           async function finalizeMovie(m,grid,baseline){
             const all=[...baseline.candidates]
+            all.push(...passportCandidates(m),...cachedCandidates(m))
+            all.push(...overviewCandidates(m).map(x=>({...x,source:'movie-overview'})))
             let external=[]
-            if(!all.some(x=>ideal(x.body))){
+            const current=progressiveSelect(all.filter(x=>usefulSynopsis(x.body,m)).map(x=>({...x,body:cleanSynopsisBody(x.body,m)})),true).winner
+            // TMDB/OMDb are movie-only late-stage alternatives. Consult them when no
+            // usable candidate exists or the best verified candidate exceeds 350 chars.
+            // A complete 200-350 character synopsis is already a suitable movie result.
+            if(!current||len(current.body)>350||/overview$/.test(current.source||'')){
               const r=await externalMovieCandidates(m)
               all.push(...r.candidates);external=r.diagnostics
             }
-            all.push(...passportCandidates(m),...cachedCandidates(m))
-            all.push(...overviewCandidates(m).map(x=>({...x,source:'movie-overview'})))
             const usable=all.filter(x=>usefulSynopsis(x.body,m)).map(x=>({...x,body:cleanSynopsisBody(x.body,m)}))
-            const selected=usable.sort(movieCompare)[0]
+            const tournament=progressiveSelect(usable,true)
+            const selected=tournament.winner
             return {...(selected||{body:m.synopsis||'',source:'original'}),unresolved:!selected||len(selected.body)<200,
               reason:baseline.reason,backendAttempts:baseline.backendAttempts||[],backendId:baseline.backendId,
-              selectionReason:selected?(ideal(selected.body)?'ideal verified synopsis locked':'best verified complete movie synopsis'):'no complete movie synopsis',
-              candidateLengths:all.map(x=>({source:x.source,length:len(x.body),externalId:x.externalId,plot:x.plot})),movieExternalDiagnostics:external}
+              selectionReason:selected?(ideal(selected.body)?'preferred 200-225 verified synopsis':'best verified complete movie synopsis after progressive A/B comparisons'):'no complete movie synopsis',
+              candidateLengths:all.map(x=>({source:x.source,length:len(x.body),externalId:x.externalId,plot:x.plot})),movieComparisons:tournament.comparisons,movieExternalDiagnostics:external}
           }
           const dateDir=path.join(root,'verified-release-dates-v1');fs.mkdirSync(dateDir,{recursive:true})
           const datePending=new Map()
@@ -3053,7 +3091,7 @@ jobs:
               gridReasons.set(m,missReason||"no suitable grid synopsis");return null
             }
             // Duplicate feeds of the same confirmed programme can provide different text lengths.
-            // For duplicate descriptions of the same verified airing, prefer a full 200–250
+            // For duplicate descriptions of the same verified airing, prefer a full 200–225
             // character synopsis; otherwise prefer a meaningful complete description.
             const quality=r=>prefTier(len(r.desc))
             rows.sort((a,b)=>quality(b)-quality(a)||Math.abs(len(a.desc)-225)-Math.abs(len(b.desc)-225))
@@ -3094,15 +3132,11 @@ jobs:
             if(!origOK)for(const r of overviewCandidates(m))push(strip(r.body),'tv-overview','overview',{externalId:r.seriesId})
             // Ordered gates: suitable continuation, suitable backend A/B, then grid.
             // Keep weak/oversized candidates for a final comparative fallback.
-            all.sort((a,b)=>Number(a.kind==='overview')-Number(b.kind==='overview')||prefTier(len(b.body))-prefTier(len(a.body))||
-              Number(b.kind==='continuation')-Number(a.kind==='continuation')||
-              sourceTier(b.source)-sourceTier(a.source)||
-              Number(sentenceCount(b.body)>1)-Number(sentenceCount(a.body)>1)||
-              Math.abs(len(a.body)-225)-Math.abs(len(b.body)-225))
+            const tournament=progressiveSelect(all,false)
             if(all.length){
-              const selected=all[0]
-              return {...selected,unresolved:!usefulSynopsis(selected.body,m)||len(selected.body)<200,selectionReason:ideal(selected.body)?'ideal 200-250 character synopsis locked':len(selected.body)<200?'complete but short; seek better verified synopsis':'best verified complete synopsis',
-                candidateLengths:all.map(x=>({source:x.source,kind:x.kind,length:len(x.body)}))}
+              const selected=tournament.winner
+              return {...selected,unresolved:!usefulSynopsis(selected.body,m)||len(selected.body)<200,selectionReason:ideal(selected.body)?'preferred 200-225 character synopsis':'best verified complete synopsis after progressive A/B comparisons',
+                candidateLengths:all.map(x=>({source:x.source,kind:x.kind,length:len(x.body)})),candidateComparisons:tournament.comparisons}
             }
             return {body:cleanSynopsisBody(orig,m),source:'original',unresolved:!origOK||short||!usefulSynopsis(orig,m),selectionReason:'no suitable complete donor'}
           }
@@ -3112,7 +3146,6 @@ jobs:
             if(movie&&grid)return choice(m,grid,null)
             if(complete(m.rawSynopsis)&&!needsRecovery(m))return choice(m,grid,null)
             const local=choice(m,grid,null)
-            if(ideal(local.body))return local
             if(nonEpisodic(m))return choice(m,grid,null)
             if(m.isSpecial){
               const back=await recoverSpecialOverview(m)
@@ -3198,8 +3231,8 @@ jobs:
                 if(r.unresolved)stats.unresolved++
                 const suffix=m.template.split(marker)[1]
                 j.final=r;j.protectedIndex=protectedRows.length;j.outcomeIndex=outcomes.length
-                protectedRows.push(JSON.stringify({block:updated,episodeTitle:m.episodeTitle||'',episodeCode:m.episodeCode||'',body:r.body,source:r.source,backendKind:r.kind||'',dateText:suffix.match(/\(([^)]+)\)\s*$/)?.[1]||'',originalAirDate:m.airDate,suppressDisplayDate:m.suppressDisplayDate,unresolved:Boolean(r.unresolved),seekBetter:!nonEpisodic(m)&&(len(r.body)<200||len(r.body)>250),isSpecial:m.isSpecial,programType:m.programType,nonEpisodic:nonEpisodic(m)}))
-                outcomes.push({title,channel,start:utcStart(attr(block.match(/^<programme\b([^>]*)>/i)?.[1]||"", "start")),programType:m.programType,isSpecial:Boolean(m.isSpecial),programmeId:m.programmeId,showIds:m.showIds,movieIds:m.movieIds,gridReason:gridReasons.get(m)||"",passportReason:passportReasons.get(m)||"",passportCandidates:passportCandidates(m).map(x=>({length:len(x.body),episode:x.donorEpisode,channel:x.donorChannel})),gridDetails:gridDetails.get(m)||{},gridLength:grid?len(grid.desc):0,selectionReason:r.selectionReason||'',backendKind:r.kind||'',backendRoute:r.backendRoute||'',candidateLengths:r.candidateLengths||[],movieExternalDiagnostics:r.movieExternalDiagnostics||[],movieExternalId:r.externalId||'',moviePlot:r.plot||'',catalogueDiagnostic:r.catalogueDiagnostic||{},backendAttempts:r.backendAttempts||[],episode:m.episodeTitle,originalCode:m.episodeCode,originalDate:m.airDate,source:r.source,unresolved:Boolean(r.unresolved),reason:r.reason||'',backendSeason:r.backendSeason,backendId:r.backendId,originalLength:len(m.synopsis),newLength:len(r.body),complete:usefulSynopsis(r.body,m)})
+                protectedRows.push(JSON.stringify({block:updated,episodeTitle:m.episodeTitle||'',episodeCode:m.episodeCode||'',body:r.body,source:r.source,backendKind:r.kind||'',dateText:suffix.match(/\(([^)]+)\)\s*$/)?.[1]||'',originalAirDate:m.airDate,suppressDisplayDate:m.suppressDisplayDate,unresolved:Boolean(r.unresolved),seekBetter:!nonEpisodic(m)&&(len(r.body)<200||len(r.body)>225),isSpecial:m.isSpecial,programType:m.programType,nonEpisodic:nonEpisodic(m)}))
+                outcomes.push({title,channel,start:utcStart(attr(block.match(/^<programme\b([^>]*)>/i)?.[1]||"", "start")),programType:m.programType,isSpecial:Boolean(m.isSpecial),programmeId:m.programmeId,showIds:m.showIds,movieIds:m.movieIds,gridReason:gridReasons.get(m)||"",passportReason:passportReasons.get(m)||"",passportCandidates:passportCandidates(m).map(x=>({length:len(x.body),episode:x.donorEpisode,channel:x.donorChannel})),gridDetails:gridDetails.get(m)||{},gridLength:grid?len(grid.desc):0,selectionReason:r.selectionReason||'',backendKind:r.kind||'',backendRoute:r.backendRoute||'',candidateLengths:r.candidateLengths||[],candidateComparisons:r.candidateComparisons||[],movieComparisons:r.movieComparisons||[],movieExternalDiagnostics:r.movieExternalDiagnostics||[],movieExternalId:r.externalId||'',moviePlot:r.plot||'',catalogueDiagnostic:r.catalogueDiagnostic||{},backendAttempts:r.backendAttempts||[],episode:m.episodeTitle,originalCode:m.episodeCode,originalDate:m.airDate,source:r.source,unresolved:Boolean(r.unresolved),reason:r.reason||'',backendSeason:r.backendSeason,backendId:r.backendId,originalLength:len(m.synopsis),newLength:len(r.body),complete:usefulSynopsis(r.body,m)})
                 if(++done%200===0)console.log('[MERGE PROGRESS] '+done+'/'+jobs.length+' requests='+stats.requests+' cached='+stats.cacheHits+' recovered='+(stats.tvBackend+stats.tvGrid+stats.movieGrid+stats.movieBackend+(stats.movieTMDB||0)+(stats.movieOMDB||0)))
               }
             }
@@ -3219,7 +3252,7 @@ jobs:
               if(!best||usefulSynopsis(r.body,m)&&synopsisPreference(best,current)>=0)continue
               const updated=render(j.block,m,best.body),row=JSON.parse(protectedRows[j.protectedIndex]),out=outcomes[j.outcomeIndex]
               parts[j.i]=updated
-              protectedRows[j.protectedIndex]=JSON.stringify({...row,block:updated,body:best.body,source:best.source,backendKind:best.kind||'',unresolved:len(best.body)<200,seekBetter:len(best.body)<200||len(best.body)>250})
+              protectedRows[j.protectedIndex]=JSON.stringify({...row,block:updated,body:best.body,source:best.source,backendKind:best.kind||'',unresolved:len(best.body)<200,seekBetter:len(best.body)<200||len(best.body)>225})
               const stillUnresolved=len(best.body)<200
               Object.assign(out,{source:best.source,backendKind:best.kind||'',newLength:len(best.body),complete:usefulSynopsis(best.body,m),unresolved:stillUnresolved,selectionReason:'verified repeat identity; cross-channel quality improvement'})
               const old=sourceCounter[r.source]||'kept',next=sourceCounter[best.source]||'kept'
@@ -3260,22 +3293,26 @@ jobs:
             const lengths={}
             for(const x of outcomes){
               const k=x.programType+':'+x.source
-              if(!lengths[k])lengths[k]={'0-25':0,'26-149':0,'150-174':0,'175-199':0,'200-250':0,'251-300':0,'301-350':0,'351-400':0,'401-500':0,'501+':0,incomplete:0,completeInPreferredRange:0}
-              const n=x.newLength,b=n<=25?'0-25':n<150?'26-149':n<175?'150-174':n<200?'175-199':n<=250?'200-250':n<=300?'251-300':n<=350?'301-350':n<=400?'351-400':n<=500?'401-500':'501+'
+              if(!lengths[k])lengths[k]={'0-25':0,'26-149':0,'150-174':0,'175-199':0,'200-225':0,'226-250':0,'251-300':0,'301-350':0,'351-400':0,'401-500':0,'501+':0,incomplete:0,completeInPreferredRange:0}
+              const n=x.newLength,b=n<=25?'0-25':n<150?'26-149':n<175?'150-174':n<200?'175-199':n<=225?'200-225':n<=250?'226-250':n<=300?'251-300':n<=350?'301-350':n<=400?'351-400':n<=500?'401-500':'501+'
               lengths[k][b]++
               if(!x.complete)lengths[k].incomplete++
-              if(x.complete&&n>=200&&n<=250)lengths[k].completeInPreferredRange++
+              if(x.complete&&n>=200&&n<=225)lengths[k].completeInPreferredRange++
             }
             fs.writeFileSync('/tmp/tvguide-synopsis-lengths.json',JSON.stringify(lengths,null,2))
             for(const [source,counts] of Object.entries(lengths))console.log('[SYNOPSIS LENGTHS] '+source+' '+JSON.stringify(counts))
-            const longSynopses=protectedRows.map((line,i)=>({row:JSON.parse(line),out:outcomes[i]})).filter(x=>len(x.row.body)>500).map(x=>({title:x.out.title,episode:x.out.episode,channel:x.out.channel,start:x.out.start,source:x.out.source,length:len(x.row.body),synopsis:x.row.body}))
+            const synopsisRows=protectedRows.map((line,i)=>({row:JSON.parse(line),out:outcomes[i]}))
+            const longSynopses=synopsisRows.filter(x=>len(x.row.body)>500).map(x=>({title:x.out.title,episode:x.out.episode,channel:x.out.channel,start:x.out.start,source:x.out.source,length:len(x.row.body),synopsis:x.row.body}))
+            const over350Synopses=synopsisRows.filter(x=>len(x.row.body)>350).map(x=>({title:x.out.title,episode:x.out.episode,channel:x.out.channel,start:x.out.start,source:x.out.source,length:len(x.row.body),synopsis:x.row.body}))
             fs.writeFileSync('/tmp/tvguide-long-synopses.json',JSON.stringify(longSynopses,null,2))
+            fs.writeFileSync('/tmp/tvguide-synopses-over-350.json',JSON.stringify(over350Synopses,null,2))
             console.log('[LONG SYNOPSES OVER 500 CHARACTERS] '+JSON.stringify({count:longSynopses.length,file:'/tmp/tvguide-long-synopses.json',note:'Flagged for review only; descriptions are never truncated.'}))
+            console.log('[SYNOPSES OVER 350 CHARACTERS] '+JSON.stringify({count:over350Synopses.length,file:'/tmp/tvguide-synopses-over-350.json',note:'Review candidates against shorter verified alternatives; never automatically truncate.'}))
             const movies=outcomes.filter(x=>x.programType==='movie')
             fs.writeFileSync('/tmp/tvguide-movie-diagnostic.json',JSON.stringify(movies,null,2))
             const movieSources={}
             for(const x of movies)movieSources[x.source]=(movieSources[x.source]||0)+1
-            console.log('[MOVIE FINAL SUMMARY] '+JSON.stringify({total:movies.length,sources:movieSources,complete:movies.filter(x=>x.complete).length,ideal200to250:movies.filter(x=>x.complete&&x.newLength>=200&&x.newLength<=250).length,preferred200to250:movies.filter(x=>x.complete&&x.newLength>=200&&x.newLength<=250).length,under75:movies.filter(x=>x.newLength<75).length,under100:movies.filter(x=>x.newLength<100).length,over400:movies.filter(x=>x.newLength>400).length,over500:movies.filter(x=>x.newLength>500).length,unresolved:movies.filter(x=>x.unresolved).length,metadataAPIs:movieMetaStats}))
+            console.log('[MOVIE FINAL SUMMARY] '+JSON.stringify({total:movies.length,sources:movieSources,complete:movies.filter(x=>x.complete).length,ideal200to225:movies.filter(x=>x.complete&&x.newLength>=200&&x.newLength<=225).length,preferred200to250:movies.filter(x=>x.complete&&x.newLength>=200&&x.newLength<=250).length,under75:movies.filter(x=>x.newLength<75).length,under100:movies.filter(x=>x.newLength<100).length,over400:movies.filter(x=>x.newLength>400).length,over500:movies.filter(x=>x.newLength>500).length,unresolved:movies.filter(x=>x.unresolved).length,metadataAPIs:movieMetaStats}))
             for(const x of movies)console.log('[MOVIE SOURCE] '+x.title+' | '+x.channel+' | '+x.start+' | '+x.source+' | '+(x.unresolved?'UNRESOLVED':'OK')+' | grid='+x.gridReason+' | backend='+(x.reason||'not needed')+' | IDs='+JSON.stringify(x.movieIds)+' | '+x.originalLength+' -> '+x.newLength)
             console.log('[GRID MATCH RATE] raw='+stats.rawGridMatches+'/'+stats.scanned+' ('+(100*stats.rawGridMatches/Math.max(1,stats.scanned)).toFixed(2)+'%) | usable='+stats.gridMatches+' | episode title conflicts rejected='+stats.gridEpisodeDifferent)
             for(const x of outcomes.filter(x=>x.newLength>500&&x.source!=='original').slice(0,50))console.log('[LONG SYNOPSIS] '+x.newLength+' | '+x.title+' | '+x.episode+' | '+x.source)
@@ -3458,7 +3495,7 @@ jobs:
             const code=String(p?.episodeCode||'').match(/^S(\d+)E(\d+)$/i)
             return p&&p.episodeTitle&&code?JSON.stringify([normalize(title),normalize(p.episodeTitle),'S'+Number(code[1])+'E'+Number(code[2])]):''
           }
-          const synopsisRank=n=>n>=200&&n<=250?9:n>250&&n<=300?8:n>=175&&n<200?7:n>300&&n<=350?6:n>350&&n<=400?5:n>400&&n<=500?4:n>500?3:n>=150&&n<175?2:n>=100&&n<150?1:n>0?0:0
+          const synopsisRank=n=>{const tier=n>=200&&n<=225?10:n>225&&n<=250?9:n>250&&n<=300?8:n>=175&&n<200?7:n>300&&n<=350?6:n>350&&n<=400?5:n>400&&n<=500?4:n>500?3:n>=150&&n<175?2:n>=100&&n<150?1:n>0?0:0;const target=n>=200&&n<=225?212.5:n>225&&n<=250?237.5:n>250&&n<=300?275:n>=175&&n<200?187.5:n>300&&n<=350?325:n>350&&n<=400?375:n>400&&n<=500?450:n>500?500:n>=150&&n<175?162.5:n>=100&&n<150?125:Math.max(1,n);return tier*1000-Math.round(Math.abs(n-target)*10)}
           function buildSharedEpisodeDescription(block,p,body){
             const parsed=parsePackedDescription(getTag(block,'desc'))
             const titlePart=parsed.episodeTitle||p?.episodeTitle||''
@@ -3981,7 +4018,7 @@ jobs:
           const path=require('path')
           const guidePath='guides/tvguidetivimateguide.xml'
           const root=process.env.TVGUIDE_CACHE_DIR||'.cache/festy-synopsis-v3'
-          const cachePath=path.join(root,'universal-episode-synopses-v1.json')
+          const cachePath=path.join(root,'universal-episode-synopses-v2-progressive-200-225.json')
           const backendPath='/tmp/tvguide-backend-synopses.jsonl'
           const reportPath='/tmp/tvguide-backend-report.json'
           const auditPath='/tmp/tvguide-final-synopsis-audit.json'
@@ -4035,10 +4072,13 @@ jobs:
             if(/^(?:main news(?: at (?:noon|\d+))?|local news|news at noon|newscast|today'?s news)$/.test(value))return false
             return true
           }
-          const tier=n=>n>=200&&n<=250?9:n>250&&n<=300?8:n>=175&&n<200?7:n>300&&n<=350?6:n>350&&n<=400?5:n>400&&n<=500?4:n>500?3:n>=150&&n<175?2:n>=100&&n<150?1:n>0?0:0
-          const sourceTier=s=>({'tv-grid':7,'movie-grid':7,'tv-passport':6,'movie-passport':6,original:5,'tv-backend':4,'movie-backend':4,'movie-tmdb':3,'movie-omdb':3,'tvmaze':2,'tv-overview':1,'movie-overview':1}[s]||0)
+          const tier=n=>n>=200&&n<=225?10:n>225&&n<=250?9:n>250&&n<=300?8:n>=175&&n<200?7:n>300&&n<=350?6:n>350&&n<=400?5:n>400&&n<=500?4:n>500?3:n>=150&&n<175?2:n>=100&&n<150?1:n>0?0:0
+          const sourceTier=s=>({'tv-grid':6,'movie-grid':8,'tv-passport':5,'movie-passport':7,original:6,'tv-backend':4,'movie-backend':5,'movie-tmdb':3,'movie-omdb':2,'tvmaze':2,'tv-overview':1,'movie-overview':1,'persistent-cache':5}[s]||0)
+          const tierTarget=n=>n>=200&&n<=225?212.5:n>225&&n<=250?237.5:n>250&&n<=300?275:n>=175&&n<200?187.5:n>300&&n<=350?325:n>350&&n<=400?375:n>400&&n<=500?450:n>500?500:n>=150&&n<175?162.5:n>=100&&n<150?125:Math.max(1,n)
           const sentenceCount=s=>(cleanBody(s).match(/[.!?](?:["'’”)]*)?(?:\s|$)/g)||[]).length
-          const compare=(a,b)=>tier(length(b.body))-tier(length(a.body))||sourceTier(b.source)-sourceTier(a.source)||Number(sentenceCount(b.body)>1)-Number(sentenceCount(a.body)>1)||Math.abs(length(a.body)-225)-Math.abs(length(b.body)-225)||length(b.body)-length(a.body)
+          const compare=(a,b)=>Number(/overview$/.test(a.source||''))-Number(/overview$/.test(b.source||''))||tier(length(b.body))-tier(length(a.body))||Number(sentenceCount(b.body)>1)-Number(sentenceCount(a.body)>1)||Math.abs(length(a.body)-tierTarget(length(a.body)))-Math.abs(length(b.body)-tierTarget(length(b.body)))||sourceTier(b.source)-sourceTier(a.source)||length(b.body)-length(a.body)
+          const finalStage=(source,movie)=>{const movieOrder=['movie-grid','movie-passport','original','movie-backend','movie-tmdb','movie-omdb','movie-overview'];const tvOrder=['original','tv-backend','tv-grid','tv-passport','tvmaze','tv-overview'];const list=movie?movieOrder:tvOrder;const i=list.indexOf(source);return i<0?list.length:i}
+          const progressiveFinal=items=>{let winner=null;const comparisons=[];const movie=items.some(x=>String(x.source||'').startsWith('movie-'));const ordered=[...items].sort((a,b)=>finalStage(a.source,movie)-finalStage(b.source,movie));for(const candidate of ordered){if(!winner){winner=candidate;continue}const c=compare(candidate,winner);comparisons.push({challenger:candidate.source,challengerLength:length(candidate.body),incumbent:winner.source,incumbentLength:length(winner.body),winner:c<0?candidate.source:winner.source});if(c<0)winner=candidate}return {winner,comparisons}}
           function splitDesc(desc,meta){
             let core=clean(desc),date=''
             const dm=core.match(/\s+\((\d{1,2}\/\d{1,2}\/\d{4}|\d{4})\)\s*$/)
@@ -4115,8 +4155,8 @@ jobs:
             else if(prior)delete cache[identity]
             candidatesSeen+=candidates.length
             if(!candidates.length)continue
-            candidates.sort(compare)
-            const best=candidates[0]
+            const tournament=progressiveFinal(candidates)
+            const best=tournament.winner
             const old=cache[identity]
             if(!old||compare(best,{body:old.body||'',source:old.source||'original'})<0){
               cache[identity]={body:best.body,source:best.source,updatedAt:new Date().toISOString(),length:length(best.body)}
@@ -4125,7 +4165,7 @@ jobs:
             const selected=cache[identity]
             let changed=0
             for(const row of rows){
-              finalAirings.push({channel:row.channel,start:startMs(row.start),identity,source:selected.source,length:length(selected.body)})
+              finalAirings.push({channel:row.channel,start:startMs(row.start),identity,source:selected.source,length:length(selected.body),comparisons:tournament.comparisons})
               if(row.parsed.body===selected.body)continue
               const newDesc=row.parsed.prefix+selected.body+(row.parsed.date?' ('+row.parsed.date+')':'')
               const escaped=encode(newDesc)
@@ -4137,7 +4177,7 @@ jobs:
           fs.mkdirSync(root,{recursive:true})
           fs.writeFileSync(cachePath,JSON.stringify(cache,null,2))
           fs.writeFileSync(guidePath,parts.join(''))
-          const report={groups:groups.size,groupsShared,airingsConsidered:records.length,airingsChanged,candidatesSeen,cacheHits,cacheWrites,cachePath,airings:finalAirings,identity:'TVGuide series title + normalized TVGuide episode title + canonical TVGuide SxxExx; movie ID + title; no channel/provider numbering',lengthPreference:['200-250','251-300','175-199','301-350','351-400','401-500','over-500 flagged, never truncated','under-175 existing conservative behavior'],note:'Only synopsis body is unified. Each airing retains its own TVGuide title, episode numbering, date, channel and schedule.'}
+          const report={groups:groups.size,groupsShared,airingsConsidered:records.length,airingsChanged,candidatesSeen,cacheHits,cacheWrites,cachePath,airings:finalAirings,identity:'TVGuide series title + normalized TVGuide episode title + canonical TVGuide SxxExx; movie ID + title; no channel/provider numbering',lengthPreference:['200-225','226-250','251-300','175-199','301-350','351-400','401-500','over-500 flagged, never truncated','under-175 existing conservative behavior'],selection:'progressive pairwise elimination; each verified candidate competes with the current survivor',note:'Only synopsis body is unified. Each airing retains its own TVGuide title, episode numbering, date, channel and schedule.'}
           fs.writeFileSync('/tmp/tvguide-universal-cross-channel-report.json',JSON.stringify(report,null,2))
           console.log('[UNIVERSAL CROSS-CHANNEL FINAL RECONCILIATION] '+JSON.stringify(report))
           EOF
@@ -4189,9 +4229,9 @@ jobs:
               n=len(rows)
               def percent(v):return round(100*v/n,2) if n else 0
               complete=sum(ok for l,ok,_ in rows)
-              ideal=sum(ok and 200<=l<=250 for l,ok,_ in rows)
-              bands={'200-250':sum(ok and 200<=l<=250 for l,ok,_ in rows),'251-300':sum(ok and 250<l<=300 for l,ok,_ in rows),'175-199':sum(ok and 175<=l<200 for l,ok,_ in rows),'301-350':sum(ok and 300<l<=350 for l,ok,_ in rows),'351-400':sum(ok and 350<l<=400 for l,ok,_ in rows),'401-500':sum(ok and 400<l<=500 for l,ok,_ in rows),'over500Flagged':sum(l>500 for l,_,_ in rows),'under175':sum(l<175 for l,_,_ in rows)}
-              return dict(airings=n,nonempty=sum(l>0 for l,_,_ in rows),complete=complete,completePct=percent(complete),lengthBands=bands,ideal200to250=ideal,idealPct=percent(ideal),complete100to300=sum(ok and 100<=l<=300 for l,ok,_ in rows),complete100to300Pct=percent(sum(ok and 100<=l<=300 for l,ok,_ in rows)),completeUnder100=sum(ok and l<100 for l,ok,_ in rows),over400=sum(l>400 for l,_,_ in rows),missing=sum(l==0 for l,_,_ in rows),sources=dict(Counter(src for _,_,src in rows)))
+              ideal=sum(ok and 200<=l<=225 for l,ok,_ in rows)
+              bands={'200-225':sum(ok and 200<=l<=225 for l,ok,_ in rows),'226-250':sum(ok and 225<l<=250 for l,ok,_ in rows),'251-300':sum(ok and 250<l<=300 for l,ok,_ in rows),'175-199':sum(ok and 175<=l<200 for l,ok,_ in rows),'301-350':sum(ok and 300<l<=350 for l,ok,_ in rows),'351-400':sum(ok and 350<l<=400 for l,ok,_ in rows),'401-500':sum(ok and 400<l<=500 for l,ok,_ in rows),'over500Flagged':sum(l>500 for l,_,_ in rows),'under175':sum(l<175 for l,_,_ in rows)}
+              return dict(airings=n,nonempty=sum(l>0 for l,_,_ in rows),complete=complete,completePct=percent(complete),lengthBands=bands,ideal200to225=ideal,idealPct=percent(ideal),complete100to300=sum(ok and 100<=l<=300 for l,ok,_ in rows),complete100to300Pct=percent(sum(ok and 100<=l<=300 for l,ok,_ in rows)),completeUnder100=sum(ok and l<100 for l,ok,_ in rows),over400=sum(l>400 for l,_,_ in rows),missing=sum(l==0 for l,_,_ in rows),sources=dict(Counter(src for _,_,src in rows)))
           report={"specials":summarize([result(x) for x in merge if x.get("isSpecial")]),"combined":summarize(rows),"movies":summarize(rows[:len(movies)]),"television":summarize(rows[len(movies):]),"unclassifiedOrMissingMetadata":merge_report["stats"]["scanned"]-len(movies)-len(television),"note":"Movie and series/miniseries airings only. Unclassified and missing metadata are disclosed separately. Completeness is a heuristic, not semantic accuracy. Preferred length is measured after actor cleanup."}
           Path("/tmp/tvguide-quality-summary.json").write_text(json.dumps(report,indent=2))
           print("[FINAL QUALITY] "+json.dumps(report))
