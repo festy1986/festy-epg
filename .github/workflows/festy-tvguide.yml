@@ -838,6 +838,15 @@ jobs:
           }
           EOF
 
+      - name: Save previous guide for 48-hour backfill
+        run: |
+          rm -f /tmp/tvguidetivimateguide.previous.xml
+          if [ -s guides/tvguidetivimateguide.xml ]; then
+            cp guides/tvguidetivimateguide.xml /tmp/tvguidetivimateguide.previous.xml
+            echo "Saved previous guide for historical recovery and coverage comparison."
+          fi
+          date -u +%s > /tmp/festy-guide-run-start
+
       - name: Grab TiviMate guide with schedule recovery
         run: |
           cd epg
@@ -901,11 +910,288 @@ jobs:
             echo "$PASS_NAME possible schedule/detail issues: $ISSUE_COUNT"
           }
 
-          # One tested backup schedule pull. Existing per-programme detail retries remain.
+          # Keep the normal single-pass fast path. Only repeat the entire scrape if it produced no usable output.
           run_pass "pass2-backup" 5 15000
-          cp ../guides/tvguidetivimateguide.pass2-backup.xml ../guides/tvguidetivimateguide.xml
-          cp /tmp/tvguide-tivimate-metadata.pass2-backup.jsonl /tmp/tvguide-tivimate-episode-titles.jsonl
+          SELECTED=pass2-backup
+          if [ ! -s "../guides/tvguidetivimateguide.${SELECTED}.xml" ] ||
+             [ ! -s "/tmp/tvguide-tivimate-metadata.${SELECTED}.jsonl" ] ||
+             [ "$(cat ../guides/tvguidetivimateguide.pass2-backup.programmes.count)" -eq 0 ]; then
+            run_pass "pass3-micro" 2 30000
+            SELECTED=pass3-micro
+          fi
+          cp "../guides/tvguidetivimateguide.${SELECTED}.xml" ../guides/tvguidetivimateguide.xml
+          cp "/tmp/tvguide-tivimate-metadata.${SELECTED}.jsonl" /tmp/tvguide-tivimate-episode-titles.jsonl
           cd ..
+
+      - name: Retry only missing TVGuide channel and date schedules
+        run: |
+          cat > /tmp/festy-schedule-protection.py <<'PYTHON'
+          import argparse, bisect, collections, datetime as dt, json, os, re, sys
+          from pathlib import Path
+          import xml.etree.ElementTree as ET
+
+          GUIDE = Path("guides/tvguidetivimateguide.xml")
+          PREV = Path("/tmp/tvguidetivimateguide.previous.xml")
+          CHANNELS = Path("epg/sites/tvguide.com/festy-tivimate.channels.xml")
+          META = Path("/tmp/tvguide-tivimate-episode-titles.jsonl")
+          PLAN = Path("/tmp/festy-recovery-plan.json")
+          RECOVERED = Path("/tmp/festy-recovered-programmes.jsonl")
+          RETRY_META = Path("/tmp/festy-recovery-metadata.jsonl")
+          NOW = int(Path("/tmp/festy-guide-run-start").read_text())
+          DAY = 86400
+          START = NOW
+          END = (NOW//DAY)*DAY + int(os.environ.get("GUIDE_DAYS", "14"))*DAY
+          WEEK = min(END, NOW + 7*DAY)
+          GAP = 20*60
+          BLOCK = re.compile(r"<programme\b[\s\S]*?</programme>", re.I)
+          UTC = dt.timezone.utc
+
+          def stamp(s):
+              s = s.strip()
+              if re.fullmatch(r"\d{14}", s): s += " +0000"
+              return int(dt.datetime.strptime(s, "%Y%m%d%H%M%S %z").timestamp())
+
+          def fmt(t):
+              return dt.datetime.fromtimestamp(t, UTC).strftime("%Y%m%d%H%M%S +0000")
+
+          def root(path):
+              return ET.parse(path).getroot()
+
+          def fields(e):
+              a,b=stamp(e.attrib["start"]),stamp(e.attrib["stop"])
+              if b<=a: raise ValueError("nonpositive programme duration")
+              return e.attrib["channel"],a,b
+
+          def index(r):
+              out=collections.defaultdict(list)
+              for e in r.findall("programme"):
+                  ch,a,b=fields(e)
+                  out[ch].append((a,b))
+              return {ch:union(v) for ch,v in out.items()}
+
+          def union(v):
+              out=[]
+              for a,b in sorted(v):
+                  if out and a<=out[-1][1]:
+                      out[-1]=(out[-1][0],max(out[-1][1],b))
+                  else: out.append((a,b))
+              return out
+
+          def covered(v,a,b):
+              return sum(max(0,min(y,b)-max(x,a)) for x,y in v)
+
+          def gaps(v,a,b):
+              if b<=a: return
+              for x,y in v:
+                  if y<=a: continue
+                  if x>=b: break
+                  if x>a: yield a,min(x,b)
+                  a=max(a,y)
+                  if a>=b: return
+              if a<b: yield a,b
+
+          def sources():
+              return {e.attrib["xmltv_id"]:dict(xmltv_id=e.attrib["xmltv_id"],site_id=e.attrib["site_id"],name=e.text or e.attrib["xmltv_id"],lang=e.attrib.get("lang","en")) for e in root(CHANNELS).findall("channel")}
+
+          def previous():
+              if not PREV.exists(): return {}
+              try: return index(root(PREV))
+              except (ET.ParseError,ValueError,KeyError) as exc:
+                  print("[COVERAGE] Previous guide unavailable for comparison:",exc)
+                  return {}
+
+          def plan():
+              curr=index(root(GUIDE)); prev=previous(); jobs=[]
+              for ch,config in sources().items():
+                  v=curr.get(ch,[])
+                  # A missing date is actionable within the first week, within an already
+                  # observed schedule horizon, or where the preceding guide had coverage.
+                  horizon=min(END,max(WEEK,max((b for a,b in v),default=0)))
+                  dates=set()
+                  for a,b in gaps(v,START,horizon):
+                      if b-a>=GAP:
+                          dates.update(range(a//DAY*DAY,(b-1)//DAY*DAY+1,DAY))
+                  for d in range(START//DAY*DAY,END,DAY):
+                      a=max(START,d); b=min(END,d+DAY)
+                      if covered(prev.get(ch,[]),a,b)-covered(v,a,b)>=2*3600:
+                          dates.add(d)
+                  for d in sorted(dates):
+                      jobs.append(dict(channel=config,date=dt.datetime.fromtimestamp(d,UTC).strftime("%Y-%m-%d")))
+              jobs.sort(key=lambda j:j["date"])
+              PLAN.write_text(json.dumps(jobs))
+              print(f"[SCHEDULE RECOVERY] {len(jobs)} channel/date pairs to retry; far-end unpublished days are not retried without evidence.")
+
+          def write_blocks(path, additions):
+              if not additions: return
+              text=path.read_text()
+              # Keep all original programme and channel blocks byte-for-byte.
+              blocks=BLOCK.findall(text)
+              if len(blocks)!=len(root(path).findall("programme")): raise ValueError("programme block count mismatch")
+              blocks+=additions
+              def key(block):
+                  ch,a,b=fields(ET.fromstring(block))
+                  return ch,a,b
+              blocks.sort(key=key)
+              base=BLOCK.sub("",text)
+              if not re.search(r"</tv>\s*$",base): raise ValueError("missing closing tv tag")
+              updated=re.sub(r"</tv>\s*$",lambda _: "\n"+"\n".join(blocks)+"\n</tv>\n",base)
+              ET.fromstring(updated)
+              tmp=path.with_suffix(".recovery.tmp")
+              tmp.write_text(updated)
+              tmp.replace(path)
+
+          def merge():
+              if not RECOVERED.exists(): return
+              current=root(GUIDE)
+              existing=index(current)
+              allowed={e.attrib["id"] for e in current.findall("channel")}
+              # Only insert nonoverlapping whole airings. Current TVGuide schedule wins.
+              # Build channel declaration for a recovered channel from source if the engine
+              # omitted it because the initial pull had no programmes.
+              pending=[]; keys=set(); recovered_channels=set()
+              for line in RECOVERED.read_text().splitlines():
+                  p=json.loads(line); ch=p["channel"]; a=p["start"]; b=p["stop"]
+                  if ch not in sources_map or b<=a or b<=START or a>=END: continue
+                  v=existing.setdefault(ch,[])
+                  pos=bisect.bisect_left(v,(a,b))
+                  if (pos and v[pos-1][1]>a) or (pos<len(v) and v[pos][0]<b): continue
+                  v.insert(pos,(a,b))
+                  e=ET.Element("programme",start=fmt(a),stop=fmt(b),channel=ch)
+                  ET.SubElement(e,"title",lang="en").text=p["title"]
+                  ET.SubElement(e,"desc",lang="en").text=p["description"]
+                  for cat in p.get("category",[]): ET.SubElement(e,"category",lang="en").text=cat
+                  pending.append(ET.tostring(e,encoding="unicode"))
+                  keys.add((ch,a*1000,p["title"],p["description"]))
+                  if ch not in allowed: recovered_channels.add(ch)
+              metadata={}
+              if RETRY_META.exists():
+                  for line in RETRY_META.read_text().splitlines():
+                      m=json.loads(line); k=(m.get("channel"),m.get("start"),m.get("title"),m.get("desc"))
+                      if k in keys: metadata[k]=line
+              if keys-set(metadata): raise ValueError("recovered schedules missing matching original metadata")
+              if recovered_channels:
+                  text=GUIDE.read_text()
+                  declarations=[]
+                  for ch in sorted(recovered_channels):
+                      e=ET.Element("channel",id=ch)
+                      ET.SubElement(e,"display-name",lang="en").text=sources_map[ch]["name"]
+                      declarations.append(ET.tostring(e,encoding="unicode"))
+                  at=re.search(r"<programme\b|</tv>",text).start()
+                  GUIDE.write_text(text[:at]+"\n".join(declarations)+"\n"+text[at:])
+              write_blocks(GUIDE,pending)
+              if metadata:
+                  with META.open("a") as f:
+                      for line in metadata.values(): f.write(line+"\n")
+              print(f"[SCHEDULE RECOVERY] restored {len(pending)} whole airings; existing airings left unchanged.")
+
+          def validate():
+              curr=root(GUIDE); old=previous(); current=index(curr)
+              wanted=set(sources_map)
+              declared={e.attrib["id"] for e in curr.findall("channel")}
+              if len(declared)<123 or not wanted.issubset(declared):
+                  raise ValueError("missing channel declarations: "+str(sorted(wanted-declared)))
+              es=curr.findall("programme")
+              if not es or not any((e.findtext("desc") or "").strip() for e in es):
+                  raise ValueError("no programme descriptions")
+              issues=[]; near=min(END,NOW+2*DAY)
+              ratios=[]
+              for ch in sorted(wanted):
+                  v=current.get(ch,[]); coverage=covered(v,NOW,near)/(near-NOW)
+                  ratios.append(covered(v,NOW,WEEK)/(WEEK-NOW))
+                  if coverage<0.80:
+                      issues.append(f"{ch}: next 48h coverage {coverage:.1%} (minimum 80%)")
+                  # Compare only future time in common; no penalizing rolling horizon.
+                  prior=covered(old.get(ch,[]),NOW,WEEK)
+                  fresh=covered(v,NOW,WEEK)
+                  if prior>=DAY and prior-fresh>max(3*3600,prior*.10):
+                      issues.append(f"{ch}: lost {(prior-fresh)/3600:.1f}h in next seven days vs prior guide")
+              avg=sum(ratios)/len(ratios)
+              print(f"[COVERAGE] {len(wanted)} requested channels; {len(es)} airings; next-seven-day coverage {avg:.2%}")
+              if avg<.95: issues.append(f"aggregate next-seven-day coverage {avg:.1%} (minimum 95%)")
+              for issue in issues: print("[COVERAGE FAILURE]",issue)
+              if issues: raise SystemExit("Refusing to publish a substantially incomplete guide; previous published guide remains intact.")
+
+          def history():
+              if not PREV.exists(): return
+              current=root(GUIDE)
+              try: old=root(PREV)
+              except ET.ParseError as exc:
+                  print("[HISTORY] Cannot restore malformed previous guide:",exc); return
+              existing=index(current)
+              allowed={e.attrib["id"] for e in current.findall("channel")}
+              additions=[]
+              for block in BLOCK.findall(PREV.read_text()):
+                  e=ET.fromstring(block); ch,a,b=fields(e)
+                  if ch not in allowed or a<NOW-2*DAY or a>=NOW: continue
+                  v=existing.setdefault(ch,[])
+                  pos=bisect.bisect_left(v,(a,b))
+                  if (pos and v[pos-1][1]>a) or (pos<len(v) and v[pos][0]<b): continue
+                  # Keep exact previously published metadata, and never add future-starting airings.
+                  v.insert(pos,(a,b)); additions.append(block)
+              write_blocks(GUIDE,additions)
+              print(f"[HISTORY] restored {len(additions)} nonoverlapping airings from previous 48 hours.")
+
+          sources_map=sources()
+          {"plan":plan,"merge":merge,"validate":validate,"history":history}[sys.argv[1]]()
+          PYTHON
+          python3 /tmp/festy-schedule-protection.py plan
+          rm -f /tmp/festy-recovered-programmes.jsonl /tmp/festy-recovery-metadata.jsonl
+          export TVGUIDE_METADATA_PATH=/tmp/festy-recovery-metadata.jsonl
+          (
+            cd epg
+            node <<'NODE'
+            const fs = require('fs');
+            const axios = require('axios');
+            const dayjs = require('dayjs');
+            dayjs.extend(require('dayjs/plugin/utc'));
+            const cfg = require(process.cwd()+'/sites/tvguide.com/tvguide.com.config.js');
+            const jobs = JSON.parse(fs.readFileSync('/tmp/festy-recovery-plan.json','utf8'));
+            const dest='/tmp/festy-recovered-programmes.jsonl';
+            const sleep = ms => new Promise(r=>setTimeout(r,ms));
+            let index=0, failed=0, recovered=0;
+            const deadline=Date.now()+12*60*1000;
+            async function worker() {
+              while(index<jobs.length && Date.now()<deadline) {
+                const {channel,date:day}=jobs[index++];
+                const date=dayjs.utc(day);
+                const url=cfg.url({channel,date});
+                let programmes=[];
+                for(let attempt=1;attempt<=2;attempt++) {
+                  try {
+                    if(attempt>1) await sleep(1800);
+                    const response=await axios.get(url,{
+                      timeout:attempt===1?15000:30000,
+                      headers:cfg.request.headers()
+                    });
+                    programmes=await cfg.parser({content:JSON.stringify(response.data),channel,date});
+                    if(programmes.length) break;
+                  } catch(error) {
+                    const status=error.response?.status;
+                    console.log('[SCHEDULE RETRY ERROR]',channel.name,day,status||error.code||'request/parser error');
+                    if(status===429) {
+                      const raw=error.response?.headers?.['retry-after'];
+                      const seconds=Number(raw);
+                      await sleep(Number.isFinite(seconds)&&seconds>0?Math.min(60000,seconds*1000):10000);
+                    }
+                    if(status && ![408,429,500,502,503,504].includes(status)) break;
+                  }
+                }
+                if(!programmes.length) { failed++; continue; }
+                for(const p of programmes) {
+                  fs.appendFileSync(dest,JSON.stringify({
+                    channel:channel.xmltv_id,start:p.start.unix(),stop:p.stop.unix(),
+                    title:p.title,description:p.description,category:p.category
+                  })+'\n');
+                }
+                recovered++;
+              }
+            }
+            Promise.all([worker(),worker()]).then(()=>{
+              console.log('[SCHEDULE RECOVERY] successful channel/dates='+recovered+' empty/failed='+failed+' unattempted='+(jobs.length-index));
+            }).catch(e=>{console.error(e);process.exitCode=1});
+          NODE
+          )
+          python3 /tmp/festy-schedule-protection.py merge
 
       - name: Index existing TVPassport against TVGuide airings
         run: |
@@ -3340,30 +3626,13 @@ jobs:
           retention-days: 7
           if-no-files-found: ignore
 
-      - name: Validate TiviMate output
+      - name: Validate TiviMate output and protect schedule coverage
         run: |
-          CH=$(grep -c '<channel ' guides/tvguidetivimateguide.xml || true)
-          PR=$(grep -c '<programme ' guides/tvguidetivimateguide.xml || true)
-          DESC=$(grep -c '<desc ' guides/tvguidetivimateguide.xml || true)
+          python3 /tmp/festy-schedule-protection.py validate
 
-          echo "TiviMate channels: $CH"
-          echo "TiviMate programmes: $PR"
-          echo "TiviMate descriptions: $DESC"
-
-          if [ "$CH" -lt 123 ]; then
-            echo "Invalid TiviMate output - expected at least 123 channels"
-            exit 1
-          fi
-
-          if [ "$PR" -lt 1 ]; then
-            echo "Invalid TiviMate output - no programmes"
-            exit 1
-          fi
-
-          if [ "$DESC" -lt 1 ]; then
-            echo "Invalid TiviMate output - no descriptions"
-            exit 1
-          fi
+      - name: Restore missing programmes from previous 48 hours
+        run: |
+          python3 /tmp/festy-schedule-protection.py history
 
       - name: Inject curated TiviMate logos into generated guide
         run: |
