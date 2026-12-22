@@ -251,7 +251,7 @@ jobs:
 
           module.exports = {
             site: 'tvpassport.com',
-            days: 14,
+            days: 24,
 
             url({ channel, date }) {
               return `https://www.tvpassport.com/tv-listings/stations/${channel.site_id}/${date.format('YYYY-MM-DD')}`
@@ -567,7 +567,7 @@ jobs:
             npm run grab -- \
               --channels=sites/tvpassport.com/festy-tvpassport.channels.xml \
               --output="../guides/TVPassport.${PASS_NAME}.xml" \
-              --days=15 \
+              --days=24 \
               --maxConnections="$MAX_CONNECTIONS" \
               2>&1 | tee "../guides/TVPassport.${PASS_NAME}.log"
 
