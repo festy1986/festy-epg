@@ -1239,7 +1239,8 @@ jobs:
               x=re.sub(r"\b(\d{1,2})(am|pm)\b",r"\1 \2",x)
               words={"one":"1","two":"2","three":"3","four":"4","five":"5","six":"6","seven":"7","eight":"8","nine":"9","ten":"10","eleven":"11"}
               x=re.sub(r"\b(one|two|three|four|five|six|seven|eight|nine|ten|eleven)\b",lambda m:words[m.group(1)],x)
-              return "".join(c for c in x if c.isalnum())
+              k="".join(c for c in x if c.isalnum())
+              return "felgerandmazz" if k in ("felgerandmazzradio","felgerandmazz","felgermazz","felgermazzradio") else k
           def show(v):
               k=canonical_title(v);return "airdisasters" if k in ("maydayairdisaster","maydayairdisasters","airdisasters") else k
           def local_title(v):
@@ -1261,7 +1262,16 @@ jobs:
               x=re.sub(r"\b(one|two|three|four|five|six|seven|eight|nine|ten|eleven|noon)\b",lambda m:words[m.group(1)],x)
               x=re.sub(r"\b(?:wcsh|wmtw|wgme|wpfo|cbs|nbc|abc|fox|13|6|8|live|new|the)\b"," ",x)
               return " ".join(re.sub(r"[^a-z0-9]+"," ",x).split())
+          def local_news_key(v):
+              x=unicodedata.normalize("NFKC",str(v or "")).casefold().replace("’","'")
+              x=re.sub(r"\b(?:a|p)\s*\.\s*m\.?", " ", x)
+              x=re.sub(r"(?<=\d):\s*(?=\d{2})",":",x)
+              x=re.sub(r"(?<=\d)\s*(?:am|pm)\b","",x)
+              x=re.sub(r":00\b","",x)
+              x=re.sub(r"\b(?:saturday|sunday)\b",lambda m:m.group()[:3],x)
+              return re.sub(r"[^a-z0-9]","",x)
           def local_title_compatible(a,b):
+              if local_news_key(a)==local_news_key(b) and local_news_key(a):return True
               x,y=local_title(a),local_title(b)
               if not x or not y:return False
               if x==y or x in y or y in x:return True
@@ -1276,13 +1286,15 @@ jobs:
           # U.S./US, U.K./UK, w/with, w/o/without, Mt./Mount, Ft./Fort, Dr./Doctor,
           # St./Saint, and No./Number variants. Local fallback still requires corroboration.
           local_station_aliases={
-              "WCSH":{"wcsh","newscentermaine"},
-              "WMTW":{"wmtw","abc8","abc8maine"},
-              "WGME":{"wgme","cbs13"},
-              "WPFO":{"wpfo","fox23"}
+              "WCSH":{"wcsh","newscentermaine","nbcportland"},
+              "WMTW":{"wmtw","abc8","abc8maine","abcportland"},
+              "WGME":{"wgme","cbs13","cbsportland"},
+              "WPFO":{"wpfo","fox23","foxportland"}
           }
           def local_station(cid,names=()):
               ident=key(cid)
+              explicit={"NBC.us":"WCSH","ABC.us":"WMTW","CBS.us":"WGME","FOX.us":"WPFO"}
+              if cid in explicit:return explicit[cid]
               for station,aliases in local_station_aliases.items():
                   if station.casefold() in ident or any(any(alias in n for alias in aliases) for n in names):return station
               return ""
@@ -1497,8 +1509,18 @@ jobs:
               x=re.sub(r"\b(\d{1,2})(am|pm)\b",r"\1 \2",x)
               words={"one":"1","two":"2","three":"3","four":"4","five":"5","six":"6","seven":"7","eight":"8","nine":"9","ten":"10","eleven":"11"}
               x=re.sub(r"\b(one|two|three|four|five|six|seven|eight|nine|ten|eleven)\b",lambda m:words[m.group(1)],x)
-              return "".join(c for c in x if c.isalnum())
+              k="".join(c for c in x if c.isalnum())
+              return "felgerandmazz" if k in ("felgerandmazzradio","felgerandmazz","felgermazz","felgermazzradio") else k
+          def local_news_key(v):
+              x=unicodedata.normalize("NFKC",str(v or "")).casefold().replace("’","'")
+              x=re.sub(r"\b(?:a|p)\s*\.\s*m\.?", " ", x)
+              x=re.sub(r"(?<=\d):\s*(?=\d{2})",":",x)
+              x=re.sub(r"(?<=\d)\s*(?:am|pm)\b","",x)
+              x=re.sub(r":00\b","",x)
+              x=re.sub(r"\b(?:saturday|sunday)\b",lambda m:m.group()[:3],x)
+              return re.sub(r"[^a-z0-9]","",x)
           def local_title_compatible(a,b):
+              if local_news_key(a)==local_news_key(b) and local_news_key(a):return True
               def norm(v):
                   x=unicodedata.normalize("NFKC",str(v or "")).casefold().replace("&"," and ").replace("+"," plus ")
                   x=re.sub(r"\bu\s*\.\s*s\.?\b", " us ", x)
@@ -1550,7 +1572,7 @@ jobs:
 
           if not channels:
               raise RuntimeError("No curated TVGuide channels found; refusing extended downloads")
-          local_targets={}
+          local_targets={station:cid for cid,station in {"NBC.us":"WCSH","ABC.us":"WMTW","CBS.us":"WGME","FOX.us":"WPFO"}.items() if cid in channels}
           for cid,names in channels.items():
               ident=normalize(cid)
               for station,aliases_for_station in local_aliases.items():
@@ -1677,7 +1699,7 @@ jobs:
                   guide_slots[(p.get("channel"), xmltv_time(p.get("start")) * 1000)] = p.findtext("title") or ""
               def title_match(channel,a,b):
                   if normalize_title(a)==normalize_title(b):return True
-                  is_local=bool(re.match(r"^(?:WCSH|WMTW|WGME|WPFO)(?:HD|DT|[._-]|$)",str(channel or ""),re.I))
+                  is_local=bool(re.match(r"^(?:(?:NBC|ABC|CBS|FOX)\.us$|(?:WCSH|WMTW|WGME|WPFO)(?:HD|DT|[._-]|$))",str(channel or ""),re.I))
                   return is_local and local_title_compatible(a,b)
               by_channel = {}
               for r in rows:
@@ -1745,7 +1767,8 @@ jobs:
                   x=re.sub(r"\b(\d{1,2})(am|pm)\b",r"\1 \2",x)
                   words={"one":"1","two":"2","three":"3","four":"4","five":"5","six":"6","seven":"7","eight":"8","nine":"9","ten":"10","eleven":"11"}
                   x=re.sub(r"\b(one|two|three|four|five|six|seven|eight|nine|ten|eleven)\b",lambda m:words[m.group(1)],x)
-                  return "".join(c for c in x if c.isalnum())
+                  k="".join(c for c in x if c.isalnum())
+                  return "felgerandmazz" if k in ("felgerandmazzradio","felgerandmazz","felgermazz","felgermazzradio") else k
               def complete(v):
                   return bool(re.search(r"[.!?][\"'’”)]*$",v or "")) and not re.search(r"(?:\.{2,}|…)[\"'’”)]*$",v or "")
               def year(v):
@@ -1975,10 +1998,13 @@ jobs:
               .replace(/\b(\d{1,2}):00\s*(am|pm)\b/g,'$1 $2')
               .replace(/\b(\d{1,2})\s*(:00)?\s*(am|pm)\b/g,'$1 $3')
               .replace(/\b(\d{1,2})(am|pm)\b/g,'$1 $2')
+            if(/^felger (?:and )?mazz(?: radio)?$/.test(k))return 'felger and mazz'
             return ['mayday air disaster', 'mayday air disasters', 'air disasters'].includes(k) ? 'air disasters' : k
           }
-          const localAffiliate=channel=>/^(?:WCSH|WMTW|WGME|WPFO)(?:HD|DT|[._-]|$)/i.test(String(channel||''))
+          const localAffiliate=channel=>/^(?:(?:NBC|ABC|CBS|FOX)\.us$|(?:WCSH|WMTW|WGME|WPFO)(?:HD|DT|[._-]|$))/i.test(String(channel||''))
           function localTitleCompatible(a,b){
+            const nk=v=>String(v||'').toLowerCase().replace(/\b(?:a|p)\s*\.\s*m\.?/g,' ').replace(/(\d):\s*(?=\d{2})/g,'$1:').replace(/(\d)\s*(?:am|pm)\b/g,'$1').replace(/:00\b/g,'').replace(/\b(saturday|sunday)\b/g,w=>w.slice(0,3)).replace(/[^a-z0-9]/g,'')
+            if(nk(a)&&nk(a)===nk(b))return true
             const words={one:'1',two:'2',three:'3',four:'4',five:'5',six:'6',seven:'7',eight:'8',nine:'9',ten:'10',eleven:'11',noon:'noon'}
             const normLocal=v=>programmeTitleKey(v).replace(/\b(?:wcsh|wmtw|wgme|wpfo|cbs|nbc|abc|fox|13|6|8)\b/g,' ')
               .replace(/\b(?:live|new|the)\b/g,' ')
@@ -2052,7 +2078,7 @@ jobs:
           const root=process.env.TVGUIDE_CACHE_DIR || '/tmp/festy-synopsis-v3'
           fs.mkdirSync(root,{recursive:true})
           const dir=path.join(root,'catalogue');fs.mkdirSync(dir,{recursive:true})
-          const selectedDir=path.join(root,'selected-v4');fs.mkdirSync(selectedDir,{recursive:true})
+          const selectedDir=path.join(root,'selected-v5');fs.mkdirSync(selectedDir,{recursive:true})
           const rawGridDir=path.join(root,'grid');fs.mkdirSync(rawGridDir,{recursive:true})
           const days=86400000
           const complete=value=>{
@@ -2075,7 +2101,7 @@ jobs:
             const title=strip(m?.title||'')
             if(title){
               const escaped=title.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')
-              body=body.replace(new RegExp('^\\s*'+escaped+'\\s*(?:[-:|.]\\s*)?','i'),'')
+              body=body.replace(new RegExp('^\\s*'+escaped+'\\s*[-:|.]\\s*','i'),'')
             }
             return body.replace(/^\s*[-:|.]\s*/,'').trim()
           }
@@ -2643,7 +2669,7 @@ jobs:
           }catch(e){console.log('[OVERVIEW] no exported alternatives')}
           const overviewCandidates=m=>(overviewIndex.get(overviewKey(m))||[]).filter(r=>usefulSynopsis(r.body,m))
           const passportIndex=new Map(),passportSlots=new Map(),passportMatches=new WeakMap(),passportReasons=new WeakMap()
-          const localKey=m=>JSON.stringify([m.channel,m.start,localAffiliate(m.channel)?programmeTitleKey(m.title):compactTitle(m.title),m.programType==='movie'])
+          const localKey=m=>JSON.stringify([m.channel,m.start,programmeTitleKey(m.title),m.programType==='movie'])
           try{
             for(const r of JSON.parse(fs.readFileSync(path.join(process.env.RUNNER_TEMP||'/tmp','passport-synopses.json'),'utf8'))){
               const k=localKey({...r,programType:r.movie?'movie':'series'})
@@ -2701,7 +2727,7 @@ jobs:
             if(!rows.length&&localAffiliate(m.channel)){
               const atSlot=passportSlots.get(JSON.stringify([m.channel,m.start,m.programType==='movie']))||[]
               const compatible=atSlot.filter(r=>localTitleCompatible(m.title,r.title))
-              if(compatible.length===1){rows=compatible;stats.passportLocalTitleFallbacks=(stats.passportLocalTitleFallbacks||0)+1}
+              if(compatible.length&&new Set(compatible.map(r=>programmeTitleKey(r.title))).size===1){rows=compatible;stats.passportLocalTitleFallbacks=(stats.passportLocalTitleFallbacks||0)+1}
             }
             passportMatches.set(m,rows)
             passportReasons.set(m,rows.length?'verified TVGuide/Passport same channel/title/start':'no independently verified Passport candidate')
@@ -2988,7 +3014,7 @@ jobs:
             if(!movie&&!rows.length&&localAffiliate(channel)){
               const atSlot=slots.get(JSON.stringify([channel,start]))||[]
               const compatible=atSlot.filter(r=>localTitleCompatible(m.title,r.title))
-              if(compatible.length===1){rows=compatible;localSlotFallback=true;stats.localTitleFallbacks=(stats.localTitleFallbacks||0)+1}
+              if(compatible.length&&new Set(compatible.map(r=>programmeTitleKey(r.title))).size===1){rows=compatible;localSlotFallback=true;stats.localTitleFallbacks=(stats.localTitleFallbacks||0)+1}
             }
             if(rows.length)stats.rawGridMatches++
             const originalRows=rows.length
@@ -3050,7 +3076,6 @@ jobs:
             const push=(body,source,kind,extra={})=>{
               if(!usefulSynopsis(body,m))return
               const cleaned=cleanSynopsisBody(body,m)
-              if(origOK&&short&&len(cleaned)<=len(cleanedOriginal))return
               all.push({...extra,body:cleaned,source,kind})
             }
             if(origOK)all.push({body:cleanSynopsisBody(orig,m),source:'original',kind:'original'})
@@ -3069,7 +3094,7 @@ jobs:
             if(!origOK)for(const r of overviewCandidates(m))push(strip(r.body),'tv-overview','overview',{externalId:r.seriesId})
             // Ordered gates: suitable continuation, suitable backend A/B, then grid.
             // Keep weak/oversized candidates for a final comparative fallback.
-            all.sort((a,b)=>prefTier(len(b.body))-prefTier(len(a.body))||
+            all.sort((a,b)=>Number(a.kind==='overview')-Number(b.kind==='overview')||prefTier(len(b.body))-prefTier(len(a.body))||
               Number(b.kind==='continuation')-Number(a.kind==='continuation')||
               sourceTier(b.source)-sourceTier(a.source)||
               Number(sentenceCount(b.body)>1)-Number(sentenceCount(a.body)>1)||
@@ -3599,7 +3624,7 @@ jobs:
             const title=String(programmeTitle||'').trim()
             if(title){
               const escaped=title.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')
-              text=text.replace(new RegExp('^\\s*'+escaped+'\\s*(?:[-:|.]\\s*)?','i'),'')
+              text=text.replace(new RegExp('^\\s*'+escaped+'\\s*[-:|.]\\s*','i'),'')
             }
             return text.replace(/^\s*[-:|.]\s*/,'').trim()
           }
@@ -3982,6 +4007,7 @@ jobs:
             return m?'S'+Number(m[1])+'E'+Number(m[2]):''
           }
           const startMs=v=>{
+            if(/^\d{13}$/.test(String(v)))return String(v)
             const m=String(v||'').match(/^(\d{4})(\d{2})(\d{2})(\d{2})(\d{2})(\d{2})(?:\s*([+-])(\d{2})(\d{2}))?$/)
             if(!m)return ''
             const off=m[7]?(Number(m[8])*60+Number(m[9]))*(m[7]==='+'?1:-1):0
@@ -4337,6 +4363,65 @@ jobs:
       - name: Normalize Air Disasters title
         run: |
           perl -0pi -e 's/Mayday: Air Disaster/Air Disasters/g' guides/tvguidetivimateguide.xml
+
+      - name: Final synopsis formatting and verified donor rescue
+        run: |
+          python3 - <<'PY'
+          import re, json, os, html, datetime, xml.etree.ElementTree as ET
+          from pathlib import Path
+          from collections import defaultdict
+          guide=Path('guides/tvguidetivimateguide.xml')
+          root=Path(os.environ['TVGUIDE_CACHE_DIR']); root.mkdir(parents=True,exist_ok=True)
+          def key(s): return re.sub(r'[^a-z0-9]','',s.casefold().replace('&','and'))
+          def fmt(s):
+              s=re.sub(r'(?<=\d):\s+(?=\d{2}\b)',':',s)
+              s=re.sub(r'(?<=\d)\.\s+(?=\d\b)', '.',s)
+              s=re.sub(r'\bD\.\s+C\.', 'D.C.',s,flags=re.I)
+              return s
+          def body(s,title):
+              s=fmt(s.strip())
+              return re.sub(r'^'+re.escape(fmt(title))+r'\s*[.:|–—-]\s*','',s,flags=re.I) if title else s
+          def useful(s,title):
+              return len(s)>25 and bool(re.search(r'[.!?]["\'’”)]*$',s)) and not re.search(r'(?:\.{2,}|…)$',s) and key(s)!=key(title)
+          def rank(s):
+              n=len(s);return 9 if 200<=n<=250 else 8 if 250<n<=300 else 7 if 175<=n<200 else 6 if 300<n<=350 else 5 if 350<n<=400 else 4 if 400<n<=500 else 3 if n>500 else 2 if n>=150 else 1
+          def utc(s):
+              try:return int(datetime.datetime.strptime(s,'%Y%m%d%H%M%S %z').timestamp()*1000)
+              except (ValueError,TypeError):return None
+          rows=defaultdict(list)
+          for name in ['passport-synopses.json','gracenote-synopses.json']:
+              try: data=json.loads((Path(os.environ.get('RUNNER_TEMP','/tmp'))/name).read_text())
+              except (OSError,ValueError):continue
+              if not isinstance(data,list):continue
+              for r in data:
+                  if isinstance(r,dict):rows[(r.get('channel'),r.get('start'))].append(r)
+          changed=rescued=0
+          def patch(m):
+              global changed,rescued
+              block=m.group(); p=ET.fromstring(block); title=p.findtext('title',''); d=p.findtext('desc','')
+              if not d:return block
+              date=re.search(r'\s+\((?:\d{1,2}/\d{1,2}/\d{4}|\d{4})\)$',d)
+              suffix=date.group() if date else ''; core=d[:date.start()] if date else d
+              packed=re.match(r'^(?:(.*?)\s+-\s+)?S\d+(?:E\d+)?\.\s*',core,re.I)
+              prefix=packed.group() if packed else ''; original=core[len(prefix):]
+              cleaned=body(original,title)
+              # Only rescue unnumbered, title-only or incomplete listings with verified same-slot donor.
+              # Named episodes are handled by the existing episode-aware matching stages.
+              if not packed and not useful(cleaned,title):
+                  candidates=[]
+                  for r in rows[(p.get('channel'),utc(p.get('start')))]:
+                      if key(r.get('title') or '')!=key(title) or r.get('episodeTitle'):continue
+                      b=body(r.get('body') or r.get('desc') or '',title)
+                      if useful(b,title):candidates.append(b)
+                  if candidates:
+                      cleaned=max(candidates,key=lambda b:(rank(b),-abs(len(b)-225)));rescued+=1
+              new=prefix+cleaned+suffix
+              if new==d:return block
+              changed+=1
+              return re.sub(r'(<desc\b[^>]*>)[\s\S]*?(</desc>)',lambda x:x.group(1)+html.escape(new,quote=False)+x.group(2),block,count=1)
+          xml=guide.read_text(); guide.write_text(re.sub(r'<programme\b[\s\S]*?</programme>',patch,xml))
+          print('[FINAL FORMATTING] '+json.dumps({'changed':changed,'rescued':rescued}))
+          PY
 
       - name: Compress TiviMate guide
         run: |
