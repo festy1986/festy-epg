@@ -2001,6 +2001,22 @@ jobs:
             if(/^felger (?:and )?mazz(?: radio)?$/.test(k))return 'felger and mazz'
             return ['mayday air disaster', 'mayday air disasters', 'air disasters'].includes(k) ? 'air disasters' : k
           }
+          // Conservative universal title equivalence for exact channel + exact start matches.
+          // Local affiliates retain their broader, dedicated normalization below.
+          const universalProgrammeTitleKey = title => programmeTitleKey(title)
+            .replace(/\band\b/g,' ')
+            .replace(/\b(?:saint|st)\b/g,'saint')
+            .replace(/\b(?:mount|mt)\b/g,'mount')
+            .replace(/\b(?:fort|ft)\b/g,'fort')
+            .replace(/\b(?:doctor|dr)\b/g,'doctor')
+            .replace(/\b(?:mister|mr)\b/g,'mister')
+            .replace(/\b(?:versus|vs)\b/g,'versus')
+            .replace(/\b(?:number|no)\s*(\d+)\b/g,'number $1')
+            .replace(/\s+/g,' ').trim()
+          const universalTitleCompatible=(a,b)=>{
+            const x=universalProgrammeTitleKey(a),y=universalProgrammeTitleKey(b)
+            return Boolean(x&&y&&x===y)
+          }
           const localAffiliate=channel=>/^(?:(?:NBC|ABC|CBS|FOX)\.us$|(?:WCSH|WMTW|WGME|WPFO)(?:HD|DT|[._-]|$))/i.test(String(channel||''))
           function localTitleCompatible(a,b){
             const nk=v=>String(v||'').toLowerCase().replace(/\b(?:a|p)\s*\.\s*m\.?/g,' ').replace(/(\d):\s*(?=\d{2})/g,'$1:').replace(/(\d)\s*(?:am|pm)\b/g,'$1').replace(/:00\b/g,'').replace(/\b(saturday|sunday)\b/g,w=>w.slice(0,3)).replace(/[^a-z0-9]/g,'')
@@ -2484,7 +2500,10 @@ jobs:
               const warmPending=pendingByTitle.get(k)
               if(!needsRecovery(m)&&!warmPending)continue
               const prior=readCache(selectedDir,selectionKey(m,grid),()=>90)?.data
-              if(!warmPending&&prior?.source==='tv-backend'&&!prior.unresolved&&prior.catalogueExhaustive===true)continue
+              // A prior 401-500 character backend winner is not considered finished:
+              // revisit the full season catalogue to search for a shorter verified alternative.
+              // Only skip repeat catalogue work when the cached backend synopsis is already <=400.
+              if(!warmPending&&prior?.source==='tv-backend'&&!prior.unresolved&&prior.catalogueExhaustive===true&&len(prior.body)<=400)continue
               if(!byTitle.has(k))byTitle.set(k,{k,title:m.title,members:new Map(),plans:[],seen:new Set(),certain:true,verified:[]})
               const g=byTitle.get(k),e=episodeKey(m)
               if(!g.members.has(e))g.members.set(e,{m,airings:[],matches:[],best:null,alternates:[],seenAlternates:new Set()})
@@ -2753,10 +2772,19 @@ jobs:
           }
           function recordPassport(m){
             let rows=passportIndex.get(localKey(m))||[]
-            if(!rows.length&&localAffiliate(m.channel)){
+            if(!rows.length){
               const atSlot=passportSlots.get(JSON.stringify([m.channel,m.start,m.programType==='movie']))||[]
-              const compatible=atSlot.filter(r=>localTitleCompatible(m.title,r.title))
-              if(compatible.length&&new Set(compatible.map(r=>programmeTitleKey(r.title))).size===1){rows=compatible;stats.passportLocalTitleFallbacks=(stats.passportLocalTitleFallbacks||0)+1}
+              const compatible=atSlot.filter(r=>{
+                const titleOK=localAffiliate(m.channel)?localTitleCompatible(m.title,r.title):universalTitleCompatible(m.title,r.title)
+                const episodeOK=m.programType==='movie'||!m.episodeTitle||!r.episodeTitle||episodeSame(m.episodeTitle,r.episodeTitle)
+                return titleOK&&episodeOK
+              })
+              const titleGroups=new Set(compatible.map(r=>localAffiliate(m.channel)?programmeTitleKey(r.title):universalProgrammeTitleKey(r.title)))
+              if(compatible.length&&titleGroups.size===1){
+                rows=compatible
+                if(localAffiliate(m.channel))stats.passportLocalTitleFallbacks=(stats.passportLocalTitleFallbacks||0)+1
+                else stats.passportUniversalTitleFallbacks=(stats.passportUniversalTitleFallbacks||0)+1
+              }
             }
             passportMatches.set(m,rows)
             passportReasons.set(m,rows.length?'verified TVGuide/Passport same channel/title/start':'no independently verified Passport candidate')
@@ -3043,11 +3071,20 @@ jobs:
             const movieKey=JSON.stringify([channel,start,movieTitle(m.title)])
             let rows=m.programType==='movie'?(movieAirings.get(movieKey)||[]):(airings.get(key(channel,start,m.title))||[])
             const movie=m.programType==='movie'
-            let localSlotFallback=false
-            if(!movie&&!rows.length&&localAffiliate(channel)){
+            let localSlotFallback=false,universalSlotFallback=false
+            if(!movie&&!rows.length){
               const atSlot=slots.get(JSON.stringify([channel,start]))||[]
-              const compatible=atSlot.filter(r=>localTitleCompatible(m.title,r.title))
-              if(compatible.length&&new Set(compatible.map(r=>programmeTitleKey(r.title))).size===1){rows=compatible;localSlotFallback=true;stats.localTitleFallbacks=(stats.localTitleFallbacks||0)+1}
+              const compatible=atSlot.filter(r=>{
+                const titleOK=localAffiliate(channel)?localTitleCompatible(m.title,r.title):universalTitleCompatible(m.title,r.title)
+                const episodeOK=!m.episodeTitle||!r.episodeTitle||episodeSame(m.episodeTitle,r.episodeTitle)
+                return titleOK&&episodeOK
+              })
+              const titleGroups=new Set(compatible.map(r=>localAffiliate(channel)?programmeTitleKey(r.title):universalProgrammeTitleKey(r.title)))
+              if(compatible.length&&titleGroups.size===1){
+                rows=compatible
+                if(localAffiliate(channel)){localSlotFallback=true;stats.localTitleFallbacks=(stats.localTitleFallbacks||0)+1}
+                else{universalSlotFallback=true;stats.universalTitleFallbacks=(stats.universalTitleFallbacks||0)+1}
+              }
             }
             if(rows.length)stats.rawGridMatches++
             const originalRows=rows.length
@@ -3062,6 +3099,7 @@ jobs:
             gridDetails.set(m,details)
             let missReason=originalRows?"":"no same-channel/title/start grid entry"
             if(localSlotFallback)details.localTitleFallback='unique exact channel/start with normalized local title corroboration'
+            if(universalSlotFallback)details.universalTitleFallback='unique exact channel/start with conservative universal title equivalence and episode corroboration'
             // A unique channel + exact start + normalized title is the airing identity.
             // Donor years, numbering, category labels, and dates are NEVER metadata authority.
             if(!movie&&m.episodeTitle){
@@ -4176,93 +4214,6 @@ jobs:
           console.log('[UNIVERSAL CROSS-CHANNEL FINAL RECONCILIATION] '+JSON.stringify(report))
           EOF
 
-      - name: Report final combined synopsis quality
-        run: |
-          python3 - <<'PY'
-          import json,re
-          from collections import Counter
-          from pathlib import Path
-          from datetime import datetime
-          from html import unescape
-          import xml.etree.ElementTree as ET
-          merge_report=json.loads(Path("/tmp/tvguide-backend-report.json").read_text())
-          merge=merge_report["outcomes"]
-          tv=json.loads(Path("/tmp/tvguide-final-synopsis-audit.json").read_text())
-          universal=json.loads(Path("/tmp/tvguide-universal-cross-channel-report.json").read_text())
-          universal_sources={(x["channel"],int(x["start"])):x["source"] for x in universal.get("airings",[]) if x.get("start")}
-          def slot(x):
-              start=x["start"]
-              if isinstance(start,str):
-                  try:start=int(datetime.strptime(start,"%Y%m%d%H%M%S %z").timestamp()*1000)
-                  except ValueError:return None
-              return (unescape(x["channel"]),start)
-          audit={slot(x):x for x in tv if slot(x) is not None and x.get("programType")}
-          guide=ET.parse("guides/tvguidetivimateguide.xml").getroot()
-          guide_by_slot={}
-          for p in guide.findall("programme"):
-              try:start=int(datetime.strptime(p.get("start"),"%Y%m%d%H%M%S %z").timestamp()*1000)
-              except (TypeError,ValueError):continue
-              guide_by_slot[(unescape(p.get("channel") or ""),start)]=p.findtext("desc") or ""
-          def body_from_desc(desc):
-              body=re.sub(r"\s+\((?:\d{1,2}/\d{1,2}/\d{4}|\d{4})\)\s*$","",desc or "").strip()
-              body=re.sub(r"^(?:(?:.{1,180}?)\s+-\s+)?(?:S\d+E\d+|S\d+|E\d+)\.\s*","",body,flags=re.I)
-              return body.strip()
-          def result(x):
-              key=slot(x)
-              desc=guide_by_slot.get(key,"")
-              body=body_from_desc(desc)
-              length=len(body)
-              ok=bool(body) and length>25 and bool(re.search(r"[.!?][\"'’”)]*$",body)) and not bool(re.search(r"(?:\.{2,}|…)\s*[\"'’”)]*$",body))
-              a=audit.get(key)
-              source=universal_sources.get(key,"tvmaze" if a and a.get("bodyChanged") else x["source"])
-              return (length,ok,source)
-          movies=[x for x in merge if x["programType"]=="movie"]
-          television=[x for x in merge if x["programType"] in ("series","miniseries")]
-          rows=list(map(result,movies+television))
-          def summarize(rows):
-              n=len(rows)
-              def percent(v):return round(100*v/n,2) if n else 0
-              complete=sum(ok for l,ok,_ in rows)
-              ideal=sum(ok and 200<=l<=225 for l,ok,_ in rows)
-              bands={'200-225':sum(ok and 200<=l<=225 for l,ok,_ in rows),'226-250':sum(ok and 225<l<=250 for l,ok,_ in rows),'251-300':sum(ok and 250<l<=300 for l,ok,_ in rows),'175-199':sum(ok and 175<=l<200 for l,ok,_ in rows),'301-350':sum(ok and 300<l<=350 for l,ok,_ in rows),'351-400':sum(ok and 350<l<=400 for l,ok,_ in rows),'401-500':sum(ok and 400<l<=500 for l,ok,_ in rows),'over500Flagged':sum(l>500 for l,_,_ in rows),'under175':sum(l<175 for l,_,_ in rows)}
-              return dict(airings=n,nonempty=sum(l>0 for l,_,_ in rows),complete=complete,completePct=percent(complete),lengthBands=bands,ideal200to225=ideal,idealPct=percent(ideal),complete100to300=sum(ok and 100<=l<=300 for l,ok,_ in rows),complete100to300Pct=percent(sum(ok and 100<=l<=300 for l,ok,_ in rows)),completeUnder100=sum(ok and l<100 for l,ok,_ in rows),over400=sum(l>400 for l,_,_ in rows),missing=sum(l==0 for l,_,_ in rows),sources=dict(Counter(src for _,_,src in rows)))
-          report={"specials":summarize([result(x) for x in merge if x.get("isSpecial")]),"combined":summarize(rows),"movies":summarize(rows[:len(movies)]),"television":summarize(rows[len(movies):]),"unclassifiedOrMissingMetadata":merge_report["stats"]["scanned"]-len(movies)-len(television),"note":"Movie and series/miniseries airings only. Unclassified and missing metadata are disclosed separately. Completeness is a heuristic, not semantic accuracy. Preferred length is measured after actor cleanup."}
-          Path("/tmp/tvguide-quality-summary.json").write_text(json.dumps(report,indent=2))
-          print("[FINAL QUALITY] "+json.dumps(report))
-          long_synopses=[]
-          for x in merge:
-              length,ok,src=result(x)
-              if length<=500:continue
-              desc=guide_by_slot.get(slot(x),"")
-              body=body_from_desc(desc)
-              long_synopses.append(dict(title=x["title"],episode=x.get("episode"),channel=x["channel"],start=x["start"],source=src,length=length,synopsis=body))
-          Path("/tmp/tvguide-long-synopses.json").write_text(json.dumps(long_synopses,indent=2))
-          print("[FINAL LONG SYNOPSES OVER 500] "+json.dumps(dict(count=len(long_synopses),file="/tmp/tvguide-long-synopses.json",note="Flagged for review only; no synopsis is truncated.")))
-          exceptions=[]
-          for x in merge:
-              if x["programType"] not in ("movie","series","miniseries") and not x.get("isSpecial"):continue
-              length,ok,src=result(x)
-              if ok and length>=200 and length<=250 and x["channel"] not in ("ION.us","SHOXBET.us"):continue
-              exceptions.append(dict(title=x["title"],episode=x.get("episode"),channel=x["channel"],start=x["start"],programType=x["programType"],length=length,complete=ok,source=src,gridReason=x.get("gridReason"),passportReason=x.get("passportReason"),backendReason=x.get("reason"),catalogue=x.get("catalogueDiagnostic"),finalReason=(audit.get(slot(x)) or {}).get("reason"),showIds=x.get("showIds"),movieIds=x.get("movieIds")))
-          Path("/tmp/tvguide-matching-exceptions.json").write_text(json.dumps(exceptions,indent=2))
-          print("[MATCHING EXCEPTIONS] "+json.dumps(dict(airings=len(exceptions),shortOrIncomplete=sum(not x["complete"] or x["length"]<200 for x in exceptions),gridReasons=dict(Counter(x.get("gridReason") or "not recorded" for x in exceptions)))))
-          PY
-
-      - name: Upload synopsis matching exceptions
-        if: ${{ !cancelled() }}
-        continue-on-error: true
-        uses: actions/upload-artifact@v4
-        with:
-          name: tvguide-matching-exceptions
-          path: |
-            /tmp/tvguide-matching-exceptions.json
-            /tmp/tvguide-quality-summary.json
-            /tmp/tvguide-request-errors.json
-            /tmp/tvguide-universal-cross-channel-report.json
-            /tmp/tvguide-long-synopses.json
-          retention-days: 7
-          if-no-files-found: ignore
-
       - name: Validate TiviMate output and protect schedule coverage
         run: |
           python3 /tmp/festy-schedule-protection.py validate
@@ -4456,6 +4407,137 @@ jobs:
           xml=guide.read_text(); guide.write_text(re.sub(r'<programme\b[\s\S]*?</programme>',patch,xml))
           print('[FINAL FORMATTING] '+json.dumps({'changed':changed,'rescued':rescued}))
           PY
+
+      - name: Report final combined synopsis quality
+        run: |
+          python3 - <<'PY'
+          import json,re,os
+          from collections import Counter
+          from pathlib import Path
+          from datetime import datetime
+          from html import unescape
+          import xml.etree.ElementTree as ET
+          merge_report=json.loads(Path("/tmp/tvguide-backend-report.json").read_text())
+          merge=merge_report["outcomes"]
+          tv=json.loads(Path("/tmp/tvguide-final-synopsis-audit.json").read_text())
+          universal=json.loads(Path("/tmp/tvguide-universal-cross-channel-report.json").read_text())
+          universal_sources={(x["channel"],int(x["start"])):x["source"] for x in universal.get("airings",[]) if x.get("start")}
+          def slot(x):
+              start=x["start"]
+              if isinstance(start,str):
+                  try:start=int(datetime.strptime(start,"%Y%m%d%H%M%S %z").timestamp()*1000)
+                  except ValueError:return None
+              return (unescape(x["channel"]),start)
+          audit={slot(x):x for x in tv if slot(x) is not None and x.get("programType")}
+          guide=ET.parse("guides/tvguidetivimateguide.xml").getroot()
+          guide_by_slot={}
+          for p in guide.findall("programme"):
+              try:start=int(datetime.strptime(p.get("start"),"%Y%m%d%H%M%S %z").timestamp()*1000)
+              except (TypeError,ValueError):continue
+              guide_by_slot[(unescape(p.get("channel") or ""),start)]=p.findtext("desc") or ""
+          def body_from_desc(desc):
+              body=re.sub(r"\s+\((?:\d{1,2}/\d{1,2}/\d{4}|\d{4})\)\s*$","",desc or "").strip()
+              body=re.sub(r"^(?:(?:.{1,180}?)\s+-\s+)?(?:S\d+E\d+|S\d+|E\d+)\.\s*","",body,flags=re.I)
+              return body.strip()
+          def result(x):
+              key=slot(x)
+              desc=guide_by_slot.get(key,"")
+              body=body_from_desc(desc)
+              length=len(body)
+              ok=bool(body) and length>25 and bool(re.search(r"[.!?][\"'’”)]*$",body)) and not bool(re.search(r"(?:\.{2,}|…)\s*[\"'’”)]*$",body))
+              a=audit.get(key)
+              source=universal_sources.get(key,"tvmaze" if a and a.get("bodyChanged") else x["source"])
+              return (length,ok,source)
+          movies=[x for x in merge if x["programType"]=="movie"]
+          television=[x for x in merge if x["programType"] in ("series","miniseries")]
+          rows=list(map(result,movies+television))
+          def summarize(rows):
+              n=len(rows)
+              def percent(v):return round(100*v/n,2) if n else 0
+              complete=sum(ok for l,ok,_ in rows)
+              ideal=sum(ok and 200<=l<=225 for l,ok,_ in rows)
+              bands={'200-225':sum(ok and 200<=l<=225 for l,ok,_ in rows),'226-250':sum(ok and 225<l<=250 for l,ok,_ in rows),'251-300':sum(ok and 250<l<=300 for l,ok,_ in rows),'175-199':sum(ok and 175<=l<200 for l,ok,_ in rows),'301-350':sum(ok and 300<l<=350 for l,ok,_ in rows),'351-400':sum(ok and 350<l<=400 for l,ok,_ in rows),'401-500':sum(ok and 400<l<=500 for l,ok,_ in rows),'over500Flagged':sum(l>500 for l,_,_ in rows),'under175':sum(l<175 for l,_,_ in rows)}
+              return dict(airings=n,nonempty=sum(l>0 for l,_,_ in rows),complete=complete,completePct=percent(complete),lengthBands=bands,ideal200to225=ideal,idealPct=percent(ideal),complete100to300=sum(ok and 100<=l<=300 for l,ok,_ in rows),complete100to300Pct=percent(sum(ok and 100<=l<=300 for l,ok,_ in rows)),completeUnder100=sum(ok and l<100 for l,ok,_ in rows),over400=sum(l>400 for l,_,_ in rows),missing=sum(l==0 for l,_,_ in rows),sources=dict(Counter(src for _,_,src in rows)))
+          report={"specials":summarize([result(x) for x in merge if x.get("isSpecial")]),"combined":summarize(rows),"movies":summarize(rows[:len(movies)]),"television":summarize(rows[len(movies):]),"unclassifiedOrMissingMetadata":merge_report["stats"]["scanned"]-len(movies)-len(television),"note":"Movie and series/miniseries airings only. Unclassified and missing metadata are disclosed separately. Completeness is a heuristic, not semantic accuracy. Preferred length is measured after actor cleanup."}
+          Path("/tmp/tvguide-quality-summary.json").write_text(json.dumps(report,indent=2))
+          print("[FINAL QUALITY] "+json.dumps(report))
+          # Audit every selected synopsis above 400 characters, not just those above 500.
+          # Include all same-channel/same-start Gracenote and Passport donor listings so
+          # shorter verified alternatives can be identified rather than guessed at.
+          def donor_start(value):
+              if isinstance(value,(int,float)):return int(value)
+              if isinstance(value,str):
+                  try:return int(datetime.strptime(value,'%Y%m%d%H%M%S %z').timestamp()*1000)
+                  except ValueError:
+                      try:return int(value)
+                      except ValueError:return None
+              return None
+          def title_match_key(value):
+              value=unescape(str(value or '')).casefold().replace('&','and')
+              for a,b in [(r'\bsaint\b','st'),(r'\bmount\b','mt'),(r'\bfort\b','ft'),(r'\bdoctor\b','dr'),(r'\bmister\b','mr'),(r'\bversus\b','vs')]:value=re.sub(a,b,value)
+              value=re.sub(r'\band\b','',value)
+              return re.sub(r'[^a-z0-9]','',value)
+          donor_index={}
+          for donor_name,source_name in [('gracenote-synopses.json','gracenote'),('passport-synopses.json','tvpassport')]:
+              try: donor_rows=json.loads((Path(os.environ.get('RUNNER_TEMP','/tmp'))/donor_name).read_text())
+              except (OSError,ValueError): donor_rows=[]
+              for donor in donor_rows if isinstance(donor_rows,list) else []:
+                  if not isinstance(donor,dict):continue
+                  ds=donor_start(donor.get('start'))
+                  if ds is None:continue
+                  dk=(unescape(str(donor.get('channel') or '')),ds)
+                  donor_index.setdefault(dk,[]).append((source_name,donor))
+          over400=[]
+          for x in merge:
+              length,ok,src=result(x)
+              if length<=400:continue
+              desc=guide_by_slot.get(slot(x),'')
+              body=body_from_desc(desc)
+              same_slot=[]
+              for donor_source,donor in donor_index.get(slot(x),[]):
+                  donor_title=str(donor.get('title') or '')
+                  donor_body=str(donor.get('body') or donor.get('desc') or '')
+                  donor_ep=str(donor.get('episodeTitle') or '')
+                  title_ok=title_match_key(donor_title)==title_match_key(x.get('title'))
+                  episode_ok=not x.get('episode') or not donor_ep or title_match_key(donor_ep)==title_match_key(x.get('episode'))
+                  donor_complete=bool(re.search(r'[.!?][\"\'’”)]*$',donor_body)) and not bool(re.search(r'(?:\.{2,}|…)[\"\'’”)]*$',donor_body))
+                  donor_usable=donor_complete and len(donor_body)>25 and title_match_key(donor_body)!=title_match_key(donor_title)
+                  same_slot.append(dict(source=donor_source,title=donor_title,episode=donor_ep,titleEquivalent=title_ok,episodeCorroborated=episode_ok,complete=donor_usable,length=len(donor_body),body=donor_body))
+              same_slot.sort(key=lambda z:(not(z['titleEquivalent'] and z['episodeCorroborated'] and z['complete']),z['length']))
+              over400.append(dict(title=x['title'],episode=x.get('episode'),channel=x['channel'],start=x['start'],programType=x.get('programType'),source=src,length=length,complete=ok,synopsis=body,
+                  originalLength=x.get('originalLength'),gridLength=x.get('gridLength'),candidateLengths=x.get('candidateLengths',[]),candidateComparisons=x.get('candidateComparisons',[]),movieComparisons=x.get('movieComparisons',[]),
+                  passportCandidates=x.get('passportCandidates',[]),gridDetails=x.get('gridDetails',{}),catalogueDiagnostic=x.get('catalogueDiagnostic',{}),backendAttempts=x.get('backendAttempts',[]),selectionReason=x.get('selectionReason',''),sameSlotDonors=same_slot,
+                  shorterEquivalentDonors=[d for d in same_slot if d['titleEquivalent'] and d['episodeCorroborated'] and d['complete'] and 25<d['length']<length]))
+          over400.sort(key=lambda x:(-x['length'],x['title'],x['channel']))
+          Path('/tmp/tvguide-over400-audit.json').write_text(json.dumps(over400,indent=2))
+          long_synopses=[x for x in over400 if x['length']>500]
+          Path('/tmp/tvguide-long-synopses.json').write_text(json.dumps(long_synopses,indent=2))
+          print('[FINAL SYNOPSES OVER 400 AUDIT] '+json.dumps(dict(count=len(over400),over500=len(long_synopses),withShorterVerifiedSameSlotDonor=sum(bool(x['shorterEquivalentDonors']) for x in over400),file='/tmp/tvguide-over400-audit.json',note='Every 401+ synopsis includes source provenance, candidate comparison evidence, catalogue diagnostics and same-slot donor alternatives. No synopsis is truncated.')))
+          exceptions=[]
+          for x in merge:
+              if x["programType"] not in ("movie","series","miniseries") and not x.get("isSpecial"):continue
+              length,ok,src=result(x)
+              if ok and length>=200 and length<=250 and x["channel"] not in ("ION.us","SHOXBET.us"):continue
+              exceptions.append(dict(title=x["title"],episode=x.get("episode"),channel=x["channel"],start=x["start"],programType=x["programType"],length=length,complete=ok,source=src,gridReason=x.get("gridReason"),passportReason=x.get("passportReason"),backendReason=x.get("reason"),catalogue=x.get("catalogueDiagnostic"),finalReason=(audit.get(slot(x)) or {}).get("reason"),showIds=x.get("showIds"),movieIds=x.get("movieIds")))
+          Path("/tmp/tvguide-matching-exceptions.json").write_text(json.dumps(exceptions,indent=2))
+          print("[MATCHING EXCEPTIONS] "+json.dumps(dict(airings=len(exceptions),shortOrIncomplete=sum(not x["complete"] or x["length"]<200 for x in exceptions),gridReasons=dict(Counter(x.get("gridReason") or "not recorded" for x in exceptions)))))
+          PY
+
+      - name: Upload synopsis matching exceptions
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
+        with:
+          name: tvguide-matching-exceptions
+          path: |
+            /tmp/tvguide-matching-exceptions.json
+            /tmp/tvguide-quality-summary.json
+            /tmp/tvguide-request-errors.json
+            /tmp/tvguide-universal-cross-channel-report.json
+            /tmp/tvguide-long-synopses.json
+            /tmp/tvguide-over400-audit.json
+          retention-days: 7
+          if-no-files-found: ignore
 
       - name: Compress TiviMate guide
         run: |
