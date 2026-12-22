@@ -2123,6 +2123,7 @@ jobs:
           }
           function usefulSynopsis(value,m){
             if(!complete(value))return false
+            if(titleKey(m?.title||'')===titleKey("Rick Steves' Festive Europe")&&/molly and the great one|grandpa nat/i.test(value))return false
             const body=cleanSynopsisBody(value,m)
             if(!body||len(body)<=25)return false
             const titleOnlyKey=v=>programmeTitleKey(v).replace(/\b(?:wcsh|wmtw|wgme|wpfo|cbs|nbc|abc|fox|13|6|8)\b/g,' ')
@@ -2369,7 +2370,7 @@ jobs:
                 else return {reason:'ambiguous repeated episode title'}
               }
             }
-            const valid=rows.filter(r=>usefulSynopsis(r.body,m)).sort(byPreference)
+            const valid=rows.filter(r=>usefulSynopsis(r.body,m)).map(r=>({...r,body:cleanSynopsisBody(r.body,m)})).filter(r=>usefulSynopsis(r.body,m)).sort(byPreference)
             if(!valid.length)return {reason:rows.some(r=>r.body)?'matched episode has only incomplete catalogue synopses':'matched episode has no catalogue synopsis'}
             return {...valid[0],strong,kind:'alternate',reason:'verified episode alternative'}
           }
@@ -2481,7 +2482,7 @@ jobs:
           // Build a show/season work queue once for the entire guide, not once per airing.
           const showMatches=new WeakMap()
           const episodeKey=m=>JSON.stringify([m.episodeTitle,m.episodeCode,m.airDate,m.episodeIds||[],m.rawSynopsis])
-          const selectionKey=(m,grid)=>JSON.stringify(['non-ai-cleanup-v8-promote-100-124',m.title,m.programType,m.movieIds,m.showIds,m.episodeIds,m.episodeTitle,m.episodeCode,m.airDate,m.rawSynopsis,m.scheduleSynopsis,m.programmeSynopsis,grid?.tms,grid?.desc,passportCandidates(m).map(x=>x.body),cachedCandidates(m).map(x=>[x.source,x.body]),overviewCandidates(m).map(x=>[x.seriesId,x.body])])
+          const selectionKey=(m,grid)=>JSON.stringify(['non-ai-cleanup-v10-targeted-review',m.title,m.programType,m.movieIds,m.showIds,m.episodeIds,m.episodeTitle,m.episodeCode,m.airDate,m.rawSynopsis,m.scheduleSynopsis,m.programmeSynopsis,grid?.tms,grid?.desc,passportCandidates(m).map(x=>x.body),cachedCandidates(m).map(x=>[x.source,x.body]),overviewCandidates(m).map(x=>[x.seriesId,x.body])])
           const needsRecovery=m=>!usefulSynopsis(m.rawSynopsis,m)||!usefulSynopsis(m.synopsis,m)||len(cleanSynopsisBody(m.synopsis,m))<200||len(cleanSynopsisBody(m.synopsis,m))>225
           async function parallel(items,fn){
             let current=0
@@ -3305,6 +3306,34 @@ jobs:
               stats.secondPassImproved++
             }
             console.log('[UNIVERSAL CROSS-CHANNEL SYNOPSIS PASS] '+JSON.stringify({checked:stats.secondPassChecked,improved:stats.secondPassImproved,passportMatches:stats.passportMatches||0,passportRescues:stats.passportRescues||0,localTitleFallbacks:stats.localTitleFallbacks||0,identityCache:'series title + exact episode title + original TVGuide SxxExx; channel/provider independent; best verified synopsis retained'}))
+            // Targeted second provider review of oversized winners, without changing metadata.
+            const reviewJobs=jobs.filter(j=>len(j.final?.body)>500||!usefulSynopsis(j.final?.body,j.m)&&titleKey(j.m.title)===titleKey("Rick Steves' Festive Europe"))
+            const reviewStats={checked:reviewJobs.length,changed:0,remaining:0}
+            movieMetaDeadline=Date.now()+5*60000
+            await parallel(reviewJobs,async j=>{
+              const {m,grid}=j,old=j.final
+              let alternatives=[]
+              if(m.programType==='movie'){
+                const back=await recoverMovie(m)
+                alternatives=movieCandidates(m,grid,back).concat((await externalMovieCandidates(m)).candidates)
+              }else{
+                const back=showMatches.get(m)||(m.isSpecial?await recoverSpecialOverview(m):null)
+                alternatives=[choice(m,grid,back)]
+              }
+              alternatives.push(...passportCandidates(m),...cachedCandidates(m))
+              const valid=alternatives.filter(x=>usefulSynopsis(x.body,m)).map(x=>({...x,body:cleanSynopsisBody(x.body,m)}))
+              const best=progressiveSelect(valid,m.programType==='movie').winner
+              if(best&&(!usefulSynopsis(old.body,m)||synopsisPreference(best,old)<0)){
+                const updated=render(j.block,m,best.body)
+                parts[j.i]=updated;j.final=best;retainVerified(m,best)
+                const unresolved=len(best.body)<125||len(best.body)>400
+                protectedRows[j.protectedIndex]=JSON.stringify({...JSON.parse(protectedRows[j.protectedIndex]),block:updated,body:best.body,source:best.source,backendKind:best.kind||'',unresolved,seekBetter:len(best.body)<200||len(best.body)>225})
+                Object.assign(outcomes[j.outcomeIndex],{source:best.source,backendKind:best.kind||'',newLength:len(best.body),complete:true,unresolved,selectionReason:'targeted oversized or identity-conflict provider review'})
+                reviewStats.changed++
+              }
+              if(len(j.final.body)>500)reviewStats.remaining++
+            })
+            console.log('[TARGETED PROVIDER REVIEW] '+JSON.stringify(reviewStats))
             // Missing-only release dates: no changes to existing full dates or other metadata.
             const dateStats={alreadyFull:0,eligible:0,recovered:0,unresolved:0}
             movieMetaDeadline=Date.now()+5*60000
@@ -3867,7 +3896,7 @@ jobs:
             // If the body is missing or the whole desc was only metadata, add only the missing synopsis.
             if (!bodyPart) {
               bodyPart = stripActorParentheticals(episodeSummary || (!parsed.episodeTitle && !parsed.episodeCode ? showSummary : '') || '')
-            } else if ((parsed.unresolved || parsed.seekBetter) && episode && episodeSummary &&
+            } else if ((parsed.unresolved || parsed.seekBetter || bodyPart.length>500) && episode && episodeSummary &&
                        /[.!?]["'’”)]*$/.test(episodeSummary) && !/(?:\.{2,}|…)["'’”)]*$/.test(episodeSummary)) {
               const recovered = stripActorParentheticals(episodeSummary)
               const oldComplete=/[.!?]["'’”)]*$/.test(bodyPart)&&!/(?:\.{2,}|…)["'’”)]*$/.test(bodyPart)
@@ -4397,6 +4426,7 @@ jobs:
           merge=json.loads(Path('/tmp/tvguide-backend-report.json').read_text())['outcomes']
           metadata={(r['channel'],r['start']):r for r in merge}
           recovery=[]
+          oversized_review=[]
           def match_key(value):
               value=html.unescape(str(value or '')).casefold().replace('&','and')
               for a,b in [(r'\bsaint\b','st'),(r'\bmount\b','mt'),(r'\bfort\b','ft'),(r'\bdoctor\b','dr'),(r'\bmister\b','mr'),(r'\bversus\b','vs')]:value=re.sub(a,b,value)
@@ -4405,6 +4435,7 @@ jobs:
               return bool(a and b and match_key(a)==match_key(b))
           def verified_body(raw,title,episode):
               b=body(raw,title)
+              if match_key(title)==match_key("Rick Steves' Festive Europe") and re.search(r'molly and the great one|grandpa nat',b,re.I):return ''
               b=re.sub(r'^\s*(?:S\d+E\d+|Season\s+\d+\s+Episode\s+\d+)\s*[-:|.]\s*','',b,flags=re.I)
               # Remove apparent actor credits, not arbitrary parenthetical plot details.
               b=re.sub(r'(?<=\w) \(([A-Z][a-z]+(?: [A-Z][a-z]+){1,3})\)', '', b)
@@ -4420,6 +4451,26 @@ jobs:
           def target(n):
               return next((mid for lo,hi,mid in [(200, 225, 212.5), (226, 250, 238.0), (251, 300, 275.5), (175, 199, 187.0), (150, 174, 162.0), (125, 149, 137.0), (301, 325, 313.0), (326, 350, 338.0), (351, 400, 375.5), (401, 500, 450.5), (100, 124, 112.0)] if lo<=n<=hi),n)
           def score(b):return (len(b)<=500,rank(b),-abs(len(b)-target(len(b))))
+          def identity(meta):
+              title=match_key(meta.get('title'))
+              if not title:return None
+              if meta.get('programType')=='movie':
+                  ids=tuple(sorted(str(i) for i in (meta.get('movieIds') or []) if i))
+                  return ('movie',title,ids) if ids else None
+              ep=match_key(meta.get('episode'))
+              code=re.fullmatch(r'S(\d+)E(\d+)',str(meta.get('originalCode') or ''),re.I)
+              if meta.get('programType') not in ('series','miniseries') or not ep or ep==title or not code or re.fullmatch(r'episode\d+',ep):return None
+              return ('episode',title,ep,int(code[1]),int(code[2]))
+          identity_donors=defaultdict(list)
+          for slot,meta in metadata.items():
+              ident=identity(meta)
+              if not ident:continue
+              for donor in rows.get(slot,[]):
+                  if not equivalent(donor.get('title'),meta.get('title')):continue
+                  if ident[0]=='episode' and not equivalent(donor.get('episodeTitle'),meta.get('episode')):continue
+                  if ident[0]=='movie' and donor.get('episodeTitle'):continue
+                  b=verified_body(donor.get('body') or donor.get('desc') or '',meta.get('title'),meta.get('episode'))
+                  if b and len(b)<=500:identity_donors[ident].append((b,slot))
           changed=rescued=0
           def patch(m):
               global changed,rescued
@@ -4430,6 +4481,11 @@ jobs:
               packed=re.match(r'^(?:(.*?)\s+-\s+)?S\d+(?:E\d+)?\.\s*',core,re.I)
               prefix=packed.group() if packed else ''; original=core[len(prefix):]
               cleaned=body(original,title)
+              slot=(p.get('channel'),utc(p.get('start')))
+              meta=metadata.get(slot,{})
+              episode=meta.get('episode') or ''
+              if not packed and episode and core.startswith(episode+'. '):
+                  prefix=episode+'. ';cleaned=body(core[len(prefix):],title)
               # Only rescue unnumbered, title-only or incomplete listings with verified same-slot donor.
               # Named episodes are handled by the existing episode-aware matching stages.
               if not packed and not useful(cleaned,title):
@@ -4478,6 +4534,30 @@ jobs:
                       if detail.get('selectedDuringPass') and not detail['finalWinner']:detail['reasons'].append('superseded by later candidate')
                   if cleaned!=before:rescued+=1
                   recovery.append(dict(channel=slot[0],start=slot[1],title=title,episode=episode,oldLength=len(before),newLength=len(cleaned),originalBody=before,finalBody=cleaned,candidateLengths=sorted(set(len(b) for b,_ in candidates)),rejected=rejected,decisions=decisions,changed=cleaned!=before))
+              # Last-resort oversized recovery: use other airings only when original
+              # TVGuide episode identity or movie IDs agree and donor title is verified.
+              conflict=match_key(title)==match_key("Rick Steves' Festive Europe") and bool(re.search(r'molly and the great one|grandpa nat',cleaned,re.I))
+              if conflict:
+                  verified=[]
+                  for donor in rows.get(slot,[]):
+                      if not equivalent(donor.get('title'),title):continue
+                      if donor.get('episodeTitle') and not equivalent(donor.get('episodeTitle'),episode):continue
+                      candidate=verified_body(donor.get('body') or donor.get('desc') or '',title,episode)
+                      if candidate and not re.search(r'molly and the great one|grandpa nat',candidate,re.I):verified.append(candidate)
+                  if verified:
+                      cleaned=max(verified,key=score);rescued+=1
+                      oversized_review.append(dict(channel=slot[0],start=slot[1],title=title,episode=episode,oldLength=len(original),newLength=len(cleaned),candidateLengths=sorted(set(map(len,verified))),changed=True,knownIdentityConflict=True,unresolvedIdentityConflict=False))
+              if len(cleaned)>500 or (conflict and not verified):
+                  before=cleaned
+                  ident=identity(meta)
+                  alternatives=[(b,other) for b,other in identity_donors.get(ident,[]) if other!=slot]
+                  if alternatives:
+                      best,donor_slot=max(alternatives,key=lambda x:score(x[0]))
+                      if score(best)>score(cleaned):cleaned=best;rescued+=1
+                  # Explicitly flag the observed wrong-programme association; do not
+                  # fabricate a synopsis or overwrite metadata on suspicion alone.
+                  conflict=match_key(title)==match_key("Rick Steves' Festive Europe") and ('molly and the great one' in before.casefold() or 'grandpa nat' in before.casefold())
+                  oversized_review.append(dict(channel=slot[0],start=slot[1],title=title,episode=episode,oldLength=len(before),newLength=len(cleaned),candidateLengths=sorted(set(len(b) for b,_ in alternatives)),changed=cleaned!=before,knownIdentityConflict=conflict,unresolvedIdentityConflict=conflict and cleaned==before))
               new=prefix+cleaned+suffix
               if new==d:return block
               changed+=1
@@ -4485,6 +4565,8 @@ jobs:
           xml=guide.read_text(); guide.write_text(re.sub(r'<programme\b[\s\S]*?</programme>',patch,xml))
           Path('/tmp/tvguide-over400-recovery.json').write_text(json.dumps(recovery,indent=2))
           print('[OVER400 RECOVERY] '+json.dumps(dict(checked=len(recovery),changed=sum(r['changed'] for r in recovery),remaining=sum(r['newLength']>400 for r in recovery))))
+          Path('/tmp/tvguide-oversized-review.json').write_text(json.dumps(oversized_review,indent=2))
+          print('[OVERSIZED FINAL REVIEW] '+json.dumps(dict(checked=len(oversized_review),changed=sum(r['changed'] for r in oversized_review),remaining=sum(r['newLength']>500 for r in oversized_review),identityConflicts=sum(r['unresolvedIdentityConflict'] for r in oversized_review))))
           print('[FINAL FORMATTING] '+json.dumps({'changed':changed,'rescued':rescued}))
           PY
 
@@ -4523,6 +4605,8 @@ jobs:
                   body=body[len(episode)+2:]
               return body.strip()
           recovery_sources={(r["channel"],r["start"]):"final-verified-donor" for r in json.loads(Path("/tmp/tvguide-over400-recovery.json").read_text()) if r["changed"]}
+          for r in json.loads(Path('/tmp/tvguide-oversized-review.json').read_text()):
+              if r['changed']:recovery_sources[(r['channel'],r['start'])]='final-verified-repeat-donor'
           def result(x):
               key=slot(x)
               desc=guide_by_slot.get(key,"")
@@ -4637,6 +4721,7 @@ jobs:
             /tmp/tvguide-long-synopses.json
             /tmp/tvguide-over400-audit.json
             /tmp/tvguide-over400-recovery.json
+            /tmp/tvguide-oversized-review.json
             /tmp/tvguide-over400-rejection-lengths.json
           retention-days: 7
           if-no-files-found: ignore
