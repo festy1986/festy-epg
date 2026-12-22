@@ -2501,7 +2501,7 @@ jobs:
               const warmPending=pendingByTitle.get(k)
               const oversizedInput=[m.rawSynopsis,m.synopsis,m.scheduleSynopsis,m.programmeSynopsis,grid?.desc,
                 ...passportCandidates(m).map(x=>x.body),...cachedCandidates(m).map(x=>x.body)]
-                .some(value=>value&&len(cleanSynopsisBody(value,m))>500)
+                .some(value=>value&&len(cleanSynopsisBody(value,m))>400)
               if(!needsRecovery(m)&&!warmPending&&!oversizedInput)continue
               const prior=readCache(selectedDir,selectionKey(m,grid),()=>90)?.data
               // A prior 401-500 character backend winner is not considered finished:
@@ -3318,7 +3318,7 @@ jobs:
             }
             console.log('[UNIVERSAL CROSS-CHANNEL SYNOPSIS PASS] '+JSON.stringify({checked:stats.secondPassChecked,improved:stats.secondPassImproved,passportMatches:stats.passportMatches||0,passportRescues:stats.passportRescues||0,localTitleFallbacks:stats.localTitleFallbacks||0,identityCache:'series title + exact episode title + original TVGuide SxxExx; channel/provider independent; best verified synopsis retained'}))
             // Targeted second provider review of oversized winners, without changing metadata.
-            const reviewJobs=jobs.filter(j=>len(j.final?.body)>500||!usefulSynopsis(j.final?.body,j.m)&&titleKey(j.m.title)===titleKey("Rick Steves' Festive Europe"))
+            const reviewJobs=jobs.filter(j=>len(j.final?.body)>400||!usefulSynopsis(j.final?.body,j.m)&&titleKey(j.m.title)===titleKey("Rick Steves' Festive Europe")).sort((a,b)=>len(b.final?.body)-len(a.final?.body))
             const reviewStats={checked:reviewJobs.length,changed:0,remaining:0,tvGuideCatalogueRechecked:0,tvGuideSeasonCandidates:0,tvGuideSeasonsPlanned:0,tvGuideSeasonsSearched:0,tvGuideIncompleteCatalogues:0,movieTMDBChecked:0,movieOMDBChecked:0,tvmazeDeferredToDedicatedPass:0}
             movieMetaDeadline=Date.now()+5*60000
             await parallel(reviewJobs,async j=>{
@@ -3356,7 +3356,7 @@ jobs:
                 Object.assign(outcomes[j.outcomeIndex],{source:best.source,backendKind:best.kind||'',newLength:len(best.body),complete:true,unresolved,selectionReason:'targeted oversized or identity-conflict provider review'})
                 reviewStats.changed++
               }
-              if(len(j.final.body)>500)reviewStats.remaining++
+              if(len(j.final.body)>400)reviewStats.remaining++
             })
             console.log('[TARGETED PROVIDER REVIEW] '+JSON.stringify(reviewStats))
             // Missing-only release dates: no changes to existing full dates or other metadata.
@@ -3551,7 +3551,7 @@ jobs:
             const p = backendParts.get(block)
             if (!p || p.nonEpisodic || p.isSpecial) return false
             if (!['series','miniseries'].includes(p.programType)) return false
-            const oversized = String(p.body || '').trim().length > 500
+            const oversized = String(p.body || '').trim().length > 400
             return oversized || p.unresolved || p.seekBetter || !p.body || !p.episodeTitle || !/^S\d+E\d+$/i.test(p.episodeCode) || (!p.dateText && !p.suppressDisplayDate)
           }
 
@@ -3941,7 +3941,7 @@ jobs:
             // If the body is missing or the whole desc was only metadata, add only the missing synopsis.
             if (!bodyPart) {
               bodyPart = stripActorParentheticals(episodeSummary || (!parsed.episodeTitle && !parsed.episodeCode ? showSummary : '') || '')
-            } else if ((parsed.unresolved || parsed.seekBetter || bodyPart.length>500) && episode && episodeSummary &&
+            } else if ((parsed.unresolved || parsed.seekBetter || bodyPart.length>400) && episode && episodeSummary &&
                        /[.!?]["'’”)]*$/.test(episodeSummary) && !/(?:\.{2,}|…)["'’”)]*$/.test(episodeSummary)) {
               const recovered = stripActorParentheticals(episodeSummary)
               const oldComplete=/[.!?]["'’”)]*$/.test(bodyPart)&&!/(?:\.{2,}|…)["'’”)]*$/.test(bodyPart)
@@ -4050,7 +4050,7 @@ jobs:
               }
 
               const programmeMeta=backendParts.get(block)
-              const oversizedTarget=Boolean(programmeMeta&&String(programmeMeta.body||'').trim().length>500)
+              const oversizedTarget=Boolean(programmeMeta&&String(programmeMeta.body||'').trim().length>400)
               if (!needsTvmaze(block) && !oversizedTarget) {
                 report('not required or non-episodic');out.push(block)
                 continue
@@ -4603,7 +4603,7 @@ jobs:
                   if verified:
                       cleaned=max(verified,key=score);rescued+=1
                       oversized_review.append(dict(channel=slot[0],start=slot[1],title=title,episode=episode,oldLength=len(original),newLength=len(cleaned),candidateLengths=sorted(set(map(len,verified))),changed=True,knownIdentityConflict=True,unresolvedIdentityConflict=False))
-              if len(cleaned)>500 or (conflict and not verified):
+              if len(cleaned)>400 or (conflict and not verified):
                   before=cleaned
                   ident=identity(meta)
                   alternatives=[(b,other) for b,other in identity_donors.get(ident,[]) if other!=slot]
@@ -4622,7 +4622,7 @@ jobs:
           Path('/tmp/tvguide-over400-recovery.json').write_text(json.dumps(recovery,indent=2))
           print('[OVER400 RECOVERY] '+json.dumps(dict(checked=len(recovery),changed=sum(r['changed'] for r in recovery),remaining=sum(r['newLength']>400 for r in recovery))))
           Path('/tmp/tvguide-oversized-review.json').write_text(json.dumps(oversized_review,indent=2))
-          print('[OVERSIZED FINAL REVIEW] '+json.dumps(dict(checked=len(oversized_review),changed=sum(r['changed'] for r in oversized_review),remaining=sum(r['newLength']>500 for r in oversized_review),identityConflicts=sum(r['unresolvedIdentityConflict'] for r in oversized_review))))
+          print('[OVERSIZED FINAL REVIEW] '+json.dumps(dict(checked=len(oversized_review),changed=sum(r['changed'] for r in oversized_review),remaining=sum(r['newLength']>400 for r in oversized_review),identityConflicts=sum(r['unresolvedIdentityConflict'] for r in oversized_review))))
           print('[FINAL FORMATTING] '+json.dumps({'changed':changed,'rescued':rescued}))
           PY
 
