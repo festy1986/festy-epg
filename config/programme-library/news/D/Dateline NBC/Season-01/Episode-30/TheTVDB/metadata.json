@@ -17,7 +17,33 @@
         "id": 5657176
       },
       "description": null,
-      "synopsisCandidates": [],
+      "synopsisCandidates": [
+        {
+          "description": "Nearly 10 years after Utah mother Susan Powell vanished, private journals, home videos and emails shed new light on what happened to her. Keith Morrison reports.",
+          "characterCount": 161,
+          "truncationStatus": "apparently-complete",
+          "eligible": true,
+          "metadataVariants": [
+            {
+              "type": "episode",
+              "name": "Haunted",
+              "season": 1,
+              "episode": 30,
+              "originalAirDate": "2019-10-04",
+              "providerIds": {
+                "tvdb": 7383524
+              },
+              "duration": 45,
+              "sourcePath": "TheTVDB",
+              "entertainmentProduct": {
+                "type": "episode",
+                "name": "Haunted",
+                "id": 7383524
+              }
+            }
+          ]
+        }
+      ],
       "metadataVariants": [
         {
           "type": "episode",
@@ -34,6 +60,23 @@
             "type": "episode",
             "name": "November 10, 1992",
             "id": 5657176
+          }
+        },
+        {
+          "type": "episode",
+          "name": "Haunted",
+          "season": 1,
+          "episode": 30,
+          "originalAirDate": "2019-10-04",
+          "providerIds": {
+            "tvdb": 7383524
+          },
+          "duration": 45,
+          "sourcePath": "TheTVDB",
+          "entertainmentProduct": {
+            "type": "episode",
+            "name": "Haunted",
+            "id": 7383524
           }
         }
       ]

@@ -17,7 +17,33 @@
         "id": 5657157
       },
       "description": null,
-      "synopsisCandidates": [],
+      "synopsisCandidates": [
+        {
+          "description": "Pro baseball player Alex Rodriguez. An update on conditions at fast-food restaurants.",
+          "characterCount": 85,
+          "truncationStatus": "apparently-complete",
+          "eligible": true,
+          "metadataVariants": [
+            {
+              "type": "episode",
+              "name": "February 29, 2004",
+              "season": 1,
+              "episode": 5,
+              "originalAirDate": "2004-02-29",
+              "providerIds": {
+                "tvdb": 14706
+              },
+              "duration": 45,
+              "sourcePath": "TheTVDB",
+              "entertainmentProduct": {
+                "type": "episode",
+                "name": "February 29, 2004",
+                "id": 14706
+              }
+            }
+          ]
+        }
+      ],
       "metadataVariants": [
         {
           "type": "episode",
@@ -34,6 +60,23 @@
             "type": "episode",
             "name": "April 28, 1992",
             "id": 5657157
+          }
+        },
+        {
+          "type": "episode",
+          "name": "February 29, 2004",
+          "season": 1,
+          "episode": 5,
+          "originalAirDate": "2004-02-29",
+          "providerIds": {
+            "tvdb": 14706
+          },
+          "duration": 45,
+          "sourcePath": "TheTVDB",
+          "entertainmentProduct": {
+            "type": "episode",
+            "name": "February 29, 2004",
+            "id": 14706
           }
         }
       ]

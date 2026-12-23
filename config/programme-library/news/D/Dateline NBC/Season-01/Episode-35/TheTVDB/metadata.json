@@ -17,7 +17,33 @@
         "id": 5657181
       },
       "description": null,
-      "synopsisCandidates": [],
+      "synopsisCandidates": [
+        {
+          "description": "A woman is found murdered in her car outside of her apartment. Solving this mystery would take not just years, but also involve at least one more murder. Josh Mankiewicz reports.",
+          "characterCount": 178,
+          "truncationStatus": "apparently-complete",
+          "eligible": true,
+          "metadataVariants": [
+            {
+              "type": "episode",
+              "name": "Deliberate Evil",
+              "season": 1,
+              "episode": 35,
+              "originalAirDate": "2019-11-01",
+              "providerIds": {
+                "tvdb": 7427048
+              },
+              "duration": 45,
+              "sourcePath": "TheTVDB",
+              "entertainmentProduct": {
+                "type": "episode",
+                "name": "Deliberate Evil",
+                "id": 7427048
+              }
+            }
+          ]
+        }
+      ],
       "metadataVariants": [
         {
           "type": "episode",
@@ -34,6 +60,23 @@
             "type": "episode",
             "name": "December 15, 1992",
             "id": 5657181
+          }
+        },
+        {
+          "type": "episode",
+          "name": "Deliberate Evil",
+          "season": 1,
+          "episode": 35,
+          "originalAirDate": "2019-11-01",
+          "providerIds": {
+            "tvdb": 7427048
+          },
+          "duration": 45,
+          "sourcePath": "TheTVDB",
+          "entertainmentProduct": {
+            "type": "episode",
+            "name": "Deliberate Evil",
+            "id": 7427048
           }
         }
       ]

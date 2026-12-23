@@ -17,7 +17,33 @@
         "id": 5657172
       },
       "description": null,
-      "synopsisCandidates": [],
+      "synopsisCandidates": [
+        {
+          "description": "Family members and the lead investigators, who cracked the Kelsey Berreth case, speak about the murder of Colorado mother Kelsey, whose disappearance made national headlines after she was last seen grocery shopping on Thanksgiving 2018.",
+          "characterCount": 236,
+          "truncationStatus": "apparently-complete",
+          "eligible": true,
+          "metadataVariants": [
+            {
+              "type": "episode",
+              "name": "Devil's Bargain",
+              "season": 1,
+              "episode": 46,
+              "originalAirDate": "2020-02-07",
+              "providerIds": {
+                "tvdb": 7576628
+              },
+              "duration": 60,
+              "sourcePath": "TheTVDB",
+              "entertainmentProduct": {
+                "type": "episode",
+                "name": "Devil's Bargain",
+                "id": 7576628
+              }
+            }
+          ]
+        }
+      ],
       "metadataVariants": [
         {
           "type": "episode",
@@ -34,6 +60,23 @@
             "type": "episode",
             "name": "September 29, 1992",
             "id": 5657172
+          }
+        },
+        {
+          "type": "episode",
+          "name": "Devil's Bargain",
+          "season": 1,
+          "episode": 46,
+          "originalAirDate": "2020-02-07",
+          "providerIds": {
+            "tvdb": 7576628
+          },
+          "duration": 60,
+          "sourcePath": "TheTVDB",
+          "entertainmentProduct": {
+            "type": "episode",
+            "name": "Devil's Bargain",
+            "id": 7576628
           }
         }
       ]

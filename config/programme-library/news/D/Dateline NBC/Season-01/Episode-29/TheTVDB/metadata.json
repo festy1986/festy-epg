@@ -17,7 +17,33 @@
         "id": 5657175
       },
       "description": null,
-      "synopsisCandidates": [],
+      "synopsisCandidates": [
+        {
+          "description": "The unbelievable story of how the murder of Betsy Faria set off a chain of events leaving one man dead, another man implicated and a diabolical scheme exposed. Keith Morrison reports.",
+          "characterCount": 183,
+          "truncationStatus": "apparently-complete",
+          "eligible": true,
+          "metadataVariants": [
+            {
+              "type": "episode",
+              "name": "The Thing About Pam",
+              "season": 1,
+              "episode": 29,
+              "originalAirDate": "2019-09-27",
+              "providerIds": {
+                "tvdb": 7376331
+              },
+              "duration": 45,
+              "sourcePath": "TheTVDB",
+              "entertainmentProduct": {
+                "type": "episode",
+                "name": "The Thing About Pam",
+                "id": 7376331
+              }
+            }
+          ]
+        }
+      ],
       "metadataVariants": [
         {
           "type": "episode",
@@ -34,6 +60,23 @@
             "type": "episode",
             "name": "October 27, 1992",
             "id": 5657175
+          }
+        },
+        {
+          "type": "episode",
+          "name": "The Thing About Pam",
+          "season": 1,
+          "episode": 29,
+          "originalAirDate": "2019-09-27",
+          "providerIds": {
+            "tvdb": 7376331
+          },
+          "duration": 45,
+          "sourcePath": "TheTVDB",
+          "entertainmentProduct": {
+            "type": "episode",
+            "name": "The Thing About Pam",
+            "id": 7376331
           }
         }
       ]

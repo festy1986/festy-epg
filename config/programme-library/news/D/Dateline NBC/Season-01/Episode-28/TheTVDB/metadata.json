@@ -17,7 +17,33 @@
         "id": 5657174
       },
       "description": null,
-      "synopsisCandidates": [],
+      "synopsisCandidates": [
+        {
+          "description": "Savannah Guthrie speaks with six of Jeffrey Epstein's victims.",
+          "characterCount": 62,
+          "truncationStatus": "apparently-complete",
+          "eligible": true,
+          "metadataVariants": [
+            {
+              "type": "episode",
+              "name": "Reckoning",
+              "season": 1,
+              "episode": 28,
+              "originalAirDate": "2019-09-20",
+              "providerIds": {
+                "tvdb": 7367684
+              },
+              "duration": 45,
+              "sourcePath": "TheTVDB",
+              "entertainmentProduct": {
+                "type": "episode",
+                "name": "Reckoning",
+                "id": 7367684
+              }
+            }
+          ]
+        }
+      ],
       "metadataVariants": [
         {
           "type": "episode",
@@ -34,6 +60,23 @@
             "type": "episode",
             "name": "October 13, 1992",
             "id": 5657174
+          }
+        },
+        {
+          "type": "episode",
+          "name": "Reckoning",
+          "season": 1,
+          "episode": 28,
+          "originalAirDate": "2019-09-20",
+          "providerIds": {
+            "tvdb": 7367684
+          },
+          "duration": 45,
+          "sourcePath": "TheTVDB",
+          "entertainmentProduct": {
+            "type": "episode",
+            "name": "Reckoning",
+            "id": 7367684
           }
         }
       ]

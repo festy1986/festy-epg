@@ -17,7 +17,33 @@
         "id": 9440374
       },
       "description": null,
-      "synopsisCandidates": [],
+      "synopsisCandidates": [
+        {
+          "description": "A Colorado woman vanishes. No crime scene. No evidence. No body. Would a dark secret about her marriage lead to clues that solve the mystery of her disappearance? Dennis Murphy reports.",
+          "characterCount": 185,
+          "truncationStatus": "apparently-complete",
+          "eligible": true,
+          "metadataVariants": [
+            {
+              "type": "episode",
+              "name": "The Devil Was Watching",
+              "season": 1,
+              "episode": 40,
+              "originalAirDate": "2019-12-13",
+              "providerIds": {
+                "tvdb": 7499313
+              },
+              "duration": 80,
+              "sourcePath": "TheTVDB",
+              "entertainmentProduct": {
+                "type": "episode",
+                "name": "The Devil Was Watching",
+                "id": 7499313
+              }
+            }
+          ]
+        }
+      ],
       "metadataVariants": [
         {
           "type": "episode",
@@ -34,6 +60,23 @@
             "type": "episode",
             "name": "19 January 1993",
             "id": 9440374
+          }
+        },
+        {
+          "type": "episode",
+          "name": "The Devil Was Watching",
+          "season": 1,
+          "episode": 40,
+          "originalAirDate": "2019-12-13",
+          "providerIds": {
+            "tvdb": 7499313
+          },
+          "duration": 80,
+          "sourcePath": "TheTVDB",
+          "entertainmentProduct": {
+            "type": "episode",
+            "name": "The Devil Was Watching",
+            "id": 7499313
           }
         }
       ]

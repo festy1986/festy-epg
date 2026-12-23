@@ -17,7 +17,33 @@
         "id": 5657161
       },
       "description": null,
-      "synopsisCandidates": [],
+      "synopsisCandidates": [
+        {
+          "description": "Dateline's cameras are on the beach, and suspected predators are online. We want to warn you that some of what you’re about to see is explicit. This report airs Tuesday, Feb. 27 on NBC.",
+          "characterCount": 185,
+          "truncationStatus": "apparently-complete",
+          "eligible": true,
+          "metadataVariants": [
+            {
+              "type": "episode",
+              "name": "To Catch a Predator - Flagler, Florida (Part 1)",
+              "season": 1,
+              "episode": 12,
+              "originalAirDate": "2007-02-27",
+              "providerIds": {
+                "tvdb": 2401601
+              },
+              "duration": 45,
+              "sourcePath": "TheTVDB",
+              "entertainmentProduct": {
+                "type": "episode",
+                "name": "To Catch a Predator - Flagler, Florida (Part 1)",
+                "id": 2401601
+              }
+            }
+          ]
+        }
+      ],
       "metadataVariants": [
         {
           "type": "episode",
@@ -34,6 +60,23 @@
             "type": "episode",
             "name": "June 9, 1992",
             "id": 5657161
+          }
+        },
+        {
+          "type": "episode",
+          "name": "To Catch a Predator - Flagler, Florida (Part 1)",
+          "season": 1,
+          "episode": 12,
+          "originalAirDate": "2007-02-27",
+          "providerIds": {
+            "tvdb": 2401601
+          },
+          "duration": 45,
+          "sourcePath": "TheTVDB",
+          "entertainmentProduct": {
+            "type": "episode",
+            "name": "To Catch a Predator - Flagler, Florida (Part 1)",
+            "id": 2401601
           }
         }
       ]
