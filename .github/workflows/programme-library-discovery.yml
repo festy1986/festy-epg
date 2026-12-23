@@ -21,6 +21,7 @@ jobs:
         env:
           TARGET_BRANCH: ${{ github.event.repository.default_branch }}
           SCAN_SECONDS: '19500'
+          TVGUIDE_API_KEY: ${{ secrets.TVGUIDE_DIAG_API_KEY }}
         shell: bash
         run: |
           git config user.name 'github-actions[bot]'
@@ -82,7 +83,7 @@ jobs:
            text=re.sub(r'<[^>]+>',' ',text)
            return ' '.join(text.split())
           def complete(text):
-           return bool(re.search(r'[.!?][\"”’\')\]]*$',text)) and not bool(re.search(r'\.{2,}|…|\bread more\b|\bcontinue reading\b|\[truncated\]',text,re.I))
+           return bool(re.search(r'[.!?…][\"”’\')\]]*$',text)) and not bool(re.search(r'\bread more\b|\bcontinue reading\b|\[truncated\]',text,re.I))
           def clean_candidate(desc,source,typ,ep=None,title=None):
            text=synopsis_body(desc)
            if not text:return None
@@ -116,7 +117,7 @@ jobs:
            base=episode_path(r,s,n,ep,date);src=source_name(source);p=base/src/'metadata.json';movie=r['type']=='movies';typ='movie' if movie else 'episode' if base.name!='Overview' else 'series'
            item={'type':typ,'name':r['name'] if typ!='episode' else ep,'season':s,'episode':n,'originalAirDate':date,'releaseYear':r['year'],'duration':duration,'providerIds':ids or {},'sourcePath':source,'synopsisCandidates':[]}
            if typ=='episode':item['entertainmentProduct']={'type':'episode','typeId':6,'name':ep,'id':None}
-           obj=load(p,{'data':{'item':item}});i=obj['data']['item']; variants=i.setdefault('metadataVariants',[]);v={k:v for k,v in item.items() if k!='synopsisCandidates'}
+           v={k:v for k,v in item.items() if k not in ('synopsisCandidates','metadataVariants')};obj=load(p,{'data':{'item':item}});i=obj['data']['item']; variants=i.setdefault('metadataVariants',[])
            if v not in variants:variants.append(v)
            kept=sanitize_item(i,source)
            text=clean_candidate(desc,source,typ,ep,r['name'])
@@ -212,15 +213,135 @@ jobs:
              if r and isinstance(desc,str):put(r,source,desc=desc,ids={source:obj.get('id')})
             elif parent and (typ=='episode' or n is not None):
              put(parent,source,s,n,ep or title,datefmt(obj.get('originalAirDate') or obj.get('airDate')),desc if isinstance(desc,str) else None,{source:obj.get('id')})
+            if 'tvguide' in source.lower():
+             ti=tv_ids(obj); rr=parent
+             if typ in ('series','show','tv','movie','film','miniseries') and isinstance(title,str):
+              rr=match_record(title,'movies' if typ in ('movie','film') else 'shows',obj.get('releaseYear') or obj.get('year'))
+              if rr and ident(obj.get('id')):ti['TVGuide:movieId' if rr['type']=='movies' else 'TVGuide:seriesId']=ident(obj['id'])
+             if rr:add_ids(rr,{k:v for k,v in ti.items() if k in ('TVGuide:seriesId','TVGuide:showId','TVGuide:movieId')})
+             if obj.get('programDetails') or obj.get('showId') or obj.get('seriesId'):grid_item(obj)
             for v in obj.values():
              if isinstance(v,(dict,list)):cache(v,source,parent)
-          FILTER_VERSION=2
+          # Independent TVGuide catalogue progress; never reset historical checkpoints.
+          import urllib.request,urllib.parse,urllib.error
+          BSTATE=ROOT/'tvguide-backend-progress.json'; bs=load(BSTATE,{'series':{},'movies':{},'grid':{}})
+          API='https://backend.tvguide.com'; KEY=os.getenv('TVGUIDE_API_KEY') or 'DI9elXhZ3bU6ujsA2gXEKOANyncXGUGc'
+          def fetch(path,params=None):
+           q=dict(params or {});q['apiKey']=KEY;url=API+path+'?'+urllib.parse.urlencode(q)
+           for attempt in range(3):
+            try:
+             req=urllib.request.Request(url,headers={'Referer':'https://www.tvguide.com/','User-Agent':'Mozilla/5.0','Accept':'application/json'})
+             with urllib.request.urlopen(req,timeout=20) as response: data=json.load(response)
+             time.sleep(.25);return 'ok',data.get('data',{})
+            except urllib.error.HTTPError as e:
+             if e.code==404:return 'missing',None
+             if e.code in (401,403):return 'retry',None
+             time.sleep(min(60,2**attempt*5))
+            except (OSError,ValueError):time.sleep(2**attempt)
+           return 'retry',None
+          def ident(v):return str(v) if isinstance(v,(str,int)) and str(v).isdigit() else None
+          def add_ids(r,ids):
+           for field,values in ids.items():
+            vals=values if isinstance(values,list) else [values];old=r['providerIds'].get(field,[]);r['providerIds'][field]=sorted(set(old+[str(v) for v in vals if v]))
+           dirty.add(next(k for k,v in records.items() if v is r))
+          def match_record(title,kind,year=None,ids=None):
+           if not title:return None
+           matches=[r for r in records.values() if norm(r['name'])==norm(title) and r['type']==kind]
+           if year:matches=[r for r in matches if not r.get('year') or str(r['year'])==str(year)]
+           if len(matches)==1:return matches[0]
+           if len(matches)>1:return None
+           return record(title,kind,year,source='TVGuide-Frontend')[1]
+          def tv_ids(o):
+           out={}
+           for field in ('showId','seriesId','parentId','movieId','seasonId','episodeId','programId','programmeId','id','mcoId'):
+            v=ident(o.get(field))
+            if v:out['TVGuide:'+field]=v
+           for field in ('programDetails','seoUrl','url'):
+            v=o.get(field)
+            if isinstance(v,str):
+             m=re.search(r'/programdetails/(\d+)/web',v)
+             if m:out['TVGuide:programmeDetailsId']=m.group(1)
+             m=re.search(r'/shows/tvguide/(\d+)/web',v)
+             if m:out['TVGuide:seriesId']=m.group(1)
+             m=re.search(r'/movies/tvguide/(\d+)/web',v)
+             if m:out['TVGuide:movieId']=m.group(1)
+           return out
+          def grid_item(o):
+           title=o.get('title') or o.get('name');ids=tv_ids(o);typ=str(o.get('type') or o.get('programType') or '').lower();s=o.get('seasonNumber',o.get('season'));n=o.get('episodeNumber',o.get('episode'));ep=o.get('episodeTitle');year=o.get('releaseYear')
+           s=s if isinstance(s,int) else None;n=n if isinstance(n,int) else None
+           kind='movies' if typ in ('movie','film') or ids.get('TVGuide:movieId') else 'shows' if s is not None or ep or ids.get('TVGuide:seriesId') or ids.get('TVGuide:showId') or typ in ('series','show','episode') else None
+           if not kind:return
+           r=match_record(title,kind,year if kind=='movies' else None)
+           if not r:return
+           # Parent ID is a candidate only; endpoint identity is checked before catalogue storage.
+           if kind=='shows' and ids.get('TVGuide:parentId'):ids.setdefault('TVGuide:seriesId',ids['TVGuide:parentId'])
+           if kind=='movies' and ids.get('TVGuide:parentId'):ids.setdefault('TVGuide:movieId',ids['TVGuide:parentId'])
+           add_ids(r,{k:v for k,v in ids.items() if k in ('TVGuide:seriesId','TVGuide:showId','TVGuide:movieId')})
+           if kind=='movies' or s is not None or n is not None or ep:
+            put(r,'TVGuide-Frontend',s,n,ep,datefmt(o.get('originalAirDate') or o.get('episodeAirDate')),o.get('description'),ids)
+          def backend_checkpoint():
+           save(BSTATE,bs);checkpoint()
+          def grid_scan(deadline):
+           channels=set()
+           for file in (pathlib.Path('guides/tvguide.xml'),pathlib.Path('guides/tvguidetivimate.xml')):
+            if file.exists():
+             for c in ET.parse(file).getroot().iter('channel'):
+              v=c.get('site_id') or c.get('site-id') or ''
+              if '#' in v:channels.add(tuple(v.split('#',1)))
+           groups={}
+           for provider,channel in channels:groups.setdefault(provider,[]).append(channel)
+           today=datetime.datetime.now(datetime.timezone.utc).date()
+           for offset in range(14):
+            day=today+datetime.timedelta(days=offset);stamp=int(datetime.datetime.combine(day,datetime.time(),datetime.timezone.utc).timestamp())
+            for provider,cs in sorted(groups.items()):
+             for pos in range(0,len(cs),20):
+              if time.monotonic()>deadline:return
+              batch=sorted(cs)[pos:pos+20];key=digest([provider,batch,str(day)])
+              if key in bs['grid']:continue
+              status,data=fetch('/tvschedules/tvguide/'+provider+'/web',{'start':stamp,'duration':1440,'channelSourceIds':','.join(batch)})
+              if status!='ok':continue
+              items=data.get('items',[])
+              if not items:continue
+              for channel in items:
+               for item in channel.get('programSchedules',[]):grid_item(item)
+              bs['grid'][key]=str(day)
+              if time.monotonic()-last>=300:backend_checkpoint()
+           bs['grid']={k:v for k,v in bs['grid'].items() if v>=str(today-datetime.timedelta(days=2))}
+          def crawl(deadline):
+           for r in list(records.values()):
+            if time.monotonic()>deadline:return
+            ids=r.get('providerIds',{});kind=r['type']
+            if kind=='movies':
+             for mid in ids.get('TVGuide:movieId',[]):
+              if mid in bs['movies']:continue
+              status,data=fetch('/movies/tvguide/'+mid+'/web');item=(data or {}).get('item') or {}
+              if status!='ok' or norm(item.get('name') or item.get('title'))!=norm(r['name']):continue
+              if r.get('year') and item.get('releaseYear') and str(r['year'])!=str(item['releaseYear']):continue
+              put(r,'TVGuide-Movie-Backend',desc=item.get('description'),ids={**tv_ids(item),'TVGuide:movieId':mid},duration=item.get('duration'));bs['movies'][mid]=True
+              if time.monotonic()-last>=300:backend_checkpoint()
+            if kind!='shows':continue
+            for sid in sorted(set(ids.get('TVGuide:seriesId',[])+ids.get('TVGuide:showId',[]))):
+             st=bs['series'].setdefault(sid,{'next':1,'missing':0,'complete':False,'folder':r['folder']})
+             if st['folder']!=r['folder']:continue
+             while not st['complete'] and time.monotonic()<deadline:
+              s=st['next'];status,data=fetch(f'/shows/tvguide/{sid}/seasons/{s}/web',{'componentName':'tv-object-episodes','componentDisplayName':'TV Object Episodes','componentType':'TvObjectEpisodes','episodeDetails':'true'})
+              if status=='retry':break
+              if status=='missing':st['missing']+=1;st['next']+=1;st['complete']=st['missing']>=2
+              else:
+               item=(data or {}).get('item') or {}
+               if not item or item.get('season')!=s or not isinstance(item.get('episodes'),list):break
+               st['missing']=0;seasonid=ident(item.get('id'));seasonpath=ROOT/r['folder']/f'Season-{s:02d}'/'TVGuide-Season-Backend'/'metadata.json'
+               save(seasonpath,{'data':{'item':{k:v for k,v in item.items() if k not in ('episodes','description','seasonDescription')}}})
+               for e in item['episodes']:
+                product=e.get('entertainmentProduct') or {};ep=product.get('name') or e.get('episodeTitle');n=e.get('episode');n=n if isinstance(n,int) else None;date=datefmt(e.get('originalAirDate') or product.get('premiered'));eid=ident(product.get('id'));ei={**tv_ids(e),'TVGuide:seriesId':sid,'TVGuide:seasonId':seasonid,'TVGuide:catalogueEpisodeId':eid}
+                if n is None and not ep:continue
+                for desc in (e.get('description'),e.get('seasonDescription')):put(r,'TVGuide-Season-Backend',s,n,ep,date,desc,ei,duration=e.get('duration'))
+               st['next']+=1
+              if time.monotonic()-last>=300:backend_checkpoint()
+          FILTER_VERSION=3
+          # Failed historical blobs remain eligible for retry; preserve successful checkpoints.
           if state.get('synopsisFilterVersion')!=FILTER_VERSION:
-           print('Applying strict synopsis filter to existing source files; historical synopsis scan will restart.',flush=True)
-           for p in ROOT.rglob('metadata.json'):
-            obj=load(p,{});i=obj.get('data',{}).get('item',{})
-            if 'synopsisCandidates' not in i:continue
-            sanitize_item(i,i.get('sourcePath',''));save(p,obj)
+           print('Applying ellipsis-compatible synopsis filter; historical synopsis scan will restart.',flush=True)
            syn_done.clear();failed.clear();state['synopsisFilterVersion']=FILTER_VERSION
           paths={}
           for line in git('rev-list','--objects','--all').decode(errors='replace').splitlines():
@@ -230,7 +351,7 @@ jobs:
           if LEGACY.exists() or state.get('synopsisFilterVersion')==FILTER_VERSION:checkpoint()
           for sha,path in paths.items():
            if sha in syn_done:continue
-           if time.monotonic()-start>int(os.getenv('SCAN_SECONDS','19500')):break
+           if time.monotonic()-start>int(os.getenv('SCAN_SECONDS','19500'))*.45:break
            try:
             if git('cat-file','-t',sha).strip()!=b'blob':continue
             raw=git('cat-file','blob',sha)
@@ -240,7 +361,10 @@ jobs:
             done.add(sha);syn_done.add(sha);failed.pop(sha,None)
            except Exception as e:
             failed[sha]={'path':path,'error':str(e)[:200]};print('Failed',path,str(e)[:200],flush=True)
+            if 'Circular reference detected' in str(e):raise RuntimeError('Unexpected circular metadata reference; stopping rather than skipping historical guides') from e
            if time.monotonic()-last>=300:checkpoint()
           checkpoint();print('Remaining synopsis blobs:',len(set(paths)-syn_done),flush=True)
+          grid_scan(start+int(os.getenv('SCAN_SECONDS','19500'))*.65);backend_checkpoint()
+          crawl(start+int(os.getenv('SCAN_SECONDS','19500')));backend_checkpoint()
           PYTHON
           python -u /tmp/programme-discovery.py
