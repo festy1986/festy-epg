@@ -5,20 +5,26 @@
       "type": "movies",
       "year": "2015",
       "channels": [
+        "CTVSciFiChannel.ca",
         "ITV2+1.uk",
         "ITV2.uk",
         "SkyCinemaThriller.uk",
+        "canada.CTVSciFiChannel.ca",
         "uk.ITV2+1.uk",
         "uk.ITV2.uk",
         "uk.SkyCinemaThriller.uk"
       ],
       "sources": [
         "guides/Master.xml.gz",
+        "guides/canada.xml.gz",
         "guides/uk.xml.gz"
       ],
       "categories": [
         "Action",
-        "Film"
+        "Adventure",
+        "Film",
+        "Movie",
+        "Thriller"
       ],
       "providerIds": {},
       "folder": "movies/M/Mission  Impossible - Rogue Nation (2015)",

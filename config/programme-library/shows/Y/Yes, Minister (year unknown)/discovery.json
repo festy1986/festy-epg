@@ -7,8 +7,12 @@
       "channels": [
         "BBCFour.uk",
         "BBCFour_CBeebies.uk",
+        "UandYesterday+1.uk",
+        "UandYesterday.uk",
         "uk.BBCFour.uk",
-        "uk.BBCFour_CBeebies.uk"
+        "uk.BBCFour_CBeebies.uk",
+        "uk.UandYesterday+1.uk",
+        "uk.UandYesterday.uk"
       ],
       "sources": [
         "guides/Master.xml.gz",
@@ -21,7 +25,9 @@
       "providerIds": {},
       "folder": "shows/Y/Yes, Minister (year unknown)",
       "catalogueComplete": false,
-      "observedSeasonNumbers": []
+      "observedSeasonNumbers": [
+        3
+      ]
     }
   }
 }

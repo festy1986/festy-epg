@@ -5,11 +5,15 @@
       "type": "shows",
       "year": null,
       "channels": [
+        "CJON-NTV.ca",
         "GlobalBC-CHAN.ca",
-        "GlobalRegina-CFRE.ca"
+        "GlobalRegina-CFRE.ca",
+        "canada.CJON-NTV.ca"
       ],
       "sources": [
-        "guides/canada.xml"
+        "guides/Master.xml.gz",
+        "guides/canada.xml",
+        "guides/canada.xml.gz"
       ],
       "categories": [
         "Crime",
@@ -19,7 +23,8 @@
       "folder": "shows/C/Crime Beat  Most Wanted (year unknown)",
       "catalogueComplete": false,
       "observedSeasonNumbers": [
-        1
+        1,
+        2
       ]
     }
   }

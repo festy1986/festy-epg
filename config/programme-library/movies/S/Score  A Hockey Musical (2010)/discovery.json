@@ -7,18 +7,23 @@
       "channels": [
         "HOLLYWOOD.SUITE.2000S.ca",
         "HOLLYWOOD.SUITE.2010S.ca",
+        "HollywoodSuite2010s+Movies.ca",
+        "canada.HollywoodSuite2010s+Movies.ca",
         "tvpassport.HOLLYWOOD.SUITE.2000S.ca",
         "tvpassport.HOLLYWOOD.SUITE.2010S.ca"
       ],
       "sources": [
         "guides/Master.xml.gz",
         "guides/TVPassport.xml",
-        "guides/TVPassport.xml.gz"
+        "guides/TVPassport.xml.gz",
+        "guides/canada.xml.gz"
       ],
       "categories": [
+        "Hockey",
         "Movie",
         "Movies",
-        "Musical"
+        "Musical",
+        "Sports"
       ],
       "providerIds": {},
       "folder": "movies/S/Score  A Hockey Musical (2010)",

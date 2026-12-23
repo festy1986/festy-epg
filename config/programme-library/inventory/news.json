@@ -2067,6 +2067,26 @@
     "folder": "news/1/10 This Morning Sunday 6AM"
   },
   {
+    "key": "43fd7d6c1480a1c167dc",
+    "name": "10 Years of New Year's Eve",
+    "type": "news",
+    "year": null,
+    "channels": [
+      "CNN.ca",
+      "canada.CNN.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "News",
+      "Special"
+    ],
+    "providerIds": {},
+    "folder": "news/1/10 Years of New Year's Eve"
+  },
+  {
     "key": "e524836ac9dd419188e3",
     "name": "10 Years of New Year's Eve Live",
     "type": "news",
@@ -41683,6 +41703,7 @@
       "CBCHalifax-CBHT.ca",
       "CBCMontreal-CBMT.ca",
       "CBCNewBrunswick-CBAT.ca",
+      "CBCNewsNetwork.ca",
       "CBCOttawa-CBOT.ca",
       "CBCPrinceEdwardIsland-CBCT.ca",
       "CBCSaskatchewan-CBKT.ca",
@@ -41697,6 +41718,7 @@
       "canada.CBCHalifax-CBHT.ca",
       "canada.CBCMontreal-CBMT.ca",
       "canada.CBCNewBrunswick-CBAT.ca",
+      "canada.CBCNewsNetwork.ca",
       "canada.CBCOttawa-CBOT.ca",
       "canada.CBCPrinceEdwardIsland-CBCT.ca",
       "canada.CBCSaskatchewan-CBKT.ca",
@@ -47556,8 +47578,10 @@
       "CNBC.ca",
       "CNBC.uk",
       "CNBC.us",
+      "MSNBC.ca",
       "MSNBC.us@SD",
       "canada.CNBC.ca",
+      "canada.MSNBC.ca",
       "tvpassport.CNBC.us",
       "tvpassport.MSNBC.us@SD",
       "uk.CNBC.uk"
@@ -48313,6 +48337,26 @@
     ],
     "providerIds": {},
     "folder": "news/A/Animal Stories"
+  },
+  {
+    "key": "9090ed7999c29d158c1a",
+    "name": "Answers With Bayless Conley",
+    "type": "news",
+    "year": null,
+    "channels": [
+      "CNBC.uk",
+      "uk.CNBC.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "News",
+      "Religious"
+    ],
+    "providerIds": {},
+    "folder": "news/A/Answers With Bayless Conley"
   },
   {
     "key": "d605bb1e557de395b2b8",
@@ -51052,6 +51096,26 @@
     ],
     "providerIds": {},
     "folder": "news/A/Au bout de l'enquête, la fin du crime parfait"
+  },
+  {
+    "key": "19dd1bfc04daa936e10e",
+    "name": "Au cœur de l'info",
+    "type": "news",
+    "year": null,
+    "channels": [
+      "France24.ca",
+      "canada.France24.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "News",
+      "Newsmagazine"
+    ],
+    "providerIds": {},
+    "folder": "news/A/Au cœur de l'info"
   },
   {
     "key": "f244c8c7994034347021",
@@ -57141,6 +57205,26 @@
     ],
     "providerIds": {},
     "folder": "news/B/Breakfast with Alex and Ellie"
+  },
+  {
+    "key": "e145ba3aaa931ccc9f52",
+    "name": "Breakfast with Stephen and Anne",
+    "type": "news",
+    "year": null,
+    "channels": [
+      "GBNews.uk",
+      "uk.GBNews.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Chat Shows",
+      "News Magazine"
+    ],
+    "providerIds": {},
+    "folder": "news/B/Breakfast with Stephen and Anne"
   },
   {
     "key": "9f821026e9c0bf8ad37f",
@@ -76572,6 +76656,25 @@
     "folder": "news/C/Chronicle"
   },
   {
+    "key": "2c5fcdda42e4d3f19e28",
+    "name": "Chronique sports",
+    "type": "news",
+    "year": null,
+    "channels": [
+      "France24.ca",
+      "canada.France24.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "News"
+    ],
+    "providerIds": {},
+    "folder": "news/C/Chronique sports"
+  },
+  {
     "key": "6d85da2ca11204081fb1",
     "name": "Cidade Alerta",
     "type": "news",
@@ -80121,6 +80224,26 @@
     "folder": "news/C/CP24 Repeats"
   },
   {
+    "key": "51f4c8f6a84df44cd988",
+    "name": "CPAC -- Cable Public Affairs Channel",
+    "type": "news",
+    "year": null,
+    "channels": [
+      "CPAC.ca",
+      "canada.CPAC.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "News",
+      "Politics"
+    ],
+    "providerIds": {},
+    "folder": "news/C/CPAC -- Cable Public Affairs Channel"
+  },
+  {
     "key": "d0e50e8e0a23223944ee",
     "name": "CPAC Special",
     "type": "news",
@@ -83308,12 +83431,15 @@
     "channels": [
       "107030",
       "58685",
+      "France24.ca",
+      "canada.France24.ca",
       "fast.107030",
       "fast.58685"
     ],
     "sources": [
       "guides/FAST.xml.gz",
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
     ],
     "categories": [
       "News",
@@ -83484,6 +83610,7 @@
       "NBC.BOSTON.us",
       "NBC.PORTLAND.us",
       "NBCWBTS-East.ca",
+      "canada.NBCWBTS-East.ca",
       "tvpassport.NBC.BOSTON.us",
       "tvpassport.NBC.PORTLAND.us"
     ],
@@ -83491,7 +83618,8 @@
       "guides/Master.xml.gz",
       "guides/TVPassport.xml",
       "guides/TVPassport.xml.gz",
-      "guides/canada.xml"
+      "guides/canada.xml",
+      "guides/canada.xml.gz"
     ],
     "categories": [
       "Crime",
@@ -96484,10 +96612,13 @@
     "type": "news",
     "year": null,
     "channels": [
-      "FPTV.ca"
+      "FPTV.ca",
+      "canada.FPTV.ca"
     ],
     "sources": [
-      "guides/canada.xml"
+      "guides/Master.xml.gz",
+      "guides/canada.xml",
+      "guides/canada.xml.gz"
     ],
     "categories": [
       "Entertainment",
@@ -96571,6 +96702,7 @@
       "CNN.uk",
       "CNN.us",
       "CNNInternational.ca",
+      "canada.CNN.ca",
       "canada.CNNInternational.ca",
       "fast.10142",
       "fast.10146",
@@ -97193,6 +97325,26 @@
     ],
     "providerIds": {},
     "folder": "news/F/Finding Mango  To Live and Die on Skid Row"
+  },
+  {
+    "key": "fe5af8b08a62fc66a9b0",
+    "name": "Finding True Freedom: Catholic in America",
+    "type": "news",
+    "year": null,
+    "channels": [
+      "EWTN.ca",
+      "canada.EWTN.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "News",
+      "Special"
+    ],
+    "providerIds": {},
+    "folder": "news/F/Finding True Freedom  Catholic in America"
   },
   {
     "key": "a03b81ec6baf7f4cc1cb",
@@ -117388,10 +117540,13 @@
     "type": "news",
     "year": null,
     "channels": [
-      "FPTV.ca"
+      "FPTV.ca",
+      "canada.FPTV.ca"
     ],
     "sources": [
-      "guides/canada.xml"
+      "guides/Master.xml.gz",
+      "guides/canada.xml",
+      "guides/canada.xml.gz"
     ],
     "categories": [
       "News"
@@ -117812,7 +117967,8 @@
       "ABC.PORTLAND.us",
       "ABCWKBW.ca",
       "canada.ABCWKBW.ca",
-      "tvpassport.ABC.PORTLAND.us"
+      "tvpassport.ABC.PORTLAND.us",
+      "tvpassport.CW..us"
     ],
     "sources": [
       "guides/Master.xml.gz",
@@ -118809,7 +118965,9 @@
       "89542",
       "89690",
       "BBCNewsChannel.uk",
+      "BBCOne.uk",
       "BBCWorldNews.ca",
+      "canada.BBCWorldNews.ca",
       "fast.101443",
       "fast.101449",
       "fast.102309",
@@ -118818,12 +118976,14 @@
       "fast.64329",
       "fast.89542",
       "fast.89690",
-      "uk.BBCNewsChannel.uk"
+      "uk.BBCNewsChannel.uk",
+      "uk.BBCOne.uk"
     ],
     "sources": [
       "guides/FAST.xml.gz",
       "guides/Master.xml.gz",
       "guides/canada.xml",
+      "guides/canada.xml.gz",
       "guides/uk.xml.gz"
     ],
     "categories": [
@@ -133415,16 +133575,20 @@
     "type": "news",
     "year": null,
     "channels": [
+      "MSNBC.ca",
       "MSNBC.us@SD",
+      "canada.MSNBC.ca",
       "tvpassport.MSNBC.us@SD"
     ],
     "sources": [
       "guides/Master.xml.gz",
       "guides/TVPassport.xml",
-      "guides/TVPassport.xml.gz"
+      "guides/TVPassport.xml.gz",
+      "guides/canada.xml.gz"
     ],
     "categories": [
       "News",
+      "Special",
       "Specials"
     ],
     "providerIds": {},
@@ -151933,6 +152097,25 @@
     "folder": "news/K/KION News on the CW"
   },
   {
+    "key": "dda11bda3262d826af41",
+    "name": "KIRO 7 News",
+    "type": "news",
+    "year": null,
+    "channels": [
+      "CBSKIRO-West.ca",
+      "canada.CBSKIRO-West.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "News"
+    ],
+    "providerIds": {},
+    "folder": "news/K/KIRO 7 News"
+  },
+  {
     "key": "78180943b1fcb5b0e71a",
     "name": "KIRO 7 News 5:00PM",
     "type": "news",
@@ -166584,6 +166767,26 @@
     "folder": "news/L/L'instant mobile"
   },
   {
+    "key": "f85556bc7919cb192612",
+    "name": "L'invité de À la une",
+    "type": "news",
+    "year": null,
+    "channels": [
+      "France24.ca",
+      "canada.France24.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "News",
+      "Newsmagazine"
+    ],
+    "providerIds": {},
+    "folder": "news/L/L'invité de À la une"
+  },
+  {
     "key": "ecb9a6f477c0d8a164b9",
     "name": "L'édition nuit : le journal",
     "type": "news",
@@ -169164,6 +169367,25 @@
     "folder": "news/L/Le débat de Parlons-en"
   },
   {
+    "key": "864f0ee5415fd62134ab",
+    "name": "Le décryptage",
+    "type": "news",
+    "year": null,
+    "channels": [
+      "France24.ca",
+      "canada.France24.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "News"
+    ],
+    "providerIds": {},
+    "folder": "news/L/Le décryptage"
+  },
+  {
     "key": "d3b3ae1d7d770c057705",
     "name": "Le journal",
     "type": "news",
@@ -169477,6 +169699,25 @@
     ],
     "providerIds": {},
     "folder": "news/L/Le national hebdo"
+  },
+  {
+    "key": "4b1027fbfe56a091f033",
+    "name": "Le national hebdo en direct de Calgary",
+    "type": "news",
+    "year": null,
+    "channels": [
+      "ICI-RDI.ca",
+      "canada.ICI-RDI.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "News"
+    ],
+    "providerIds": {},
+    "folder": "news/L/Le national hebdo en direct de Calgary"
   },
   {
     "key": "340ee5456e3e1023b815",
@@ -170093,7 +170334,9 @@
     "year": null,
     "channels": [
       "ICI-RDI.ca",
-      "canada.ICI-RDI.ca"
+      "ICIAcadie-CBAFT.ca",
+      "canada.ICI-RDI.ca",
+      "canada.ICIAcadie-CBAFT.ca"
     ],
     "sources": [
       "guides/Master.xml.gz",
@@ -177424,6 +177667,25 @@
     "folder": "news/M/Made in Hollywood"
   },
   {
+    "key": "dec2e51e2ee87f367f28",
+    "name": "Made in Hollywood: Teen Edition",
+    "type": "news",
+    "year": null,
+    "channels": [
+      "tvpassport.CW..us"
+    ],
+    "sources": [
+      "guides/Master.xml.gz"
+    ],
+    "categories": [
+      "News Magazine",
+      "Performing Arts",
+      "Series"
+    ],
+    "providerIds": {},
+    "folder": "news/M/Made in Hollywood  Teen Edition"
+  },
+  {
     "key": "241d509cfe280d126291",
     "name": "Madhyarna Khabar",
     "type": "news",
@@ -177769,15 +178031,19 @@
     "type": "news",
     "year": null,
     "channels": [
+      "AlJazeera.ca",
       "AlJazeeraEnglish.uk",
+      "canada.AlJazeera.ca",
       "uk.AlJazeeraEnglish.uk"
     ],
     "sources": [
       "guides/Master.xml.gz",
+      "guides/canada.xml.gz",
       "guides/uk.xml.gz"
     ],
     "categories": [
-      "News"
+      "News",
+      "Series"
     ],
     "providerIds": {},
     "folder": "news/M/Making Peace"
@@ -182270,11 +182536,14 @@
     "year": null,
     "channels": [
       "114448",
-      "fast.114448"
+      "SkyNews.uk",
+      "fast.114448",
+      "uk.SkyNews.uk"
     ],
     "sources": [
       "guides/FAST.xml.gz",
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [
       "News",
@@ -184249,7 +184518,9 @@
     "year": null,
     "channels": [
       "RTEOne+1.ie",
-      "uk.RTEOne+1.ie"
+      "RTEOne.ie",
+      "uk.RTEOne+1.ie",
+      "uk.RTEOne.ie"
     ],
     "sources": [
       "guides/Master.xml.gz",
@@ -208337,6 +208608,26 @@
     "folder": "news/N/NewsCenter 5 Weekend at 6  00"
   },
   {
+    "key": "9c2fb22f3ca6df401635",
+    "name": "NewsCenter 5 Weekend at 7:00",
+    "type": "news",
+    "year": null,
+    "channels": [
+      "ABCWCVB-East.ca",
+      "canada.ABCWCVB-East.ca",
+      "tvpassport.ABC.BOSTON.us"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "News"
+    ],
+    "providerIds": {},
+    "folder": "news/N/NewsCenter 5 Weekend at 7 00"
+  },
+  {
     "key": "8a132ebb5e71a9af45ee",
     "name": "NewsCenter 5 Weekend EyeOpener",
     "type": "news",
@@ -211824,6 +212115,7 @@
       "ATNDDNews.ca",
       "BBCWorldNews.ca",
       "canada.ATNDDNews.ca",
+      "canada.BBCWorldNews.ca",
       "fast.101443",
       "fast.101449",
       "fast.105725",
@@ -223972,10 +224264,13 @@
     "type": "news",
     "year": null,
     "channels": [
-      "CJON-NTV.ca"
+      "CJON-NTV.ca",
+      "canada.CJON-NTV.ca"
     ],
     "sources": [
-      "guides/canada.xml"
+      "guides/Master.xml.gz",
+      "guides/canada.xml",
+      "guides/canada.xml.gz"
     ],
     "categories": [
       "News"
@@ -224296,10 +224591,13 @@
     "type": "news",
     "year": null,
     "channels": [
-      "CJON-NTV.ca"
+      "CJON-NTV.ca",
+      "canada.CJON-NTV.ca"
     ],
     "sources": [
-      "guides/canada.xml"
+      "guides/Master.xml.gz",
+      "guides/canada.xml",
+      "guides/canada.xml.gz"
     ],
     "categories": [
       "News"
@@ -229933,6 +230231,25 @@
     "folder": "news/P/Polska o poranku"
   },
   {
+    "key": "ecf47032ca8220019d62",
+    "name": "Polígrafo SIC",
+    "type": "news",
+    "year": null,
+    "channels": [
+      "FPTV.ca",
+      "canada.FPTV.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "News"
+    ],
+    "providerIds": {},
+    "folder": "news/P/Polígrafo SIC"
+  },
+  {
     "key": "1ddbc27ec65e8db29826",
     "name": "Políticas con acento",
     "type": "news",
@@ -230428,6 +230745,26 @@
     ],
     "providerIds": {},
     "folder": "news/P/Prescription for Life"
+  },
+  {
+    "key": "eebfd2946e363718714e",
+    "name": "Presidentielle 2027",
+    "type": "news",
+    "year": null,
+    "channels": [
+      "France24.ca",
+      "canada.France24.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "News",
+      "Special"
+    ],
+    "providerIds": {},
+    "folder": "news/P/Presidentielle 2027"
   },
   {
     "key": "87268b4d223bdb693f98",
@@ -232257,6 +232594,88 @@
     ],
     "providerIds": {},
     "folder": "news/Q/Quest Means Business Special"
+  },
+  {
+    "key": "df33030d9a91c11dcde8",
+    "name": "Question Period",
+    "type": "news",
+    "year": null,
+    "channels": [
+      "CJON-NTV.ca",
+      "CTV2Alberta-ACCNET.ca",
+      "CTV2Atlantic-ASN.ca",
+      "CTV2Barrie-CKVR.ca",
+      "CTV2London-CFPL.ca",
+      "CTV2Ottawa-CHRO.ca",
+      "CTV2VancouverVictoria-CIVI.ca",
+      "CTV2Windsor-CHWI.ca",
+      "CTVCalgary-CFCN.ca",
+      "CTVEdmonton-CFRN.ca",
+      "CTVHalifax-CJCH.ca",
+      "CTVKitchener-CKCO.ca",
+      "CTVLETHBRIDGE.ca",
+      "CTVMoncton-CKCW.ca",
+      "CTVMontreal-CFCF.ca",
+      "CTVNewsChannel.ca",
+      "CTVNorthBay-CKNY.ca",
+      "CTVNorthernOntario-CICI.ca",
+      "CTVOttawa-CJOH.ca",
+      "CTVPrinceAlbert-CIPA.ca",
+      "CTVRegina-CKCK.ca",
+      "CTVSaintJohns-CKLT.ca",
+      "CTVSaskatchewan-CFQC.ca",
+      "CTVSaultSteMarie-CHBX.ca",
+      "CTVSydney-CJCB.ca",
+      "CTVThunderBay-CKPR.ca",
+      "CTVTimmins-CITO.ca",
+      "CTVToronto-CFTO.ca",
+      "CTVVancouver-CIVT.ca",
+      "CTVWinnipeg-CKY.ca",
+      "CTVYorkton-CICC.ca",
+      "canada.CJON-NTV.ca",
+      "canada.CTV2Alberta-ACCNET.ca",
+      "canada.CTV2Atlantic-ASN.ca",
+      "canada.CTV2Barrie-CKVR.ca",
+      "canada.CTV2London-CFPL.ca",
+      "canada.CTV2Ottawa-CHRO.ca",
+      "canada.CTV2VancouverVictoria-CIVI.ca",
+      "canada.CTV2Windsor-CHWI.ca",
+      "canada.CTVCalgary-CFCN.ca",
+      "canada.CTVEdmonton-CFRN.ca",
+      "canada.CTVHalifax-CJCH.ca",
+      "canada.CTVKitchener-CKCO.ca",
+      "canada.CTVLETHBRIDGE.ca",
+      "canada.CTVMoncton-CKCW.ca",
+      "canada.CTVMontreal-CFCF.ca",
+      "canada.CTVNewsChannel.ca",
+      "canada.CTVNorthBay-CKNY.ca",
+      "canada.CTVNorthernOntario-CICI.ca",
+      "canada.CTVOttawa-CJOH.ca",
+      "canada.CTVPrinceAlbert-CIPA.ca",
+      "canada.CTVRegina-CKCK.ca",
+      "canada.CTVSaintJohns-CKLT.ca",
+      "canada.CTVSaskatchewan-CFQC.ca",
+      "canada.CTVSaultSteMarie-CHBX.ca",
+      "canada.CTVSydney-CJCB.ca",
+      "canada.CTVThunderBay-CKPR.ca",
+      "canada.CTVTimmins-CITO.ca",
+      "canada.CTVToronto-CFTO.ca",
+      "canada.CTVVancouver-CIVT.ca",
+      "canada.CTVWinnipeg-CKY.ca",
+      "canada.CTVYorkton-CICC.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "News",
+      "Newsmagazine",
+      "Public affairs",
+      "Series"
+    ],
+    "providerIds": {},
+    "folder": "news/Q/Question Period"
   },
   {
     "key": "d1495f8f06a943a71752",
@@ -234537,6 +234956,55 @@
     "folder": "news/R/Rompost TV"
   },
   {
+    "key": "287bd30d6d715f119bcc",
+    "name": "Rosemary Barton Live",
+    "type": "news",
+    "year": null,
+    "channels": [
+      "CBCCalgary-CBRT.ca",
+      "CBCEdmonton-CBXT.ca",
+      "CBCHalifax-CBHT.ca",
+      "CBCMontreal-CBMT.ca",
+      "CBCNewBrunswick-CBAT.ca",
+      "CBCNewsNetwork.ca",
+      "CBCOttawa-CBOT.ca",
+      "CBCPrinceEdwardIsland-CBCT.ca",
+      "CBCSaskatchewan-CBKT.ca",
+      "CBCStJohns-CBNT.ca",
+      "CBCToronto-CBLT.ca",
+      "CBCVancouver-CBUT.ca",
+      "CBCWindsor-CBET.ca",
+      "CBCWinnipeg-CBWT.ca",
+      "CBCYellowknife-CFYK.ca",
+      "canada.CBCCalgary-CBRT.ca",
+      "canada.CBCEdmonton-CBXT.ca",
+      "canada.CBCHalifax-CBHT.ca",
+      "canada.CBCMontreal-CBMT.ca",
+      "canada.CBCNewBrunswick-CBAT.ca",
+      "canada.CBCNewsNetwork.ca",
+      "canada.CBCOttawa-CBOT.ca",
+      "canada.CBCPrinceEdwardIsland-CBCT.ca",
+      "canada.CBCSaskatchewan-CBKT.ca",
+      "canada.CBCStJohns-CBNT.ca",
+      "canada.CBCToronto-CBLT.ca",
+      "canada.CBCVancouver-CBUT.ca",
+      "canada.CBCWindsor-CBET.ca",
+      "canada.CBCWinnipeg-CBWT.ca",
+      "canada.CBCYellowknife-CFYK.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "News",
+      "Politics",
+      "Talk"
+    ],
+    "providerIds": {},
+    "folder": "news/R/Rosemary Barton Live"
+  },
+  {
     "key": "4492245711453b36d3d4",
     "name": "Rosenesque",
     "type": "news",
@@ -235708,6 +236176,25 @@
     ],
     "providerIds": {},
     "folder": "news/S/Saturday Wake Up"
+  },
+  {
+    "key": "45026babcd0a4d9170c0",
+    "name": "Saturday with Cormac Ó hEadhra",
+    "type": "news",
+    "year": null,
+    "channels": [
+      "RTENews.ie",
+      "uk.RTENews.ie"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "News"
+    ],
+    "providerIds": {},
+    "folder": "news/S/Saturday with Cormac Ó hEadhra"
   },
   {
     "key": "c17c01078e2fb34bbe1a",
@@ -243706,6 +244193,29 @@
     "folder": "news/T/Tech 360"
   },
   {
+    "key": "f7ceb6d2cb8feb2a9957",
+    "name": "Tech Now",
+    "type": "news",
+    "year": null,
+    "channels": [
+      "BBCWorldNews.ca",
+      "canada.BBCWorldNews.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Documentary",
+      "News",
+      "Science",
+      "Series",
+      "Technology"
+    ],
+    "providerIds": {},
+    "folder": "news/T/Tech Now"
+  },
+  {
     "key": "c47eae0eaee548099fd1",
     "name": "TechXplore",
     "type": "news",
@@ -247717,7 +248227,9 @@
     "year": null,
     "channels": [
       "26849",
+      "CNBC.ca",
       "CNBC.us",
+      "canada.CNBC.ca",
       "fast.26849",
       "tvpassport.CNBC.us"
     ],
@@ -247725,7 +248237,8 @@
       "guides/FAST.xml.gz",
       "guides/Master.xml.gz",
       "guides/TVPassport.xml",
-      "guides/TVPassport.xml.gz"
+      "guides/TVPassport.xml.gz",
+      "guides/canada.xml.gz"
     ],
     "categories": [
       "Bus./financial",
@@ -253957,6 +254470,25 @@
     "folder": "news/T/The Rush Hour on Spectrum News NY1"
   },
   {
+    "key": "632403b3fff85ed9ad7c",
+    "name": "The Saturday Five",
+    "type": "news",
+    "year": null,
+    "channels": [
+      "GBNews.uk",
+      "uk.GBNews.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "News"
+    ],
+    "providerIds": {},
+    "folder": "news/T/The Saturday Five"
+  },
+  {
     "key": "36e48abb15ef5d849301",
     "name": "The Saturday Five Christmas Special",
     "type": "news",
@@ -253975,6 +254507,26 @@
     ],
     "providerIds": {},
     "folder": "news/T/The Saturday Five Christmas Special"
+  },
+  {
+    "key": "6b276329b92bbedaef2f",
+    "name": "The Saturday Five Extra",
+    "type": "news",
+    "year": null,
+    "channels": [
+      "GBNews.uk",
+      "uk.GBNews.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Chat Shows",
+      "News"
+    ],
+    "providerIds": {},
+    "folder": "news/T/The Saturday Five Extra"
   },
   {
     "key": "cce81f7077f815f980e5",
@@ -254216,9 +254768,11 @@
       "101449",
       "89542",
       "89690",
+      "BBCWorldNews.ca",
       "CNBC.uk",
       "TNTSports2.uk",
       "TNTSports4.uk",
+      "canada.BBCWorldNews.ca",
       "fast.101443",
       "fast.101449",
       "fast.89542",
@@ -254230,6 +254784,7 @@
     "sources": [
       "guides/FAST.xml.gz",
       "guides/Master.xml.gz",
+      "guides/canada.xml.gz",
       "guides/uk.xml.gz"
     ],
     "categories": [
@@ -263831,12 +264386,15 @@
     "channels": [
       "107030",
       "58685",
+      "France24.ca",
+      "canada.France24.ca",
       "fast.107030",
       "fast.58685"
     ],
     "sources": [
       "guides/FAST.xml.gz",
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
     ],
     "categories": [
       "News",
@@ -265363,6 +265921,28 @@
     ],
     "providerIds": {},
     "folder": "news/V/Verified Live"
+  },
+  {
+    "key": "c2c2a4a1d7eebc227894",
+    "name": "Verissimo",
+    "type": "news",
+    "year": null,
+    "channels": [
+      "MediaSetItalia.ca",
+      "canada.MediaSetItalia.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Entertainment",
+      "News",
+      "Newsmagazine",
+      "Variety"
+    ],
+    "providerIds": {},
+    "folder": "news/V/Verissimo"
   },
   {
     "key": "51b01e04825262048a0b",

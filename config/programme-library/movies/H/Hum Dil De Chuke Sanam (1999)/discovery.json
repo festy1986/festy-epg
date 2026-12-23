@@ -5,16 +5,21 @@
       "type": "movies",
       "year": "1999",
       "channels": [
+        "ATNMovies.ca",
         "ColorsCineplex.uk",
+        "canada.ATNMovies.ca",
         "uk.ColorsCineplex.uk"
       ],
       "sources": [
         "guides/Master.xml.gz",
+        "guides/canada.xml.gz",
         "guides/uk.xml.gz"
       ],
       "categories": [
         "Drama",
-        "Film"
+        "Film",
+        "Movie",
+        "Romance"
       ],
       "providerIds": {},
       "folder": "movies/H/Hum Dil De Chuke Sanam (1999)",

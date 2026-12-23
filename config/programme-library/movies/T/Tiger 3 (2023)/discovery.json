@@ -5,18 +5,23 @@
       "type": "movies",
       "year": "2023",
       "channels": [
+        "ATNMovies.ca",
         "ColorsCineplex.uk",
         "UtsavGold.uk",
+        "canada.ATNMovies.ca",
         "uk.ColorsCineplex.uk",
         "uk.UtsavGold.uk"
       ],
       "sources": [
         "guides/Master.xml.gz",
+        "guides/canada.xml.gz",
         "guides/uk.xml.gz"
       ],
       "categories": [
         "Action",
-        "Film"
+        "Film",
+        "Movie",
+        "Thriller"
       ],
       "providerIds": {},
       "folder": "movies/T/Tiger 3 (2023)",

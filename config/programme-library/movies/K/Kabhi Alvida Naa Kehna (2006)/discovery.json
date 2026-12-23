@@ -5,16 +5,22 @@
       "type": "movies",
       "year": "2006",
       "channels": [
+        "ATNMovies.ca",
         "UtsavGold.uk",
+        "canada.ATNMovies.ca",
         "uk.UtsavGold.uk"
       ],
       "sources": [
         "guides/Master.xml.gz",
+        "guides/canada.xml.gz",
         "guides/uk.xml.gz"
       ],
       "categories": [
         "Drama",
-        "Film"
+        "Film",
+        "Movie",
+        "Musical",
+        "Romance"
       ],
       "providerIds": {},
       "folder": "movies/K/Kabhi Alvida Naa Kehna (2006)",

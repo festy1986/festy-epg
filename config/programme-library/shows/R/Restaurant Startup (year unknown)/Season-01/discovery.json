@@ -5,9 +5,19 @@
       "name": "Season 1",
       "season": 1,
       "numberOfEpisodes": null,
-      "observedEpisodeCount": 2,
+      "observedEpisodeCount": 5,
       "catalogueComplete": false,
       "episodes": [
+        {
+          "description": null,
+          "entertainmentProduct": {
+            "name": "Exotic Eats, U.S. Currency",
+            "type": "episode",
+            "season": 1,
+            "episode": 1,
+            "originalAirDate": "2014"
+          }
+        },
         {
           "description": null,
           "entertainmentProduct": {
@@ -21,11 +31,31 @@
         {
           "description": null,
           "entertainmentProduct": {
+            "name": "A Truck Load of Money",
+            "type": "episode",
+            "season": 1,
+            "episode": 2,
+            "originalAirDate": "2014"
+          }
+        },
+        {
+          "description": null,
+          "entertainmentProduct": {
             "name": "Cold Cash For Warm Bread",
             "type": "episode",
             "season": 1,
             "episode": 3,
             "originalAirDate": "07/22/2014"
+          }
+        },
+        {
+          "description": null,
+          "entertainmentProduct": {
+            "name": "Cold Cash for Warm Bread",
+            "type": "episode",
+            "season": 1,
+            "episode": 3,
+            "originalAirDate": "2014"
           }
         }
       ]

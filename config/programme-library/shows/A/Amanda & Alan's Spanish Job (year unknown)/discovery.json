@@ -5,22 +5,31 @@
       "type": "shows",
       "year": null,
       "channels": [
-        "HomeNetwork.ca"
+        "HomeNetwork.ca",
+        "RTE2+1.ie",
+        "RTE2.ie",
+        "uk.RTE2+1.ie",
+        "uk.RTE2.ie"
       ],
       "sources": [
-        "guides/canada.xml"
+        "guides/Master.xml.gz",
+        "guides/canada.xml",
+        "guides/uk.xml.gz"
       ],
       "categories": [
         "Entertainment",
+        "Home Improvement",
         "Home improvement",
         "House/garden",
-        "Series"
+        "Series",
+        "Travel"
       ],
       "providerIds": {},
       "folder": "shows/A/Amanda & Alan's Spanish Job (year unknown)",
       "catalogueComplete": false,
       "observedSeasonNumbers": [
-        1
+        1,
+        3
       ]
     }
   }

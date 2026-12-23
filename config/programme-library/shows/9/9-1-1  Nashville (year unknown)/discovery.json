@@ -10,17 +10,24 @@
         "36130",
         "ABC.BOSTON.us",
         "ABC.PORTLAND.us",
+        "ABCWCVB-East.ca",
+        "ABCWKBW.ca",
+        "canada.ABCWCVB-East.ca",
+        "canada.ABCWKBW.ca",
         "fast.10481",
         "fast.20377",
         "fast.36130",
+        "ota-locals.ABC.PORTLAND.us",
         "tvpassport.ABC.BOSTON.us",
         "tvpassport.ABC.PORTLAND.us"
       ],
       "sources": [
         "guides/FAST.xml.gz",
         "guides/Master.xml.gz",
+        "guides/OTALocalsguide.xml.gz",
         "guides/TVPassport.xml",
-        "guides/TVPassport.xml.gz"
+        "guides/TVPassport.xml.gz",
+        "guides/canada.xml.gz"
       ],
       "categories": [
         "Drama",

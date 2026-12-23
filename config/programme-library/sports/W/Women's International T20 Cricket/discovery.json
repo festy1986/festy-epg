@@ -5,17 +5,21 @@
       "type": "sports",
       "year": null,
       "channels": [
+        "CommonwealthBroadcastingNetwork.ca",
         "SkySportsCricket.uk",
         "SkySportsMix.uk",
+        "canada.CommonwealthBroadcastingNetwork.ca",
         "uk.SkySportsCricket.uk",
         "uk.SkySportsMix.uk"
       ],
       "sources": [
         "guides/Master.xml.gz",
+        "guides/canada.xml.gz",
         "guides/uk.xml.gz"
       ],
       "categories": [
         "Cricket",
+        "Series",
         "Sports"
       ],
       "providerIds": {},

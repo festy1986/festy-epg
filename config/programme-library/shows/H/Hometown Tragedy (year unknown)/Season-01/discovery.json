@@ -5,9 +5,19 @@
       "name": "Season 1",
       "season": 1,
       "numberOfEpisodes": null,
-      "observedEpisodeCount": 1,
+      "observedEpisodeCount": 3,
       "catalogueComplete": false,
       "episodes": [
+        {
+          "description": null,
+          "entertainmentProduct": {
+            "name": "Cold Cases Cracked",
+            "type": "episode",
+            "season": 1,
+            "episode": 4,
+            "originalAirDate": "2021"
+          }
+        },
         {
           "description": null,
           "entertainmentProduct": {
@@ -16,6 +26,16 @@
             "season": 1,
             "episode": 4,
             "originalAirDate": "11/17/2021"
+          }
+        },
+        {
+          "description": null,
+          "entertainmentProduct": {
+            "name": "Unmasking the Golden State Killer",
+            "type": "episode",
+            "season": 1,
+            "episode": 5,
+            "originalAirDate": "2021"
           }
         }
       ]

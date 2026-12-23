@@ -6,15 +6,21 @@
       "year": null,
       "channels": [
         "FOX.NEWS.CHANNEL.us",
+        "FoxNewsChannel.ca",
+        "canada.FoxNewsChannel.ca",
         "tvpassport.FOX.NEWS.CHANNEL.us"
       ],
       "sources": [
         "guides/Master.xml.gz",
         "guides/TVPassport.xml",
-        "guides/TVPassport.xml.gz"
+        "guides/TVPassport.xml.gz",
+        "guides/canada.xml.gz"
       ],
       "categories": [
+        "Interview",
         "Political",
+        "Politics",
+        "Talk",
         "Talk Shows"
       ],
       "providerIds": {},

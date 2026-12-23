@@ -5,20 +5,25 @@
       "type": "movies",
       "year": "2003",
       "channels": [
+        "GameTVCanada.ca",
         "ITV2+1.uk",
         "ITV2.uk",
         "SkyCinemaFamily.uk",
+        "canada.GameTVCanada.ca",
         "uk.ITV2+1.uk",
         "uk.ITV2.uk",
         "uk.SkyCinemaFamily.uk"
       ],
       "sources": [
         "guides/Master.xml.gz",
+        "guides/canada.xml.gz",
         "guides/uk.xml.gz"
       ],
       "categories": [
+        "Action",
         "Comedy",
-        "Film"
+        "Film",
+        "Movie"
       ],
       "providerIds": {},
       "folder": "movies/J/Johnny English (2003)",

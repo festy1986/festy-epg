@@ -5,16 +5,22 @@
       "type": "shows",
       "year": null,
       "channels": [
+        "CNBC.ca",
         "CNBC.us",
+        "canada.CNBC.ca",
         "tvpassport.CNBC.us"
       ],
       "sources": [
         "guides/Master.xml.gz",
         "guides/TVPassport.xml",
-        "guides/TVPassport.xml.gz"
+        "guides/TVPassport.xml.gz",
+        "guides/canada.xml.gz"
       ],
       "categories": [
+        "Bus./financial",
         "Business",
+        "Competition reality",
+        "Cooking",
         "Food",
         "Series"
       ],

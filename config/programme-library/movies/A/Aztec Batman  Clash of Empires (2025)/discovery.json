@@ -6,14 +6,21 @@
       "year": "2025",
       "channels": [
         "ADULT.SWIM.us",
+        "AdultSwim.ca",
+        "AdultSwimPacific.ca",
+        "canada.AdultSwim.ca",
+        "canada.AdultSwimPacific.ca",
         "tvpassport.ADULT.SWIM.us"
       ],
       "sources": [
         "guides/Master.xml.gz",
         "guides/TVPassport.xml",
-        "guides/TVPassport.xml.gz"
+        "guides/TVPassport.xml.gz",
+        "guides/canada.xml.gz"
       ],
       "categories": [
+        "Action",
+        "Adventure",
         "Animated",
         "Movie",
         "Movies"

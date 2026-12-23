@@ -5,10 +5,15 @@
       "type": "other",
       "year": null,
       "channels": [
-        "FPTV.ca"
+        "CMTV.ca",
+        "FPTV.ca",
+        "canada.CMTV.ca",
+        "canada.FPTV.ca"
       ],
       "sources": [
-        "guides/canada.xml"
+        "guides/Master.xml.gz",
+        "guides/canada.xml",
+        "guides/canada.xml.gz"
       ],
       "categories": [
         "Health"

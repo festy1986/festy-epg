@@ -5,13 +5,20 @@
       "type": "movies",
       "year": "1987",
       "channels": [
-        "B4UMovies.ca"
+        "B4UMovies.ca",
+        "B4UMovies.uk",
+        "canada.B4UMovies.ca",
+        "uk.B4UMovies.uk"
       ],
       "sources": [
-        "guides/canada.xml"
+        "guides/Master.xml.gz",
+        "guides/canada.xml",
+        "guides/canada.xml.gz",
+        "guides/uk.xml.gz"
       ],
       "categories": [
         "Drama",
+        "Film",
         "Movie"
       ],
       "providerIds": {},

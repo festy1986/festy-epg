@@ -7,17 +7,21 @@
       "channels": [
         "19059",
         "89507",
+        "ICIAcadie-CBAFT.ca",
+        "canada.ICIAcadie-CBAFT.ca",
         "fast.19059",
         "fast.89507"
       ],
       "sources": [
         "guides/FAST.xml.gz",
-        "guides/Master.xml.gz"
+        "guides/Master.xml.gz",
+        "guides/canada.xml.gz"
       ],
       "categories": [
         "Adventure",
         "Animated",
         "Children",
+        "Family",
         "Fantasy",
         "Series",
         "Show"
@@ -25,7 +29,9 @@
       "providerIds": {},
       "folder": "shows/G/Gigantosaurus (year unknown)",
       "catalogueComplete": false,
-      "observedSeasonNumbers": []
+      "observedSeasonNumbers": [
+        2
+      ]
     }
   }
 }

@@ -4679,6 +4679,25 @@
     "folder": "shows/2/2026 Madera Racing (year unknown)"
   },
   {
+    "key": "3a2053b2ea28dd2e280b",
+    "name": "2026 NCAA Women's Volleyball Championship",
+    "type": "shows",
+    "year": null,
+    "channels": [
+      "ABC.PORTLAND.us",
+      "ota-locals.ABC.PORTLAND.us"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/OTALocalsguide.xml.gz"
+    ],
+    "categories": [
+      "Series"
+    ],
+    "providerIds": {},
+    "folder": "shows/2/2026 NCAA Women's Volleyball Championship (year unknown)"
+  },
+  {
     "key": "fd077b81063efd33237b",
     "name": "2026 Predator European Championships: Slovenia",
     "type": "shows",
@@ -10156,8 +10175,10 @@
     "channels": [
       "121102",
       "ITV2+1.uk",
+      "ITV2.uk",
       "fast.121102",
-      "uk.ITV2+1.uk"
+      "uk.ITV2+1.uk",
+      "uk.ITV2.uk"
     ],
     "sources": [
       "guides/FAST.xml.gz",
@@ -11699,7 +11720,11 @@
     "type": "shows",
     "year": null,
     "channels": [
+      "ComedyCentral+1.uk",
+      "ComedyCentral.uk",
       "E4Extra.uk",
+      "uk.ComedyCentral+1.uk",
+      "uk.ComedyCentral.uk",
       "uk.E4Extra.uk"
     ],
     "sources": [
@@ -12635,17 +12660,24 @@
       "36130",
       "ABC.BOSTON.us",
       "ABC.PORTLAND.us",
+      "ABCWCVB-East.ca",
+      "ABCWKBW.ca",
+      "canada.ABCWCVB-East.ca",
+      "canada.ABCWKBW.ca",
       "fast.10481",
       "fast.20377",
       "fast.36130",
+      "ota-locals.ABC.PORTLAND.us",
       "tvpassport.ABC.BOSTON.us",
       "tvpassport.ABC.PORTLAND.us"
     ],
     "sources": [
       "guides/FAST.xml.gz",
       "guides/Master.xml.gz",
+      "guides/OTALocalsguide.xml.gz",
       "guides/TVPassport.xml",
-      "guides/TVPassport.xml.gz"
+      "guides/TVPassport.xml.gz",
+      "guides/canada.xml.gz"
     ],
     "categories": [
       "Drama",
@@ -13538,7 +13570,9 @@
     "channels": [
       "FOX..us",
       "FOX.PORTLAND.us",
+      "FOXWFXT-East.ca",
       "WGME-DT2.us",
+      "canada.FOXWFXT-East.ca",
       "ota-locals.FOX.PORTLAND.us",
       "tivimate.WGME-DT2.us",
       "tvpassport.FOX..us",
@@ -13549,11 +13583,13 @@
       "guides/OTALocalsguide.xml.gz",
       "guides/TVPassport.xml",
       "guides/TVPassport.xml.gz",
+      "guides/canada.xml.gz",
       "guides/tvguidetivimateguide.xml",
       "guides/tvguidetivimateguide.xml.gz"
     ],
     "categories": [
       "Game Shows",
+      "Game show",
       "Series"
     ],
     "providerIds": {},
@@ -13655,10 +13691,12 @@
     "type": "shows",
     "year": null,
     "channels": [
+      "4seven.uk",
       "More4+1.uk",
       "More4.uk",
       "UandW+1.uk",
       "UandW.uk",
+      "uk.4seven.uk",
       "uk.More4+1.uk",
       "uk.More4.uk",
       "uk.UandW+1.uk",
@@ -13987,6 +14025,28 @@
     ],
     "providerIds": {},
     "folder": "shows/A/A Bible Answer (year unknown)"
+  },
+  {
+    "key": "a0a2455da5518f56f18f",
+    "name": "A Biltmore Christmas",
+    "type": "shows",
+    "year": null,
+    "channels": [
+      "Movies24+.uk",
+      "uk.Movies24+.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Comedy",
+      "Drama",
+      "Fantasy",
+      "Romance"
+    ],
+    "providerIds": {},
+    "folder": "shows/A/A Biltmore Christmas (year unknown)"
   },
   {
     "key": "0985c13814eaeb23de4f",
@@ -14727,6 +14787,28 @@
     ],
     "providerIds": {},
     "folder": "shows/A/A Christmas Love Story (year unknown)"
+  },
+  {
+    "key": "7257c5b56f32576e579a",
+    "name": "A Christmas Masquerade",
+    "type": "shows",
+    "year": null,
+    "channels": [
+      "GREAT!romance+1.uk",
+      "GREAT!romance.uk",
+      "uk.GREAT!romance+1.uk",
+      "uk.GREAT!romance.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Comedy",
+      "Romance"
+    ],
+    "providerIds": {},
+    "folder": "shows/A/A Christmas Masquerade (year unknown)"
   },
   {
     "key": "87b1a85286e058434e38",
@@ -18674,10 +18756,12 @@
     "year": null,
     "channels": [
       "METV.us",
+      "ota-locals.METV.us",
       "tvpassport.METV.us"
     ],
     "sources": [
       "guides/Master.xml.gz",
+      "guides/OTALocalsguide.xml.gz",
       "guides/TVPassport.xml",
       "guides/TVPassport.xml.gz"
     ],
@@ -25634,6 +25718,26 @@
     "folder": "shows/A/Adventures on Inuit Land (year unknown)"
   },
   {
+    "key": "f26f06aa3cf88b5850dc",
+    "name": "Adventures Unknown",
+    "type": "shows",
+    "year": null,
+    "channels": [
+      "CJON-NTV.ca",
+      "canada.CJON-NTV.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Adventure",
+      "Series"
+    ],
+    "providerIds": {},
+    "folder": "shows/A/Adventures Unknown (year unknown)"
+  },
+  {
     "key": "aa673064354efe832090",
     "name": "Advertisement at CMS",
     "type": "shows",
@@ -25779,6 +25883,27 @@
     ],
     "providerIds": {},
     "folder": "shows/A/Aerial America (year unknown)"
+  },
+  {
+    "key": "1f307ce9b748012cf83a",
+    "name": "Aerial & Walking Tours of Jewish Poland",
+    "type": "shows",
+    "year": null,
+    "channels": [
+      "JLTV.ca",
+      "canada.JLTV.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Series",
+      "Talk",
+      "Travel"
+    ],
+    "providerIds": {},
+    "folder": "shows/A/Aerial & Walking Tours of Jewish Poland (year unknown)"
   },
   {
     "key": "3e6fc54ebb7cd885cd5c",
@@ -26283,6 +26408,46 @@
     ],
     "providerIds": {},
     "folder": "shows/A/Africa on a Plate (year unknown)"
+  },
+  {
+    "key": "ead26d844905dde5bfd7",
+    "name": "Africa's Claws & Jaws",
+    "type": "shows",
+    "year": null,
+    "channels": [
+      "SkyNature.uk",
+      "uk.SkyNature.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Documentary",
+      "Natural World"
+    ],
+    "providerIds": {},
+    "folder": "shows/A/Africa's Claws & Jaws (year unknown)"
+  },
+  {
+    "key": "a89358bdf6b48661b244",
+    "name": "Africa's Deadliest",
+    "type": "shows",
+    "year": null,
+    "channels": [
+      "NationalGeographicWild.uk",
+      "uk.NationalGeographicWild.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Animals",
+      "Documentary"
+    ],
+    "providerIds": {},
+    "folder": "shows/A/Africa's Deadliest (year unknown)"
   },
   {
     "key": "2e706bb2cf07c07ff87a",
@@ -34294,10 +34459,13 @@
     "type": "shows",
     "year": null,
     "channels": [
-      "FrissonsTV.ca"
+      "FrissonsTV.ca",
+      "canada.FrissonsTV.ca"
     ],
     "sources": [
-      "guides/canada.xml"
+      "guides/Master.xml.gz",
+      "guides/canada.xml",
+      "guides/canada.xml.gz"
     ],
     "categories": [
       "Science fiction",
@@ -35143,7 +35311,9 @@
       "50000",
       "59303",
       "64525",
+      "CottageLife.ca",
       "T+E.ca",
+      "canada.CottageLife.ca",
       "canada.T+E.ca",
       "fast.11180",
       "fast.112881",
@@ -40100,16 +40270,24 @@
     "type": "shows",
     "year": null,
     "channels": [
-      "HomeNetwork.ca"
+      "HomeNetwork.ca",
+      "RTE2+1.ie",
+      "RTE2.ie",
+      "uk.RTE2+1.ie",
+      "uk.RTE2.ie"
     ],
     "sources": [
-      "guides/canada.xml"
+      "guides/Master.xml.gz",
+      "guides/canada.xml",
+      "guides/uk.xml.gz"
     ],
     "categories": [
       "Entertainment",
+      "Home Improvement",
       "Home improvement",
       "House/garden",
-      "Series"
+      "Series",
+      "Travel"
     ],
     "providerIds": {},
     "folder": "shows/A/Amanda & Alan's Spanish Job (year unknown)"
@@ -41509,6 +41687,26 @@
     ],
     "providerIds": {},
     "folder": "shows/A/Amazing Grace Fellowship (year unknown)"
+  },
+  {
+    "key": "0ed12d51cd914afbb2db",
+    "name": "Amazing Hotels: Life Beyond the Lobby",
+    "type": "shows",
+    "year": null,
+    "channels": [
+      "RTE2+1.ie",
+      "uk.RTE2+1.ie"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Documentary",
+      "Travel"
+    ],
+    "providerIds": {},
+    "folder": "shows/A/Amazing Hotels  Life Beyond the Lobby (year unknown)"
   },
   {
     "key": "5f968eb564a56341bfb9",
@@ -47319,6 +47517,26 @@
     "folder": "shows/A/An Bhfuil A Fhios Agat (year unknown)"
   },
   {
+    "key": "6688882b38af20a600eb",
+    "name": "An Cruinne Caochlaideach",
+    "type": "shows",
+    "year": null,
+    "channels": [
+      "BBCAlba.uk",
+      "uk.BBCAlba.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Environment",
+      "Natural World"
+    ],
+    "providerIds": {},
+    "folder": "shows/A/An Cruinne Caochlaideach (year unknown)"
+  },
+  {
     "key": "d6fc743147e362a42fda",
     "name": "An Deis",
     "type": "shows",
@@ -48311,6 +48529,28 @@
     "folder": "shows/A/Ancient Invisible Cities (year unknown)"
   },
   {
+    "key": "38c4f55f93477e318da9",
+    "name": "Ancient Megacities",
+    "type": "shows",
+    "year": null,
+    "channels": [
+      "PBSAmerica+1.uk",
+      "PBSAmerica.uk",
+      "uk.PBSAmerica+1.uk",
+      "uk.PBSAmerica.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Ancient history",
+      "Documentary"
+    ],
+    "providerIds": {},
+    "folder": "shows/A/Ancient Megacities (year unknown)"
+  },
+  {
     "key": "1a212705f068edf3d14e",
     "name": "Ancient Mesopotamia: Life in the Cradle of Civilization",
     "type": "shows",
@@ -48628,6 +48868,24 @@
     ],
     "providerIds": {},
     "folder": "shows/A/Andrew Lessman Your Vitamins Celebration (year unknown)"
+  },
+  {
+    "key": "e36d1799b375175e8004",
+    "name": "Andrew Tate: Toxic Empire",
+    "type": "shows",
+    "year": null,
+    "channels": [
+      "tvpassport.INVESTIGATION.DISCOVERY.us"
+    ],
+    "sources": [
+      "guides/Master.xml.gz"
+    ],
+    "categories": [
+      "Documentary",
+      "Series"
+    ],
+    "providerIds": {},
+    "folder": "shows/A/Andrew Tate  Toxic Empire (year unknown)"
   },
   {
     "key": "0202faaa151886c8cd87",
@@ -50661,6 +50919,28 @@
     ],
     "providerIds": {},
     "folder": "shows/A/Animals Unscripted (year unknown)"
+  },
+  {
+    "key": "41d338e3c0e2f371d9e4",
+    "name": "Animals up Close With Bertie Gregory",
+    "type": "shows",
+    "year": null,
+    "channels": [
+      "NationalGeographic.ca",
+      "canada.NationalGeographic.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Animals",
+      "Documentary",
+      "Nature",
+      "Series"
+    ],
+    "providerIds": {},
+    "folder": "shows/A/Animals up Close With Bertie Gregory (year unknown)"
   },
   {
     "key": "61c7c1f1ad0c79879c3d",
@@ -52901,6 +53181,26 @@
     ],
     "providerIds": {},
     "folder": "shows/A/Anyone Can Sing (year unknown)"
+  },
+  {
+    "key": "aecccae511d66480b42a",
+    "name": "Anything but Gray",
+    "type": "shows",
+    "year": null,
+    "channels": [
+      "MagnoliaNetwork.ca",
+      "canada.MagnoliaNetwork.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Home improvement",
+      "Series"
+    ],
+    "providerIds": {},
+    "folder": "shows/A/Anything but Gray (year unknown)"
   },
   {
     "key": "30bfa171654a646f78ba",
@@ -61133,15 +61433,19 @@
     "year": null,
     "channels": [
       "157909",
-      "fast.157909"
+      "SkyNature.uk",
+      "fast.157909",
+      "uk.SkyNature.uk"
     ],
     "sources": [
       "guides/FAST.xml.gz",
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [
       "Documentary",
       "Episode",
+      "Natural World",
       "Nature",
       "Series"
     ],
@@ -61376,10 +61680,13 @@
     "type": "shows",
     "year": null,
     "channels": [
-      "FrissonsTV.ca"
+      "FrissonsTV.ca",
+      "canada.FrissonsTV.ca"
     ],
     "sources": [
-      "guides/canada.xml"
+      "guides/Master.xml.gz",
+      "guides/canada.xml",
+      "guides/canada.xml.gz"
     ],
     "categories": [
       "Adventure",
@@ -63244,7 +63551,8 @@
       "52199",
       "68385",
       "fast.52199",
-      "fast.68385"
+      "fast.68385",
+      "tvpassport.REELZ.us"
     ],
     "sources": [
       "guides/FAST.xml.gz",
@@ -65803,7 +66111,9 @@
       "11187",
       "58812",
       "HISTORY.CHANNEL.us",
+      "History.ca",
       "THE.WEATHER.CHANNEL.us",
+      "canada.History.ca",
       "fast.11187",
       "fast.58812",
       "tivimate.THE.WEATHER.CHANNEL.us",
@@ -65815,6 +66125,7 @@
       "guides/Master.xml.gz",
       "guides/TVPassport.xml",
       "guides/TVPassport.xml.gz",
+      "guides/canada.xml.gz",
       "guides/tvguidetivimateguide.xml",
       "guides/tvguidetivimateguide.xml.gz"
     ],
@@ -71938,13 +72249,16 @@
     "year": null,
     "channels": [
       "CTVNature.ca",
-      "MuchMusic.ca"
+      "MuchMusic.ca",
+      "tvpassport.DISCOVERY.SCIENCE.us"
     ],
     "sources": [
+      "guides/Master.xml.gz",
       "guides/canada.xml"
     ],
     "categories": [
       "Competition reality",
+      "Game Shows",
       "Series"
     ],
     "providerIds": {},
@@ -74021,12 +74335,14 @@
       "fast.76400",
       "fast.77424",
       "fast.79775",
+      "ota-locals.ABC.PORTLAND.us",
       "tvpassport.ABC.PORTLAND.us",
       "tvpassport.CBS.BOSTON.us"
     ],
     "sources": [
       "guides/FAST.xml.gz",
       "guides/Master.xml.gz",
+      "guides/OTALocalsguide.xml.gz",
       "guides/TVPassport.xml",
       "guides/TVPassport.xml.gz",
       "guides/canada.xml",
@@ -76877,16 +77193,23 @@
     "year": null,
     "channels": [
       "DISNEY.CHANNEL.us",
+      "DisneyChannel.ca",
+      "DisneyChannelPacific.ca",
+      "canada.DisneyChannel.ca",
+      "canada.DisneyChannelPacific.ca",
       "tvpassport.DISNEY.CHANNEL.us"
     ],
     "sources": [
       "guides/Master.xml.gz",
       "guides/TVPassport.xml",
-      "guides/TVPassport.xml.gz"
+      "guides/TVPassport.xml.gz",
+      "guides/canada.xml.gz"
     ],
     "categories": [
       "Animated",
       "Children",
+      "Educational",
+      "Family",
       "Series"
     ],
     "providerIds": {},
@@ -77452,18 +77775,23 @@
     "channels": [
       "139282",
       "TravelXP.ca",
+      "Travelxp.uk",
       "Travelxp4K.ca",
       "canada.TravelXP.ca",
-      "fast.139282"
+      "canada.Travelxp4K.ca",
+      "fast.139282",
+      "uk.Travelxp.uk"
     ],
     "sources": [
       "guides/FAST.xml.gz",
       "guides/Master.xml.gz",
       "guides/canada.xml",
-      "guides/canada.xml.gz"
+      "guides/canada.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [
       "Episode",
+      "Lifestyle",
       "Series",
       "Travel"
     ],
@@ -77850,6 +78178,7 @@
       "FOX.PORTLAND.us",
       "FOXWFXT-East.ca",
       "WGME-DT2.us",
+      "canada.FOXWFXT-East.ca",
       "ota-locals.FOX.PORTLAND.us",
       "tivimate.WGME-DT2.us",
       "tvpassport.FOX..us",
@@ -77861,6 +78190,7 @@
       "guides/TVPassport.xml",
       "guides/TVPassport.xml.gz",
       "guides/canada.xml",
+      "guides/canada.xml.gz",
       "guides/tvguidetivimateguide.xml",
       "guides/tvguidetivimateguide.xml.gz"
     ],
@@ -79299,6 +79629,28 @@
     ],
     "providerIds": {},
     "folder": "shows/B/Betraying the Badge (year unknown)"
+  },
+  {
+    "key": "e5e04bf8f9032555f11c",
+    "name": "Bettany Hughes' Lost Worlds: Gods and Myths",
+    "type": "shows",
+    "year": null,
+    "channels": [
+      "Channel4+1.uk",
+      "Channel4.uk",
+      "uk.Channel4+1.uk",
+      "uk.Channel4.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Documentary",
+      "History"
+    ],
+    "providerIds": {},
+    "folder": "shows/B/Bettany Hughes' Lost Worlds  Gods and Myths (year unknown)"
   },
   {
     "key": "6bcb468f947061c5a6fc",
@@ -84425,6 +84777,26 @@
     "folder": "shows/B/Biggest & Baddest (year unknown)"
   },
   {
+    "key": "9a460bd920300db979bd",
+    "name": "Biggest Little Christmas Showdown",
+    "type": "shows",
+    "year": null,
+    "channels": [
+      "tvpassport.DISCOVERY.us"
+    ],
+    "sources": [
+      "guides/Master.xml.gz"
+    ],
+    "categories": [
+      "Arts & Entertainment",
+      "Holidays",
+      "Reality TV",
+      "Series"
+    ],
+    "providerIds": {},
+    "folder": "shows/B/Biggest Little Christmas Showdown (year unknown)"
+  },
+  {
     "key": "cc7897b21f75bcee2f57",
     "name": "Biggest Little World Cup Show",
     "type": "shows",
@@ -88378,9 +88750,13 @@
     "type": "shows",
     "year": null,
     "channels": [
+      "ComedyCentral+1.uk",
+      "ComedyCentral.uk",
       "ComedyCentralExtra.uk",
       "GameTVCanada.ca",
       "canada.GameTVCanada.ca",
+      "uk.ComedyCentral+1.uk",
+      "uk.ComedyCentral.uk",
       "uk.ComedyCentralExtra.uk"
     ],
     "sources": [
@@ -88391,7 +88767,8 @@
     "categories": [
       "Entertainment",
       "Game show",
-      "Gameshow"
+      "Gameshow",
+      "Series"
     ],
     "providerIds": {},
     "folder": "shows/B/Blockbusters (year unknown)"
@@ -91942,6 +92319,27 @@
     "folder": "shows/B/Body Cam (year unknown)"
   },
   {
+    "key": "3f4c7f93a3f1a08d606e",
+    "name": "Body Cam Cops",
+    "type": "shows",
+    "year": null,
+    "channels": [
+      "T+E.ca",
+      "canada.T+E.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Action",
+      "Crime",
+      "Series"
+    ],
+    "providerIds": {},
+    "folder": "shows/B/Body Cam Cops (year unknown)"
+  },
+  {
     "key": "798af66423882c9d7466",
     "name": "Body In The Suitcase: The Murder of Deborah Chong",
     "type": "shows",
@@ -93959,7 +94357,8 @@
     "channels": [
       "DTOUR.ca",
       "History.ca",
-      "canada.DTOUR.ca"
+      "canada.DTOUR.ca",
+      "canada.History.ca"
     ],
     "sources": [
       "guides/Master.xml.gz",
@@ -94069,6 +94468,7 @@
     "type": "shows",
     "year": null,
     "channels": [
+      "CJON-NTV.ca",
       "DTOUR.ca",
       "GlobalBC-CHAN.ca",
       "GlobalCalgary-CICT.ca",
@@ -94088,6 +94488,7 @@
       "History.ca",
       "NationalGeographic.ca",
       "SkyMix.uk",
+      "canada.CJON-NTV.ca",
       "canada.DTOUR.ca",
       "canada.GlobalBC-CHAN.ca",
       "canada.GlobalCalgary-CICT.ca",
@@ -94473,10 +94874,12 @@
       "CBSKIRO-West.ca",
       "CBSWBZ-East.ca",
       "CBSWIVB-EAST.ca",
+      "CTVDramaChannel.ca",
       "HALLMARK.DRAMA.us",
       "canada.CBSKIRO-West.ca",
       "canada.CBSWBZ-East.ca",
       "canada.CBSWIVB-EAST.ca",
+      "canada.CTVDramaChannel.ca",
       "fast.151267",
       "ota-locals.CBS.PORTLAND.us",
       "tivimate.CBS.us",
@@ -98064,6 +98467,29 @@
     "folder": "shows/B/British Police  Our Toughest Cases (year unknown)"
   },
   {
+    "key": "7e38d2f26150f0ef90f6",
+    "name": "British Prime Minister's Question Time",
+    "type": "shows",
+    "year": null,
+    "channels": [
+      "CPAC.ca",
+      "CPACFrench.ca",
+      "canada.CPAC.ca",
+      "canada.CPACFrench.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Public affairs",
+      "Series",
+      "Talk"
+    ],
+    "providerIds": {},
+    "folder": "shows/B/British Prime Minister's Question Time (year unknown)"
+  },
+  {
     "key": "974dd259231a24c62f07",
     "name": "Britpop Classics",
     "type": "shows",
@@ -98890,6 +99316,26 @@
     ],
     "providerIds": {},
     "folder": "shows/B/BTS  The Mericans (year unknown)"
+  },
+  {
+    "key": "ba5cef50b1fe07570fa0",
+    "name": "BTV",
+    "type": "shows",
+    "year": null,
+    "channels": [
+      "BNNBloomberg.ca",
+      "canada.BNNBloomberg.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Bus./financial",
+      "Series"
+    ],
+    "providerIds": {},
+    "folder": "shows/B/BTV (year unknown)"
   },
   {
     "key": "cd878a7a2c0e045e67e4",
@@ -100479,6 +100925,25 @@
     ],
     "providerIds": {},
     "folder": "shows/B/Building Wisconsin (year unknown)"
+  },
+  {
+    "key": "4786838b008fc84e0a71",
+    "name": "Buille",
+    "type": "shows",
+    "year": null,
+    "channels": [
+      "TG4.ie",
+      "uk.TG4.ie"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Music"
+    ],
+    "providerIds": {},
+    "folder": "shows/B/Buille (year unknown)"
   },
   {
     "key": "248362d251ae452eda42",
@@ -103270,15 +103735,38 @@
     "folder": "shows/C/C.I.D (year unknown)"
   },
   {
+    "key": "1030dc51e345d3222159",
+    "name": "C'mon Midffild",
+    "type": "shows",
+    "year": null,
+    "channels": [
+      "S4C.uk",
+      "uk.S4C.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Comedy",
+      "Entertainment"
+    ],
+    "providerIds": {},
+    "folder": "shows/C/C'mon Midffild (year unknown)"
+  },
+  {
     "key": "d4f65b80ca7fd39e5170",
     "name": "C-SPAN hebdo",
     "type": "shows",
     "year": null,
     "channels": [
-      "CPACFrench.ca"
+      "CPACFrench.ca",
+      "canada.CPACFrench.ca"
     ],
     "sources": [
-      "guides/canada.xml"
+      "guides/Master.xml.gz",
+      "guides/canada.xml",
+      "guides/canada.xml.gz"
     ],
     "categories": [
       "Politics",
@@ -103315,10 +103803,13 @@
     "type": "shows",
     "year": null,
     "channels": [
-      "CPAC.ca"
+      "CPAC.ca",
+      "canada.CPAC.ca"
     ],
     "sources": [
-      "guides/canada.xml"
+      "guides/Master.xml.gz",
+      "guides/canada.xml",
+      "guides/canada.xml.gz"
     ],
     "categories": [
       "Politics",
@@ -103730,8 +104221,10 @@
     "year": null,
     "channels": [
       "KnowledgeNetwork.ca",
+      "TFO.ca",
       "TVOntario-CICA.ca",
       "canada.KnowledgeNetwork.ca",
+      "canada.TFO.ca",
       "canada.TVOntario-CICA.ca"
     ],
     "sources": [
@@ -104442,11 +104935,14 @@
     "year": null,
     "channels": [
       "10146",
+      "CNNInternational.ca",
+      "canada.CNNInternational.ca",
       "fast.10146"
     ],
     "sources": [
       "guides/FAST.xml.gz",
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
     ],
     "categories": [
       "Documentary",
@@ -105688,6 +106184,8 @@
       "canada.Crave3.ca",
       "crave2-east/86",
       "crave3-east/85",
+      "tvpassport.CRAVE.4.ca",
+      "tvpassport.crave1-east/72",
       "tvpassport.crave2-east/86",
       "tvpassport.crave3-east/85"
     ],
@@ -106127,6 +106625,27 @@
     ],
     "providerIds": {},
     "folder": "shows/C/Candice Tells All (year unknown)"
+  },
+  {
+    "key": "9689915ebed6446e9143",
+    "name": "Candified: Home for the Holidays",
+    "type": "shows",
+    "year": null,
+    "channels": [
+      "FoodNetwork.ca",
+      "canada.FoodNetwork.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Cooking",
+      "Reality",
+      "Series"
+    ],
+    "providerIds": {},
+    "folder": "shows/C/Candified  Home for the Holidays (year unknown)"
   },
   {
     "key": "3d1da78bbf267d84f113",
@@ -110039,6 +110558,26 @@
     ],
     "providerIds": {},
     "folder": "shows/C/Casa y estilo internacional (year unknown)"
+  },
+  {
+    "key": "521461771e4647140471",
+    "name": "Casadh sa Cheol",
+    "type": "shows",
+    "year": null,
+    "channels": [
+      "TG4.ie",
+      "uk.TG4.ie"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Music",
+      "Reality"
+    ],
+    "providerIds": {},
+    "folder": "shows/C/Casadh sa Cheol (year unknown)"
   },
   {
     "key": "25b2acd45f345760b864",
@@ -115043,6 +115582,7 @@
       "fast.63194",
       "fast.63880",
       "fast.64305",
+      "ota-locals.PBS.us",
       "tvpassport.PBS.us",
       "uk.Challenge.uk",
       "uk.UandW+1.uk",
@@ -115051,6 +115591,7 @@
     "sources": [
       "guides/FAST.xml.gz",
       "guides/Master.xml.gz",
+      "guides/OTALocalsguide.xml.gz",
       "guides/TVPassport.xml",
       "guides/TVPassport.xml.gz",
       "guides/uk.xml.gz"
@@ -115149,6 +115690,37 @@
     ],
     "providerIds": {},
     "folder": "shows/C/Celebrity Catchphrase (year unknown)"
+  },
+  {
+    "key": "ec6bcf7259bbd6ae6a42",
+    "name": "Celebrity Catchphrase Christmas Special",
+    "type": "shows",
+    "year": null,
+    "channels": [
+      "ITV1Central+1.uk",
+      "ITV1Granada+1.uk",
+      "ITV1Meridian+1.uk",
+      "ITV1Wales+1.uk",
+      "ITV1Yorkshire+1west.uk",
+      "STVCentral+1.uk",
+      "STVNorth+1.uk",
+      "uk.ITV1Central+1.uk",
+      "uk.ITV1Granada+1.uk",
+      "uk.ITV1Meridian+1.uk",
+      "uk.ITV1Wales+1.uk",
+      "uk.ITV1Yorkshire+1west.uk",
+      "uk.STVCentral+1.uk",
+      "uk.STVNorth+1.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Game Show"
+    ],
+    "providerIds": {},
+    "folder": "shows/C/Celebrity Catchphrase Christmas Special (year unknown)"
   },
   {
     "key": "b16be8979008d723ae26",
@@ -116458,6 +117030,72 @@
     "folder": "shows/C/Celebrity Wheel of Fortune (year unknown)"
   },
   {
+    "key": "5a7f85f91b5cbea57ec5",
+    "name": "Celebrity Win Win",
+    "type": "shows",
+    "year": null,
+    "channels": [
+      "ITV1Anglia.uk",
+      "ITV1Border.uk",
+      "ITV1BorderEngland.uk",
+      "ITV1BorderScotland.uk",
+      "ITV1Central+1.uk",
+      "ITV1Centraleast.uk",
+      "ITV1ChannelIslands.uk",
+      "ITV1Granada+1.uk",
+      "ITV1Granada.uk",
+      "ITV1Meridian+1.uk",
+      "ITV1Meridian.uk",
+      "ITV1TyneTees.uk",
+      "ITV1Wales+1.uk",
+      "ITV1Wales.uk",
+      "ITV1West.uk",
+      "ITV1WestCountry.uk",
+      "ITV1Yorkshire+1west.uk",
+      "ITV1Yorkshireeast.uk",
+      "STV.uk",
+      "STVCentral+1.uk",
+      "STVCentral.uk",
+      "STVNorth+1.uk",
+      "STVNorth.uk",
+      "UTV.ie",
+      "uk.ITV1Anglia.uk",
+      "uk.ITV1Border.uk",
+      "uk.ITV1BorderEngland.uk",
+      "uk.ITV1BorderScotland.uk",
+      "uk.ITV1Central+1.uk",
+      "uk.ITV1Centraleast.uk",
+      "uk.ITV1ChannelIslands.uk",
+      "uk.ITV1Granada+1.uk",
+      "uk.ITV1Granada.uk",
+      "uk.ITV1Meridian+1.uk",
+      "uk.ITV1Meridian.uk",
+      "uk.ITV1TyneTees.uk",
+      "uk.ITV1Wales+1.uk",
+      "uk.ITV1Wales.uk",
+      "uk.ITV1West.uk",
+      "uk.ITV1WestCountry.uk",
+      "uk.ITV1Yorkshire+1west.uk",
+      "uk.ITV1Yorkshireeast.uk",
+      "uk.STV.uk",
+      "uk.STVCentral+1.uk",
+      "uk.STVCentral.uk",
+      "uk.STVNorth+1.uk",
+      "uk.STVNorth.uk",
+      "uk.UTV.ie"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Entertainment",
+      "Game Show"
+    ],
+    "providerIds": {},
+    "folder": "shows/C/Celebrity Win Win (year unknown)"
+  },
+  {
     "key": "60cd2debaa289f6f89fa",
     "name": "Celebrity Yorkshire Auction House",
     "type": "shows",
@@ -117615,6 +118253,25 @@
     ],
     "providerIds": {},
     "folder": "shows/C/Champion Generator Showcase (year unknown)"
+  },
+  {
+    "key": "92327379aa81d5f4ac22",
+    "name": "Championnats de pâtisserie : 9 mois avec l'équipe belge",
+    "type": "shows",
+    "year": null,
+    "channels": [
+      "TV5.ca",
+      "canada.TV5.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Series"
+    ],
+    "providerIds": {},
+    "folder": "shows/C/Championnats de pâtisserie   9 mois avec l'équipe belge (year unknown)"
   },
   {
     "key": "17065710c72ec39bc132",
@@ -121461,6 +122118,7 @@
       "CityTvSaskatchewan.ca",
       "CityTvVancouver-CKVU.ca",
       "CityTvWinnipeg-CHMI.ca",
+      "FX.ca",
       "FXX.ca",
       "HEROES.AND.ICONS.us",
       "ION.us",
@@ -121478,6 +122136,7 @@
       "canada.CityTvSaskatchewan.ca",
       "canada.CityTvVancouver-CKVU.ca",
       "canada.CityTvWinnipeg-CHMI.ca",
+      "canada.FX.ca",
       "canada.FXX.ca",
       "canada.NBCWBTS-East.ca",
       "fast.100523",
@@ -121847,6 +122506,7 @@
       "CityTvSaskatchewan.ca",
       "CityTvVancouver-CKVU.ca",
       "CityTvWinnipeg-CHMI.ca",
+      "FX.ca",
       "FXX.ca",
       "NBC.BOSTON.us",
       "NBC.PORTLAND.us",
@@ -121859,6 +122519,7 @@
       "canada.CityTvSaskatchewan.ca",
       "canada.CityTvVancouver-CKVU.ca",
       "canada.CityTvWinnipeg-CHMI.ca",
+      "canada.FX.ca",
       "canada.FXX.ca",
       "canada.NBCWBTS-East.ca",
       "ota-locals.NBC.PORTLAND.us",
@@ -122173,6 +122834,7 @@
       "CityTvSaskatchewan.ca",
       "CityTvVancouver-CKVU.ca",
       "CityTvWinnipeg-CHMI.ca",
+      "FX.ca",
       "FXX.ca",
       "HEROES.AND.ICONS.us",
       "ION.us",
@@ -122190,6 +122852,7 @@
       "canada.CityTvSaskatchewan.ca",
       "canada.CityTvVancouver-CKVU.ca",
       "canada.CityTvWinnipeg-CHMI.ca",
+      "canada.FX.ca",
       "canada.FXX.ca",
       "canada.NBCWBTS-East.ca",
       "fast.100064",
@@ -125764,6 +126427,28 @@
     "folder": "shows/C/Christmas in Canterbury (year unknown)"
   },
   {
+    "key": "bebdf36813cc80ba7a24",
+    "name": "Christmas In Evergreen: Bells Are Ringing",
+    "type": "shows",
+    "year": null,
+    "channels": [
+      "GREAT!romance+1.uk",
+      "GREAT!romance.uk",
+      "uk.GREAT!romance+1.uk",
+      "uk.GREAT!romance.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Drama",
+      "Romance"
+    ],
+    "providerIds": {},
+    "folder": "shows/C/Christmas In Evergreen  Bells Are Ringing (year unknown)"
+  },
+  {
     "key": "e6488ea6e96adf941ad5",
     "name": "Christmas in Evergreen: Tidings of Joy",
     "type": "shows",
@@ -127532,6 +128217,7 @@
     "channels": [
       "CJON-NTV.ca",
       "CTV2Atlantic-ASN.ca",
+      "CTVMontreal-CFCF.ca",
       "CityTv.ca",
       "CityTvCalgary-CKAL.ca",
       "CityTvEdmonton.ca",
@@ -127539,6 +128225,8 @@
       "CityTvVancouver-CKVU.ca",
       "CityTvWinnipeg-CHMI.ca",
       "canada.CJON-NTV.ca",
+      "canada.CTV2Atlantic-ASN.ca",
+      "canada.CTVMontreal-CFCF.ca",
       "canada.CityTv.ca",
       "canada.CityTvCalgary-CKAL.ca",
       "canada.CityTvEdmonton.ca",
@@ -132603,10 +133291,13 @@
     "year": null,
     "channels": [
       "CNN.us",
+      "CNNInternational.ca",
+      "canada.CNNInternational.ca",
       "tivimate.CNN.us"
     ],
     "sources": [
       "guides/Master.xml.gz",
+      "guides/canada.xml.gz",
       "guides/tvguidetivimateguide.xml",
       "guides/tvguidetivimateguide.xml.gz"
     ],
@@ -141533,6 +142224,7 @@
       "52294",
       "ABC.PORTLAND.us",
       "ABC.us",
+      "FOX.PORTLAND.us",
       "NBC.PORTLAND.us",
       "NBC.us",
       "fast.11699",
@@ -141541,6 +142233,7 @@
       "fast.35989",
       "fast.52294",
       "ota-locals.ABC.PORTLAND.us",
+      "ota-locals.FOX.PORTLAND.us",
       "ota-locals.NBC.PORTLAND.us",
       "tivimate.ABC.us",
       "tivimate.NBC.us"
@@ -142041,10 +142734,13 @@
     "type": "shows",
     "year": null,
     "channels": [
-      "MAtv.ca"
+      "MAtv.ca",
+      "canada.MAtv.ca"
     ],
     "sources": [
-      "guides/canada.xml"
+      "guides/Master.xml.gz",
+      "guides/canada.xml",
+      "guides/canada.xml.gz"
     ],
     "categories": [
       "Series"
@@ -145365,6 +146061,27 @@
     "folder": "shows/C/Costa Rica  The Rise of Nature (year unknown)"
   },
   {
+    "key": "50d8de06a8e8d77b26d5",
+    "name": "Costanza",
+    "type": "shows",
+    "year": null,
+    "channels": [
+      "RAIWorldPremium.ca",
+      "canada.RAIWorldPremium.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Crime",
+      "Drama",
+      "Romance"
+    ],
+    "providerIds": {},
+    "folder": "shows/C/Costanza (year unknown)"
+  },
+  {
     "key": "af24e8072bc1201a74d5",
     "name": "Costar",
     "type": "shows",
@@ -148329,8 +149046,12 @@
       "HOLLYWOOD.SUITE.70S.ca",
       "HOLLYWOOD.SUITE.80S.ca",
       "HollywoodSuite2000sMovies.ca",
+      "HollywoodSuite2010s+Movies.ca",
+      "HollywoodSuite70s+Movies.ca",
       "HollywoodSuite80sAnd90sMovies.ca",
       "canada.HollywoodSuite2000sMovies.ca",
+      "canada.HollywoodSuite2010s+Movies.ca",
+      "canada.HollywoodSuite70s+Movies.ca",
       "canada.HollywoodSuite80sAnd90sMovies.ca",
       "tvpassport.HOLLYWOOD.SUITE.2000S.ca",
       "tvpassport.HOLLYWOOD.SUITE.2010S.ca",
@@ -149114,11 +149835,15 @@
     "type": "shows",
     "year": null,
     "channels": [
+      "CJON-NTV.ca",
       "GlobalBC-CHAN.ca",
-      "GlobalRegina-CFRE.ca"
+      "GlobalRegina-CFRE.ca",
+      "canada.CJON-NTV.ca"
     ],
     "sources": [
-      "guides/canada.xml"
+      "guides/Master.xml.gz",
+      "guides/canada.xml",
+      "guides/canada.xml.gz"
     ],
     "categories": [
       "Crime",
@@ -149826,12 +150551,14 @@
       "68253",
       "79610",
       "ATNSony.ca",
+      "SONYSAB.uk",
       "SONYTV.uk",
       "SonyAath.ca",
       "canada.ATNSony.ca",
       "canada.SonyAath.ca",
       "fast.68253",
       "fast.79610",
+      "uk.SONYSAB.uk",
       "uk.SONYTV.uk"
     ],
     "sources": [
@@ -151437,9 +152164,15 @@
     "year": null,
     "channels": [
       "CRAVE.4.ca",
+      "Crave1.ca",
+      "Crave1West.ca",
+      "Crave4.ca",
       "HBO.2.CANADA.ca",
       "HBO1.ca",
       "HBO2.ca",
+      "canada.Crave1.ca",
+      "canada.Crave1West.ca",
+      "canada.Crave4.ca",
       "canada.HBO1.ca",
       "canada.HBO2.ca",
       "crave1-east/72",
@@ -151641,11 +152374,14 @@
     "year": null,
     "channels": [
       "60165",
+      "JLTV.ca",
+      "canada.JLTV.ca",
       "fast.60165"
     ],
     "sources": [
       "guides/FAST.xml.gz",
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
     ],
     "categories": [
       "Episode",
@@ -161167,6 +161903,25 @@
     "folder": "shows/D/Dar le Daideo (year unknown)"
   },
   {
+    "key": "f2c2e0fd408644def257",
+    "name": "Darbar Festival 2026",
+    "type": "shows",
+    "year": null,
+    "channels": [
+      "SkyArts.uk",
+      "uk.SkyArts.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Music"
+    ],
+    "providerIds": {},
+    "folder": "shows/D/Darbar Festival 2026 (year unknown)"
+  },
+  {
     "key": "6af6d17852149bb53ab9",
     "name": "Darby and Joan",
     "type": "shows",
@@ -165897,6 +166652,27 @@
     ],
     "providerIds": {},
     "folder": "shows/D/Dead Ringer (year unknown)"
+  },
+  {
+    "key": "8696d7a197610f82975a",
+    "name": "Dead Water",
+    "type": "shows",
+    "year": null,
+    "channels": [
+      "BBCFour.uk",
+      "BBCFour_CBeebies.uk",
+      "uk.BBCFour.uk",
+      "uk.BBCFour_CBeebies.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Drama"
+    ],
+    "providerIds": {},
+    "folder": "shows/D/Dead Water (year unknown)"
   },
   {
     "key": "89747deafe453fc0e7d5",
@@ -175064,13 +175840,18 @@
     "type": "shows",
     "year": null,
     "channels": [
+      "SkyHistory+1.uk",
+      "SkyHistory.uk",
       "TVOntario-CICA.ca",
-      "canada.TVOntario-CICA.ca"
+      "canada.TVOntario-CICA.ca",
+      "uk.SkyHistory+1.uk",
+      "uk.SkyHistory.uk"
     ],
     "sources": [
       "guides/Master.xml.gz",
       "guides/canada.xml",
-      "guides/canada.xml.gz"
+      "guides/canada.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [
       "Documentary",
@@ -178034,6 +178815,25 @@
     ],
     "providerIds": {},
     "folder": "shows/D/Discovering Film (year unknown)"
+  },
+  {
+    "key": "46c6e8f16b113c334d50",
+    "name": "Discovering Maggie Smith",
+    "type": "shows",
+    "year": null,
+    "channels": [
+      "PBS.us",
+      "ota-locals.PBS.us"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/OTALocalsguide.xml.gz"
+    ],
+    "categories": [
+      "Series"
+    ],
+    "providerIds": {},
+    "folder": "shows/D/Discovering Maggie Smith (year unknown)"
   },
   {
     "key": "31aae6babafa46a969f9",
@@ -182542,6 +183342,28 @@
     "folder": "shows/D/Don't Tell the Bride Ireland (year unknown)"
   },
   {
+    "key": "4895c6602037d8d5f7ce",
+    "name": "Don't Tell The Doctor",
+    "type": "shows",
+    "year": null,
+    "channels": [
+      "5STAR+1.uk",
+      "5STAR.uk",
+      "uk.5STAR+1.uk",
+      "uk.5STAR.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Documentary",
+      "Health"
+    ],
+    "providerIds": {},
+    "folder": "shows/D/Don't Tell The Doctor (year unknown)"
+  },
+  {
     "key": "481a858733c2c3c2f088",
     "name": "Don't Trust the Girls Upstairs",
     "type": "shows",
@@ -184520,6 +185342,27 @@
     "folder": "shows/D/Dov'è mia figlia (year unknown)"
   },
   {
+    "key": "3c594231f7a991fd7696",
+    "name": "Dove la trovi una come me?",
+    "type": "shows",
+    "year": null,
+    "channels": [
+      "RAIWorldPremium.ca",
+      "canada.RAIWorldPremium.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Comedy",
+      "Miniseries",
+      "Series"
+    ],
+    "providerIds": {},
+    "folder": "shows/D/Dove la trovi una come me (year unknown)"
+  },
+  {
     "key": "c3ac88e8637bd7d49a7c",
     "name": "Down Home Fab",
     "type": "shows",
@@ -186234,7 +187077,9 @@
     "type": "shows",
     "year": null,
     "channels": [
+      "NationalGeographic.ca",
       "NationalGeographicWild.ca",
+      "canada.NationalGeographic.ca",
       "canada.NationalGeographicWild.ca"
     ],
     "sources": [
@@ -186800,7 +187645,9 @@
       "16125",
       "92204",
       "DISCOVERY.LIFE.us",
+      "TLC+1.uk",
       "TLC.ca",
+      "TLC.uk",
       "TLC.us",
       "canada.TLC.ca",
       "fast.16125",
@@ -186808,7 +187655,9 @@
       "tivimate.DISCOVERY.LIFE.us",
       "tivimate.TLC.us",
       "tvpassport.DISCOVERY.LIFE.us",
-      "tvpassport.TLC.us"
+      "tvpassport.TLC.us",
+      "uk.TLC+1.uk",
+      "uk.TLC.uk"
     ],
     "sources": [
       "guides/FAST.xml.gz",
@@ -186818,7 +187667,8 @@
       "guides/canada.xml",
       "guides/canada.xml.gz",
       "guides/tvguidetivimateguide.xml",
-      "guides/tvguidetivimateguide.xml.gz"
+      "guides/tvguidetivimateguide.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [
       "Documentary",
@@ -190046,6 +190896,28 @@
     "folder": "shows/D/Duck Dynasty (year unknown)"
   },
   {
+    "key": "99be25f0259cb426dea8",
+    "name": "Duck Family Treasure",
+    "type": "shows",
+    "year": null,
+    "channels": [
+      "FoxBusinessNews.ca",
+      "canada.FoxBusinessNews.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Documentary",
+      "History",
+      "Reality",
+      "Series"
+    ],
+    "providerIds": {},
+    "folder": "shows/D/Duck Family Treasure (year unknown)"
+  },
+  {
     "key": "2d7b98875704f6681017",
     "name": "Duck the Halls: A Mickey Mouse Christmas Special",
     "type": "shows",
@@ -191508,6 +192380,26 @@
     "folder": "shows/D/Dzień po dniu (year unknown)"
   },
   {
+    "key": "96f22c9dde9badba99ae",
+    "name": "Dàna: Scotland's Wild Side",
+    "type": "shows",
+    "year": null,
+    "channels": [
+      "BBCAlba.uk",
+      "uk.BBCAlba.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Documentary",
+      "Natural World"
+    ],
+    "providerIds": {},
+    "folder": "shows/D/Dàna  Scotland's Wild Side (year unknown)"
+  },
+  {
     "key": "5ed9c150d869eb45f279",
     "name": "Décarboner autrement",
     "type": "shows",
@@ -192755,6 +193647,24 @@
     "folder": "shows/E/Earth's Great Rivers (year unknown)"
   },
   {
+    "key": "a5837f275d906ed02da7",
+    "name": "Earth's Great Seasons",
+    "type": "shows",
+    "year": null,
+    "channels": [
+      "tvpassport.BBC.AMERICA.us"
+    ],
+    "sources": [
+      "guides/Master.xml.gz"
+    ],
+    "categories": [
+      "Documentary",
+      "Series"
+    ],
+    "providerIds": {},
+    "folder": "shows/E/Earth's Great Seasons (year unknown)"
+  },
+  {
     "key": "ec850ee9007ad4e4065c",
     "name": "Earth's Natural Wonders",
     "type": "shows",
@@ -193114,8 +194024,10 @@
     "channels": [
       "BBCFour.uk",
       "BBCFour_CBeebies.uk",
+      "UandDrama+1.uk",
       "uk.BBCFour.uk",
-      "uk.BBCFour_CBeebies.uk"
+      "uk.BBCFour_CBeebies.uk",
+      "uk.UandDrama+1.uk"
     ],
     "sources": [
       "guides/Master.xml.gz",
@@ -200630,6 +201542,78 @@
     "folder": "shows/E/Elevation Worship (year unknown)"
   },
   {
+    "key": "e86117aa95c87dbbbd6b",
+    "name": "Elf",
+    "type": "shows",
+    "year": null,
+    "channels": [
+      "ITV1Anglia.uk",
+      "ITV1Border.uk",
+      "ITV1BorderEngland.uk",
+      "ITV1BorderScotland.uk",
+      "ITV1Central+1.uk",
+      "ITV1Centraleast.uk",
+      "ITV1ChannelIslands.uk",
+      "ITV1Granada+1.uk",
+      "ITV1Granada.uk",
+      "ITV1Meridian+1.uk",
+      "ITV1Meridian.uk",
+      "ITV1TyneTees.uk",
+      "ITV1Wales+1.uk",
+      "ITV1Wales.uk",
+      "ITV1West.uk",
+      "ITV1WestCountry.uk",
+      "ITV1Yorkshire+1west.uk",
+      "ITV1Yorkshireeast.uk",
+      "STV.uk",
+      "STVCentral+1.uk",
+      "STVCentral.uk",
+      "STVNorth+1.uk",
+      "STVNorth.uk",
+      "UTV.ie",
+      "uk.ITV1Anglia.uk",
+      "uk.ITV1Border.uk",
+      "uk.ITV1BorderEngland.uk",
+      "uk.ITV1BorderScotland.uk",
+      "uk.ITV1Central+1.uk",
+      "uk.ITV1Centraleast.uk",
+      "uk.ITV1ChannelIslands.uk",
+      "uk.ITV1Granada+1.uk",
+      "uk.ITV1Granada.uk",
+      "uk.ITV1Meridian+1.uk",
+      "uk.ITV1Meridian.uk",
+      "uk.ITV1TyneTees.uk",
+      "uk.ITV1Wales+1.uk",
+      "uk.ITV1Wales.uk",
+      "uk.ITV1West.uk",
+      "uk.ITV1WestCountry.uk",
+      "uk.ITV1Yorkshire+1west.uk",
+      "uk.ITV1Yorkshireeast.uk",
+      "uk.STV.uk",
+      "uk.STVCentral+1.uk",
+      "uk.STVCentral.uk",
+      "uk.STVNorth+1.uk",
+      "uk.STVNorth.uk",
+      "uk.UTV.ie"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Adventure",
+      "Animation",
+      "Children's",
+      "Comedy",
+      "Family",
+      "Fantasy",
+      "Musical",
+      "Romance"
+    ],
+    "providerIds": {},
+    "folder": "shows/E/Elf (year unknown)"
+  },
+  {
     "key": "4ddcafca070ff6940b7d",
     "name": "Elf World",
     "type": "shows",
@@ -201632,6 +202616,8 @@
       "HBO.2.CANADA.ca",
       "HBO1.ca",
       "HBO2.ca",
+      "canada.HBO1.ca",
+      "canada.HBO2.ca",
       "hbo1-hd/4230",
       "tvpassport.HBO.2.CANADA.ca",
       "tvpassport.hbo1-hd/4230"
@@ -201640,7 +202626,8 @@
       "guides/Master.xml.gz",
       "guides/TVPassport.xml",
       "guides/TVPassport.xml.gz",
-      "guides/canada.xml"
+      "guides/canada.xml",
+      "guides/canada.xml.gz"
     ],
     "categories": [
       "Biography",
@@ -202451,6 +203438,28 @@
     ],
     "providerIds": {},
     "folder": "shows/E/Emergency  First Time Medics (year unknown)"
+  },
+  {
+    "key": "c85280c7bb8aac525e8f",
+    "name": "Emergency Helicopter Medics",
+    "type": "shows",
+    "year": null,
+    "channels": [
+      "More4+1.uk",
+      "More4.uk",
+      "uk.More4+1.uk",
+      "uk.More4.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Documentary",
+      "Medical"
+    ],
+    "providerIds": {},
+    "folder": "shows/E/Emergency Helicopter Medics (year unknown)"
   },
   {
     "key": "6d9a8c8e85d6e749b1e2",
@@ -213294,6 +214303,28 @@
     "folder": "shows/E/Europe's Greatest Train Journeys (year unknown)"
   },
   {
+    "key": "49cf98fc19d10ced67b2",
+    "name": "Europe's Secret Christmas Markets",
+    "type": "shows",
+    "year": null,
+    "channels": [
+      "Channel4+1.uk",
+      "Channel4.uk",
+      "uk.Channel4+1.uk",
+      "uk.Channel4.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Documentary",
+      "Travel"
+    ],
+    "providerIds": {},
+    "folder": "shows/E/Europe's Secret Christmas Markets (year unknown)"
+  },
+  {
     "key": "97731f6db997de965b90",
     "name": "Europe's Wild Kingdom",
     "type": "shows",
@@ -217604,6 +218635,24 @@
     "folder": "shows/E/Extra + International News File (year unknown)"
   },
   {
+    "key": "512981dec33e73b68808",
+    "name": "Extra Mile Club",
+    "type": "shows",
+    "year": null,
+    "channels": [
+      "tvpassport.BRAVO.us"
+    ],
+    "sources": [
+      "guides/Master.xml.gz"
+    ],
+    "categories": [
+      "Reality TV",
+      "Series"
+    ],
+    "providerIds": {},
+    "folder": "shows/E/Extra Mile Club (year unknown)"
+  },
+  {
     "key": "0b08060226a0a4a54920",
     "name": "Extra-Ordinary Living",
     "type": "shows",
@@ -217823,15 +218872,19 @@
     "channels": [
       "NationalGeographic.ca",
       "NationalGeographicWild.ca",
-      "canada.NationalGeographicWild.ca"
+      "NationalGeographicWild.uk",
+      "canada.NationalGeographicWild.ca",
+      "uk.NationalGeographicWild.uk"
     ],
     "sources": [
       "guides/Master.xml.gz",
       "guides/canada.xml",
-      "guides/canada.xml.gz"
+      "guides/canada.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [
       "Documentary",
+      "Natural World",
       "Series"
     ],
     "providerIds": {},
@@ -219138,8 +220191,10 @@
       "MOVIETIME.ca",
       "MovieTime.ca",
       "Showcase.ca",
+      "Slice.ca",
       "canada.MovieTime.ca",
       "canada.Showcase.ca",
+      "canada.Slice.ca",
       "tvpassport.MOVIETIME.ca"
     ],
     "sources": [
@@ -224787,11 +225842,13 @@
       "fast.97889",
       "fast.98375",
       "fast.99719",
+      "ota-locals.FOX.PORTLAND.us",
       "tvpassport.FOX.PORTLAND.us"
     ],
     "sources": [
       "guides/FAST.xml.gz",
       "guides/Master.xml.gz",
+      "guides/OTALocalsguide.xml.gz",
       "guides/TVPassport.xml",
       "guides/TVPassport.xml.gz"
     ],
@@ -227996,7 +229053,11 @@
     "type": "shows",
     "year": null,
     "channels": [
+      "VirginOne+1.ie",
+      "VirginOne.ie",
       "VirginTwo.ie",
+      "uk.VirginOne+1.ie",
+      "uk.VirginOne.ie",
       "uk.VirginTwo.ie"
     ],
     "sources": [
@@ -236192,11 +237253,14 @@
     "year": null,
     "channels": [
       "60165",
+      "JLTV.ca",
+      "canada.JLTV.ca",
       "fast.60165"
     ],
     "sources": [
       "guides/FAST.xml.gz",
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
     ],
     "categories": [
       "Cooking",
@@ -245525,11 +246589,14 @@
     "year": null,
     "channels": [
       "60165",
+      "JLTV.ca",
+      "canada.JLTV.ca",
       "fast.60165"
     ],
     "sources": [
       "guides/FAST.xml.gz",
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
     ],
     "categories": [
       "Episode",
@@ -245893,6 +246960,10 @@
     "year": null,
     "channels": [
       "HBO.2.CANADA.ca",
+      "HBO1.ca",
+      "HBO2.ca",
+      "canada.HBO1.ca",
+      "canada.HBO2.ca",
       "hbo1-hd/4230",
       "tvpassport.HBO.2.CANADA.ca",
       "tvpassport.hbo1-hd/4230"
@@ -245900,10 +246971,14 @@
     "sources": [
       "guides/Master.xml.gz",
       "guides/TVPassport.xml",
-      "guides/TVPassport.xml.gz"
+      "guides/TVPassport.xml.gz",
+      "guides/canada.xml.gz"
     ],
     "categories": [
+      "Action",
       "Docu-Series",
+      "Docudrama",
+      "History",
       "Miniseries",
       "Series"
     ],
@@ -246204,6 +247279,27 @@
     "folder": "shows/F/Frosty the Snowman (year unknown)"
   },
   {
+    "key": "1eb3ac8bca4011a0a220",
+    "name": "Frotter Frotter",
+    "type": "shows",
+    "year": null,
+    "channels": [
+      "TFO.ca",
+      "canada.TFO.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Comedy",
+      "Drama",
+      "Series"
+    ],
+    "providerIds": {},
+    "folder": "shows/F/Frotter Frotter (year unknown)"
+  },
+  {
     "key": "a42adaac5f03592d97b2",
     "name": "Frozen Fenway Hockey Classics",
     "type": "shows",
@@ -246260,18 +247356,23 @@
       "APTN.ca",
       "BBC.AMERICA.us",
       "BBCEarth.ca",
+      "UandYesterday+1.uk",
+      "canada.APTN.ca",
       "canada.BBCEarth.ca",
-      "tivimate.BBC.AMERICA.us"
+      "tivimate.BBC.AMERICA.us",
+      "uk.UandYesterday+1.uk"
     ],
     "sources": [
       "guides/Master.xml.gz",
       "guides/canada.xml",
       "guides/canada.xml.gz",
       "guides/tvguidetivimateguide.xml",
-      "guides/tvguidetivimateguide.xml.gz"
+      "guides/tvguidetivimateguide.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [
       "Documentary",
+      "Natural World",
       "Nature",
       "Series"
     ],
@@ -246615,6 +247716,28 @@
     ],
     "providerIds": {},
     "folder": "shows/F/Full Circle (year unknown)"
+  },
+  {
+    "key": "bc9ecbc822938e2c9bd5",
+    "name": "Full Circle with Michael Palin",
+    "type": "shows",
+    "year": null,
+    "channels": [
+      "BBCFour.uk",
+      "BBCFour_CBeebies.uk",
+      "uk.BBCFour.uk",
+      "uk.BBCFour_CBeebies.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Documentary",
+      "Travel"
+    ],
+    "providerIds": {},
+    "folder": "shows/F/Full Circle with Michael Palin (year unknown)"
   },
   {
     "key": "ac70327bdf4d34842075",
@@ -248279,9 +249402,11 @@
       "CBSWBZ-East.ca",
       "CBSWIVB-EAST.ca",
       "CW..us",
+      "GameTVCanada.ca",
       "canada.CBSKIRO-West.ca",
       "canada.CBSWBZ-East.ca",
       "canada.CBSWIVB-EAST.ca",
+      "canada.GameTVCanada.ca",
       "fast.100523",
       "fast.100671",
       "fast.100745",
@@ -249660,6 +250785,28 @@
     "folder": "shows/F/Fête au village (year unknown)"
   },
   {
+    "key": "1d2a8a067101c11226ca",
+    "name": "Fêter avec Marthe",
+    "type": "shows",
+    "year": null,
+    "channels": [
+      "CASA.ca",
+      "canada.CASA.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Holiday",
+      "Series",
+      "Talk",
+      "Variety"
+    ],
+    "providerIds": {},
+    "folder": "shows/F/Fêter avec Marthe (year unknown)"
+  },
+  {
     "key": "ed7eaa04acf4659dd352",
     "name": "Fórmula autotrend",
     "type": "shows",
@@ -250803,10 +251950,13 @@
     "type": "shows",
     "year": null,
     "channels": [
-      "OUTtv.ca"
+      "OUTtv.ca",
+      "canada.OUTtv.ca"
     ],
     "sources": [
-      "guides/canada.xml"
+      "guides/Master.xml.gz",
+      "guides/canada.xml",
+      "guides/canada.xml.gz"
     ],
     "categories": [
       "Reality",
@@ -252662,15 +253812,20 @@
       "CBCWindsor-CBET.ca",
       "CBCWinnipeg-CBWT.ca",
       "CBCYellowknife-CFYK.ca",
+      "canada.CBCCalgary-CBRT.ca",
+      "canada.CBCEdmonton-CBXT.ca",
       "canada.CBCHalifax-CBHT.ca",
       "canada.CBCMontreal-CBMT.ca",
       "canada.CBCNewBrunswick-CBAT.ca",
       "canada.CBCOttawa-CBOT.ca",
       "canada.CBCPrinceEdwardIsland-CBCT.ca",
+      "canada.CBCSaskatchewan-CBKT.ca",
       "canada.CBCStJohns-CBNT.ca",
       "canada.CBCToronto-CBLT.ca",
+      "canada.CBCVancouver-CBUT.ca",
       "canada.CBCWindsor-CBET.ca",
-      "canada.CBCWinnipeg-CBWT.ca"
+      "canada.CBCWinnipeg-CBWT.ca",
+      "canada.CBCYellowknife-CFYK.ca"
     ],
     "sources": [
       "guides/Master.xml.gz",
@@ -256842,6 +257997,8 @@
       "MakefulTV.ca",
       "Slice.ca",
       "T+E.ca",
+      "UandW+1.uk",
+      "UandW.uk",
       "WNetwork.ca",
       "WNetworkPacific.ca",
       "canada.CBSKIRO-West.ca",
@@ -256849,11 +258006,18 @@
       "canada.CBSWIVB-EAST.ca",
       "canada.CJON-NTV.ca",
       "canada.GlobalBC-CHAN.ca",
+      "canada.GlobalCalgary-CICT.ca",
       "canada.GlobalDurham-CHEXTV2.ca",
       "canada.GlobalEdmonton-CITV.ca",
       "canada.GlobalKingston-CKWS.ca",
+      "canada.GlobalLethbridge-CISA.ca",
+      "canada.GlobalMaritimes-CIHF.ca",
+      "canada.GlobalMontreal-CKMI.ca",
       "canada.GlobalOkanagan-CHBC.ca",
       "canada.GlobalPeterborough-CHEX.ca",
+      "canada.GlobalRegina-CFRE.ca",
+      "canada.GlobalSaskatoon-CFSK.ca",
+      "canada.GlobalThunderBay-CHFD.ca",
       "canada.GlobalToronto-CIII.ca",
       "canada.GlobalWinnipeg.ca",
       "canada.MakefulTV.ca",
@@ -256866,7 +258030,9 @@
       "tvpassport.CBS.PORTLAND.us",
       "uk.BBCOne.uk",
       "uk.BBCThree.uk",
-      "uk.BBCThree_CBBC.uk"
+      "uk.BBCThree_CBBC.uk",
+      "uk.UandW+1.uk",
+      "uk.UandW.uk"
     ],
     "sources": [
       "guides/FAST.xml.gz",
@@ -257260,17 +258426,21 @@
     "channels": [
       "19059",
       "89507",
+      "ICIAcadie-CBAFT.ca",
+      "canada.ICIAcadie-CBAFT.ca",
       "fast.19059",
       "fast.89507"
     ],
     "sources": [
       "guides/FAST.xml.gz",
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
     ],
     "categories": [
       "Adventure",
       "Animated",
       "Children",
+      "Family",
       "Fantasy",
       "Series",
       "Show"
@@ -259856,6 +261026,27 @@
     "folder": "shows/G/Going To The Bathroom Too Much (year unknown)"
   },
   {
+    "key": "73061669b96fda35d245",
+    "name": "Gok Wan's Easy Asian",
+    "type": "shows",
+    "year": null,
+    "channels": [
+      "FoodNetwork+1.uk",
+      "FoodNetwork.uk",
+      "uk.FoodNetwork+1.uk",
+      "uk.FoodNetwork.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Cookery"
+    ],
+    "providerIds": {},
+    "folder": "shows/G/Gok Wan's Easy Asian (year unknown)"
+  },
+  {
     "key": "42e1db6e9ed07a7c8393",
     "name": "Gokulathil Seethai",
     "type": "shows",
@@ -259874,6 +261065,26 @@
     ],
     "providerIds": {},
     "folder": "shows/G/Gokulathil Seethai (year unknown)"
+  },
+  {
+    "key": "85d94103f56ad0da8054",
+    "name": "Gold Digger",
+    "type": "shows",
+    "year": null,
+    "channels": [
+      "VirginThree.ie",
+      "uk.VirginThree.ie"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Drama Series",
+      "Mini-Series"
+    ],
+    "providerIds": {},
+    "folder": "shows/G/Gold Digger (year unknown)"
   },
   {
     "key": "1dfaa12101c765a9e93d",
@@ -262579,10 +263790,13 @@
     "type": "shows",
     "year": null,
     "channels": [
-      "FlavourNetwork.ca"
+      "FlavourNetwork.ca",
+      "canada.FlavourNetwork.ca"
     ],
     "sources": [
-      "guides/canada.xml"
+      "guides/Master.xml.gz",
+      "guides/canada.xml",
+      "guides/canada.xml.gz"
     ],
     "categories": [
       "Cooking",
@@ -263872,6 +265086,8 @@
       "CBCYellowknife-CFYK.ca",
       "Channel4+1.uk",
       "Channel4.uk",
+      "RTE2+1.ie",
+      "RTE2.ie",
       "canada.CBCCalgary-CBRT.ca",
       "canada.CBCEdmonton-CBXT.ca",
       "canada.CBCHalifax-CBHT.ca",
@@ -263888,7 +265104,9 @@
       "canada.CBCYellowknife-CFYK.ca",
       "uk.4seven.uk",
       "uk.Channel4+1.uk",
-      "uk.Channel4.uk"
+      "uk.Channel4.uk",
+      "uk.RTE2+1.ie",
+      "uk.RTE2.ie"
     ],
     "sources": [
       "guides/Master.xml.gz",
@@ -266452,6 +267670,8 @@
       "49237",
       "66291",
       "66307",
+      "PBSWNED.ca",
+      "canada.PBSWNED.ca",
       "fast.11356",
       "fast.11491",
       "fast.11595",
@@ -266472,7 +267692,8 @@
     ],
     "sources": [
       "guides/FAST.xml.gz",
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
     ],
     "categories": [
       "Episode",
@@ -268009,6 +269230,25 @@
     ],
     "providerIds": {},
     "folder": "shows/G/Grisi a'r Lemingod (year unknown)"
+  },
+  {
+    "key": "2dd7463ebbebfa90ebd7",
+    "name": "Grito'r Hewl i Fethlehem",
+    "type": "shows",
+    "year": null,
+    "channels": [
+      "S4C.uk",
+      "uk.S4C.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Comedy"
+    ],
+    "providerIds": {},
+    "folder": "shows/G/Grito'r Hewl i Fethlehem (year unknown)"
   },
   {
     "key": "05d0deaa044103380665",
@@ -269772,6 +271012,26 @@
     ],
     "providerIds": {},
     "folder": "shows/G/Gunmaat (year unknown)"
+  },
+  {
+    "key": "60adc43d81362b1dffbe",
+    "name": "Guns Akimbo",
+    "type": "shows",
+    "year": null,
+    "channels": [
+      "MovieSphereCanada.ca",
+      "canada.MovieSphereCanada.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Action",
+      "Dark Comedy"
+    ],
+    "providerIds": {},
+    "folder": "shows/G/Guns Akimbo (year unknown)"
   },
   {
     "key": "c01f8373a50c2e8e984e",
@@ -274977,6 +276237,7 @@
       "canada.CBSWBZ-East.ca",
       "canada.CBSWIVB-EAST.ca",
       "canada.CJON-NTV.ca",
+      "canada.CrimePlusInvestigation.ca",
       "canada.GlobalBC-CHAN.ca",
       "canada.GlobalCalgary-CICT.ca",
       "canada.GlobalDurham-CHEXTV2.ca",
@@ -275142,6 +276403,27 @@
     ],
     "providerIds": {},
     "folder": "shows/H/Harry and His Bucket Full of Dinosaurs (year unknown)"
+  },
+  {
+    "key": "6f603fb530d0f60f05c4",
+    "name": "Harry Enfield's Yule Log Chums",
+    "type": "shows",
+    "year": null,
+    "channels": [
+      "UAndGold+1.uk",
+      "UAndGold.uk",
+      "uk.UAndGold+1.uk",
+      "uk.UAndGold.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Comedy"
+    ],
+    "providerIds": {},
+    "folder": "shows/H/Harry Enfield's Yule Log Chums (year unknown)"
   },
   {
     "key": "64dd4dcd0a27d262882c",
@@ -276169,11 +277451,14 @@
     "year": null,
     "channels": [
       "127985",
+      "T+E.ca",
+      "canada.T+E.ca",
       "fast.127985"
     ],
     "sources": [
       "guides/FAST.xml.gz",
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
     ],
     "categories": [
       "Documentary",
@@ -277851,6 +279136,7 @@
       "CJON-NTV.ca",
       "YesTV.ca",
       "YesTVAlberta.ca",
+      "canada.CJON-NTV.ca",
       "canada.YesTVAlberta.ca"
     ],
     "sources": [
@@ -284503,6 +285789,7 @@
       "canada.HBO2.ca",
       "hbo1-hd/4230",
       "tvpassport.HBO.2.CANADA.ca",
+      "tvpassport.HBOSignature.us@East",
       "tvpassport.hbo1-hd/4230"
     ],
     "sources": [
@@ -285465,14 +286752,18 @@
     "year": null,
     "channels": [
       "HISTORY.CHANNEL.us",
+      "History.ca",
+      "canada.History.ca",
       "tvpassport.HISTORY.CHANNEL.us"
     ],
     "sources": [
       "guides/Master.xml.gz",
       "guides/TVPassport.xml",
-      "guides/TVPassport.xml.gz"
+      "guides/TVPassport.xml.gz",
+      "guides/canada.xml.gz"
     ],
     "categories": [
+      "Crime",
       "Documentary",
       "Series"
     ],
@@ -285523,10 +286814,12 @@
       "83593",
       "Blaze(Freeview).uk",
       "Blaze.uk",
+      "CottageLife.ca",
       "HIST.us",
       "HISTORY.CHANNEL.us",
       "HISTORY2.ca",
       "History.ca",
+      "canada.CottageLife.ca",
       "canada.History.ca",
       "fast.125712",
       "fast.83593",
@@ -285588,10 +286881,14 @@
     "type": "shows",
     "year": null,
     "channels": [
-      "History.ca"
+      "HISTORY2.ca",
+      "History.ca",
+      "canada.HISTORY2.ca"
     ],
     "sources": [
-      "guides/canada.xml"
+      "guides/Master.xml.gz",
+      "guides/canada.xml",
+      "guides/canada.xml.gz"
     ],
     "categories": [
       "Reality",
@@ -287646,6 +288943,25 @@
     "folder": "shows/H/Holiday Cookie Builds (year unknown)"
   },
   {
+    "key": "5ff24097ffeb499a5c07",
+    "name": "Holiday Crashers",
+    "type": "shows",
+    "year": null,
+    "channels": [
+      "Movies24+.uk",
+      "uk.Movies24+.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Comedy"
+    ],
+    "providerIds": {},
+    "folder": "shows/H/Holiday Crashers (year unknown)"
+  },
+  {
     "key": "836b1c718dadaa57a1df",
     "name": "Holiday Eatz",
     "type": "shows",
@@ -288069,11 +289385,16 @@
     "year": null,
     "channels": [
       "65973",
-      "fast.65973"
+      "InvestigationDiscovery+1.uk",
+      "InvestigationDiscovery.uk",
+      "fast.65973",
+      "uk.InvestigationDiscovery+1.uk",
+      "uk.InvestigationDiscovery.uk"
     ],
     "sources": [
       "guides/FAST.xml.gz",
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [
       "Documentary",
@@ -289398,6 +290719,25 @@
     "folder": "shows/H/Home for Good (year unknown)"
   },
   {
+    "key": "97be858d0fe89a373fe0",
+    "name": "Home for the Holidays: The Texas Tenors (A Studio 3 Live Special Presentation)",
+    "type": "shows",
+    "year": null,
+    "channels": [
+      "PBS.us",
+      "ota-locals.PBS.us"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/OTALocalsguide.xml.gz"
+    ],
+    "categories": [
+      "Series"
+    ],
+    "providerIds": {},
+    "folder": "shows/H/Home for the Holidays  The Texas Tenors (A Studio 3 Live Special Presentation) (year unknown)"
+  },
+  {
     "key": "0e1d11bc389ae89786d7",
     "name": "Home Hunter",
     "type": "shows",
@@ -290271,6 +291611,7 @@
       "Home",
       "Home Improvement",
       "Home improvement",
+      "Performing Arts",
       "Series"
     ],
     "providerIds": {},
@@ -296091,6 +297432,25 @@
     "folder": "shows/H/House of David (year unknown)"
   },
   {
+    "key": "cc0877b7a39b3045cba3",
+    "name": "House of Dracula",
+    "type": "shows",
+    "year": null,
+    "channels": [
+      "METV.us",
+      "ota-locals.METV.us"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/OTALocalsguide.xml.gz"
+    ],
+    "categories": [
+      "Series"
+    ],
+    "providerIds": {},
+    "folder": "shows/H/House of Dracula (year unknown)"
+  },
+  {
     "key": "d46ab2d4877bea582479",
     "name": "House of Fashion",
     "type": "shows",
@@ -299685,17 +301045,23 @@
     "type": "shows",
     "year": null,
     "channels": [
+      "Blaze(Freeview).uk",
+      "Blaze.uk",
       "HISTORY2.ca",
-      "canada.HISTORY2.ca"
+      "canada.HISTORY2.ca",
+      "uk.Blaze(Freeview).uk",
+      "uk.Blaze.uk"
     ],
     "sources": [
       "guides/Master.xml.gz",
-      "guides/canada.xml.gz"
+      "guides/canada.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [
       "Documentary",
       "History",
       "Mystery",
+      "Reality",
       "Series"
     ],
     "providerIds": {},
@@ -300191,6 +301557,64 @@
     ],
     "providerIds": {},
     "folder": "shows/I/I Am Bartu (year unknown)"
+  },
+  {
+    "key": "ba02b38e1ea0e6d70b60",
+    "name": "I Am Legend",
+    "type": "shows",
+    "year": null,
+    "channels": [
+      "BBCOneCambridgeshire.uk",
+      "BBCOneChannelIslands.uk",
+      "BBCOneEast.uk",
+      "BBCOneEastMidlands.uk",
+      "BBCOneLondon.uk",
+      "BBCOneNorthEastAndCumbria.uk",
+      "BBCOneNorthWest.uk",
+      "BBCOneNorthernIreland.uk",
+      "BBCOneOxfordshire.uk",
+      "BBCOneScotland.uk",
+      "BBCOneSouth.uk",
+      "BBCOneSouthEast.uk",
+      "BBCOneSouthWest.uk",
+      "BBCOneWales.uk",
+      "BBCOneWest.uk",
+      "BBCOneWestMidlands.uk",
+      "BBCOneYorkshire.uk",
+      "BBCOneYorkshireAndLincolnshire.uk",
+      "uk.BBCOneCambridgeshire.uk",
+      "uk.BBCOneChannelIslands.uk",
+      "uk.BBCOneEast.uk",
+      "uk.BBCOneEastMidlands.uk",
+      "uk.BBCOneLondon.uk",
+      "uk.BBCOneNorthEastAndCumbria.uk",
+      "uk.BBCOneNorthWest.uk",
+      "uk.BBCOneNorthernIreland.uk",
+      "uk.BBCOneOxfordshire.uk",
+      "uk.BBCOneScotland.uk",
+      "uk.BBCOneSouth.uk",
+      "uk.BBCOneSouthEast.uk",
+      "uk.BBCOneSouthWest.uk",
+      "uk.BBCOneWales.uk",
+      "uk.BBCOneWest.uk",
+      "uk.BBCOneWestMidlands.uk",
+      "uk.BBCOneYorkshire.uk",
+      "uk.BBCOneYorkshireAndLincolnshire.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Action",
+      "Adventure",
+      "Drama",
+      "Horror",
+      "Sci Fi",
+      "Thriller"
+    ],
+    "providerIds": {},
+    "folder": "shows/I/I Am Legend (year unknown)"
   },
   {
     "key": "998d1332bb9dc89f581e",
@@ -301867,6 +303291,25 @@
     ],
     "providerIds": {},
     "folder": "shows/I/I Was a Teenage Felon (year unknown)"
+  },
+  {
+    "key": "1d2fcd6ecb9d68594350",
+    "name": "I Was Impaled",
+    "type": "shows",
+    "year": null,
+    "channels": [
+      "tvpassport.DISCOVERY.LIFE.us"
+    ],
+    "sources": [
+      "guides/Master.xml.gz"
+    ],
+    "categories": [
+      "Documentary",
+      "Health",
+      "Series"
+    ],
+    "providerIds": {},
+    "folder": "shows/I/I Was Impaled (year unknown)"
   },
   {
     "key": "724f5aa8989b8a601160",
@@ -306937,6 +308380,28 @@
     "folder": "shows/I/In Search Ministries (year unknown)"
   },
   {
+    "key": "4120646e3f1c17ae8a03",
+    "name": "In Search of Aliens",
+    "type": "shows",
+    "year": null,
+    "channels": [
+      "Blaze(Freeview).uk",
+      "Blaze.uk",
+      "uk.Blaze(Freeview).uk",
+      "uk.Blaze.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Documentary",
+      "Mystery"
+    ],
+    "providerIds": {},
+    "folder": "shows/I/In Search of Aliens (year unknown)"
+  },
+  {
     "key": "11e089a64bd95553f6ea",
     "name": "In Search of Science",
     "type": "shows",
@@ -307675,11 +309140,14 @@
       "80399",
       "83572",
       "DISCOVERY.CHANNEL.us",
+      "DMAX+1.uk",
+      "DMAX.uk",
       "DiscoveryChannel+1.uk",
       "DiscoveryChannel.ca",
       "DiscoveryChannel.uk",
       "DiscoveryChannel.us@East",
       "FoodNetwork.ca",
+      "canada.DiscoveryChannel.ca",
       "fast.11150",
       "fast.12500",
       "fast.167588",
@@ -307688,6 +309156,8 @@
       "fast.83572",
       "tivimate.DISCOVERY.CHANNEL.us",
       "tvpassport.DiscoveryChannel.us@East",
+      "uk.DMAX+1.uk",
+      "uk.DMAX.uk",
       "uk.DiscoveryChannel+1.uk",
       "uk.DiscoveryChannel.uk"
     ],
@@ -307697,6 +309167,7 @@
       "guides/TVPassport.xml",
       "guides/TVPassport.xml.gz",
       "guides/canada.xml",
+      "guides/canada.xml.gz",
       "guides/tvguidetivimateguide.xml",
       "guides/tvguidetivimateguide.xml.gz",
       "guides/uk.xml.gz"
@@ -312779,6 +314250,25 @@
     "folder": "shows/I/Inside College Basketball Now (year unknown)"
   },
   {
+    "key": "cff3968e7a6b6e1130db",
+    "name": "Inside College Basketball presented by Progressive Insurance",
+    "type": "shows",
+    "year": null,
+    "channels": [
+      "CBS.PORTLAND.us",
+      "ota-locals.CBS.PORTLAND.us"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/OTALocalsguide.xml.gz"
+    ],
+    "categories": [
+      "Series"
+    ],
+    "providerIds": {},
+    "folder": "shows/I/Inside College Basketball presented by Progressive Insurance (year unknown)"
+  },
+  {
     "key": "3ae60be4c902107428d8",
     "name": "Inside DFW with Jenny Anchondo",
     "type": "shows",
@@ -314834,6 +316324,25 @@
     ],
     "providerIds": {},
     "folder": "shows/I/Inside the Christmas Factory with Paddy and Cherry (year unknown)"
+  },
+  {
+    "key": "5de6bc0e23509de6b638",
+    "name": "Inside the CIA: Secrets & Spies",
+    "type": "shows",
+    "year": null,
+    "channels": [
+      "tvpassport.NAT.GEO.us"
+    ],
+    "sources": [
+      "guides/Master.xml.gz"
+    ],
+    "categories": [
+      "Documentary",
+      "History",
+      "Series"
+    ],
+    "providerIds": {},
+    "folder": "shows/I/Inside the CIA  Secrets & Spies (year unknown)"
   },
   {
     "key": "c73f7459f9e5a954a7cf",
@@ -318332,15 +319841,18 @@
       "160651",
       "66804",
       "67331",
+      "NationalGeographicWild.uk",
       "USANetwork.ca",
       "fast.160651",
       "fast.66804",
-      "fast.67331"
+      "fast.67331",
+      "uk.NationalGeographicWild.uk"
     ],
     "sources": [
       "guides/FAST.xml.gz",
       "guides/Master.xml.gz",
-      "guides/canada.xml"
+      "guides/canada.xml",
+      "guides/uk.xml.gz"
     ],
     "categories": [
       "Documentary",
@@ -320035,11 +321547,14 @@
     "year": null,
     "channels": [
       "60165",
+      "JLTV.ca",
+      "canada.JLTV.ca",
       "fast.60165"
     ],
     "sources": [
       "guides/FAST.xml.gz",
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
     ],
     "categories": [
       "Episode",
@@ -320352,7 +321867,11 @@
       "CTVYorkton-CICC.ca",
       "YesTV.ca",
       "YesTVAlberta.ca",
+      "canada.CTV2Atlantic-ASN.ca",
       "canada.CTV2Barrie-CKVR.ca",
+      "canada.CTV2London-CFPL.ca",
+      "canada.CTV2Ottawa-CHRO.ca",
+      "canada.CTV2Windsor-CHWI.ca",
       "canada.CTVVancouver-CIVT.ca",
       "canada.YesTV.ca",
       "canada.YesTVAlberta.ca"
@@ -323515,6 +325034,28 @@
     "folder": "shows/J/James Martin's Christmas with Friends (year unknown)"
   },
   {
+    "key": "9bb4754bb518112f2423",
+    "name": "James Martin's Favourite Feasts",
+    "type": "shows",
+    "year": null,
+    "channels": [
+      "FoodNetwork+1.uk",
+      "FoodNetwork.uk",
+      "uk.FoodNetwork+1.uk",
+      "uk.FoodNetwork.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Arts and Crafts",
+      "Cookery"
+    ],
+    "providerIds": {},
+    "folder": "shows/J/James Martin's Favourite Feasts (year unknown)"
+  },
+  {
     "key": "14e321c4aed2316edc5f",
     "name": "James Martin's French Adventure",
     "type": "shows",
@@ -324057,6 +325598,26 @@
     ],
     "providerIds": {},
     "folder": "shows/J/Jamie's 30 Minute Meals (year unknown)"
+  },
+  {
+    "key": "4fe64f6a2798ea78f597",
+    "name": "Jamie's Best Ever Christmas",
+    "type": "shows",
+    "year": null,
+    "channels": [
+      "FoodNetwork+1.uk",
+      "uk.FoodNetwork+1.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Cookery",
+      "Miniseries"
+    ],
+    "providerIds": {},
+    "folder": "shows/J/Jamie's Best Ever Christmas (year unknown)"
   },
   {
     "key": "634d133d2bb890e64699",
@@ -328415,10 +329976,13 @@
     "type": "shows",
     "year": null,
     "channels": [
-      "ToonAVision.ca"
+      "ToonAVision.ca",
+      "canada.ToonAVision.ca"
     ],
     "sources": [
-      "guides/canada.xml"
+      "guides/Master.xml.gz",
+      "guides/canada.xml",
+      "guides/canada.xml.gz"
     ],
     "categories": [
       "Animals",
@@ -328650,6 +330214,26 @@
     ],
     "providerIds": {},
     "folder": "shows/J/Jim Shockey's Uncharted  Yukon (year unknown)"
+  },
+  {
+    "key": "656a2040745a9661a422",
+    "name": "Jim Smith Live from Perth",
+    "type": "shows",
+    "year": null,
+    "channels": [
+      "BBCScotland.uk",
+      "uk.BBCScotland.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Comedy",
+      "Standup Comedy"
+    ],
+    "providerIds": {},
+    "folder": "shows/J/Jim Smith Live from Perth (year unknown)"
   },
   {
     "key": "92cc7bee7eb23d7cb5c9",
@@ -338426,6 +340010,8 @@
       "127884",
       "20369",
       "FOX..us",
+      "FOXWFXT-East.ca",
+      "canada.FOXWFXT-East.ca",
       "fast.12125",
       "fast.127879",
       "fast.127884",
@@ -338436,7 +340022,8 @@
       "guides/FAST.xml.gz",
       "guides/Master.xml.gz",
       "guides/TVPassport.xml",
-      "guides/TVPassport.xml.gz"
+      "guides/TVPassport.xml.gz",
+      "guides/canada.xml.gz"
     ],
     "categories": [
       "Community",
@@ -346466,6 +348053,7 @@
       "AandE.ca",
       "Crime+Investigation+1.uk",
       "Crime+Investigation.uk",
+      "canada.AandE.ca",
       "tvpassport.AANDE.us",
       "uk.Crime+Investigation+1.uk",
       "uk.Crime+Investigation.uk"
@@ -346475,6 +348063,7 @@
       "guides/TVPassport.xml",
       "guides/TVPassport.xml.gz",
       "guides/canada.xml",
+      "guides/canada.xml.gz",
       "guides/uk.xml.gz"
     ],
     "categories": [
@@ -346844,12 +348433,15 @@
     "channels": [
       "17591",
       "181757",
+      "Max.ca",
+      "canada.Max.ca",
       "fast.17591",
       "fast.181757"
     ],
     "sources": [
       "guides/FAST.xml.gz",
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
     ],
     "categories": [
       "Action",
@@ -347991,10 +349583,13 @@
     "year": null,
     "channels": [
       "TravelXP.ca",
-      "Travelxp4K.ca"
+      "Travelxp4K.ca",
+      "canada.Travelxp4K.ca"
     ],
     "sources": [
-      "guides/canada.xml"
+      "guides/Master.xml.gz",
+      "guides/canada.xml",
+      "guides/canada.xml.gz"
     ],
     "categories": [
       "Series",
@@ -352056,10 +353651,13 @@
     "type": "shows",
     "year": null,
     "channels": [
-      "ADDIKTV.ca"
+      "ADDIKTV.ca",
+      "canada.ADDIKTV.ca"
     ],
     "sources": [
-      "guides/canada.xml"
+      "guides/Master.xml.gz",
+      "guides/canada.xml",
+      "guides/canada.xml.gz"
     ],
     "categories": [
       "Crime drama",
@@ -353328,17 +354926,31 @@
     "type": "shows",
     "year": null,
     "channels": [
+      "BBCTwoEngland.uk",
+      "BBCTwoNorthernIreland.uk",
+      "BBCTwoWales.uk",
       "PARAMOUNTPLUS.WITH.SHOWTIME.us",
       "SHOWTIME.2.us",
       "tivimate.PARAMOUNTPLUS.WITH.SHOWTIME.us",
-      "tivimate.SHOWTIME.2.us"
+      "tivimate.SHOWTIME.2.us",
+      "uk.BBCTwoEngland.uk",
+      "uk.BBCTwoNorthernIreland.uk",
+      "uk.BBCTwoWales.uk"
     ],
     "sources": [
       "guides/Master.xml.gz",
       "guides/tvguidetivimateguide.xml",
-      "guides/tvguidetivimateguide.xml.gz"
+      "guides/tvguidetivimateguide.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [
+      "Adventure",
+      "Arts And Culture",
+      "Comedy",
+      "Crime/detective",
+      "Drama",
+      "Fantasy",
+      "Romance",
       "Series"
     ],
     "providerIds": {},
@@ -359847,6 +361459,26 @@
     "folder": "shows/L/Land and Sea (year unknown)"
   },
   {
+    "key": "77d3d6d2a39157a18106",
+    "name": "Land of Gremlins",
+    "type": "shows",
+    "year": null,
+    "channels": [
+      "SkyNature.uk",
+      "uk.SkyNature.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Documentary",
+      "Natural World"
+    ],
+    "providerIds": {},
+    "folder": "shows/L/Land of Gremlins (year unknown)"
+  },
+  {
     "key": "701062b32786ce5a40bf",
     "name": "Land of Israel: God's Story",
     "type": "shows",
@@ -359963,18 +361595,23 @@
     "channels": [
       "139282",
       "TravelXP.ca",
+      "Travelxp.uk",
       "Travelxp4K.ca",
       "canada.TravelXP.ca",
-      "fast.139282"
+      "canada.Travelxp4K.ca",
+      "fast.139282",
+      "uk.Travelxp.uk"
     ],
     "sources": [
       "guides/FAST.xml.gz",
       "guides/Master.xml.gz",
       "guides/canada.xml",
-      "guides/canada.xml.gz"
+      "guides/canada.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [
       "Episode",
+      "Lifestyle",
       "Series",
       "Travel"
     ],
@@ -364350,10 +365987,13 @@
     "type": "shows",
     "year": null,
     "channels": [
-      "ICI-RDI.ca"
+      "ICI-RDI.ca",
+      "canada.ICI-RDI.ca"
     ],
     "sources": [
-      "guides/canada.xml"
+      "guides/Master.xml.gz",
+      "guides/canada.xml",
+      "guides/canada.xml.gz"
     ],
     "categories": [
       "Public affairs",
@@ -365367,6 +367007,26 @@
     "folder": "shows/L/Le Paris des arts (year unknown)"
   },
   {
+    "key": "6555193b7a85c63211ef",
+    "name": "Le parloir",
+    "type": "shows",
+    "year": null,
+    "channels": [
+      "TEMOIN.ca",
+      "canada.TEMOIN.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Crime",
+      "Series"
+    ],
+    "providerIds": {},
+    "folder": "shows/L/Le parloir (year unknown)"
+  },
+  {
     "key": "c94534b7949244f19831",
     "name": "Le parole della salute",
     "type": "shows",
@@ -365499,6 +367159,45 @@
     ],
     "providerIds": {},
     "folder": "shows/L/Le prince charmant n'existe pas (year unknown)"
+  },
+  {
+    "key": "de48707da648d1a9eb81",
+    "name": "Le procès",
+    "type": "shows",
+    "year": null,
+    "channels": [
+      "SavoirMedia-CFTU.ca",
+      "canada.SavoirMedia-CFTU.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Series"
+    ],
+    "providerIds": {},
+    "folder": "shows/L/Le procès (year unknown)"
+  },
+  {
+    "key": "5a3ae263a367e703753a",
+    "name": "Le procès de Kyle Rittenhouse",
+    "type": "shows",
+    "year": null,
+    "channels": [
+      "TEMOIN.ca",
+      "canada.TEMOIN.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Documentary",
+      "Series"
+    ],
+    "providerIds": {},
+    "folder": "shows/L/Le procès de Kyle Rittenhouse (year unknown)"
   },
   {
     "key": "823af7fcfd17b3fef968",
@@ -368432,6 +370131,26 @@
     "folder": "shows/L/Les bulles d'Angry Birds (year unknown)"
   },
   {
+    "key": "4656d572b5c413cc448a",
+    "name": "Les carnets de Chine",
+    "type": "shows",
+    "year": null,
+    "channels": [
+      "TV5.ca",
+      "canada.TV5.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Documentary",
+      "Series"
+    ],
+    "providerIds": {},
+    "folder": "shows/L/Les carnets de Chine (year unknown)"
+  },
+  {
     "key": "db3f8c63bb18a5cc704b",
     "name": "Les chefs!",
     "type": "shows",
@@ -368568,10 +370287,13 @@
     "type": "shows",
     "year": null,
     "channels": [
-      "FrissonsTV.ca"
+      "FrissonsTV.ca",
+      "canada.FrissonsTV.ca"
     ],
     "sources": [
-      "guides/canada.xml"
+      "guides/Master.xml.gz",
+      "guides/canada.xml",
+      "guides/canada.xml.gz"
     ],
     "categories": [
       "Comedy",
@@ -368751,10 +370473,13 @@
     "type": "shows",
     "year": null,
     "channels": [
-      "FrissonsTV.ca"
+      "FrissonsTV.ca",
+      "canada.FrissonsTV.ca"
     ],
     "sources": [
-      "guides/canada.xml"
+      "guides/Master.xml.gz",
+      "guides/canada.xml",
+      "guides/canada.xml.gz"
     ],
     "categories": [
       "Science fiction",
@@ -369499,6 +371224,28 @@
     "folder": "shows/L/Les perles de Lauberivière (year unknown)"
   },
   {
+    "key": "9789f42d54032c602568",
+    "name": "Les petits meurtres d'Agatha Christie",
+    "type": "shows",
+    "year": null,
+    "channels": [
+      "TV5.ca",
+      "canada.TV5.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Crime",
+      "Drama",
+      "Mystery",
+      "Series"
+    ],
+    "providerIds": {},
+    "folder": "shows/L/Les petits meurtres d'Agatha Christie (year unknown)"
+  },
+  {
     "key": "9c3a32e8fc9e5f1c5dd5",
     "name": "Les pires chauffards canadiens",
     "type": "shows",
@@ -369722,10 +371469,13 @@
     "type": "shows",
     "year": null,
     "channels": [
-      "MAtv.ca"
+      "MAtv.ca",
+      "canada.MAtv.ca"
     ],
     "sources": [
-      "guides/canada.xml"
+      "guides/Master.xml.gz",
+      "guides/canada.xml",
+      "guides/canada.xml.gz"
     ],
     "categories": [
       "Community",
@@ -369819,6 +371569,26 @@
     ],
     "providerIds": {},
     "folder": "shows/L/Les secrets de l'amour (year unknown)"
+  },
+  {
+    "key": "a6a350d95776645b29c9",
+    "name": "Les secrets du Bunny Ranch",
+    "type": "shows",
+    "year": null,
+    "channels": [
+      "TEMOIN.ca",
+      "canada.TEMOIN.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Documentary",
+      "Series"
+    ],
+    "providerIds": {},
+    "folder": "shows/L/Les secrets du Bunny Ranch (year unknown)"
   },
   {
     "key": "bb70cf9e755034f6a1d9",
@@ -370270,7 +372040,9 @@
     "year": null,
     "channels": [
       "HollywoodSuite2010s+Movies.ca",
-      "canada.HollywoodSuite2010s+Movies.ca"
+      "HollywoodSuite80sAnd90sMovies.ca",
+      "canada.HollywoodSuite2010s+Movies.ca",
+      "canada.HollywoodSuite80sAnd90sMovies.ca"
     ],
     "sources": [
       "guides/Master.xml.gz",
@@ -370608,15 +372380,31 @@
       "CBCSaskatchewan-CBKT.ca",
       "CBCStJohns-CBNT.ca",
       "CBCToronto-CBLT.ca",
+      "CBCVancouver-CBUT.ca",
       "CBCWindsor-CBET.ca",
       "CBCWinnipeg-CBWT.ca",
       "CBCYellowknife-CFYK.ca",
       "SkyKids.uk",
+      "canada.CBCCalgary-CBRT.ca",
+      "canada.CBCEdmonton-CBXT.ca",
+      "canada.CBCHalifax-CBHT.ca",
+      "canada.CBCMontreal-CBMT.ca",
+      "canada.CBCNewBrunswick-CBAT.ca",
+      "canada.CBCOttawa-CBOT.ca",
+      "canada.CBCPrinceEdwardIsland-CBCT.ca",
+      "canada.CBCSaskatchewan-CBKT.ca",
+      "canada.CBCStJohns-CBNT.ca",
+      "canada.CBCToronto-CBLT.ca",
+      "canada.CBCVancouver-CBUT.ca",
+      "canada.CBCWindsor-CBET.ca",
+      "canada.CBCWinnipeg-CBWT.ca",
+      "canada.CBCYellowknife-CFYK.ca",
       "uk.SkyKids.uk"
     ],
     "sources": [
       "guides/Master.xml.gz",
       "guides/canada.xml",
+      "guides/canada.xml.gz",
       "guides/uk.xml.gz"
     ],
     "categories": [
@@ -371970,6 +373758,7 @@
       "Crime drama",
       "Drama",
       "Episode",
+      "Holidays",
       "Series"
     ],
     "providerIds": {},
@@ -373363,6 +375152,25 @@
     ],
     "providerIds": {},
     "folder": "shows/L/Life at the Waterhole (year unknown)"
+  },
+  {
+    "key": "62a71d66a9538b7aa98a",
+    "name": "Life Begins",
+    "type": "shows",
+    "year": null,
+    "channels": [
+      "VirginThree.ie",
+      "uk.VirginThree.ie"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Comedy"
+    ],
+    "providerIds": {},
+    "folder": "shows/L/Life Begins (year unknown)"
   },
   {
     "key": "d0afbaa1dd8ed6867c85",
@@ -376411,15 +378219,21 @@
     "year": null,
     "channels": [
       "71764",
-      "fast.71764"
+      "BBCThree_CBBC.uk",
+      "CBBC.uk",
+      "fast.71764",
+      "uk.BBCThree_CBBC.uk",
+      "uk.CBBC.uk"
     ],
     "sources": [
       "guides/FAST.xml.gz",
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [
       "Adventure",
       "Children",
+      "Children's",
       "Episode",
       "Series"
     ],
@@ -376841,9 +378655,13 @@
     "year": null,
     "channels": [
       "BBCTwo.uk",
+      "RTE2+1.ie",
+      "RTE2.ie",
       "UandDave.uk",
       "UandDavejavu.uk",
       "uk.BBCTwo.uk",
+      "uk.RTE2+1.ie",
+      "uk.RTE2.ie",
       "uk.UandDave.uk",
       "uk.UandDavejavu.uk"
     ],
@@ -382978,10 +384796,13 @@
     "type": "shows",
     "year": null,
     "channels": [
-      "MovieSphereCanada.ca"
+      "MovieSphereCanada.ca",
+      "canada.MovieSphereCanada.ca"
     ],
     "sources": [
-      "guides/canada.xml"
+      "guides/Master.xml.gz",
+      "guides/canada.xml",
+      "guides/canada.xml.gz"
     ],
     "categories": [
       "Comedy",
@@ -383378,6 +385199,26 @@
     "folder": "shows/L/Long Lost Family  What Happened Next (year unknown)"
   },
   {
+    "key": "6eedc7b9620e61492dc6",
+    "name": "Long Story Short",
+    "type": "shows",
+    "year": null,
+    "channels": [
+      "BBCScotland.uk",
+      "uk.BBCScotland.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Comedy",
+      "Drama"
+    ],
+    "providerIds": {},
+    "folder": "shows/L/Long Story Short (year unknown)"
+  },
+  {
     "key": "9290992c10a457fec710",
     "name": "Long Vacation",
     "type": "shows",
@@ -383520,11 +385361,16 @@
     "year": null,
     "channels": [
       "61621",
-      "fast.61621"
+      "Crime+Investigation+1.uk",
+      "Crime+Investigation.uk",
+      "fast.61621",
+      "uk.Crime+Investigation+1.uk",
+      "uk.Crime+Investigation.uk"
     ],
     "sources": [
       "guides/FAST.xml.gz",
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [
       "Crime",
@@ -385631,13 +387477,18 @@
       "115729",
       "122306",
       "130248",
+      "StingrayNaturescape.ca",
+      "StingrayNaturescape4K.ca",
+      "canada.StingrayNaturescape.ca",
+      "canada.StingrayNaturescape4K.ca",
       "fast.115729",
       "fast.122306",
       "fast.130248"
     ],
     "sources": [
       "guides/FAST.xml.gz",
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
     ],
     "categories": [
       "Episode",
@@ -386501,6 +388352,7 @@
       "guides/TVPassport.xml.gz"
     ],
     "categories": [
+      "Animated",
       "Comedy",
       "Episode",
       "Series"
@@ -386866,6 +388718,27 @@
     ],
     "providerIds": {},
     "folder": "shows/L/Love Hokkaido (year unknown)"
+  },
+  {
+    "key": "5547cec39c7dfc38f211",
+    "name": "Love, Honor, Betray",
+    "type": "shows",
+    "year": null,
+    "channels": [
+      "InvestigationDiscovery.ca",
+      "canada.InvestigationDiscovery.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Crime",
+      "Documentary",
+      "Series"
+    ],
+    "providerIds": {},
+    "folder": "shows/L/Love, Honor, Betray (year unknown)"
   },
   {
     "key": "4bd904ca2de2c8f1f39c",
@@ -388233,15 +390106,20 @@
       "CBCWinnipeg-CBWT.ca",
       "CBCYellowknife-CFYK.ca",
       "CBeebies.uk",
+      "canada.CBCCalgary-CBRT.ca",
+      "canada.CBCEdmonton-CBXT.ca",
       "canada.CBCHalifax-CBHT.ca",
       "canada.CBCMontreal-CBMT.ca",
       "canada.CBCNewBrunswick-CBAT.ca",
       "canada.CBCOttawa-CBOT.ca",
       "canada.CBCPrinceEdwardIsland-CBCT.ca",
+      "canada.CBCSaskatchewan-CBKT.ca",
       "canada.CBCStJohns-CBNT.ca",
       "canada.CBCToronto-CBLT.ca",
+      "canada.CBCVancouver-CBUT.ca",
       "canada.CBCWindsor-CBET.ca",
       "canada.CBCWinnipeg-CBWT.ca",
+      "canada.CBCYellowknife-CFYK.ca",
       "uk.BBCFour_CBeebies.uk",
       "uk.CBeebies.uk"
     ],
@@ -389043,6 +390921,10 @@
     "type": "shows",
     "year": null,
     "channels": [
+      "BBCTwo.uk",
+      "BBCTwoEngland.uk",
+      "BBCTwoNorthernIreland.uk",
+      "BBCTwoWales.uk",
       "PBS.us",
       "PBSWNED.ca",
       "WCBB-DT3.us",
@@ -389050,7 +390932,11 @@
       "ota-locals.PBS.us",
       "tivimate.PBS.us",
       "tivimate.WCBB-DT3.us",
-      "tvpassport.PBS.us"
+      "tvpassport.PBS.us",
+      "uk.BBCTwo.uk",
+      "uk.BBCTwoEngland.uk",
+      "uk.BBCTwoNorthernIreland.uk",
+      "uk.BBCTwoWales.uk"
     ],
     "sources": [
       "guides/Master.xml.gz",
@@ -389059,10 +390945,12 @@
       "guides/TVPassport.xml.gz",
       "guides/canada.xml.gz",
       "guides/tvguidetivimateguide.xml",
-      "guides/tvguidetivimateguide.xml.gz"
+      "guides/tvguidetivimateguide.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [
       "Documentary",
+      "History",
       "Series",
       "Travel"
     ],
@@ -389328,6 +391216,26 @@
     ],
     "providerIds": {},
     "folder": "shows/L/Luke Branquino Show (year unknown)"
+  },
+  {
+    "key": "38933a705e1d989bfc97",
+    "name": "Luke: Meek Scribe of Christ",
+    "type": "shows",
+    "year": null,
+    "channels": [
+      "EWTN.ca",
+      "canada.EWTN.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Religious",
+      "Series"
+    ],
+    "providerIds": {},
+    "folder": "shows/L/Luke  Meek Scribe of Christ (year unknown)"
   },
   {
     "key": "3ded584963f35287734e",
@@ -396771,6 +398679,8 @@
       "71764",
       "BBCThree_CBBC.uk",
       "CBBC.uk",
+      "TFO.ca",
+      "canada.TFO.ca",
       "fast.71764",
       "uk.BBCThree_CBBC.uk",
       "uk.CBBC.uk"
@@ -396778,6 +398688,7 @@
     "sources": [
       "guides/FAST.xml.gz",
       "guides/Master.xml.gz",
+      "guides/canada.xml.gz",
       "guides/uk.xml.gz"
     ],
     "categories": [
@@ -396785,6 +398696,7 @@
       "Children's",
       "Drama",
       "Episode",
+      "Family",
       "Series"
     ],
     "providerIds": {},
@@ -401921,6 +403833,7 @@
     ],
     "categories": [
       "Drama",
+      "Holidays",
       "Series"
     ],
     "providerIds": {},
@@ -402263,15 +404176,20 @@
       "canada.CTVHalifax-CJCH.ca",
       "canada.CTVKitchener-CKCO.ca",
       "canada.CTVLETHBRIDGE.ca",
+      "canada.CTVLifeChannel.ca",
       "canada.CTVMoncton-CKCW.ca",
       "canada.CTVMontreal-CFCF.ca",
+      "canada.CTVNorthBay-CKNY.ca",
+      "canada.CTVNorthernOntario-CICI.ca",
       "canada.CTVOttawa-CJOH.ca",
       "canada.CTVPrinceAlbert-CIPA.ca",
       "canada.CTVRegina-CKCK.ca",
       "canada.CTVSaintJohns-CKLT.ca",
       "canada.CTVSaskatchewan-CFQC.ca",
+      "canada.CTVSaultSteMarie-CHBX.ca",
       "canada.CTVSydney-CJCB.ca",
       "canada.CTVThunderBay-CKPR.ca",
+      "canada.CTVTimmins-CITO.ca",
       "canada.CTVToronto-CFTO.ca",
       "canada.CTVWinnipeg-CKY.ca",
       "canada.CTVYorkton-CICC.ca"
@@ -402551,6 +404469,25 @@
     ],
     "providerIds": {},
     "folder": "shows/M/María Mercedes (year unknown)"
+  },
+  {
+    "key": "fbbd20ab2d3ca5a835b0",
+    "name": "Mas Fhior",
+    "type": "shows",
+    "year": null,
+    "channels": [
+      "BBCAlba.uk",
+      "uk.BBCAlba.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Gameshow"
+    ],
+    "providerIds": {},
+    "folder": "shows/M/Mas Fhior (year unknown)"
   },
   {
     "key": "4440da9f7cdbb2ed8a3f",
@@ -403059,8 +404996,12 @@
     "type": "shows",
     "year": null,
     "channels": [
+      "DMAX+1.uk",
+      "DMAX.uk",
       "DiscoveryTurbo+1.uk",
       "DiscoveryTurbo.uk",
+      "uk.DMAX+1.uk",
+      "uk.DMAX.uk",
       "uk.DiscoveryTurbo+1.uk",
       "uk.DiscoveryTurbo.uk"
     ],
@@ -404316,10 +406257,13 @@
     "type": "shows",
     "year": null,
     "channels": [
-      "CTVLifeChannel.ca"
+      "CTVLifeChannel.ca",
+      "canada.CTVLifeChannel.ca"
     ],
     "sources": [
-      "guides/canada.xml"
+      "guides/Master.xml.gz",
+      "guides/canada.xml",
+      "guides/canada.xml.gz"
     ],
     "categories": [
       "Cooking",
@@ -414433,7 +416377,9 @@
     "year": null,
     "channels": [
       "SkyComedy.uk",
-      "uk.SkyComedy.uk"
+      "SkyMix.uk",
+      "uk.SkyComedy.uk",
+      "uk.SkyMix.uk"
     ],
     "sources": [
       "guides/Master.xml.gz",
@@ -415536,6 +417482,7 @@
       "CTVNature.ca",
       "CTVSpeed.ca",
       "SMITHSONIAN.CHANNEL.us",
+      "canada.CTVSpeed.ca",
       "fast.16088",
       "fast.58532",
       "fast.65799",
@@ -415550,6 +417497,7 @@
       "guides/TVPassport.xml",
       "guides/TVPassport.xml.gz",
       "guides/canada.xml",
+      "guides/canada.xml.gz",
       "guides/tvguidetivimateguide.xml",
       "guides/tvguidetivimateguide.xml.gz"
     ],
@@ -418684,6 +420632,8 @@
       "BBCOneWestMidlands.uk",
       "BBCOneYorkshire.uk",
       "BBCOneYorkshireAndLincolnshire.uk",
+      "UandW+1.uk",
+      "UandW.uk",
       "uk.BBCOne.uk",
       "uk.BBCOneCambridgeshire.uk",
       "uk.BBCOneChannelIslands.uk",
@@ -418702,7 +420652,9 @@
       "uk.BBCOneWest.uk",
       "uk.BBCOneWestMidlands.uk",
       "uk.BBCOneYorkshire.uk",
-      "uk.BBCOneYorkshireAndLincolnshire.uk"
+      "uk.BBCOneYorkshireAndLincolnshire.uk",
+      "uk.UandW+1.uk",
+      "uk.UandW.uk"
     ],
     "sources": [
       "guides/Master.xml.gz",
@@ -423747,6 +425699,7 @@
       "canada.ATN.ca",
       "canada.ATNLife.ca",
       "canada.ATNPMOne.ca",
+      "canada.ATNPunjabi.ca",
       "canada.Punjabi5.ca",
       "fast.30354"
     ],
@@ -423893,6 +425846,7 @@
       "70830",
       "ICIAcadie-CBAFT.ca",
       "KnowledgeNetwork.ca",
+      "canada.ICIAcadie-CBAFT.ca",
       "canada.KnowledgeNetwork.ca",
       "fast.119223",
       "fast.70830"
@@ -426939,6 +428893,26 @@
     "folder": "shows/M/Moon  Nature's Secret Force (year unknown)"
   },
   {
+    "key": "3250b90043a09ae4fd87",
+    "name": "MOON SHINE",
+    "type": "shows",
+    "year": null,
+    "channels": [
+      "PlutoTVSpace.uk",
+      "uk.PlutoTVSpace.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Documentary",
+      "Series"
+    ],
+    "providerIds": {},
+    "folder": "shows/M/MOON SHINE (year unknown)"
+  },
+  {
     "key": "4c102234474e2a8da9d6",
     "name": "Moonbound",
     "type": "shows",
@@ -427057,18 +429031,23 @@
     "channels": [
       "120680",
       "BabyTV.ca",
+      "FrissonsTV.ca",
+      "canada.FrissonsTV.ca",
       "fast.120680"
     ],
     "sources": [
       "guides/FAST.xml.gz",
       "guides/Master.xml.gz",
-      "guides/canada.xml"
+      "guides/canada.xml",
+      "guides/canada.xml.gz"
     ],
     "categories": [
       "Adventure",
       "Animated",
       "Children",
+      "Drama",
       "Episode",
+      "Fantasy",
       "Series"
     ],
     "providerIds": {},
@@ -430217,7 +432196,8 @@
       "fast.92256",
       "fast.92371",
       "tivimate.FYIHD.us",
-      "tvpassport.FYI.us"
+      "tvpassport.FYI.us",
+      "tvpassport.HISTORY.CHANNEL.us"
     ],
     "sources": [
       "guides/FAST.xml.gz",
@@ -432167,6 +434147,26 @@
     "folder": "shows/M/Muchachitas como tú (year unknown)"
   },
   {
+    "key": "34e0af6898f0313cb6a6",
+    "name": "Mud",
+    "type": "shows",
+    "year": null,
+    "channels": [
+      "MovieSphereCanada.ca",
+      "canada.MovieSphereCanada.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Adventure",
+      "Drama"
+    ],
+    "providerIds": {},
+    "folder": "shows/M/Mud (year unknown)"
+  },
+  {
     "key": "a959a1f1c9170c4d4cb5",
     "name": "Mud Madness",
     "type": "shows",
@@ -433460,6 +435460,26 @@
     "folder": "shows/M/Murder for Hire (year unknown)"
   },
   {
+    "key": "e59f209816b86e01ec14",
+    "name": "Murder, He Wrote",
+    "type": "shows",
+    "year": null,
+    "channels": [
+      "tvpassport.LIFETIME.us",
+      "tvpassport.lifetime-movies-east/1333"
+    ],
+    "sources": [
+      "guides/Master.xml.gz"
+    ],
+    "categories": [
+      "Movies",
+      "Series",
+      "Thriller"
+    ],
+    "providerIds": {},
+    "folder": "shows/M/Murder, He Wrote (year unknown)"
+  },
+  {
     "key": "b8affdfae0801c2535b8",
     "name": "Murder In...",
     "type": "shows",
@@ -433582,12 +435602,17 @@
     "channels": [
       "123430",
       "61621",
+      "Crime+Investigation+1.uk",
+      "Crime+Investigation.uk",
       "fast.123430",
-      "fast.61621"
+      "fast.61621",
+      "uk.Crime+Investigation+1.uk",
+      "uk.Crime+Investigation.uk"
     ],
     "sources": [
       "guides/FAST.xml.gz",
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [
       "Crime",
@@ -441478,7 +443503,8 @@
       "canada.BBCFirst.ca",
       "canada.CottageLife.ca",
       "canada.MakefulTV.ca",
-      "canada.SmithsonianChannel.ca"
+      "canada.SmithsonianChannel.ca",
+      "canada.T+E.ca"
     ],
     "sources": [
       "guides/Master.xml.gz",
@@ -441608,11 +443634,16 @@
     "year": null,
     "channels": [
       "148716",
-      "fast.148716"
+      "Blaze(Freeview).uk",
+      "Blaze.uk",
+      "fast.148716",
+      "uk.Blaze(Freeview).uk",
+      "uk.Blaze.uk"
     ],
     "sources": [
       "guides/FAST.xml.gz",
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [
       "Documentary",
@@ -442146,6 +444177,25 @@
     ],
     "providerIds": {},
     "folder": "shows/M/Mystery Science Theater 3000 (year unknown)"
+  },
+  {
+    "key": "0a54e0ebb5eb503f4a4a",
+    "name": "MysteryQuest",
+    "type": "shows",
+    "year": null,
+    "channels": [
+      "tvpassport.MILITARY.HISTORY.us"
+    ],
+    "sources": [
+      "guides/Master.xml.gz"
+    ],
+    "categories": [
+      "Documentary",
+      "History",
+      "Series"
+    ],
+    "providerIds": {},
+    "folder": "shows/M/MysteryQuest (year unknown)"
   },
   {
     "key": "55e6fe841643fef5b8ce",
@@ -449547,6 +451597,28 @@
     "folder": "shows/N/Nazi Megastructures (year unknown)"
   },
   {
+    "key": "1468a4ab63844d519327",
+    "name": "Nazi Megastructures: Battle Ready",
+    "type": "shows",
+    "year": null,
+    "channels": [
+      "NationalGeographicChannel+1.uk",
+      "NationalGeographicChannel.uk",
+      "uk.NationalGeographicChannel+1.uk",
+      "uk.NationalGeographicChannel.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Documentary",
+      "War"
+    ],
+    "providerIds": {},
+    "folder": "shows/N/Nazi Megastructures  Battle Ready (year unknown)"
+  },
+  {
     "key": "dbc6a8325f82ce02cad6",
     "name": "Nazi Secret Gold",
     "type": "shows",
@@ -451198,7 +453270,9 @@
       "CRIME.AND.INVESTIGATION.us",
       "CrimePlusInvestigation.ca",
       "Lifetime.ca",
+      "Showcase.ca",
       "canada.Lifetime.ca",
+      "canada.Showcase.ca",
       "fast.101410",
       "fast.103838",
       "fast.105773",
@@ -453406,13 +455480,15 @@
     "channels": [
       "HOME.NETWORK.ca",
       "HomeNetwork.ca",
+      "canada.HomeNetwork.ca",
       "tvpassport.HOME.NETWORK.ca"
     ],
     "sources": [
       "guides/Master.xml.gz",
       "guides/TVPassport.xml",
       "guides/TVPassport.xml.gz",
-      "guides/canada.xml"
+      "guides/canada.xml",
+      "guides/canada.xml.gz"
     ],
     "categories": [
       "Reality",
@@ -454445,6 +456521,7 @@
       "44368",
       "56289",
       "PBSWNED.ca",
+      "canada.PBSWNED.ca",
       "fast.11690",
       "fast.11709",
       "fast.11844",
@@ -454460,7 +456537,8 @@
     "sources": [
       "guides/FAST.xml.gz",
       "guides/Master.xml.gz",
-      "guides/canada.xml"
+      "guides/canada.xml",
+      "guides/canada.xml.gz"
     ],
     "categories": [
       "Episode",
@@ -454613,6 +456691,8 @@
       "NBC.BOSTON.us",
       "NBC.PORTLAND.us",
       "NBC.us",
+      "NBCWBTS-East.ca",
+      "canada.NBCWBTS-East.ca",
       "ota-locals.NBC.PORTLAND.us",
       "tivimate.NBC.us",
       "tvpassport.NBC.BOSTON.us",
@@ -454623,10 +456703,12 @@
       "guides/OTALocalsguide.xml.gz",
       "guides/TVPassport.xml",
       "guides/TVPassport.xml.gz",
+      "guides/canada.xml.gz",
       "guides/tvguidetivimateguide.xml",
       "guides/tvguidetivimateguide.xml.gz"
     ],
     "categories": [
+      "Romance",
       "Series",
       "Sitcom"
     ],
@@ -457104,6 +459186,7 @@
     "categories": [
       "Comedy",
       "Episode",
+      "Game Shows",
       "Series"
     ],
     "providerIds": {},
@@ -459379,6 +461462,26 @@
     "folder": "shows/N/No olvidarás mi nombre (year unknown)"
   },
   {
+    "key": "993ecbcccbd1047523ab",
+    "name": "No One Can Hear You Scream",
+    "type": "shows",
+    "year": null,
+    "channels": [
+      "InvestigationDiscovery.ca",
+      "canada.InvestigationDiscovery.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Crime",
+      "Series"
+    ],
+    "providerIds": {},
+    "folder": "shows/N/No One Can Hear You Scream (year unknown)"
+  },
+  {
     "key": "b56875d3a80dde609c38",
     "name": "No Passport Required",
     "type": "shows",
@@ -459500,6 +461603,27 @@
     ],
     "providerIds": {},
     "folder": "shows/N/Noah's Arc  The Movie (year unknown)"
+  },
+  {
+    "key": "68cf03558da4f83029ae",
+    "name": "Nobel Minds",
+    "type": "shows",
+    "year": null,
+    "channels": [
+      "BBCWorldNews.ca",
+      "canada.BBCWorldNews.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Interview",
+      "Science",
+      "Series"
+    ],
+    "providerIds": {},
+    "folder": "shows/N/Nobel Minds (year unknown)"
   },
   {
     "key": "b7b90c15251b6604df0e",
@@ -461577,6 +463701,8 @@
       "BBCOneYorkshireAndLincolnshire.uk",
       "UAndGold+1.uk",
       "UAndGold.uk",
+      "UandDave.uk",
+      "UandDavejavu.uk",
       "uk.BBCOne.uk",
       "uk.BBCOneCambridgeshire.uk",
       "uk.BBCOneChannelIslands.uk",
@@ -461597,7 +463723,9 @@
       "uk.BBCOneYorkshire.uk",
       "uk.BBCOneYorkshireAndLincolnshire.uk",
       "uk.UAndGold+1.uk",
-      "uk.UAndGold.uk"
+      "uk.UAndGold.uk",
+      "uk.UandDave.uk",
+      "uk.UandDavejavu.uk"
     ],
     "sources": [
       "guides/Master.xml.gz",
@@ -462787,10 +464915,13 @@
     "type": "shows",
     "year": null,
     "channels": [
-      "CHEK.ca"
+      "CHEK.ca",
+      "canada.CHEK.ca"
     ],
     "sources": [
-      "guides/canada.xml"
+      "guides/Master.xml.gz",
+      "guides/canada.xml",
+      "guides/canada.xml.gz"
     ],
     "categories": [
       "Paranormal",
@@ -463942,10 +466073,13 @@
     "type": "shows",
     "year": null,
     "channels": [
-      "FPTV.ca"
+      "FPTV.ca",
+      "canada.FPTV.ca"
     ],
     "sources": [
-      "guides/canada.xml"
+      "guides/Master.xml.gz",
+      "guides/canada.xml",
+      "guides/canada.xml.gz"
     ],
     "categories": [
       "Comedy",
@@ -466089,6 +468223,26 @@
     ],
     "providerIds": {},
     "folder": "shows/O/Off the Grid (year unknown)"
+  },
+  {
+    "key": "698c1fb1610c71496314",
+    "name": "Off the Grid Ethiopia",
+    "type": "shows",
+    "year": null,
+    "channels": [
+      "Travelxp.uk",
+      "uk.Travelxp.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Lifestyle",
+      "Travel"
+    ],
+    "providerIds": {},
+    "folder": "shows/O/Off the Grid Ethiopia (year unknown)"
   },
   {
     "key": "e0c9d324b08263030faf",
@@ -475450,6 +477604,25 @@
     "folder": "shows/O/Our Family (year unknown)"
   },
   {
+    "key": "66b77f35f0e41149d439",
+    "name": "Our Father's Keeper",
+    "type": "shows",
+    "year": null,
+    "channels": [
+      "TBN.uk",
+      "uk.TBN.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Drama"
+    ],
+    "providerIds": {},
+    "folder": "shows/O/Our Father's Keeper (year unknown)"
+  },
+  {
     "key": "304a1215bce554aab327",
     "name": "Our Friend",
     "type": "shows",
@@ -475703,10 +477876,13 @@
     "type": "shows",
     "year": null,
     "channels": [
-      "CHEK.ca"
+      "CHEK.ca",
+      "canada.CHEK.ca"
     ],
     "sources": [
-      "guides/canada.xml"
+      "guides/Master.xml.gz",
+      "guides/canada.xml",
+      "guides/canada.xml.gz"
     ],
     "categories": [
       "Documentary",
@@ -484858,6 +487034,7 @@
     "channels": [
       "More4+1.uk",
       "More4.uk",
+      "tvpassport.DISCOVERY.LIFE.us",
       "uk.More4+1.uk",
       "uk.More4.uk"
     ],
@@ -484867,7 +487044,8 @@
     ],
     "categories": [
       "Documentary",
-      "Health"
+      "Health",
+      "Series"
     ],
     "providerIds": {},
     "folder": "shows/P/Paramedics (year unknown)"
@@ -487197,6 +489375,8 @@
       "120999",
       "46092",
       "93430",
+      "GameTVCanada.ca",
+      "canada.GameTVCanada.ca",
       "fast.113452",
       "fast.120999",
       "fast.46092",
@@ -487204,7 +489384,8 @@
     ],
     "sources": [
       "guides/FAST.xml.gz",
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
     ],
     "categories": [
       "Episode",
@@ -489247,6 +491428,25 @@
     ],
     "providerIds": {},
     "folder": "shows/P/Patti LaBelle's Place (year unknown)"
+  },
+  {
+    "key": "4302e814dcbc825542d6",
+    "name": "Patton 360",
+    "type": "shows",
+    "year": null,
+    "channels": [
+      "tvpassport.MILITARY.HISTORY.us"
+    ],
+    "sources": [
+      "guides/Master.xml.gz"
+    ],
+    "categories": [
+      "Documentary",
+      "History",
+      "Series"
+    ],
+    "providerIds": {},
+    "folder": "shows/P/Patton 360 (year unknown)"
   },
   {
     "key": "0d128afabfba1f3ffa2c",
@@ -493633,6 +495833,26 @@
     "folder": "shows/P/Personal Injury Court (year unknown)"
   },
   {
+    "key": "c3f9b5d6c141ad1021e6",
+    "name": "Personne d'intérêt",
+    "type": "shows",
+    "year": null,
+    "channels": [
+      "TEMOIN.ca",
+      "canada.TEMOIN.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Crime drama",
+      "Series"
+    ],
+    "providerIds": {},
+    "folder": "shows/P/Personne d'intérêt (year unknown)"
+  },
+  {
     "key": "e4a7975a2b96c638026f",
     "name": "Perspectiva católica",
     "type": "shows",
@@ -494693,6 +496913,25 @@
     ],
     "providerIds": {},
     "folder": "shows/P/PFL Super Fights (year unknown)"
+  },
+  {
+    "key": "70c4c3bd713fc812afd1",
+    "name": "PGA Tour Golf",
+    "type": "shows",
+    "year": null,
+    "channels": [
+      "NBC.PORTLAND.us",
+      "ota-locals.NBC.PORTLAND.us"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/OTALocalsguide.xml.gz"
+    ],
+    "categories": [
+      "Series"
+    ],
+    "providerIds": {},
+    "folder": "shows/P/PGA Tour Golf (year unknown)"
   },
   {
     "key": "3ceced46fd84eea55ae6",
@@ -496188,6 +498427,26 @@
     ],
     "providerIds": {},
     "folder": "shows/P/Phonics Fun (year unknown)"
+  },
+  {
+    "key": "dc7decef6c31d47dc161",
+    "name": "Photographes voyageurs",
+    "type": "shows",
+    "year": null,
+    "channels": [
+      "TFO.ca",
+      "canada.TFO.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Documentary",
+      "Series"
+    ],
+    "providerIds": {},
+    "folder": "shows/P/Photographes voyageurs (year unknown)"
   },
   {
     "key": "18d36efff085bef5a8c7",
@@ -503748,6 +506007,28 @@
     "folder": "shows/P/Pompeii  Out of Time With Tom Hiddleston (year unknown)"
   },
   {
+    "key": "76399ecd49f76b9a09d2",
+    "name": "Pompeii: The New Dig",
+    "type": "shows",
+    "year": null,
+    "channels": [
+      "RTE2+1.ie",
+      "RTE2.ie",
+      "uk.RTE2+1.ie",
+      "uk.RTE2.ie"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Ancient history",
+      "Documentary"
+    ],
+    "providerIds": {},
+    "folder": "shows/P/Pompeii  The New Dig (year unknown)"
+  },
+  {
     "key": "e071736f6b73aa8f1218",
     "name": "Pompon Ours",
     "type": "shows",
@@ -505063,8 +507344,12 @@
     "type": "shows",
     "year": null,
     "channels": [
+      "BBCTwoEngland.uk",
+      "BBCTwoNorthernIreland.uk",
       "UandYesterday+1.uk",
       "UandYesterday.uk",
+      "uk.BBCTwoEngland.uk",
+      "uk.BBCTwoNorthernIreland.uk",
       "uk.UandYesterday+1.uk",
       "uk.UandYesterday.uk"
     ],
@@ -505073,6 +507358,8 @@
       "guides/uk.xml.gz"
     ],
     "categories": [
+      "Comedy",
+      "Crime/detective",
       "Sitcom"
     ],
     "providerIds": {},
@@ -506421,7 +508708,8 @@
     "channels": [
       "ICIARTVCanada.ca",
       "ICIAcadie-CBAFT.ca",
-      "canada.ICIARTVCanada.ca"
+      "canada.ICIARTVCanada.ca",
+      "canada.ICIAcadie-CBAFT.ca"
     ],
     "sources": [
       "guides/Master.xml.gz",
@@ -509614,6 +511902,7 @@
       "GameShowNetwork.ca",
       "GameTVCanada.ca",
       "canada.GameShowNetwork.ca",
+      "canada.GameTVCanada.ca",
       "fast.113452",
       "fast.120999",
       "fast.14909",
@@ -512924,11 +515213,17 @@
     "year": null,
     "channels": [
       "CRAVE.4.ca",
+      "Crave1.ca",
+      "Crave1West.ca",
       "Crave2.ca",
       "Crave3.ca",
+      "Crave4.ca",
       "SuperEcran4.ca",
+      "canada.Crave1.ca",
+      "canada.Crave1West.ca",
       "canada.Crave2.ca",
       "canada.Crave3.ca",
+      "canada.Crave4.ca",
       "canada.SuperEcran4.ca",
       "crave1-east/72",
       "crave2-east/86",
@@ -524932,7 +527227,8 @@
       "fast.99719",
       "ota-locals.CBS.PORTLAND.us",
       "tivimate.CBS.us",
-      "tvpassport.CBS.PORTLAND.us"
+      "tvpassport.CBS.PORTLAND.us",
+      "tvpassport.CW..us"
     ],
     "sources": [
       "guides/FAST.xml.gz",
@@ -527783,6 +530079,27 @@
     "folder": "shows/R/Rebuilding Tomorrow Ukraine's Next Generation (year unknown)"
   },
   {
+    "key": "9153bbaebd80a20219e3",
+    "name": "Rebus",
+    "type": "shows",
+    "year": null,
+    "channels": [
+      "UandDrama+1.uk",
+      "UandDrama.uk",
+      "uk.UandDrama+1.uk",
+      "uk.UandDrama.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Drama"
+    ],
+    "providerIds": {},
+    "folder": "shows/R/Rebus (year unknown)"
+  },
+  {
     "key": "bc55734c9b0dd0575477",
     "name": "Recap Rundown",
     "type": "shows",
@@ -528639,6 +530956,28 @@
     ],
     "providerIds": {},
     "folder": "shows/R/Red Dawn (year unknown)"
+  },
+  {
+    "key": "933319241a1e71c29d96",
+    "name": "Red Dwarf",
+    "type": "shows",
+    "year": null,
+    "channels": [
+      "UandDave.uk",
+      "UandDavejavu.uk",
+      "uk.UandDave.uk",
+      "uk.UandDavejavu.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Science Fiction",
+      "Sitcom"
+    ],
+    "providerIds": {},
+    "folder": "shows/R/Red Dwarf (year unknown)"
   },
   {
     "key": "b536754f87103aa91fdc",
@@ -531865,6 +534204,27 @@
     "folder": "shows/R/Renovation Impossible (year unknown)"
   },
   {
+    "key": "b3085f7fdafd4a332a10",
+    "name": "Renovation Romance",
+    "type": "shows",
+    "year": null,
+    "channels": [
+      "tvpassport.CRAVE.4.ca",
+      "tvpassport.crave1-east/72"
+    ],
+    "sources": [
+      "guides/Master.xml.gz"
+    ],
+    "categories": [
+      "Drama",
+      "Holidays",
+      "Movies",
+      "Series"
+    ],
+    "providerIds": {},
+    "folder": "shows/R/Renovation Romance (year unknown)"
+  },
+  {
     "key": "c2191ac5ce1b90319f63",
     "name": "Renta congelada",
     "type": "shows",
@@ -532600,16 +534960,22 @@
     "type": "shows",
     "year": null,
     "channels": [
+      "CNBC.ca",
       "CNBC.us",
+      "canada.CNBC.ca",
       "tvpassport.CNBC.us"
     ],
     "sources": [
       "guides/Master.xml.gz",
       "guides/TVPassport.xml",
-      "guides/TVPassport.xml.gz"
+      "guides/TVPassport.xml.gz",
+      "guides/canada.xml.gz"
     ],
     "categories": [
+      "Bus./financial",
       "Business",
+      "Competition reality",
+      "Cooking",
       "Food",
       "Series"
     ],
@@ -549238,6 +551604,26 @@
     "folder": "shows/S/Sailor Moon SuperS (year unknown)"
   },
   {
+    "key": "c740f6d7e787135ee2a5",
+    "name": "Sailor of Fortune",
+    "type": "shows",
+    "year": null,
+    "channels": [
+      "TalkingPicturesTV.uk",
+      "uk.TalkingPicturesTV.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Adventure",
+      "Drama"
+    ],
+    "providerIds": {},
+    "folder": "shows/S/Sailor of Fortune (year unknown)"
+  },
+  {
     "key": "45e1be9d6317f18a742c",
     "name": "Saint George",
     "type": "shows",
@@ -549907,6 +552293,28 @@
     ],
     "providerIds": {},
     "folder": "shows/S/Sally Jessy Rides! (year unknown)"
+  },
+  {
+    "key": "cd407d8d29f07092ad65",
+    "name": "Sally Lockhart Mysteries",
+    "type": "shows",
+    "year": null,
+    "channels": [
+      "GREAT!tv+1.uk",
+      "GREAT!tv.uk",
+      "uk.GREAT!tv+1.uk",
+      "uk.GREAT!tv.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Miniseries",
+      "Sitcom"
+    ],
+    "providerIds": {},
+    "folder": "shows/S/Sally Lockhart Mysteries (year unknown)"
   },
   {
     "key": "e1b63189950ef565bf12",
@@ -552645,6 +555053,26 @@
     ],
     "providerIds": {},
     "folder": "shows/S/Sarah Millican  Bobby Dazzler (year unknown)"
+  },
+  {
+    "key": "76e3fbae9ecb850a2814",
+    "name": "Sarah Millican: Chatterbox Live",
+    "type": "shows",
+    "year": null,
+    "channels": [
+      "E4Extra.uk",
+      "uk.E4Extra.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Comedy",
+      "Standup Comedy"
+    ],
+    "providerIds": {},
+    "folder": "shows/S/Sarah Millican  Chatterbox Live (year unknown)"
   },
   {
     "key": "6ca21409ce7006b3bf2d",
@@ -557122,6 +559550,26 @@
     "folder": "shows/S/Scorned  Fatal Fury (year unknown)"
   },
   {
+    "key": "021bcca8805bd56c1f5f",
+    "name": "Scorned: Love Kills",
+    "type": "shows",
+    "year": null,
+    "channels": [
+      "InvestigationDiscovery.ca",
+      "canada.InvestigationDiscovery.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Crime",
+      "Series"
+    ],
+    "providerIds": {},
+    "folder": "shows/S/Scorned  Love Kills (year unknown)"
+  },
+  {
     "key": "bdeec575d8bbca10f65f",
     "name": "Scorpion",
     "type": "shows",
@@ -557221,6 +559669,26 @@
     ],
     "providerIds": {},
     "folder": "shows/S/Scot Squad (year unknown)"
+  },
+  {
+    "key": "b01f5cffe049b80dd838",
+    "name": "Scotland from the Sky",
+    "type": "shows",
+    "year": null,
+    "channels": [
+      "BBCScotland.uk",
+      "uk.BBCScotland.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Documentary",
+      "History"
+    ],
+    "providerIds": {},
+    "folder": "shows/S/Scotland from the Sky (year unknown)"
   },
   {
     "key": "0829395c8e7277731e65",
@@ -557370,15 +559838,20 @@
       "CBCWindsor-CBET.ca",
       "CBCWinnipeg-CBWT.ca",
       "CBCYellowknife-CFYK.ca",
+      "canada.CBCCalgary-CBRT.ca",
+      "canada.CBCEdmonton-CBXT.ca",
       "canada.CBCHalifax-CBHT.ca",
       "canada.CBCMontreal-CBMT.ca",
       "canada.CBCNewBrunswick-CBAT.ca",
       "canada.CBCOttawa-CBOT.ca",
       "canada.CBCPrinceEdwardIsland-CBCT.ca",
+      "canada.CBCSaskatchewan-CBKT.ca",
       "canada.CBCStJohns-CBNT.ca",
       "canada.CBCToronto-CBLT.ca",
+      "canada.CBCVancouver-CBUT.ca",
       "canada.CBCWindsor-CBET.ca",
-      "canada.CBCWinnipeg-CBWT.ca"
+      "canada.CBCWinnipeg-CBWT.ca",
+      "canada.CBCYellowknife-CFYK.ca"
     ],
     "sources": [
       "guides/Master.xml.gz",
@@ -557859,6 +560332,28 @@
     ],
     "providerIds": {},
     "folder": "shows/S/Scrapbook Soup (year unknown)"
+  },
+  {
+    "key": "6957e9979c3b95577cb5",
+    "name": "Scrapyard Dynasty",
+    "type": "shows",
+    "year": null,
+    "channels": [
+      "DiscoveryTurbo+1.uk",
+      "DiscoveryTurbo.uk",
+      "uk.DiscoveryTurbo+1.uk",
+      "uk.DiscoveryTurbo.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Documentary",
+      "Reality"
+    ],
+    "providerIds": {},
+    "folder": "shows/S/Scrapyard Dynasty (year unknown)"
   },
   {
     "key": "11acb988465d98053194",
@@ -559362,6 +561857,27 @@
     "folder": "shows/S/Secret Service (year unknown)"
   },
   {
+    "key": "b5ba9a2e47894cdfd8d8",
+    "name": "Secret Sex Lives Of Tyrants",
+    "type": "shows",
+    "year": null,
+    "channels": [
+      "SkyHistory+1.uk",
+      "SkyHistory.uk",
+      "uk.SkyHistory+1.uk",
+      "uk.SkyHistory.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Documentary"
+    ],
+    "providerIds": {},
+    "folder": "shows/S/Secret Sex Lives Of Tyrants (year unknown)"
+  },
+  {
     "key": "cb41d173654d1de29915",
     "name": "Secret Societies: In the Shadows",
     "type": "shows",
@@ -559528,7 +562044,9 @@
     "type": "shows",
     "year": null,
     "channels": [
+      "SkyMix.uk",
       "SkyNature.uk",
+      "uk.SkyMix.uk",
       "uk.SkyNature.uk"
     ],
     "sources": [
@@ -559798,10 +562316,13 @@
     "year": null,
     "channels": [
       "CottageLife.ca",
-      "T+E.ca"
+      "T+E.ca",
+      "canada.T+E.ca"
     ],
     "sources": [
-      "guides/canada.xml"
+      "guides/Master.xml.gz",
+      "guides/canada.xml",
+      "guides/canada.xml.gz"
     ],
     "categories": [
       "Documentary",
@@ -562271,13 +564792,17 @@
     "year": null,
     "channels": [
       "Crave2.ca",
-      "Crave3.ca"
+      "Crave3.ca",
+      "tvpassport.HBO.2.CANADA.ca",
+      "tvpassport.hbo1-hd/4230"
     ],
     "sources": [
+      "guides/Master.xml.gz",
       "guides/canada.xml"
     ],
     "categories": [
       "Cooking",
+      "Food",
       "Series"
     ],
     "providerIds": {},
@@ -564697,6 +567222,26 @@
     "folder": "shows/S/Sex and the City (year unknown)"
   },
   {
+    "key": "2068a40bc8de79fe022f",
+    "name": "Sex and the Other Woman",
+    "type": "shows",
+    "year": null,
+    "channels": [
+      "RewindTV.uk",
+      "uk.RewindTV.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Comedy",
+      "Romance"
+    ],
+    "providerIds": {},
+    "folder": "shows/S/Sex and the Other Woman (year unknown)"
+  },
+  {
     "key": "087480ebed060fefb778",
     "name": "Sex Before the Internet",
     "type": "shows",
@@ -567017,16 +569562,20 @@
     "type": "shows",
     "year": null,
     "channels": [
+      "BBCThree.uk",
       "BBCThree_CBBC.uk",
       "BBCTwo.uk",
       "CBBC.uk",
       "KnowledgeNetwork.ca",
       "RTE2+1.ie",
+      "RTE2.ie",
       "canada.KnowledgeNetwork.ca",
+      "uk.BBCThree.uk",
       "uk.BBCThree_CBBC.uk",
       "uk.BBCTwo.uk",
       "uk.CBBC.uk",
-      "uk.RTE2+1.ie"
+      "uk.RTE2+1.ie",
+      "uk.RTE2.ie"
     ],
     "sources": [
       "guides/Master.xml.gz",
@@ -569912,6 +572461,27 @@
     "folder": "shows/S/Shop LC (year unknown)"
   },
   {
+    "key": "bb60e687452c0e23631f",
+    "name": "Shoplifters: At War With The Law",
+    "type": "shows",
+    "year": null,
+    "channels": [
+      "5STAR+1.uk",
+      "5STAR.uk",
+      "uk.5STAR+1.uk",
+      "uk.5STAR.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Documentary"
+    ],
+    "providerIds": {},
+    "folder": "shows/S/Shoplifters  At War With The Law (year unknown)"
+  },
+  {
     "key": "a03ae6a8dc13268bca93",
     "name": "Shopping",
     "type": "shows",
@@ -570936,6 +573506,25 @@
     "folder": "shows/S/Shree Namramuniji Maharaj Saheb (year unknown)"
   },
   {
+    "key": "1e73905b2204b015e4c1",
+    "name": "Shrek the Halls",
+    "type": "shows",
+    "year": null,
+    "channels": [
+      "NBC.PORTLAND.us",
+      "ota-locals.NBC.PORTLAND.us"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/OTALocalsguide.xml.gz"
+    ],
+    "categories": [
+      "Series"
+    ],
+    "providerIds": {},
+    "folder": "shows/S/Shrek the Halls (year unknown)"
+  },
+  {
     "key": "650cf62057411407e1e8",
     "name": "Shri Avdheshanandji",
     "type": "shows",
@@ -571368,6 +573957,28 @@
     ],
     "providerIds": {},
     "folder": "shows/S/Siar Linn (year unknown)"
+  },
+  {
+    "key": "cd23a208800bcd2265ef",
+    "name": "Sicario",
+    "type": "shows",
+    "year": null,
+    "channels": [
+      "MovieSphereCanada.ca",
+      "canada.MovieSphereCanada.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Action",
+      "Crime Drama",
+      "Drama",
+      "Thriller"
+    ],
+    "providerIds": {},
+    "folder": "shows/S/Sicario (year unknown)"
   },
   {
     "key": "6e9e22e86d9dc6463b9c",
@@ -578011,8 +580622,10 @@
       "70522",
       "74032",
       "99381",
+      "Bravo.ca",
       "OXYGEN.us",
       "OxygenTrueCrime.ca",
+      "canada.Bravo.ca",
       "canada.OxygenTrueCrime.ca",
       "fast.175708",
       "fast.209428",
@@ -578298,6 +580911,25 @@
     ],
     "providerIds": {},
     "folder": "shows/S/Snoop Dogg  Uncaged (year unknown)"
+  },
+  {
+    "key": "f2dcbe3c57d7733ecb8a",
+    "name": "Snoopy Come Home",
+    "type": "shows",
+    "year": null,
+    "channels": [
+      "METV.us",
+      "ota-locals.METV.us"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/OTALocalsguide.xml.gz"
+    ],
+    "categories": [
+      "Series"
+    ],
+    "providerIds": {},
+    "folder": "shows/S/Snoopy Come Home (year unknown)"
   },
   {
     "key": "c02653d6f3b794b0e4fd",
@@ -579495,6 +582127,26 @@
     "folder": "shows/S/Soltando os Bichos (year unknown)"
   },
   {
+    "key": "a2ad2961426c5e65e670",
+    "name": "SOMA",
+    "type": "shows",
+    "year": null,
+    "channels": [
+      "TFO.ca",
+      "canada.TFO.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Documentary",
+      "Series"
+    ],
+    "providerIds": {},
+    "folder": "shows/S/SOMA (year unknown)"
+  },
+  {
     "key": "d6ec52b461a0ba76ae30",
     "name": "Somali Pirate Takedown The Real Story",
     "type": "shows",
@@ -579564,18 +582216,34 @@
     "type": "shows",
     "year": null,
     "channels": [
+      "CTV2Alberta-ACCNET.ca",
+      "CTV2Atlantic-ASN.ca",
+      "CTV2Barrie-CKVR.ca",
+      "CTV2London-CFPL.ca",
+      "CTV2Ottawa-CHRO.ca",
+      "CTV2VancouverVictoria-CIVI.ca",
+      "CTV2Windsor-CHWI.ca",
       "Crime+Investigation+1.uk",
       "Crime+Investigation.uk",
+      "canada.CTV2Alberta-ACCNET.ca",
+      "canada.CTV2Atlantic-ASN.ca",
+      "canada.CTV2Barrie-CKVR.ca",
+      "canada.CTV2London-CFPL.ca",
+      "canada.CTV2Ottawa-CHRO.ca",
+      "canada.CTV2VancouverVictoria-CIVI.ca",
+      "canada.CTV2Windsor-CHWI.ca",
       "uk.Crime+Investigation+1.uk",
       "uk.Crime+Investigation.uk"
     ],
     "sources": [
       "guides/Master.xml.gz",
+      "guides/canada.xml.gz",
       "guides/uk.xml.gz"
     ],
     "categories": [
       "Crime",
-      "Docudrama"
+      "Docudrama",
+      "Series"
     ],
     "providerIds": {},
     "folder": "shows/S/Somebody's Hiding Something (year unknown)"
@@ -582187,6 +584855,7 @@
       "Comedy drama",
       "Easter",
       "Episode",
+      "Family",
       "Hallowe'en",
       "Holiday",
       "Holidays",
@@ -587465,6 +590134,50 @@
     "folder": "shows/S/St. Vincent (year unknown)"
   },
   {
+    "key": "95df3d7af6a02cf5356d",
+    "name": "Stacey & Joe",
+    "type": "shows",
+    "year": null,
+    "channels": [
+      "BBCTwo.uk",
+      "uk.BBCTwo.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Documentary"
+    ],
+    "providerIds": {},
+    "folder": "shows/S/Stacey & Joe (year unknown)"
+  },
+  {
+    "key": "b51d1e950ec6da729dbf",
+    "name": "Stacey & Joe: In Too Deep",
+    "type": "shows",
+    "year": null,
+    "channels": [
+      "BBCTwoEngland.uk",
+      "BBCTwoNorthernIreland.uk",
+      "BBCTwoWales.uk",
+      "uk.BBCTwoEngland.uk",
+      "uk.BBCTwoNorthernIreland.uk",
+      "uk.BBCTwoWales.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Documentary",
+      "Entertainment",
+      "Reality"
+    ],
+    "providerIds": {},
+    "folder": "shows/S/Stacey & Joe  In Too Deep (year unknown)"
+  },
+  {
     "key": "a1f4570016fb141946f8",
     "name": "Stacja Innowacja",
     "type": "shows",
@@ -588188,6 +590901,26 @@
     ],
     "providerIds": {},
     "folder": "shows/S/Star Jam (year unknown)"
+  },
+  {
+    "key": "8a41b1ca721400b713f0",
+    "name": "STAR LIGHT, STAR BRIGHT",
+    "type": "shows",
+    "year": null,
+    "channels": [
+      "PlutoTVSpace.uk",
+      "uk.PlutoTVSpace.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Documentary",
+      "Series"
+    ],
+    "providerIds": {},
+    "folder": "shows/S/STAR LIGHT, STAR BRIGHT (year unknown)"
   },
   {
     "key": "b0ad7adde27498ac8bcd",
@@ -591230,6 +593963,26 @@
     "folder": "shows/S/Stitches (year unknown)"
   },
   {
+    "key": "17739786cc486d1c774c",
+    "name": "Stiwdio24/7",
+    "type": "shows",
+    "year": null,
+    "channels": [
+      "S4C.uk",
+      "uk.S4C.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Entertainment",
+      "Music"
+    ],
+    "providerIds": {},
+    "folder": "shows/S/Stiwdio24 7 (year unknown)"
+  },
+  {
     "key": "cf296e10f8275f6a67d3",
     "name": "Stock Wave",
     "type": "shows",
@@ -591926,6 +594679,26 @@
     ],
     "providerIds": {},
     "folder": "shows/S/Stories of Courage (year unknown)"
+  },
+  {
+    "key": "e0ff6cb66b7c5df96323",
+    "name": "Stories of Love",
+    "type": "shows",
+    "year": null,
+    "channels": [
+      "JLTV.ca",
+      "canada.JLTV.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Community",
+      "Series"
+    ],
+    "providerIds": {},
+    "folder": "shows/S/Stories of Love (year unknown)"
   },
   {
     "key": "ac9c9956cd416fb0f2b9",
@@ -593599,6 +596372,61 @@
     ],
     "providerIds": {},
     "folder": "shows/S/Strictly Come Dancing (year unknown)"
+  },
+  {
+    "key": "fdfaacec6e652f304e19",
+    "name": "Strictly Come Dancing: The Final",
+    "type": "shows",
+    "year": null,
+    "channels": [
+      "BBCOneCambridgeshire.uk",
+      "BBCOneChannelIslands.uk",
+      "BBCOneEast.uk",
+      "BBCOneEastMidlands.uk",
+      "BBCOneLondon.uk",
+      "BBCOneNorthEastAndCumbria.uk",
+      "BBCOneNorthWest.uk",
+      "BBCOneNorthernIreland.uk",
+      "BBCOneOxfordshire.uk",
+      "BBCOneScotland.uk",
+      "BBCOneSouth.uk",
+      "BBCOneSouthEast.uk",
+      "BBCOneSouthWest.uk",
+      "BBCOneWales.uk",
+      "BBCOneWest.uk",
+      "BBCOneWestMidlands.uk",
+      "BBCOneYorkshire.uk",
+      "BBCOneYorkshireAndLincolnshire.uk",
+      "BBCRedButton.uk",
+      "uk.BBCOneCambridgeshire.uk",
+      "uk.BBCOneChannelIslands.uk",
+      "uk.BBCOneEast.uk",
+      "uk.BBCOneEastMidlands.uk",
+      "uk.BBCOneLondon.uk",
+      "uk.BBCOneNorthEastAndCumbria.uk",
+      "uk.BBCOneNorthWest.uk",
+      "uk.BBCOneNorthernIreland.uk",
+      "uk.BBCOneOxfordshire.uk",
+      "uk.BBCOneScotland.uk",
+      "uk.BBCOneSouth.uk",
+      "uk.BBCOneSouthEast.uk",
+      "uk.BBCOneSouthWest.uk",
+      "uk.BBCOneWales.uk",
+      "uk.BBCOneWest.uk",
+      "uk.BBCOneWestMidlands.uk",
+      "uk.BBCOneYorkshire.uk",
+      "uk.BBCOneYorkshireAndLincolnshire.uk",
+      "uk.BBCRedButton.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Entertainment"
+    ],
+    "providerIds": {},
+    "folder": "shows/S/Strictly Come Dancing  The Final (year unknown)"
   },
   {
     "key": "e4cd6d3f4bc15e82e283",
@@ -596662,6 +599490,28 @@
     "folder": "shows/S/Summer House (year unknown)"
   },
   {
+    "key": "0ba4b4c37c770fe9429e",
+    "name": "Summer House: Martha's Vineyard",
+    "type": "shows",
+    "year": null,
+    "channels": [
+      "Bravo.ca",
+      "canada.Bravo.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Entertainment",
+      "Reality",
+      "Romance",
+      "Series"
+    ],
+    "providerIds": {},
+    "folder": "shows/S/Summer House  Martha's Vineyard (year unknown)"
+  },
+  {
     "key": "4ec9be60dd672e3ccb94",
     "name": "Summer Jams",
     "type": "shows",
@@ -597165,7 +600015,9 @@
     "year": null,
     "channels": [
       "FoxBusinessNews.ca",
-      "canada.FoxBusinessNews.ca"
+      "FoxNewsChannel.ca",
+      "canada.FoxBusinessNews.ca",
+      "canada.FoxNewsChannel.ca"
     ],
     "sources": [
       "guides/Master.xml.gz",
@@ -598946,6 +601798,28 @@
     ],
     "providerIds": {},
     "folder": "shows/S/Super Music Tv (year unknown)"
+  },
+  {
+    "key": "fa69b1ee034d84e959f8",
+    "name": "Super/Natural",
+    "type": "shows",
+    "year": null,
+    "channels": [
+      "NationalGeographic.ca",
+      "canada.NationalGeographic.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Animals",
+      "Documentary",
+      "Nature",
+      "Series"
+    ],
+    "providerIds": {},
+    "folder": "shows/S/Super Natural (year unknown)"
   },
   {
     "key": "9fc9688057b5d96c5fee",
@@ -601202,6 +604076,28 @@
     ],
     "providerIds": {},
     "folder": "shows/S/Surviving the Serengeti (year unknown)"
+  },
+  {
+    "key": "0865637aafe4a8227f24",
+    "name": "Surviving WWII",
+    "type": "shows",
+    "year": null,
+    "channels": [
+      "SmithsonianChannel.ca",
+      "canada.SmithsonianChannel.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Documentary",
+      "History",
+      "Series",
+      "War"
+    ],
+    "providerIds": {},
+    "folder": "shows/S/Surviving WWII (year unknown)"
   },
   {
     "key": "a832e03158cf0ca73025",
@@ -608989,10 +611885,13 @@
     "type": "shows",
     "year": null,
     "channels": [
-      "ATN.ca"
+      "ATN.ca",
+      "canada.ATN.ca"
     ],
     "sources": [
-      "guides/canada.xml"
+      "guides/Master.xml.gz",
+      "guides/canada.xml",
+      "guides/canada.xml.gz"
     ],
     "categories": [
       "Cooking",
@@ -615151,6 +618050,8 @@
       "44382",
       "68827",
       "GameShowNetwork.ca",
+      "GameTVCanada.ca",
+      "canada.GameTVCanada.ca",
       "fast.14909",
       "fast.201883",
       "fast.44382",
@@ -615159,7 +618060,8 @@
     "sources": [
       "guides/FAST.xml.gz",
       "guides/Master.xml.gz",
-      "guides/canada.xml"
+      "guides/canada.xml",
+      "guides/canada.xml.gz"
     ],
     "categories": [
       "Comedy",
@@ -618856,6 +621758,26 @@
     ],
     "providerIds": {},
     "folder": "shows/T/The Answer Run (year unknown)"
+  },
+  {
+    "key": "e573927ed4bab5bccb14",
+    "name": "The Apollo Experience: Apollo 17",
+    "type": "shows",
+    "year": null,
+    "channels": [
+      "PlutoTVSpace.uk",
+      "uk.PlutoTVSpace.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Documentary",
+      "Series"
+    ],
+    "providerIds": {},
+    "folder": "shows/T/The Apollo Experience  Apollo 17 (year unknown)"
   },
   {
     "key": "ddcebd40c62e84452607",
@@ -622937,6 +625859,25 @@
     ],
     "providerIds": {},
     "folder": "shows/T/The Big Pet Project (year unknown)"
+  },
+  {
+    "key": "afde75d423287185b921",
+    "name": "The Big Quiz: Coronation Street v Emmerdale",
+    "type": "shows",
+    "year": null,
+    "channels": [
+      "VirginThree.ie",
+      "uk.VirginThree.ie"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Game Show"
+    ],
+    "providerIds": {},
+    "folder": "shows/T/The Big Quiz  Coronation Street v Emmerdale (year unknown)"
   },
   {
     "key": "5e2f42862c25ab582219",
@@ -631057,7 +633998,8 @@
       "65973",
       "DiscoveryChannel.ca",
       "canada.DiscoveryChannel.ca",
-      "fast.65973"
+      "fast.65973",
+      "tvpassport.TRAVEL.CHANNEL.us"
     ],
     "sources": [
       "guides/FAST.xml.gz",
@@ -631068,6 +634010,7 @@
       "Episode",
       "Paranormal",
       "Reality",
+      "Reality TV",
       "Series"
     ],
     "providerIds": {},
@@ -631538,7 +634481,8 @@
       "91496",
       "WCSH-DT2.us",
       "fast.91496",
-      "tivimate.WCSH-DT2.us"
+      "tivimate.WCSH-DT2.us",
+      "tvpassport.VICE.us"
     ],
     "sources": [
       "guides/FAST.xml.gz",
@@ -634807,6 +637751,7 @@
       "NBC.PORTLAND.us",
       "NBC.us",
       "NBCWBTS-East.ca",
+      "SkyComedy.uk",
       "canada.CTVCalgary-CFCN.ca",
       "canada.CTVEdmonton-CFRN.ca",
       "canada.CTVHalifax-CJCH.ca",
@@ -634835,7 +637780,8 @@
       "ota-locals.NBC.PORTLAND.us",
       "tivimate.NBC.us",
       "tvpassport.NBC.BOSTON.us",
-      "tvpassport.NBC.PORTLAND.us"
+      "tvpassport.NBC.PORTLAND.us",
+      "uk.SkyComedy.uk"
     ],
     "sources": [
       "guides/FAST.xml.gz",
@@ -634846,7 +637792,8 @@
       "guides/canada.xml",
       "guides/canada.xml.gz",
       "guides/tvguidetivimateguide.xml",
-      "guides/tvguidetivimateguide.xml.gz"
+      "guides/tvguidetivimateguide.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [
       "Episode",
@@ -635772,9 +638719,11 @@
     "year": null,
     "channels": [
       "BBCFirst.ca",
+      "MakefulTV.ca",
       "VirginOne+1.ie",
       "VirginOne.ie",
       "canada.BBCFirst.ca",
+      "canada.MakefulTV.ca",
       "uk.VirginOne+1.ie",
       "uk.VirginOne.ie"
     ],
@@ -636599,16 +639548,21 @@
     "year": null,
     "channels": [
       "139282",
-      "fast.139282"
+      "Travelxp.uk",
+      "fast.139282",
+      "uk.Travelxp.uk"
     ],
     "sources": [
       "guides/FAST.xml.gz",
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [
       "Cooking",
       "Episode",
-      "Series"
+      "Lifestyle",
+      "Series",
+      "Travel"
     ],
     "providerIds": {},
     "folder": "shows/T/The Food Guide (year unknown)"
@@ -637416,6 +640370,28 @@
     "folder": "shows/T/The Gaither Gospel Hour (year unknown)"
   },
   {
+    "key": "e584365c21f51748c072",
+    "name": "The Galway Bay Murders",
+    "type": "shows",
+    "year": null,
+    "channels": [
+      "RTEOne+1.ie",
+      "RTEOne.ie",
+      "uk.RTEOne+1.ie",
+      "uk.RTEOne.ie"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Crime",
+      "Documentary"
+    ],
+    "providerIds": {},
+    "folder": "shows/T/The Galway Bay Murders (year unknown)"
+  },
+  {
     "key": "9c9c6a58eff0594b0ef8",
     "name": "The Gambler",
     "type": "shows",
@@ -637458,6 +640434,24 @@
     ],
     "providerIds": {},
     "folder": "shows/T/The Gambler III  The Legend Continues (year unknown)"
+  },
+  {
+    "key": "313949fff16c65868f44",
+    "name": "The Gambler Returns: The Luck of the Draw",
+    "type": "shows",
+    "year": null,
+    "channels": [
+      "tvpassport.retro-tv-hd/7255"
+    ],
+    "sources": [
+      "guides/Master.xml.gz"
+    ],
+    "categories": [
+      "Miniseries",
+      "Series"
+    ],
+    "providerIds": {},
+    "folder": "shows/T/The Gambler Returns  The Luck of the Draw (year unknown)"
   },
   {
     "key": "9eed8a5ca16cef51ff41",
@@ -638842,6 +641836,7 @@
       "HALLMARK.CHANNEL.us",
       "METV.us",
       "MakefulTV.ca",
+      "TG4.ie",
       "TV.LAND.us",
       "WMTW-DT2.us",
       "canada.MakefulTV.ca",
@@ -638868,7 +641863,8 @@
       "tvpassport.CMT.us",
       "tvpassport.HALLMARK.CHANNEL.us",
       "tvpassport.METV.us",
-      "tvpassport.TV.LAND.us"
+      "tvpassport.TV.LAND.us",
+      "uk.TG4.ie"
     ],
     "sources": [
       "guides/FAST.xml.gz",
@@ -638879,14 +641875,16 @@
       "guides/canada.xml",
       "guides/canada.xml.gz",
       "guides/tvguidetivimateguide.xml",
-      "guides/tvguidetivimateguide.xml.gz"
+      "guides/tvguidetivimateguide.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [
       "Episode",
       "Holiday",
       "Holidays",
       "Series",
-      "Sitcom"
+      "Sitcom",
+      "Sitcoms"
     ],
     "providerIds": {},
     "folder": "shows/T/The Golden Girls (year unknown)"
@@ -639041,6 +642039,26 @@
     "folder": "shows/T/The Good Fight (year unknown)"
   },
   {
+    "key": "3b4173d6ea0127d785fb",
+    "name": "The Good Guys",
+    "type": "shows",
+    "year": null,
+    "channels": [
+      "RewindTV.uk",
+      "uk.RewindTV.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Comedy",
+      "Sitcom"
+    ],
+    "providerIds": {},
+    "folder": "shows/T/The Good Guys (year unknown)"
+  },
+  {
     "key": "8299521cfce305b72648",
     "name": "The Good Karma Hospital",
     "type": "shows",
@@ -639094,12 +642112,16 @@
       "BBCTwoEngland.uk",
       "BBCTwoNorthernIreland.uk",
       "BBCTwoWales.uk",
+      "UAndGold+1.uk",
+      "UAndGold.uk",
       "fast.124221",
       "fast.63849",
       "uk.BBCTwo.uk",
       "uk.BBCTwoEngland.uk",
       "uk.BBCTwoNorthernIreland.uk",
-      "uk.BBCTwoWales.uk"
+      "uk.BBCTwoWales.uk",
+      "uk.UAndGold+1.uk",
+      "uk.UAndGold.uk"
     ],
     "sources": [
       "guides/FAST.xml.gz",
@@ -639937,6 +642959,8 @@
       "BBCOneYorkshireAndLincolnshire.uk",
       "CottageLife.ca",
       "MakefulTV.ca",
+      "VirginOne+1.ie",
+      "VirginOne.ie",
       "VirginTwo.ie",
       "canada.BBCFirst.ca",
       "canada.CottageLife.ca",
@@ -639962,6 +642986,8 @@
       "uk.BBCOneWestMidlands.uk",
       "uk.BBCOneYorkshire.uk",
       "uk.BBCOneYorkshireAndLincolnshire.uk",
+      "uk.VirginOne+1.ie",
+      "uk.VirginOne.ie",
       "uk.VirginTwo.ie"
     ],
     "sources": [
@@ -645823,13 +648849,24 @@
       "CBCSaskatchewan-CBKT.ca",
       "CBCStJohns-CBNT.ca",
       "CBCToronto-CBLT.ca",
+      "CBCVancouver-CBUT.ca",
       "CBCWindsor-CBET.ca",
       "CBCWinnipeg-CBWT.ca",
       "CBCYellowknife-CFYK.ca",
+      "canada.CBCCalgary-CBRT.ca",
+      "canada.CBCEdmonton-CBXT.ca",
       "canada.CBCHalifax-CBHT.ca",
+      "canada.CBCMontreal-CBMT.ca",
       "canada.CBCNewBrunswick-CBAT.ca",
+      "canada.CBCOttawa-CBOT.ca",
       "canada.CBCPrinceEdwardIsland-CBCT.ca",
-      "canada.CBCStJohns-CBNT.ca"
+      "canada.CBCSaskatchewan-CBKT.ca",
+      "canada.CBCStJohns-CBNT.ca",
+      "canada.CBCToronto-CBLT.ca",
+      "canada.CBCVancouver-CBUT.ca",
+      "canada.CBCWindsor-CBET.ca",
+      "canada.CBCWinnipeg-CBWT.ca",
+      "canada.CBCYellowknife-CFYK.ca"
     ],
     "sources": [
       "guides/Master.xml.gz",
@@ -651181,6 +654218,25 @@
     "folder": "shows/T/The Love Boat  Happily Ever After (year unknown)"
   },
   {
+    "key": "ca01d4c067a6a8fb127f",
+    "name": "The Love Boat: The Christmas Cruise",
+    "type": "shows",
+    "year": null,
+    "channels": [
+      "METV.us",
+      "ota-locals.METV.us"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/OTALocalsguide.xml.gz"
+    ],
+    "categories": [
+      "Series"
+    ],
+    "providerIds": {},
+    "folder": "shows/T/The Love Boat  The Christmas Cruise (year unknown)"
+  },
+  {
     "key": "4e23acd2c14b0cb63693",
     "name": "The Love Doctor",
     "type": "shows",
@@ -651267,6 +654323,26 @@
     ],
     "providerIds": {},
     "folder": "shows/T/The Love School - Escola do Amor (year unknown)"
+  },
+  {
+    "key": "518bad1c24fe50346dd7",
+    "name": "The Lowdown",
+    "type": "shows",
+    "year": null,
+    "channels": [
+      "FX.ca",
+      "canada.FX.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Drama",
+      "Series"
+    ],
+    "providerIds": {},
+    "folder": "shows/T/The Lowdown (year unknown)"
   },
   {
     "key": "1f559edec200b3037b41",
@@ -651945,6 +655021,25 @@
     ],
     "providerIds": {},
     "folder": "shows/T/The Man Cave (year unknown)"
+  },
+  {
+    "key": "63e99e5e7532ec4847e1",
+    "name": "The Man from Laramie",
+    "type": "shows",
+    "year": null,
+    "channels": [
+      "GRIT.us",
+      "ota-locals.GRIT.us"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/OTALocalsguide.xml.gz"
+    ],
+    "categories": [
+      "Series"
+    ],
+    "providerIds": {},
+    "folder": "shows/T/The Man from Laramie (year unknown)"
   },
   {
     "key": "47a9af157fb8c3675a32",
@@ -654502,8 +657597,10 @@
     "type": "shows",
     "year": null,
     "channels": [
+      "CBS.PORTLAND.us",
       "FOX.PORTLAND.us",
       "WGME-DT2.us",
+      "ota-locals.CBS.PORTLAND.us",
       "ota-locals.FOX.PORTLAND.us",
       "tivimate.WGME-DT2.us"
     ],
@@ -656327,13 +659424,15 @@
     "channels": [
       "CNN.ca",
       "CNN.us",
+      "canada.CNN.ca",
       "tvpassport.CNN.us"
     ],
     "sources": [
       "guides/Master.xml.gz",
       "guides/TVPassport.xml",
       "guides/TVPassport.xml.gz",
-      "guides/canada.xml"
+      "guides/canada.xml",
+      "guides/canada.xml.gz"
     ],
     "categories": [
       "Documentary",
@@ -657945,6 +661044,25 @@
     "folder": "shows/T/The Outpost (year unknown)"
   },
   {
+    "key": "d0e55307517f48991212",
+    "name": "The Outriders",
+    "type": "shows",
+    "year": null,
+    "channels": [
+      "GRIT.us",
+      "ota-locals.GRIT.us"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/OTALocalsguide.xml.gz"
+    ],
+    "categories": [
+      "Series"
+    ],
+    "providerIds": {},
+    "folder": "shows/T/The Outriders (year unknown)"
+  },
+  {
     "key": "82c435cb69c925b92b69",
     "name": "The Oval",
     "type": "shows",
@@ -658322,10 +661440,26 @@
       "CBCVancouver-CBUT.ca",
       "CBCWindsor-CBET.ca",
       "CBCWinnipeg-CBWT.ca",
-      "CBCYellowknife-CFYK.ca"
+      "CBCYellowknife-CFYK.ca",
+      "canada.CBCCalgary-CBRT.ca",
+      "canada.CBCEdmonton-CBXT.ca",
+      "canada.CBCHalifax-CBHT.ca",
+      "canada.CBCMontreal-CBMT.ca",
+      "canada.CBCNewBrunswick-CBAT.ca",
+      "canada.CBCOttawa-CBOT.ca",
+      "canada.CBCPrinceEdwardIsland-CBCT.ca",
+      "canada.CBCSaskatchewan-CBKT.ca",
+      "canada.CBCStJohns-CBNT.ca",
+      "canada.CBCToronto-CBLT.ca",
+      "canada.CBCVancouver-CBUT.ca",
+      "canada.CBCWindsor-CBET.ca",
+      "canada.CBCWinnipeg-CBWT.ca",
+      "canada.CBCYellowknife-CFYK.ca"
     ],
     "sources": [
-      "guides/canada.xml"
+      "guides/Master.xml.gz",
+      "guides/canada.xml",
+      "guides/canada.xml.gz"
     ],
     "categories": [
       "Documentary",
@@ -660075,6 +663209,7 @@
       "canada.CTVSydney-CJCB.ca",
       "canada.CTVTimmins-CITO.ca",
       "canada.CTVToronto-CFTO.ca",
+      "canada.CTVVancouver-CIVT.ca",
       "canada.CTVWinnipeg-CKY.ca"
     ],
     "sources": [
@@ -660407,7 +663542,9 @@
       "HBO1.ca",
       "HBO2.ca",
       "USANetwork.ca",
-      "canada.USANetwork.ca"
+      "canada.USANetwork.ca",
+      "tvpassport.HBO.2.CANADA.ca",
+      "tvpassport.hbo1-hd/4230"
     ],
     "sources": [
       "guides/Master.xml.gz",
@@ -662023,6 +665160,8 @@
     "type": "shows",
     "year": null,
     "channels": [
+      "Blaze(Freeview).uk",
+      "Blaze.uk",
       "HISTORY.CHANNEL.us",
       "History.ca",
       "T+E.ca",
@@ -662031,7 +665170,9 @@
       "canada.T+E.ca",
       "tivimate.VICE.us",
       "tvpassport.HISTORY.CHANNEL.us",
-      "tvpassport.VICE.us"
+      "tvpassport.VICE.us",
+      "uk.Blaze(Freeview).uk",
+      "uk.Blaze.uk"
     ],
     "sources": [
       "guides/Master.xml.gz",
@@ -662040,14 +665181,34 @@
       "guides/canada.xml",
       "guides/canada.xml.gz",
       "guides/tvguidetivimateguide.xml",
-      "guides/tvguidetivimateguide.xml.gz"
+      "guides/tvguidetivimateguide.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Documentary",
+      "History",
+      "Series"
+    ],
+    "providerIds": {},
+    "folder": "shows/T/The Proof Is Out There (year unknown)"
+  },
+  {
+    "key": "c1a1e4816dedcb08826d",
+    "name": "The Proof Is Out There: Alien Edition",
+    "type": "shows",
+    "year": null,
+    "channels": [
+      "tvpassport.HISTORY.CHANNEL.us"
+    ],
+    "sources": [
+      "guides/Master.xml.gz"
     ],
     "categories": [
       "Documentary",
       "Series"
     ],
     "providerIds": {},
-    "folder": "shows/T/The Proof Is Out There (year unknown)"
+    "folder": "shows/T/The Proof Is Out There  Alien Edition (year unknown)"
   },
   {
     "key": "ac282021e6786b6e24f5",
@@ -663808,7 +666969,8 @@
       "138455",
       "Bravo.ca",
       "canada.Bravo.ca",
-      "fast.138455"
+      "fast.138455",
+      "tvpassport.BRAVO.us"
     ],
     "sources": [
       "guides/FAST.xml.gz",
@@ -663818,7 +666980,9 @@
     "categories": [
       "Entertainment",
       "Episode",
+      "Performing Arts",
       "Reality",
+      "Reality TV",
       "Series"
     ],
     "providerIds": {},
@@ -664522,6 +667686,28 @@
     ],
     "providerIds": {},
     "folder": "shows/T/The Red Green Show (year unknown)"
+  },
+  {
+    "key": "71fb4f635cb01dba063a",
+    "name": "The Red King",
+    "type": "shows",
+    "year": null,
+    "channels": [
+      "UandDrama+1.uk",
+      "UandDrama.uk",
+      "uk.UandDrama+1.uk",
+      "uk.UandDrama.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Mystery",
+      "Thriller"
+    ],
+    "providerIds": {},
+    "folder": "shows/T/The Red King (year unknown)"
   },
   {
     "key": "4aefbd5918af2dbdc34e",
@@ -668261,6 +671447,26 @@
     ],
     "providerIds": {},
     "folder": "shows/T/The Secret Life of Our Pets (year unknown)"
+  },
+  {
+    "key": "108938fda4b9d5e772c6",
+    "name": "The Secret Life of the Hermit Crab",
+    "type": "shows",
+    "year": null,
+    "channels": [
+      "SkyNature.uk",
+      "uk.SkyNature.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Documentary",
+      "Natural World"
+    ],
+    "providerIds": {},
+    "folder": "shows/T/The Secret Life of the Hermit Crab (year unknown)"
   },
   {
     "key": "65ca3114d2767bd2108e",
@@ -672086,6 +675292,25 @@
     "folder": "shows/T/The Team  Michigan Football (year unknown)"
   },
   {
+    "key": "3785a73f765ea75d3d33",
+    "name": "The Tech Bro Murders",
+    "type": "shows",
+    "year": null,
+    "channels": [
+      "tvpassport.INVESTIGATION.DISCOVERY.us"
+    ],
+    "sources": [
+      "guides/Master.xml.gz"
+    ],
+    "categories": [
+      "Documentary",
+      "Drama",
+      "Series"
+    ],
+    "providerIds": {},
+    "folder": "shows/T/The Tech Bro Murders (year unknown)"
+  },
+  {
     "key": "51809edb78f6e06b0d44",
     "name": "The Ted Knight Show",
     "type": "shows",
@@ -674596,6 +677821,31 @@
     "folder": "shows/T/The Trouble With Tessa (year unknown)"
   },
   {
+    "key": "92d2a859991fb08493ca",
+    "name": "The Truth about Franco: Spain's Forgotten Dictatorship",
+    "type": "shows",
+    "year": null,
+    "channels": [
+      "PBSAmerica(Freeview).uk",
+      "PBSAmerica+1.uk",
+      "PBSAmerica.uk",
+      "uk.PBSAmerica(Freeview).uk",
+      "uk.PBSAmerica+1.uk",
+      "uk.PBSAmerica.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Documentary",
+      "History",
+      "Miniseries"
+    ],
+    "providerIds": {},
+    "folder": "shows/T/The Truth about Franco  Spain's Forgotten Dictatorship (year unknown)"
+  },
+  {
     "key": "0276f4cb080976a41918",
     "name": "The Truth About Killer Dinosaurs",
     "type": "shows",
@@ -675409,9 +678659,11 @@
     "type": "shows",
     "year": null,
     "channels": [
-      "History.ca"
+      "History.ca",
+      "tvpassport.HISTORY.CHANNEL.us"
     ],
     "sources": [
+      "guides/Master.xml.gz",
       "guides/canada.xml"
     ],
     "categories": [
@@ -677666,6 +680918,27 @@
     "folder": "shows/T/The Visioneers With Zay Harding (year unknown)"
   },
   {
+    "key": "59c16fd1e39de4662614",
+    "name": "The Voice",
+    "type": "shows",
+    "year": null,
+    "channels": [
+      "CTVLifeChannel.ca",
+      "canada.CTVLifeChannel.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Competition reality",
+      "Music",
+      "Series"
+    ],
+    "providerIds": {},
+    "folder": "shows/T/The Voice (year unknown)"
+  },
+  {
     "key": "886a59d37f5f6298dba2",
     "name": "The Voice of Evangelism",
     "type": "shows",
@@ -677917,17 +681190,22 @@
     "channels": [
       "128280",
       "59155",
+      "NHKWorld.uk",
       "fast.128280",
-      "fast.59155"
+      "fast.59155",
+      "uk.NHKWorld.uk"
     ],
     "sources": [
       "guides/FAST.xml.gz",
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [
       "Children",
+      "Children's",
       "Educational",
       "Episode",
+      "Game Show",
       "Series"
     ],
     "providerIds": {},
@@ -677950,7 +681228,8 @@
       "fast.121719",
       "fast.125090",
       "fast.131582",
-      "fast.172381"
+      "fast.172381",
+      "tvpassport.AMC.PLUS.us"
     ],
     "sources": [
       "guides/FAST.xml.gz",
@@ -677961,6 +681240,7 @@
       "Episode",
       "Holiday",
       "Horror",
+      "Sci-Fi",
       "Science fiction",
       "Series",
       "Show",
@@ -679140,15 +682420,19 @@
     "year": null,
     "channels": [
       "HISTORY.CHANNEL.us",
+      "History.ca",
+      "canada.History.ca",
       "tvpassport.HISTORY.CHANNEL.us"
     ],
     "sources": [
       "guides/Master.xml.gz",
       "guides/TVPassport.xml",
-      "guides/TVPassport.xml.gz"
+      "guides/TVPassport.xml.gz",
+      "guides/canada.xml.gz"
     ],
     "categories": [
       "Docu-Series",
+      "Docudrama",
       "Series"
     ],
     "providerIds": {},
@@ -679256,6 +682540,26 @@
     ],
     "providerIds": {},
     "folder": "shows/T/The Way It Was Tv (year unknown)"
+  },
+  {
+    "key": "70093d463528a691e593",
+    "name": "The Way of the Master",
+    "type": "shows",
+    "year": null,
+    "channels": [
+      "TheMiracleChannel.ca",
+      "canada.TheMiracleChannel.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Religious",
+      "Series"
+    ],
+    "providerIds": {},
+    "folder": "shows/T/The Way of the Master (year unknown)"
   },
   {
     "key": "833c867abdae91a40f52",
@@ -685269,6 +688573,27 @@
     ],
     "providerIds": {},
     "folder": "shows/T/This Thriving Land (year unknown)"
+  },
+  {
+    "key": "38f05fc31eb3a4d182b7",
+    "name": "This Time with Alan Partridge",
+    "type": "shows",
+    "year": null,
+    "channels": [
+      "UandDave.uk",
+      "UandDavejavu.uk",
+      "uk.UandDave.uk",
+      "uk.UandDavejavu.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Comedy"
+    ],
+    "providerIds": {},
+    "folder": "shows/T/This Time with Alan Partridge (year unknown)"
   },
   {
     "key": "76b782d6ce556d45606c",
@@ -698845,6 +702170,28 @@
     "folder": "shows/T/Trace Trends (year unknown)"
   },
   {
+    "key": "58e17d94462006407a48",
+    "name": "Traces",
+    "type": "shows",
+    "year": null,
+    "channels": [
+      "RTE2+1.ie",
+      "RTE2.ie",
+      "uk.RTE2+1.ie",
+      "uk.RTE2.ie"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Crime",
+      "Drama Series"
+    ],
+    "providerIds": {},
+    "folder": "shows/T/Traces (year unknown)"
+  },
+  {
     "key": "bbf2099c01dfc7b2874c",
     "name": "Tracing the Rails",
     "type": "shows",
@@ -702439,6 +705786,40 @@
     "folder": "shows/T/Tribal Trails (year unknown)"
   },
   {
+    "key": "9f7d11f0668429e19e40",
+    "name": "Tribal Trails 2024-25",
+    "type": "shows",
+    "year": null,
+    "channels": [
+      "CTVHalifax-CJCH.ca",
+      "CTVMoncton-CKCW.ca",
+      "CTVPrinceAlbert-CIPA.ca",
+      "CTVRegina-CKCK.ca",
+      "CTVSaintJohns-CKLT.ca",
+      "CTVSaskatchewan-CFQC.ca",
+      "CTVSydney-CJCB.ca",
+      "CTVYorkton-CICC.ca",
+      "canada.CTVHalifax-CJCH.ca",
+      "canada.CTVMoncton-CKCW.ca",
+      "canada.CTVPrinceAlbert-CIPA.ca",
+      "canada.CTVRegina-CKCK.ca",
+      "canada.CTVSaintJohns-CKLT.ca",
+      "canada.CTVSaskatchewan-CFQC.ca",
+      "canada.CTVSydney-CJCB.ca",
+      "canada.CTVYorkton-CICC.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Religious",
+      "Series"
+    ],
+    "providerIds": {},
+    "folder": "shows/T/Tribal Trails 2024-25 (year unknown)"
+  },
+  {
     "key": "7d05cd3ab207b1dd08ec",
     "name": "Tribunal Justice",
     "type": "shows",
@@ -704678,6 +708059,24 @@
     "folder": "shows/T/True  Terrific Tales (year unknown)"
   },
   {
+    "key": "266b17d1d56f250e8074",
+    "name": "True Terror With Robert Englund",
+    "type": "shows",
+    "year": null,
+    "channels": [
+      "tvpassport.TRAVEL.CHANNEL.us"
+    ],
+    "sources": [
+      "guides/Master.xml.gz"
+    ],
+    "categories": [
+      "Paranormal",
+      "Series"
+    ],
+    "providerIds": {},
+    "folder": "shows/T/True Terror With Robert Englund (year unknown)"
+  },
+  {
     "key": "5f1306eac54a715f38ef",
     "name": "True Trial Stories by Morgan",
     "type": "shows",
@@ -705046,18 +708445,24 @@
     "type": "shows",
     "year": null,
     "channels": [
+      "Blaze(Freeview).uk",
+      "Blaze.uk",
       "CottageLife.ca",
-      "canada.CottageLife.ca"
+      "canada.CottageLife.ca",
+      "uk.Blaze(Freeview).uk",
+      "uk.Blaze.uk"
     ],
     "sources": [
       "guides/Master.xml.gz",
       "guides/canada.xml",
-      "guides/canada.xml.gz"
+      "guides/canada.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [
       "Documentary",
       "History",
-      "Series"
+      "Series",
+      "Thriller"
     ],
     "providerIds": {},
     "folder": "shows/T/Truthseekers (year unknown)"
@@ -706474,6 +709879,28 @@
     "folder": "shows/T/Turkey Posse (year unknown)"
   },
   {
+    "key": "2e562a211a33e22d9400",
+    "name": "Turkey with Simon Reeve",
+    "type": "shows",
+    "year": null,
+    "channels": [
+      "BBCEarth.ca",
+      "canada.BBCEarth.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Documentary",
+      "Miniseries",
+      "Series",
+      "Travel"
+    ],
+    "providerIds": {},
+    "folder": "shows/T/Turkey with Simon Reeve (year unknown)"
+  },
+  {
     "key": "4753f72d7b1a2f458a9a",
     "name": "TURN: Washington's Spies",
     "type": "shows",
@@ -707259,10 +710686,13 @@
     "type": "shows",
     "year": null,
     "channels": [
-      "TVOntario-CICA.ca"
+      "TVOntario-CICA.ca",
+      "canada.TVOntario-CICA.ca"
     ],
     "sources": [
-      "guides/canada.xml"
+      "guides/Master.xml.gz",
+      "guides/canada.xml",
+      "guides/canada.xml.gz"
     ],
     "categories": [
       "Documentary",
@@ -708570,6 +712000,24 @@
     "folder": "shows/T/Two Guys Garage (year unknown)"
   },
   {
+    "key": "2cef5c09e8f5e2ba762f",
+    "name": "Two in a Million",
+    "type": "shows",
+    "year": null,
+    "channels": [
+      "tvpassport.DISCOVERY.LIFE.us"
+    ],
+    "sources": [
+      "guides/Master.xml.gz"
+    ],
+    "categories": [
+      "Reality TV",
+      "Series"
+    ],
+    "providerIds": {},
+    "folder": "shows/T/Two in a Million (year unknown)"
+  },
+  {
     "key": "c83a34d49063238c7a4f",
     "name": "Two Main Street WNIN TV",
     "type": "shows",
@@ -708655,6 +712103,25 @@
     ],
     "providerIds": {},
     "folder": "shows/T/Two Roads (year unknown)"
+  },
+  {
+    "key": "f9c311983d387eae7683",
+    "name": "Two Rode Together",
+    "type": "shows",
+    "year": null,
+    "channels": [
+      "GRIT.us",
+      "ota-locals.GRIT.us"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/OTALocalsguide.xml.gz"
+    ],
+    "categories": [
+      "Series"
+    ],
+    "providerIds": {},
+    "folder": "shows/T/Two Rode Together (year unknown)"
   },
   {
     "key": "35b0048b90f1dd2a6fc3",
@@ -709344,10 +712811,13 @@
     "type": "shows",
     "year": null,
     "channels": [
-      "UvagutTV.ca"
+      "UvagutTV.ca",
+      "canada.UvagutTV.ca"
     ],
     "sources": [
-      "guides/canada.xml"
+      "guides/Master.xml.gz",
+      "guides/canada.xml",
+      "guides/canada.xml.gz"
     ],
     "categories": [
       "Art",
@@ -709890,6 +713360,7 @@
     "year": null,
     "channels": [
       "VICE.us",
+      "tvpassport.NAT.GEO.us",
       "tvpassport.VICE.us"
     ],
     "sources": [
@@ -710140,10 +713611,13 @@
     "type": "shows",
     "year": null,
     "channels": [
-      "REVTV.ca"
+      "REVTV.ca",
+      "canada.REVTV.ca"
     ],
     "sources": [
-      "guides/canada.xml"
+      "guides/Master.xml.gz",
+      "guides/canada.xml",
+      "guides/canada.xml.gz"
     ],
     "categories": [
       "Boat racing",
@@ -711841,6 +715315,26 @@
     ],
     "providerIds": {},
     "folder": "shows/U/Unbelievable  Virginia's Improbable Path To A Title (year unknown)"
+  },
+  {
+    "key": "f7a797bed685320ec848",
+    "name": "Unbound",
+    "type": "shows",
+    "year": null,
+    "channels": [
+      "Travelxp.uk",
+      "uk.Travelxp.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Lifestyle",
+      "Travel"
+    ],
+    "providerIds": {},
+    "folder": "shows/U/Unbound (year unknown)"
   },
   {
     "key": "40a012c14138a14a9014",
@@ -715146,7 +718640,8 @@
     "year": null,
     "channels": [
       "156959",
-      "fast.156959"
+      "fast.156959",
+      "tvpassport.HALLMARK.DRAMA.us"
     ],
     "sources": [
       "guides/FAST.xml.gz",
@@ -717867,6 +721362,25 @@
     "folder": "shows/V/Varuthapadatha Sangam (year unknown)"
   },
   {
+    "key": "dc209ec33704c82e3742",
+    "name": "Vas-y Polly!",
+    "type": "shows",
+    "year": null,
+    "channels": [
+      "ICIAcadie-CBAFT.ca",
+      "canada.ICIAcadie-CBAFT.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Series"
+    ],
+    "providerIds": {},
+    "folder": "shows/V/Vas-y Polly! (year unknown)"
+  },
+  {
     "key": "1a6219ad0bd7a150e3d1",
     "name": "Vashikaranam",
     "type": "shows",
@@ -718624,7 +722138,9 @@
     "type": "shows",
     "year": null,
     "channels": [
+      "CNN.ca",
       "CNN.us",
+      "canada.CNN.ca",
       "tivimate.CNN.us",
       "tvpassport.CNN.us"
     ],
@@ -718632,6 +722148,7 @@
       "guides/Master.xml.gz",
       "guides/TVPassport.xml",
       "guides/TVPassport.xml.gz",
+      "guides/canada.xml.gz",
       "guides/tvguidetivimateguide.xml",
       "guides/tvguidetivimateguide.xml.gz"
     ],
@@ -718874,7 +722391,8 @@
       "fast.43519",
       "fast.46005",
       "fast.90898",
-      "fast.91998"
+      "fast.91998",
+      "tvpassport.PBS.us"
     ],
     "sources": [
       "guides/FAST.xml.gz",
@@ -718882,6 +722400,7 @@
       "guides/canada.xml.gz"
     ],
     "categories": [
+      "Comedy",
       "Comedy drama",
       "Episode",
       "Romance",
@@ -720672,11 +724191,14 @@
     "channels": [
       "TravelXP.ca",
       "Travelxp.uk",
+      "Travelxp4K.ca",
+      "canada.Travelxp4K.ca",
       "uk.Travelxp.uk"
     ],
     "sources": [
       "guides/Master.xml.gz",
       "guides/canada.xml",
+      "guides/canada.xml.gz",
       "guides/uk.xml.gz"
     ],
     "categories": [
@@ -721809,7 +725331,9 @@
     "year": null,
     "channels": [
       "VirginMediaFour.ie",
-      "uk.VirginMediaFour.ie"
+      "VirginTwo.ie",
+      "uk.VirginMediaFour.ie",
+      "uk.VirginTwo.ie"
     ],
     "sources": [
       "guides/Master.xml.gz",
@@ -723744,10 +727268,13 @@
     "type": "shows",
     "year": null,
     "channels": [
-      "CPACFrench.ca"
+      "CPACFrench.ca",
+      "canada.CPACFrench.ca"
     ],
     "sources": [
-      "guides/canada.xml"
+      "guides/Master.xml.gz",
+      "guides/canada.xml",
+      "guides/canada.xml.gz"
     ],
     "categories": [
       "Politics",
@@ -724634,6 +728161,29 @@
     ],
     "providerIds": {},
     "folder": "shows/V/Voices of the Valleys (year unknown)"
+  },
+  {
+    "key": "f30c95818cb0ef1dbbcd",
+    "name": "Voici Timmy",
+    "type": "shows",
+    "year": null,
+    "channels": [
+      "ICIAcadie-CBAFT.ca",
+      "canada.ICIAcadie-CBAFT.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Animated",
+      "Children",
+      "Comedy",
+      "Family",
+      "Series"
+    ],
+    "providerIds": {},
+    "folder": "shows/V/Voici Timmy (year unknown)"
   },
   {
     "key": "1dfdf96ea967457bc420",
@@ -726043,6 +729593,27 @@
     ],
     "providerIds": {},
     "folder": "shows/W/Wait, What Happened (year unknown)"
+  },
+  {
+    "key": "3e80077a0790b539551a",
+    "name": "Waiting for God",
+    "type": "shows",
+    "year": null,
+    "channels": [
+      "BBCFour.uk",
+      "BBCFour_CBeebies.uk",
+      "uk.BBCFour.uk",
+      "uk.BBCFour_CBeebies.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Sitcom"
+    ],
+    "providerIds": {},
+    "folder": "shows/W/Waiting for God (year unknown)"
   },
   {
     "key": "5371c734badec65986a3",
@@ -727720,6 +731291,28 @@
     "folder": "shows/W/Warplane Workshop (year unknown)"
   },
   {
+    "key": "a0bfc2c8ce4e69bcd64a",
+    "name": "Warren",
+    "type": "shows",
+    "year": null,
+    "channels": [
+      "PBSWNED.ca",
+      "canada.PBSWNED.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Comedy",
+      "Entertainment",
+      "Public affairs",
+      "Series"
+    ],
+    "providerIds": {},
+    "folder": "shows/W/Warren (year unknown)"
+  },
+  {
     "key": "ed854e94175bbb854485",
     "name": "Warren Baptist Church",
     "type": "shows",
@@ -728432,6 +732025,27 @@
     "folder": "shows/W/Waterworld Africa (year unknown)"
   },
   {
+    "key": "9da066d6b0c1b003ac4a",
+    "name": "Watson",
+    "type": "shows",
+    "year": null,
+    "channels": [
+      "ADDIKTV.ca",
+      "canada.ADDIKTV.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Drama",
+      "Medical",
+      "Series"
+    ],
+    "providerIds": {},
+    "folder": "shows/W/Watson (year unknown)"
+  },
+  {
     "key": "4bd22c9918a45a5d7ac5",
     "name": "Watts on the Grill",
     "type": "shows",
@@ -728546,6 +732160,27 @@
     ],
     "providerIds": {},
     "folder": "shows/W/Wax and Wane (year unknown)"
+  },
+  {
+    "key": "a2797fa315097f577b3d",
+    "name": "Way Back Love",
+    "type": "shows",
+    "year": null,
+    "channels": [
+      "FairchildToronto.ca",
+      "canada.FairchildToronto.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Drama",
+      "Fantasy",
+      "Romance"
+    ],
+    "providerIds": {},
+    "folder": "shows/W/Way Back Love (year unknown)"
   },
   {
     "key": "3b00a6674d1db48284e8",
@@ -735990,10 +739625,13 @@
     "type": "shows",
     "year": null,
     "channels": [
-      "SuperChannelHeartandHome.ca"
+      "SuperChannelHeartandHome.ca",
+      "canada.SuperChannelHeartandHome.ca"
     ],
     "sources": [
-      "guides/canada.xml"
+      "guides/Master.xml.gz",
+      "guides/canada.xml",
+      "guides/canada.xml.gz"
     ],
     "categories": [
       "Drama",
@@ -736433,16 +740071,20 @@
     "year": null,
     "channels": [
       "InvestigationDiscovery+1.uk",
+      "InvestigationDiscovery.ca",
       "InvestigationDiscovery.uk",
+      "canada.InvestigationDiscovery.ca",
       "uk.InvestigationDiscovery+1.uk",
       "uk.InvestigationDiscovery.uk"
     ],
     "sources": [
       "guides/Master.xml.gz",
+      "guides/canada.xml.gz",
       "guides/uk.xml.gz"
     ],
     "categories": [
-      "Crime"
+      "Crime",
+      "Series"
     ],
     "providerIds": {},
     "folder": "shows/W/Where Murder Lies (year unknown)"
@@ -738639,6 +742281,27 @@
     "folder": "shows/W/Wild Cats of India (year unknown)"
   },
   {
+    "key": "1138afb9e6ce11a15177",
+    "name": "Wild Cherry",
+    "type": "shows",
+    "year": null,
+    "channels": [
+      "RTE2+1.ie",
+      "RTE2.ie",
+      "uk.RTE2+1.ie",
+      "uk.RTE2.ie"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Drama Series"
+    ],
+    "providerIds": {},
+    "folder": "shows/W/Wild Cherry (year unknown)"
+  },
+  {
     "key": "a3d82680484d29de1621",
     "name": "Wild Child",
     "type": "shows",
@@ -740750,6 +744413,28 @@
     "folder": "shows/W/Wild Science (year unknown)"
   },
   {
+    "key": "e040a7d147f10a477e26",
+    "name": "Wild Senses",
+    "type": "shows",
+    "year": null,
+    "channels": [
+      "RTE2+1.ie",
+      "RTE2.ie",
+      "uk.RTE2+1.ie",
+      "uk.RTE2.ie"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Animals",
+      "Natural World"
+    ],
+    "providerIds": {},
+    "folder": "shows/W/Wild Senses (year unknown)"
+  },
+  {
     "key": "2663b39d5b136a17ca33",
     "name": "Wild Side Of The Moon",
     "type": "shows",
@@ -741972,6 +745657,27 @@
     ],
     "providerIds": {},
     "folder": "shows/W/Win Before You Begin (year unknown)"
+  },
+  {
+    "key": "bb95a44a53106acb4546",
+    "name": "Win Win with People's Postcode Lottery",
+    "type": "shows",
+    "year": null,
+    "channels": [
+      "ITV1London+1.uk",
+      "ITV1London.uk",
+      "uk.ITV1London+1.uk",
+      "uk.ITV1London.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Gameshow"
+    ],
+    "providerIds": {},
+    "folder": "shows/W/Win Win with People's Postcode Lottery (year unknown)"
   },
   {
     "key": "4a1e620fad3dd2ae8d3a",
@@ -744573,6 +748279,25 @@
     ],
     "providerIds": {},
     "folder": "shows/W/Women's Team Golf League (year unknown)"
+  },
+  {
+    "key": "2e6626f7d18a900b46f7",
+    "name": "Women's Volleyball National Championship Pregame",
+    "type": "shows",
+    "year": null,
+    "channels": [
+      "ABC.PORTLAND.us",
+      "ota-locals.ABC.PORTLAND.us"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/OTALocalsguide.xml.gz"
+    ],
+    "categories": [
+      "Series"
+    ],
+    "providerIds": {},
+    "folder": "shows/W/Women's Volleyball National Championship Pregame (year unknown)"
   },
   {
     "key": "0c8f31ec7a92b24d162d",
@@ -748424,10 +752149,13 @@
     "type": "shows",
     "year": null,
     "channels": [
-      "CPAC.ca"
+      "CPAC.ca",
+      "canada.CPAC.ca"
     ],
     "sources": [
-      "guides/canada.xml"
+      "guides/Master.xml.gz",
+      "guides/canada.xml",
+      "guides/canada.xml.gz"
     ],
     "categories": [
       "Politics",
@@ -750321,13 +754049,20 @@
     "type": "shows",
     "year": null,
     "channels": [
+      "ITV3+1.uk",
+      "ITV3.uk",
       "OneTV.ca",
-      "VisionTV.ca"
+      "VisionTV.ca",
+      "uk.ITV3+1.uk",
+      "uk.ITV3.uk"
     ],
     "sources": [
-      "guides/canada.xml"
+      "guides/Master.xml.gz",
+      "guides/canada.xml",
+      "guides/uk.xml.gz"
     ],
     "categories": [
+      "Crime Drama",
       "Crime drama",
       "Mystery",
       "Series"
@@ -754029,8 +757764,12 @@
     "channels": [
       "BBCFour.uk",
       "BBCFour_CBeebies.uk",
+      "UandYesterday+1.uk",
+      "UandYesterday.uk",
       "uk.BBCFour.uk",
-      "uk.BBCFour_CBeebies.uk"
+      "uk.BBCFour_CBeebies.uk",
+      "uk.UandYesterday+1.uk",
+      "uk.UandYesterday.uk"
     ],
     "sources": [
       "guides/Master.xml.gz",
@@ -761653,6 +765392,27 @@
     ],
     "providerIds": {},
     "folder": "shows/A/Ça va chauffer! Australie  Les rivaux (year unknown)"
+  },
+  {
+    "key": "809665f6d578788e9ecf",
+    "name": "Ça vient d'où?",
+    "type": "shows",
+    "year": null,
+    "channels": [
+      "MAtv.ca",
+      "canada.MAtv.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "History",
+      "Science",
+      "Series"
+    ],
+    "providerIds": {},
+    "folder": "shows/A/Ça vient d'où (year unknown)"
   },
   {
     "key": "a8e194e1955ad8dd157b",

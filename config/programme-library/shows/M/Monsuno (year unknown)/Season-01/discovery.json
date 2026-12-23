@@ -5,7 +5,7 @@
       "name": "Season 1",
       "season": 1,
       "numberOfEpisodes": null,
-      "observedEpisodeCount": 5,
+      "observedEpisodeCount": 7,
       "catalogueComplete": false,
       "episodes": [
         {
@@ -21,11 +21,31 @@
         {
           "description": null,
           "entertainmentProduct": {
+            "name": "Clash",
+            "type": "episode",
+            "season": 1,
+            "episode": 1,
+            "originalAirDate": "20120223"
+          }
+        },
+        {
+          "description": null,
+          "entertainmentProduct": {
             "name": null,
             "type": "episode",
             "season": 1,
             "episode": 2,
             "originalAirDate": null
+          }
+        },
+        {
+          "description": null,
+          "entertainmentProduct": {
+            "name": "Knowledge",
+            "type": "episode",
+            "season": 1,
+            "episode": 5,
+            "originalAirDate": "20120315"
           }
         },
         {

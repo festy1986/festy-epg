@@ -6,21 +6,27 @@
       "year": null,
       "channels": [
         "HISTORY.CHANNEL.us",
+        "History.ca",
+        "canada.History.ca",
         "tvpassport.HISTORY.CHANNEL.us"
       ],
       "sources": [
         "guides/Master.xml.gz",
         "guides/TVPassport.xml",
-        "guides/TVPassport.xml.gz"
+        "guides/TVPassport.xml.gz",
+        "guides/canada.xml.gz"
       ],
       "categories": [
         "Docu-Series",
+        "Docudrama",
         "Series"
       ],
       "providerIds": {},
       "folder": "shows/T/The Wargame (year unknown)",
       "catalogueComplete": false,
-      "observedSeasonNumbers": []
+      "observedSeasonNumbers": [
+        1
+      ]
     }
   }
 }

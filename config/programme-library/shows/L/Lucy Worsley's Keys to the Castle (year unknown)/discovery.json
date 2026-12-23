@@ -5,6 +5,10 @@
       "type": "shows",
       "year": null,
       "channels": [
+        "BBCTwo.uk",
+        "BBCTwoEngland.uk",
+        "BBCTwoNorthernIreland.uk",
+        "BBCTwoWales.uk",
         "PBS.us",
         "PBSWNED.ca",
         "WCBB-DT3.us",
@@ -12,7 +16,11 @@
         "ota-locals.PBS.us",
         "tivimate.PBS.us",
         "tivimate.WCBB-DT3.us",
-        "tvpassport.PBS.us"
+        "tvpassport.PBS.us",
+        "uk.BBCTwo.uk",
+        "uk.BBCTwoEngland.uk",
+        "uk.BBCTwoNorthernIreland.uk",
+        "uk.BBCTwoWales.uk"
       ],
       "sources": [
         "guides/Master.xml.gz",
@@ -21,10 +29,12 @@
         "guides/TVPassport.xml.gz",
         "guides/canada.xml.gz",
         "guides/tvguidetivimateguide.xml",
-        "guides/tvguidetivimateguide.xml.gz"
+        "guides/tvguidetivimateguide.xml.gz",
+        "guides/uk.xml.gz"
       ],
       "categories": [
         "Documentary",
+        "History",
         "Series",
         "Travel"
       ],

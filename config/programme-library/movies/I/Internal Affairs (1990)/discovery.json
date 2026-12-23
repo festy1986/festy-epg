@@ -5,17 +5,22 @@
       "type": "movies",
       "year": "1990",
       "channels": [
+        "Legend.uk",
         "SHOWTIME.EXTREME.us",
         "TMC.XTRA.us",
         "tivimate.SHOWTIME.EXTREME.us",
-        "tivimate.TMC.XTRA.us"
+        "tivimate.TMC.XTRA.us",
+        "uk.Legend.uk"
       ],
       "sources": [
         "guides/Master.xml.gz",
         "guides/tvguidetivimateguide.xml",
-        "guides/tvguidetivimateguide.xml.gz"
+        "guides/tvguidetivimateguide.xml.gz",
+        "guides/uk.xml.gz"
       ],
       "categories": [
+        "Drama",
+        "Film",
         "Movie"
       ],
       "providerIds": {},

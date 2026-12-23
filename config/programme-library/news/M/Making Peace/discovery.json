@@ -5,15 +5,19 @@
       "type": "news",
       "year": null,
       "channels": [
+        "AlJazeera.ca",
         "AlJazeeraEnglish.uk",
+        "canada.AlJazeera.ca",
         "uk.AlJazeeraEnglish.uk"
       ],
       "sources": [
         "guides/Master.xml.gz",
+        "guides/canada.xml.gz",
         "guides/uk.xml.gz"
       ],
       "categories": [
-        "News"
+        "News",
+        "Series"
       ],
       "providerIds": {},
       "folder": "news/M/Making Peace",

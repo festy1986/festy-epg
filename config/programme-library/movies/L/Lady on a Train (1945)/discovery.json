@@ -5,15 +5,19 @@
       "type": "movies",
       "year": "1945",
       "channels": [
+        "TCM.ca",
         "TCM.us",
+        "canada.TCM.ca",
         "tvpassport.TCM.us"
       ],
       "sources": [
         "guides/Master.xml.gz",
         "guides/TVPassport.xml",
-        "guides/TVPassport.xml.gz"
+        "guides/TVPassport.xml.gz",
+        "guides/canada.xml.gz"
       ],
       "categories": [
+        "Comedy",
         "Movie",
         "Movies",
         "Thriller"

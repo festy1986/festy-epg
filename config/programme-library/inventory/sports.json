@@ -3984,6 +3984,7 @@
     "year": null,
     "channels": [
       "FOX.SPORTS.2.us",
+      "tvpassport.FOX.SPORTS.1.us",
       "tvpassport.FOX.SPORTS.2.us"
     ],
     "sources": [
@@ -10335,6 +10336,25 @@
     "folder": "sports/A/Alaskan Bush People  Bushcraft Chronicles"
   },
   {
+    "key": "34ef8385619591f5d87e",
+    "name": "Alavés - Elche",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "DAZN7.uk",
+      "uk.DAZN7.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/A/Alavés - Elche"
+  },
+  {
     "key": "44c7478bdfad2c8d9d40",
     "name": "Aldershot Town vs t68",
     "type": "sports",
@@ -11112,16 +11132,21 @@
     "channels": [
       "105006",
       "206205",
+      "ITV4+1.uk",
+      "ITV4.uk",
       "TBS.us",
       "fast.105006",
       "fast.206205",
-      "tvpassport.TBS.us"
+      "tvpassport.TBS.us",
+      "uk.ITV4+1.uk",
+      "uk.ITV4.uk"
     ],
     "sources": [
       "guides/FAST.xml.gz",
       "guides/Master.xml.gz",
       "guides/TVPassport.xml",
-      "guides/TVPassport.xml.gz"
+      "guides/TVPassport.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [
       "Episode",
@@ -13637,6 +13662,26 @@
     "folder": "sports/A/An Interview with Tom Dwan"
   },
   {
+    "key": "00e83763e47ee90f6652",
+    "name": "Anaheim @ Edmonton",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "SN+20.ca",
+      "canada.SN+20.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Hockey",
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/A/Anaheim @ Edmonton"
+  },
+  {
     "key": "f6c0e7c1d62e96a96f7b",
     "name": "AND THE BALTIMORE ORIOLES SELECT 2026 DRAFT SPECIAL",
     "type": "sports",
@@ -14684,6 +14729,63 @@
     "folder": "sports/A/Arsenal U21 @ Wycombe Wanderers FC"
   },
   {
+    "key": "6bfdf8d8f0b87501434d",
+    "name": "Arsenal v Man Utd",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "SS+event1.uk",
+      "uk.SS+event1.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/A/Arsenal v Man Utd"
+  },
+  {
+    "key": "0b3b9c4bb83fdd26a21b",
+    "name": "Arsenal V Manchester United: Performance View",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "SS+event8.uk",
+      "uk.SS+event8.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/A/Arsenal V Manchester United  Performance View"
+  },
+  {
+    "key": "aa47ecb80bc9d40e031a",
+    "name": "AS Maaya vs. Vitesse FC",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "DAZN9.uk",
+      "uk.DAZN9.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/A/AS Maaya vs. Vitesse FC"
+  },
+  {
     "key": "59657de7c9c90f1933cf",
     "name": "ASC Police vs. ASC SNIM",
     "type": "sports",
@@ -14722,6 +14824,25 @@
     ],
     "providerIds": {},
     "folder": "sports/A/Ascend TV"
+  },
+  {
+    "key": "213ce541e5aae47572d9",
+    "name": "ASFA Yennenga vs. AS Sonabel",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "DAZN10.uk",
+      "uk.DAZN10.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/A/ASFA Yennenga vs. AS Sonabel"
   },
   {
     "key": "73bff355bfaac4955daf",
@@ -15340,7 +15461,9 @@
     "year": null,
     "channels": [
       "ATNCricketPlus.ca",
-      "canada.ATNCricketPlus.ca"
+      "CommonwealthBroadcastingNetwork.ca",
+      "canada.ATNCricketPlus.ca",
+      "canada.CommonwealthBroadcastingNetwork.ca"
     ],
     "sources": [
       "guides/Master.xml.gz",
@@ -15348,6 +15471,7 @@
     ],
     "categories": [
       "Cricket",
+      "Series",
       "Sports"
     ],
     "providerIds": {},
@@ -18036,13 +18160,16 @@
     "type": "sports",
     "year": null,
     "channels": [
+      "MLBNetwork.ca",
       "MLBNetwork.us@SD",
+      "canada.MLBNetwork.ca",
       "tvpassport.MLBNetwork.us@SD"
     ],
     "sources": [
       "guides/Master.xml.gz",
       "guides/TVPassport.xml",
-      "guides/TVPassport.xml.gz"
+      "guides/TVPassport.xml.gz",
+      "guides/canada.xml.gz"
     ],
     "categories": [
       "Baseball",
@@ -18980,6 +19107,29 @@
     "folder": "sports/B/Bellator 176"
   },
   {
+    "key": "0d194d703d0a0cbf3b94",
+    "name": "Bellator 177",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "TheFightNetwork.ca",
+      "TheFightNetworkPacific.ca",
+      "canada.TheFightNetwork.ca",
+      "canada.TheFightNetworkPacific.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Martial arts",
+      "Special",
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/B/Bellator 177"
+  },
+  {
     "key": "8e7a2584c0f1dc302720",
     "name": "Bellator Champions Series",
     "type": "sports",
@@ -19029,6 +19179,8 @@
       "121984",
       "TheFightNetwork.ca",
       "TheFightNetworkPacific.ca",
+      "canada.TheFightNetwork.ca",
+      "canada.TheFightNetworkPacific.ca",
       "fast.106100",
       "fast.113991",
       "fast.121984"
@@ -19036,7 +19188,8 @@
     "sources": [
       "guides/FAST.xml.gz",
       "guides/Master.xml.gz",
-      "guides/canada.xml"
+      "guides/canada.xml",
+      "guides/canada.xml.gz"
     ],
     "categories": [
       "Episode",
@@ -19137,10 +19290,13 @@
     "type": "sports",
     "year": null,
     "channels": [
-      "beINSports.ca"
+      "beINSports.ca",
+      "canada.beINSports.ca"
     ],
     "sources": [
-      "guides/canada.xml"
+      "guides/Master.xml.gz",
+      "guides/canada.xml",
+      "guides/canada.xml.gz"
     ],
     "categories": [
       "Soccer",
@@ -21292,6 +21448,26 @@
     "folder": "sports/B/Billiards"
   },
   {
+    "key": "d6ee12de487d929e93ca",
+    "name": "BIlls Postgame",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "CBSWIVB-EAST.ca",
+      "canada.CBSWIVB-EAST.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Football",
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/B/BIlls Postgame"
+  },
+  {
     "key": "a0f0e5ff6dc2e52ea018",
     "name": "Binh Luan Tuc Cau",
     "type": "sports",
@@ -22124,6 +22300,27 @@
     ],
     "providerIds": {},
     "folder": "sports/B/BKT URC in 60"
+  },
+  {
+    "key": "2cbda17da5a579be55cf",
+    "name": "BL",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "OneSoccer.ca",
+      "canada.OneSoccer.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Series",
+      "Soccer",
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/B/BL"
   },
   {
     "key": "4405c01042fdc3e801c5",
@@ -23738,6 +23935,25 @@
     ],
     "providerIds": {},
     "folder": "sports/B/Boomer and Gio"
+  },
+  {
+    "key": "db485804e847728a7b6f",
+    "name": "Bordeaux Bègles - Section Paloise",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "DAZN9.uk",
+      "uk.DAZN9.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/B/Bordeaux Bègles - Section Paloise"
   },
   {
     "key": "bda28169289beb8c1afd",
@@ -25963,6 +26179,25 @@
     "folder": "sports/B/Brentford FC @ Ipswich Town"
   },
   {
+    "key": "8e030db5be28e6dbc3ac",
+    "name": "Brescia - Porto Viro",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "DAZN5.uk",
+      "uk.DAZN5.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/B/Brescia - Porto Viro"
+  },
+  {
     "key": "045a12893e284471b7fc",
     "name": "Brewers Baseball Sign Off",
     "type": "sports",
@@ -26178,6 +26413,25 @@
     "folder": "sports/B/Brighton  u0026 Hove Albion FC @ Tottenham Hotspur"
   },
   {
+    "key": "359837d3f321e5be89a7",
+    "name": "Brighton v Ipswich",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "SS+event3.uk",
+      "uk.SS+event3.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/B/Brighton v Ipswich"
+  },
+  {
     "key": "3e237bf12344d2ea3375",
     "name": "Bringing the Lumber",
     "type": "sports",
@@ -26197,6 +26451,26 @@
     ],
     "providerIds": {},
     "folder": "sports/B/Bringing the Lumber"
+  },
+  {
+    "key": "47a738d8ea89fe71e723",
+    "name": "Bristol Bears vs. Harlequins",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "SN+8.ca",
+      "canada.SN+8.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Rugby",
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/B/Bristol Bears vs. Harlequins"
   },
   {
     "key": "bae582d0e01f379bad6a",
@@ -27128,6 +27402,27 @@
     "folder": "sports/B/Buckventures"
   },
   {
+    "key": "cb822ba66d4db37c8e2d",
+    "name": "Buffalo Bills Inside the Charge",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "CBSWIVB-EAST.ca",
+      "canada.CBSWIVB-EAST.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Football",
+      "Special",
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/B/Buffalo Bills Inside the Charge"
+  },
+  {
     "key": "46605c51f7d004e271e4",
     "name": "Buffalo @ Pittsburgh",
     "type": "sports",
@@ -27383,7 +27678,8 @@
     "year": null,
     "channels": [
       "OneSoccer.ca",
-      "canada.OneSoccer.ca"
+      "canada.OneSoccer.ca",
+      "tvpassport.USA.us"
     ],
     "sources": [
       "guides/Master.xml.gz",
@@ -29105,16 +29401,20 @@
     "type": "sports",
     "year": null,
     "channels": [
+      "MLBNetwork.ca",
       "MLBNetwork.us@SD",
+      "canada.MLBNetwork.ca",
       "tvpassport.MLBNetwork.us@SD"
     ],
     "sources": [
       "guides/Master.xml.gz",
       "guides/TVPassport.xml",
-      "guides/TVPassport.xml.gz"
+      "guides/TVPassport.xml.gz",
+      "guides/canada.xml.gz"
     ],
     "categories": [
       "Baseball",
+      "Collectibles",
       "Sports"
     ],
     "providerIds": {},
@@ -29837,6 +30137,53 @@
     "folder": "sports/C/Cathedrals of the Game"
   },
   {
+    "key": "21f794e5382de4a03d8e",
+    "name": "CBC Sports Primetime",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "CBCCalgary-CBRT.ca",
+      "CBCEdmonton-CBXT.ca",
+      "CBCHalifax-CBHT.ca",
+      "CBCMontreal-CBMT.ca",
+      "CBCNewBrunswick-CBAT.ca",
+      "CBCOttawa-CBOT.ca",
+      "CBCPrinceEdwardIsland-CBCT.ca",
+      "CBCSaskatchewan-CBKT.ca",
+      "CBCStJohns-CBNT.ca",
+      "CBCToronto-CBLT.ca",
+      "CBCVancouver-CBUT.ca",
+      "CBCWindsor-CBET.ca",
+      "CBCWinnipeg-CBWT.ca",
+      "CBCYellowknife-CFYK.ca",
+      "canada.CBCCalgary-CBRT.ca",
+      "canada.CBCEdmonton-CBXT.ca",
+      "canada.CBCHalifax-CBHT.ca",
+      "canada.CBCMontreal-CBMT.ca",
+      "canada.CBCNewBrunswick-CBAT.ca",
+      "canada.CBCOttawa-CBOT.ca",
+      "canada.CBCPrinceEdwardIsland-CBCT.ca",
+      "canada.CBCSaskatchewan-CBKT.ca",
+      "canada.CBCStJohns-CBNT.ca",
+      "canada.CBCToronto-CBLT.ca",
+      "canada.CBCVancouver-CBUT.ca",
+      "canada.CBCWindsor-CBET.ca",
+      "canada.CBCWinnipeg-CBWT.ca",
+      "canada.CBCYellowknife-CFYK.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Series",
+      "Sports",
+      "Sports talk"
+    ],
+    "providerIds": {},
+    "folder": "sports/C/CBC Sports Primetime"
+  },
+  {
     "key": "cfbf0798e098b9107d44",
     "name": "CBC Tokyo 2020",
     "type": "sports",
@@ -30354,6 +30701,25 @@
     ],
     "providerIds": {},
     "folder": "sports/C/Celebrando el Mundial  La final"
+  },
+  {
+    "key": "18a2eff3492670edbe33",
+    "name": "Celta de Vigo - Atlético de Madrid",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "DAZN4.uk",
+      "uk.DAZN4.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/C/Celta de Vigo - Atlético de Madrid"
   },
   {
     "key": "c07ac4e939df8dbe6176",
@@ -31416,6 +31782,25 @@
     ],
     "providerIds": {},
     "folder": "sports/C/Charlton Athletic @ Swansea City"
+  },
+  {
+    "key": "393e367b66a7bedb35b9",
+    "name": "Charlton v Arsenal",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "SS+event1.uk",
+      "uk.SS+event1.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/C/Charlton v Arsenal"
   },
   {
     "key": "7da75e1a83445e8be53c",
@@ -33732,6 +34117,25 @@
     "folder": "sports/C/Colchester United FC @ Fleetwood Town FC"
   },
   {
+    "key": "c0c2312b63b30f265fb3",
+    "name": "Colchester v Fleetwood",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "SS+event2.uk",
+      "uk.SS+event2.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/C/Colchester v Fleetwood"
+  },
+  {
     "key": "d3b6d44deb4eb486e5be",
     "name": "College Baseball",
     "type": "sports",
@@ -33776,7 +34180,10 @@
       "89714",
       "CBS.BOSTON.us",
       "CBS.PORTLAND.us",
+      "CBSKIRO-West.ca",
       "CBSSportsNetworkUSA.us@SD",
+      "CBSWBZ-East.ca",
+      "CBSWIVB-EAST.ca",
       "CW..us",
       "ESPN.us@SD",
       "ESPN2.us",
@@ -33784,23 +34191,31 @@
       "FOX.PORTLAND.us",
       "FOX.SPORTS.1.us",
       "FOX.SPORTS.2.us",
+      "FOXWFXT-East.ca",
       "NBC.BOSTON.us",
       "NBC.PORTLAND.us",
       "NCAACollegeSportsPackage1.ca",
       "NCAACollegeSportsPackage2.ca",
       "NCAACollegeSportsPackage3.ca",
       "NCAACollegeSportsPackage4.ca",
+      "NCAACollegeSportsPackage5.ca",
       "NESN.PLUS.us",
       "NESN.us",
       "USA.us",
+      "canada.CBSKIRO-West.ca",
+      "canada.CBSWBZ-East.ca",
+      "canada.CBSWIVB-EAST.ca",
+      "canada.FOXWFXT-East.ca",
       "canada.NCAACollegeSportsPackage1.ca",
       "canada.NCAACollegeSportsPackage2.ca",
       "canada.NCAACollegeSportsPackage3.ca",
       "canada.NCAACollegeSportsPackage4.ca",
+      "canada.NCAACollegeSportsPackage5.ca",
       "canada.sportspkg444.ca",
       "canada.sportspkg445.ca",
       "canada.sportspkg446.ca",
       "canada.sportspkg447.ca",
+      "canada.sportspkg448.ca",
       "fast.101752",
       "fast.126076",
       "fast.128535",
@@ -33814,6 +34229,7 @@
       "sportspkg445.ca",
       "sportspkg446.ca",
       "sportspkg447.ca",
+      "sportspkg448.ca",
       "tvpassport.CBS.BOSTON.us",
       "tvpassport.CBS.PORTLAND.us",
       "tvpassport.CBSSportsNetworkUSA.us@SD",
@@ -33828,6 +34244,7 @@
       "tvpassport.NBC.PORTLAND.us",
       "tvpassport.NESN.PLUS.us",
       "tvpassport.NESN.us",
+      "tvpassport.TRUTV.us",
       "tvpassport.USA.us"
     ],
     "sources": [
@@ -34006,6 +34423,7 @@
       "FOX.SPORTS.1.us",
       "FOX.SPORTS.2.us",
       "NCAACollegeSportsPackage1.ca",
+      "NCAACollegeSportsPackage2.ca",
       "TBS.us",
       "TNT.us",
       "TRUTV.us",
@@ -34016,11 +34434,14 @@
       "canada.ABCWCVB-East.ca",
       "canada.ABCWKBW.ca",
       "canada.NCAACollegeSportsPackage1.ca",
+      "canada.NCAACollegeSportsPackage2.ca",
       "canada.TSN1.ca",
       "canada.TSN2.ca",
       "canada.TSN3.ca",
       "canada.TSN5.ca",
       "canada.sportspkg444.ca",
+      "canada.sportspkg447.ca",
+      "canada.sportspkg448.ca",
       "fast.101752",
       "fast.111871",
       "fast.111905",
@@ -34036,12 +34457,15 @@
       "fast.89535",
       "fast.89714",
       "sportspkg444.ca",
+      "sportspkg447.ca",
+      "sportspkg448.ca",
       "tvpassport.ABC.BOSTON.us",
       "tvpassport.ABC.PORTLAND.us",
       "tvpassport.CBS.BOSTON.us",
       "tvpassport.CBS.PORTLAND.us",
       "tvpassport.CBSSportsNetworkUSA.us@SD",
       "tvpassport.CW..us",
+      "tvpassport.ESPN.NEWS.us",
       "tvpassport.ESPN.us@SD",
       "tvpassport.ESPN2.us",
       "tvpassport.FOX.SPORTS.1.us",
@@ -34172,6 +34596,26 @@
     "folder": "sports/C/College Football Playoff Postgame"
   },
   {
+    "key": "6136c15d1d86f8fdb54d",
+    "name": "College Football Playoff Studio",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "tvpassport.TBS.us",
+      "tvpassport.TNT.us",
+      "tvpassport.TRUTV.us"
+    ],
+    "sources": [
+      "guides/Master.xml.gz"
+    ],
+    "categories": [
+      "Football",
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/C/College Football Playoff Studio"
+  },
+  {
     "key": "0091a41c1e2f66b0541a",
     "name": "College Football Scoreboard",
     "type": "sports",
@@ -34215,12 +34659,15 @@
     "year": null,
     "channels": [
       "ABC.PORTLAND.us",
+      "TSN2.ca",
+      "canada.TSN2.ca",
       "tvpassport.ABC.PORTLAND.us"
     ],
     "sources": [
       "guides/Master.xml.gz",
       "guides/TVPassport.xml",
-      "guides/TVPassport.xml.gz"
+      "guides/TVPassport.xml.gz",
+      "guides/canada.xml.gz"
     ],
     "categories": [
       "Football",
@@ -36496,6 +36943,7 @@
     "channels": [
       "Max.ca",
       "SportsmanChannel.ca",
+      "canada.Max.ca",
       "canada.SportsmanChannel.ca"
     ],
     "sources": [
@@ -37860,6 +38308,28 @@
     "folder": "sports/D/Dallas Power at Detroit Amplifiers"
   },
   {
+    "key": "8cde4fb9afb8dc626b1e",
+    "name": "Dallas @ Winnipeg",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "SN+16.ca",
+      "SN+17.ca",
+      "canada.SN+16.ca",
+      "canada.SN+17.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Hockey",
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/D/Dallas @ Winnipeg"
+  },
+  {
     "key": "57464e41f779a19acb3b",
     "name": "DAME TIME: The Damian Lillard Story",
     "type": "sports",
@@ -38560,6 +39030,25 @@
     ],
     "providerIds": {},
     "folder": "sports/D/Deportistas de lujo"
+  },
+  {
+    "key": "5ccf4634a0423fcd958f",
+    "name": "Deportivo A Coruña - Real Madrid",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "DAZN1.uk",
+      "uk.DAZN1.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/D/Deportivo A Coruña - Real Madrid"
   },
   {
     "key": "1d70b05d4ee927ab8d02",
@@ -39930,6 +40419,7 @@
       "CityTvVancouver-CKVU.ca",
       "CityTvWinnipeg-CHMI.ca",
       "REVTV.ca",
+      "canada.CityTv.ca",
       "canada.CityTvCalgary-CKAL.ca",
       "canada.CityTvEdmonton.ca",
       "canada.CityTvMontreal-CJNT.ca",
@@ -41020,6 +41510,25 @@
     "folder": "sports/D/Dubai Desert Classic, DP World Tour Golf"
   },
   {
+    "key": "5497982e7b4b42ede64f",
+    "name": "Dublin Horse Show 2026: Rolex Grand Prix Highlights",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "HorseAndCountry.uk",
+      "uk.HorseAndCountry.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/D/Dublin Horse Show 2026  Rolex Grand Prix Highlights"
+  },
+  {
     "key": "e5707da2aa1554b884fc",
     "name": "Dubs Talk",
     "type": "sports",
@@ -41965,6 +42474,26 @@
     ],
     "providerIds": {},
     "folder": "sports/E/EFL League Two"
+  },
+  {
+    "key": "d7f547110a40271d48e2",
+    "name": "EFL Play-Off Classics",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "SkySportsFootball.uk",
+      "uk.SkySportsFootball.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Football",
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/E/EFL Play-Off Classics"
   },
   {
     "key": "20044eca47637b0c651c",
@@ -43200,7 +43729,9 @@
     "type": "sports",
     "year": null,
     "channels": [
+      "SportsNetWorld3.ca",
       "SportsnetWorld.ca",
+      "canada.SportsNetWorld3.ca",
       "canada.SportsnetWorld.ca"
     ],
     "sources": [
@@ -44749,7 +45280,13 @@
     "year": null,
     "channels": [
       "CBSSportsNetworkUSA.us@SD",
+      "SportsNetWorld1.ca",
+      "SportsNetWorld2.ca",
+      "SportsnetOne.ca",
       "SportsnetWorld.ca",
+      "canada.SportsNetWorld1.ca",
+      "canada.SportsNetWorld2.ca",
+      "canada.SportsnetOne.ca",
       "canada.SportsnetWorld.ca",
       "tvpassport.CBSSportsNetworkUSA.us@SD"
     ],
@@ -46049,10 +46586,13 @@
     "type": "sports",
     "year": null,
     "channels": [
-      "GAMEPLUS.ca"
+      "GAMEPLUS.ca",
+      "canada.GAMEPLUS.ca"
     ],
     "sources": [
-      "guides/canada.xml"
+      "guides/Master.xml.gz",
+      "guides/canada.xml",
+      "guides/canada.xml.gz"
     ],
     "categories": [
       "Football",
@@ -46523,6 +47063,26 @@
     ],
     "providerIds": {},
     "folder": "sports/F/Ferrari Challenge UK"
+  },
+  {
+    "key": "241e4c645d20eee1d0b9",
+    "name": "Feyenoord vs. FC Twente",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "SN+7.ca",
+      "canada.SN+7.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Soccer",
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/F/Feyenoord vs. FC Twente"
   },
   {
     "key": "e3c5e422aa970cdc3956",
@@ -53847,6 +54407,25 @@
     "folder": "sports/F/Fins n' Skins Classic Adventures"
   },
   {
+    "key": "b5ecf6cf4ebf2e6720cb",
+    "name": "Fiorentina v Bologna",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "DAZN3.uk",
+      "uk.DAZN3.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/F/Fiorentina v Bologna"
+  },
+  {
     "key": "5e7387c726d9dd90197e",
     "name": "Fiorentina vs Bologna",
     "type": "sports",
@@ -54736,17 +55315,22 @@
     "channels": [
       "NBC.BOSTON.us",
       "NBC.PORTLAND.us",
+      "NBCWBTS-East.ca",
+      "canada.NBCWBTS-East.ca",
       "tvpassport.NBC.BOSTON.us",
       "tvpassport.NBC.PORTLAND.us"
     ],
     "sources": [
       "guides/Master.xml.gz",
       "guides/TVPassport.xml",
-      "guides/TVPassport.xml.gz"
+      "guides/TVPassport.xml.gz",
+      "guides/canada.xml.gz"
     ],
     "categories": [
+      "Freestyle Skiing",
       "Series",
       "Skiing",
+      "Snowboarding",
       "Sports"
     ],
     "providerIds": {},
@@ -54825,6 +55409,26 @@
     ],
     "providerIds": {},
     "folder": "sports/F/FIS World Cup Ski Jumping"
+  },
+  {
+    "key": "7c21652b169c0cd993aa",
+    "name": "FISE World Series",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "beINSports.ca",
+      "canada.beINSports.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Action sports",
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/F/FISE World Series"
   },
   {
     "key": "30343483b1746414e52d",
@@ -57431,6 +58035,26 @@
     "folder": "sports/F/French Language Broadcast  Montreal @ Columbus"
   },
   {
+    "key": "534595034bf6d7300ff8",
+    "name": "French Language Broadcast: Ottawa @ Chicago",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "SN+21.ca",
+      "canada.SN+21.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Hockey",
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/F/French Language Broadcast  Ottawa @ Chicago"
+  },
+  {
     "key": "daacca1f037ce6205b09",
     "name": "French Language Broadcast: Ottawa @ New York",
     "type": "sports",
@@ -57589,6 +58213,24 @@
     ],
     "providerIds": {},
     "folder": "sports/F/Frozen Fenway Classics"
+  },
+  {
+    "key": "1c35fa3102d578772b8e",
+    "name": "FS1 College Hoops Extra",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "tvpassport.FOX.SPORTS.1.us"
+    ],
+    "sources": [
+      "guides/Master.xml.gz"
+    ],
+    "categories": [
+      "Basketball",
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/F/FS1 College Hoops Extra"
   },
   {
     "key": "e37a02807452fd2b9a4f",
@@ -61263,6 +61905,25 @@
     "folder": "sports/G/Genesis Scottish Open"
   },
   {
+    "key": "44a62e06b9c9f047114c",
+    "name": "Genoa - Udinese",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "DAZN1.uk",
+      "uk.DAZN1.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/G/Genoa - Udinese"
+  },
+  {
     "key": "4dca8f77d1ff3b5e51b8",
     "name": "Genoa vs Udinese",
     "type": "sports",
@@ -61477,6 +62138,25 @@
     ],
     "providerIds": {},
     "folder": "sports/G/Get Up"
+  },
+  {
+    "key": "982c13a775b7cc9d4061",
+    "name": "Getafe - Levante",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "DAZN2.uk",
+      "uk.DAZN2.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/G/Getafe - Levante"
   },
   {
     "key": "9ac375f1a82e9a77cc15",
@@ -63019,6 +63699,26 @@
     "folder": "sports/G/Golden Gloves '11"
   },
   {
+    "key": "b695731a5f716ece93b5",
+    "name": "Golden State @ Milwaukee",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "SN+2.ca",
+      "canada.SN+2.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Basketball",
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/G/Golden State @ Milwaukee"
+  },
+  {
     "key": "675bf20eeb662e8caea3",
     "name": "Golden State Valkyries Post-Game Show",
     "type": "sports",
@@ -63242,15 +63942,37 @@
     "folder": "sports/G/Golf at Altitude"
   },
   {
+    "key": "4c96ad1d86090f80083d",
+    "name": "Golf Central Postgame",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "tvpassport.NBC.BOSTON.us",
+      "tvpassport.NBC.PORTLAND.us"
+    ],
+    "sources": [
+      "guides/Master.xml.gz"
+    ],
+    "categories": [
+      "Golf",
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/G/Golf Central Postgame"
+  },
+  {
     "key": "99bd9c9786ef70911db6",
     "name": "Golf Central Pregame",
     "type": "sports",
     "year": null,
     "channels": [
-      "GolfChannel.ca"
+      "GolfChannel.ca",
+      "canada.GolfChannel.ca"
     ],
     "sources": [
-      "guides/canada.xml"
+      "guides/Master.xml.gz",
+      "guides/canada.xml",
+      "guides/canada.xml.gz"
     ],
     "categories": [
       "Golf",
@@ -63266,16 +63988,21 @@
     "year": null,
     "channels": [
       "114142",
+      "GolfChannel.ca",
+      "canada.GolfChannel.ca",
       "fast.114142"
     ],
     "sources": [
       "guides/FAST.xml.gz",
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
     ],
     "categories": [
       "Episode",
       "Golf",
       "How-to",
+      "Series",
+      "Sports",
       "Sports non-event"
     ],
     "providerIds": {},
@@ -65105,8 +65832,16 @@
       "112732",
       "119117",
       "134822",
+      "SportsnetEast.ca",
       "SportsnetOne.ca",
+      "SportsnetOntario.ca",
+      "SportsnetPacific.ca",
+      "SportsnetWest.ca",
+      "canada.SportsnetEast.ca",
       "canada.SportsnetOne.ca",
+      "canada.SportsnetOntario.ca",
+      "canada.SportsnetPacific.ca",
+      "canada.SportsnetWest.ca",
       "fast.112732",
       "fast.119117",
       "fast.134822"
@@ -65493,6 +66228,27 @@
     ],
     "providerIds": {},
     "folder": "sports/G/Greater Ontario Junior Hockey League"
+  },
+  {
+    "key": "99e806bde1d35704af19",
+    "name": "Greatest Comebacks: Alex Williams vs Shaun Fox",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "ModusSuperSeriesDarts.uk",
+      "uk.ModusSuperSeriesDarts.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Darts",
+      "Special",
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/G/Greatest Comebacks  Alex Williams vs Shaun Fox"
   },
   {
     "key": "32ee0d8a502e08115d5f",
@@ -70263,6 +71019,26 @@
     "folder": "sports/H/Homosha Shenga vs. Nib"
   },
   {
+    "key": "99f5e928da8d36658343",
+    "name": "Hong Kong Horse Racing",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "RacingTV.uk",
+      "uk.RacingTV.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Horse Racing",
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/H/Hong Kong Horse Racing"
+  },
+  {
     "key": "eafd7c737573c633f429",
     "name": "Hong Kong Sixes Cricket: AUS vs. HKG",
     "type": "sports",
@@ -71521,6 +72297,26 @@
     "folder": "sports/H/Houston Texans  Resilience"
   },
   {
+    "key": "1cdbbdc6e3c61640962d",
+    "name": "How Brazil Changed the Premier League",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "SkyDocumentaries.uk",
+      "uk.SkyDocumentaries.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Football",
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/H/How Brazil Changed the Premier League"
+  },
+  {
     "key": "bd0beff65fc6da6d1d7e",
     "name": "How Good is Golf",
     "type": "sports",
@@ -71540,6 +72336,26 @@
     ],
     "providerIds": {},
     "folder": "sports/H/How Good is Golf"
+  },
+  {
+    "key": "d818033ee650d95b10c8",
+    "name": "How the Ryder Cup Was Won",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "SkySportsGolf.uk",
+      "uk.SkySportsGolf.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Golf",
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/H/How the Ryder Cup Was Won"
   },
   {
     "key": "a4d4446c68261af9f27b",
@@ -75585,7 +76401,11 @@
     "channels": [
       "CBS.BOSTON.us",
       "CBS.PORTLAND.us",
+      "CBSKIRO-West.ca",
       "CBSSportsNetworkUSA.us@SD",
+      "CBSWIVB-EAST.ca",
+      "canada.CBSKIRO-West.ca",
+      "canada.CBSWIVB-EAST.ca",
       "tvpassport.CBS.BOSTON.us",
       "tvpassport.CBS.PORTLAND.us",
       "tvpassport.CBSSportsNetworkUSA.us@SD"
@@ -75593,7 +76413,8 @@
     "sources": [
       "guides/Master.xml.gz",
       "guides/TVPassport.xml",
-      "guides/TVPassport.xml.gz"
+      "guides/TVPassport.xml.gz",
+      "guides/canada.xml.gz"
     ],
     "categories": [
       "Basketball",
@@ -76466,6 +77287,27 @@
     "folder": "sports/I/International League T20"
   },
   {
+    "key": "b013f85a659f91d2e2cd",
+    "name": "International League T20 Cricket",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "WILLOW.ca",
+      "canada.WILLOW.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Cricket",
+      "Series",
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/I/International League T20 Cricket"
+  },
+  {
     "key": "36cb13a43a19c4c547f8",
     "name": "International Raceday",
     "type": "sports",
@@ -77065,6 +77907,29 @@
     "folder": "sports/I/Isa, femme de sports"
   },
   {
+    "key": "fbfb6a4492b272119b78",
+    "name": "ISKA 2026: US Open: Part 1/3",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "TheFightNetwork.ca",
+      "TheFightNetworkPacific.ca",
+      "canada.TheFightNetwork.ca",
+      "canada.TheFightNetworkPacific.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Martial arts",
+      "Special",
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/I/ISKA 2026  US Open  Part 1 3"
+  },
+  {
     "key": "fdc1cc322ce1055277ec",
     "name": "ISKA 2026: US Open - Part 2/3",
     "type": "sports",
@@ -77321,6 +78186,10 @@
     "channels": [
       "103108",
       "CBSSportsNetworkUSA.us@SD",
+      "TLN.ca",
+      "TLNPacific.ca",
+      "canada.TLN.ca",
+      "canada.TLNPacific.ca",
       "fast.103108",
       "tvpassport.CBSSportsNetworkUSA.us@SD"
     ],
@@ -77328,7 +78197,8 @@
       "guides/FAST.xml.gz",
       "guides/Master.xml.gz",
       "guides/TVPassport.xml",
-      "guides/TVPassport.xml.gz"
+      "guides/TVPassport.xml.gz",
+      "guides/canada.xml.gz"
     ],
     "categories": [
       "Classic Sport Event",
@@ -78276,7 +79146,9 @@
     "year": null,
     "channels": [
       "Blaze.uk",
-      "uk.Blaze.uk"
+      "ITV4+1.uk",
+      "uk.Blaze.uk",
+      "uk.ITV4+1.uk"
     ],
     "sources": [
       "guides/Master.xml.gz",
@@ -78336,6 +79208,26 @@
     ],
     "providerIds": {},
     "folder": "sports/J/Just Killn' Time"
+  },
+  {
+    "key": "8cbb33ccb607be043760",
+    "name": "Justin Rose: Chasing Forever",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "SkySportsGolf.uk",
+      "uk.SkySportsGolf.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Golf",
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/J/Justin Rose  Chasing Forever"
   },
   {
     "key": "c66dec1d95efe66ffc21",
@@ -79261,6 +80153,25 @@
     "folder": "sports/K/Kingston Frontenacs @ Ottawa 67's"
   },
   {
+    "key": "4eda2c82b9bcc6f3b11b",
+    "name": "Kingston, Ontario : Day 6 - Men’s Final",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "DAZN2.uk",
+      "uk.DAZN2.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/K/Kingston, Ontario   Day 6 - Men’s Final"
+  },
+  {
     "key": "92882f8d35953088d1ae",
     "name": "Kitchen & More: Boxing Day Deals",
     "type": "sports",
@@ -79713,6 +80624,28 @@
     "folder": "sports/K/KTLA 5 Sports Final"
   },
   {
+    "key": "1892dd49623ee2833327",
+    "name": "Kung Fu",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "CJON-NTV.ca",
+      "canada.CJON-NTV.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Drama",
+      "Martial arts",
+      "Series",
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/K/Kung Fu"
+  },
+  {
     "key": "5dbd56ef20651e86d0be",
     "name": "KXAN GameNight",
     "type": "sports",
@@ -79889,6 +80822,25 @@
     ],
     "providerIds": {},
     "folder": "sports/L/La afición en los entrenamientos"
+  },
+  {
+    "key": "455c31d9b4525b9958ce",
+    "name": "La Cure Waves vs. Bolton City",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "DAZN2.uk",
+      "uk.DAZN2.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/L/La Cure Waves vs. Bolton City"
   },
   {
     "key": "db4659cd7eedea1c6303",
@@ -80280,6 +81232,26 @@
     "folder": "sports/L/LaLiga"
   },
   {
+    "key": "5364cabd8223a91100c8",
+    "name": "LaLiga: Alaves vs. Elche",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "TSN+07.ca",
+      "canada.TSN+07.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Soccer",
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/L/LaLiga  Alaves vs. Elche"
+  },
+  {
     "key": "8d3f6539f00196f49145",
     "name": "LaLiga: Athletic Club vs. Real Betis",
     "type": "sports",
@@ -80343,6 +81315,26 @@
     "folder": "sports/L/LaLiga Classics"
   },
   {
+    "key": "e349c69320c03b3dd8bc",
+    "name": "LaLiga: Deportivo vs. Real Madrid",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "TSN+08.ca",
+      "canada.TSN+08.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Soccer",
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/L/LaLiga  Deportivo vs. Real Madrid"
+  },
+  {
     "key": "0da242b36a2ada1af245",
     "name": "LALIGA EA SPORTS 2026/2027 MD17",
     "type": "sports",
@@ -80403,6 +81395,26 @@
     "folder": "sports/L/LALIGA FREE TOUR 04"
   },
   {
+    "key": "746112bdd69a9eec9cf2",
+    "name": "LaLiga: Getafe vs. Levante",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "TSN+09.ca",
+      "canada.TSN+09.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Soccer",
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/L/LaLiga  Getafe vs. Levante"
+  },
+  {
     "key": "e5121121f74cc72687c1",
     "name": "LaLiga Highlights",
     "type": "sports",
@@ -80454,6 +81466,26 @@
     ],
     "providerIds": {},
     "folder": "sports/L/LaLiga Mini"
+  },
+  {
+    "key": "ad2fd762a2ee366a6c1d",
+    "name": "LaLiga: Rayo Vallecano vs. Malaga",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "TSN+07.ca",
+      "canada.TSN+07.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Soccer",
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/L/LaLiga  Rayo Vallecano vs. Malaga"
   },
   {
     "key": "9995c4cde3e88e2f9486",
@@ -82040,8 +83072,10 @@
     "channels": [
       "TNTSports1.uk",
       "TNTSports3.uk",
+      "TNTSports4.uk",
       "uk.TNTSports1.uk",
-      "uk.TNTSports3.uk"
+      "uk.TNTSports3.uk",
+      "uk.TNTSports4.uk"
     ],
     "sources": [
       "guides/Master.xml.gz",
@@ -82440,10 +83474,14 @@
     "type": "sports",
     "year": null,
     "channels": [
-      "FPTV.ca"
+      "CMTV.ca",
+      "FPTV.ca",
+      "canada.CMTV.ca"
     ],
     "sources": [
-      "guides/canada.xml"
+      "guides/Master.xml.gz",
+      "guides/canada.xml",
+      "guides/canada.xml.gz"
     ],
     "categories": [
       "Series",
@@ -82521,6 +83559,27 @@
     "folder": "sports/L/Liga MX en 60"
   },
   {
+    "key": "278db0afdfec44529eb0",
+    "name": "Liga Portugal",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "CMTV.ca",
+      "canada.CMTV.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Series",
+      "Soccer",
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/L/Liga Portugal"
+  },
+  {
     "key": "d1bf2858322ad675979f",
     "name": "Ligue 1 -- Highlight Show",
     "type": "sports",
@@ -82538,6 +83597,7 @@
     ],
     "categories": [
       "Episode",
+      "Series",
       "Sports",
       "Sports non-event",
       "Sports talk"
@@ -83280,6 +84340,45 @@
     ],
     "providerIds": {},
     "folder": "sports/L/Liverpool @ Sunderland"
+  },
+  {
+    "key": "bc76b8ae4b981179b49e",
+    "name": "Liverpool v Crystal Palace",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "SS+event6.uk",
+      "uk.SS+event6.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/L/Liverpool v Crystal Palace"
+  },
+  {
+    "key": "1084a6f7437f7561434e",
+    "name": "Liverpool vs. Crystal Palace",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "SN+6.ca",
+      "canada.SN+6.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Soccer",
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/L/Liverpool vs. Crystal Palace"
   },
   {
     "key": "a62db37057226902d922",
@@ -84341,6 +85440,26 @@
     ],
     "providerIds": {},
     "folder": "sports/L/Los amigos de Edu"
+  },
+  {
+    "key": "38b8c5aa556e10ff2bd3",
+    "name": "Los Angeles @ Buffalo",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "SN+1.ca",
+      "canada.SN+1.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Hockey",
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/L/Los Angeles @ Buffalo"
   },
   {
     "key": "b9a133679a41383f9ebd",
@@ -91262,6 +92381,7 @@
       "62085",
       "MLBNetwork.ca",
       "MLBNetwork.us@SD",
+      "canada.MLBNetwork.ca",
       "fast.107155",
       "fast.124170",
       "fast.62079",
@@ -91275,7 +92395,8 @@
       "guides/Master.xml.gz",
       "guides/TVPassport.xml",
       "guides/TVPassport.xml.gz",
-      "guides/canada.xml"
+      "guides/canada.xml",
+      "guides/canada.xml.gz"
     ],
     "categories": [
       "Baseball",
@@ -93038,11 +94159,13 @@
       "FoxSportsRacing.ca",
       "SportsnetWorld.ca",
       "TNTSports4.uk",
+      "canada.SportsnetWorld.ca",
       "uk.TNTSports4.uk"
     ],
     "sources": [
       "guides/Master.xml.gz",
       "guides/canada.xml",
+      "guides/canada.xml.gz",
       "guides/uk.xml.gz"
     ],
     "categories": [
@@ -94377,6 +95500,69 @@
     "folder": "sports/N/Nadina"
   },
   {
+    "key": "b24a65c8000ccd3c3727",
+    "name": "Naiza Diamond Fight Night, Part 1",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "beINSports.ca",
+      "canada.beINSports.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Mixed martial arts",
+      "Special",
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/N/Naiza Diamond Fight Night, Part 1"
+  },
+  {
+    "key": "2b72d96e77a6c8592103",
+    "name": "Naiza Diamond Fight Night, Part 2",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "beINSports.ca",
+      "canada.beINSports.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Mixed martial arts",
+      "Special",
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/N/Naiza Diamond Fight Night, Part 2"
+  },
+  {
+    "key": "e7eeef8c930556b958b6",
+    "name": "Naiza Diamond Fight Night, Part 3",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "beINSports.ca",
+      "canada.beINSports.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Mixed martial arts",
+      "Special",
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/N/Naiza Diamond Fight Night, Part 3"
+  },
+  {
     "key": "6c677820c8a7e4ee0570",
     "name": "Naked and Afraid",
     "type": "sports",
@@ -94810,6 +95996,28 @@
     "folder": "sports/N/Nashville Insider"
   },
   {
+    "key": "700616d7a1acaa38f6c6",
+    "name": "Nashville @ New Jersey",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "SN+24.ca",
+      "SN+25.ca",
+      "canada.SN+24.ca",
+      "canada.SN+25.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Hockey",
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/N/Nashville @ New Jersey"
+  },
+  {
     "key": "d4d5743dfbae496e893f",
     "name": "Nathalie Filler Sheehan: Breaking 100",
     "type": "sports",
@@ -95042,6 +96250,28 @@
     ],
     "providerIds": {},
     "folder": "sports/N/Nations Championship 2026"
+  },
+  {
+    "key": "9cd95b8904676e8529f6",
+    "name": "Nations Championship 2026 Review",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "VirginOne+1.ie",
+      "VirginOne.ie",
+      "uk.VirginOne+1.ie",
+      "uk.VirginOne.ie"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Rugby",
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/N/Nations Championship 2026 Review"
   },
   {
     "key": "f610143dabda57abf8fe",
@@ -95948,6 +97178,27 @@
     "folder": "sports/N/NBA Today"
   },
   {
+    "key": "677518b3e1ceaf99ce9e",
+    "name": "NBA Trivia: All-Stars Edition",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "NBATV.ca",
+      "canada.NBATV.ca",
+      "tvpassport.NBATV.us@SD"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Basketball",
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/N/NBA Trivia  All-Stars Edition"
+  },
+  {
     "key": "de2b076b31d87e8d1fbb",
     "name": "NBA TV Marquee Matchup",
     "type": "sports",
@@ -96142,6 +97393,26 @@
     "folder": "sports/N/NCAA Men's Basketball  Florida A&M vs. Florida"
   },
   {
+    "key": "6622cb932eebcfc1e532",
+    "name": "NCAA Men's Basketball: Houston vs. Florida State",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "TSN+04.ca",
+      "canada.TSN+04.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Basketball",
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/N/NCAA Men's Basketball  Houston vs. Florida State"
+  },
+  {
     "key": "6a55fd4665f0883f2e37",
     "name": "NCAA Men's Basketball: Illinois vs. Missouri",
     "type": "sports",
@@ -96222,6 +97493,86 @@
     "folder": "sports/N/NCAA Men's Basketball  Syracuse vs. Duke"
   },
   {
+    "key": "c04cbd26769a61088cc2",
+    "name": "NCAA Men's Basketball: UConn vs. Virginia",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "TSN+06.ca",
+      "canada.TSN+06.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Basketball",
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/N/NCAA Men's Basketball  UConn vs. Virginia"
+  },
+  {
+    "key": "ed4af37fa858c56ccf70",
+    "name": "NCAA Women's Basketball: Clemson vs. Louisville",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "TSN+04.ca",
+      "canada.TSN+04.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Basketball",
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/N/NCAA Women's Basketball  Clemson vs. Louisville"
+  },
+  {
+    "key": "afb0d0e7ae84565e1647",
+    "name": "NCAA Women's Basketball: Kentucky vs. Virginia",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "TSN+05.ca",
+      "canada.TSN+05.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Basketball",
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/N/NCAA Women's Basketball  Kentucky vs. Virginia"
+  },
+  {
+    "key": "8fb5687088a481812c08",
+    "name": "NCAA Women's Basketball: South Carolina vs. UCLA",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "TSN+08.ca",
+      "canada.TSN+08.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Basketball",
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/N/NCAA Women's Basketball  South Carolina vs. UCLA"
+  },
+  {
     "key": "531de084be2c62dffb2a",
     "name": "NCAA Women's Volleyball Tournament Studio",
     "type": "sports",
@@ -96229,13 +97580,18 @@
     "channels": [
       "ABC.BOSTON.us",
       "ABC.PORTLAND.us",
+      "ABCWCVB-East.ca",
+      "ABCWKBW.ca",
+      "canada.ABCWCVB-East.ca",
+      "canada.ABCWKBW.ca",
       "tvpassport.ABC.BOSTON.us",
       "tvpassport.ABC.PORTLAND.us"
     ],
     "sources": [
       "guides/Master.xml.gz",
       "guides/TVPassport.xml",
-      "guides/TVPassport.xml.gz"
+      "guides/TVPassport.xml.gz",
+      "guides/canada.xml.gz"
     ],
     "categories": [
       "Sports",
@@ -96650,6 +98006,28 @@
     ],
     "providerIds": {},
     "folder": "sports/N/New York Knicks 2026 Championship Parade"
+  },
+  {
+    "key": "7fcdb466e3270e192f32",
+    "name": "New York Rangers @ New York Islanders",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "SN+22.ca",
+      "SN+23.ca",
+      "canada.SN+22.ca",
+      "canada.SN+23.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Hockey",
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/N/New York Rangers @ New York Islanders"
   },
   {
     "key": "a21eb46cd3c0c184cea6",
@@ -102289,6 +103667,25 @@
     "folder": "sports/N/Next Game  AFC Wimbledon @ Oxford United on 2027-01-09 at 07 30AM EST"
   },
   {
+    "key": "c37c2c142ea634a700a6",
+    "name": "Next Game: Alavés - Elche on 2026-12-20 at 12:30PM EST",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "DAZN7.uk",
+      "uk.DAZN7.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/N/Next Game  Alavés - Elche on 2026-12-20 at 12 30PM EST"
+  },
+  {
     "key": "b1da7df3f31d12835045",
     "name": "Next Game: Aldershot Town vs t68 on 2026-12-20 at 11:00AM EST",
     "type": "sports",
@@ -102407,6 +103804,26 @@
     ],
     "providerIds": {},
     "folder": "sports/N/Next Game  Altrincham vs Scunthorpe United on 2026-12-26 at 10 00AM EST"
+  },
+  {
+    "key": "c6188212de94035ea33a",
+    "name": "Next Game: Anaheim @ Edmonton on 2026-12-20 at 07:00PM EST",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "SN+20.ca",
+      "canada.SN+20.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Hockey",
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/N/Next Game  Anaheim @ Edmonton on 2026-12-20 at 07 00PM EST"
   },
   {
     "key": "bc108d4ba7b69ff65f52",
@@ -102555,6 +103972,63 @@
     "folder": "sports/N/Next Game  Arsenal U21 @ Wycombe Wanderers FC on 2026-12-22 at 02 00PM EST"
   },
   {
+    "key": "839525005cb46a0cc42d",
+    "name": "Next Game: Arsenal v Man Utd on 2026-12-20 at 10:55AM EST",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "SS+event1.uk",
+      "uk.SS+event1.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/N/Next Game  Arsenal v Man Utd on 2026-12-20 at 10 55AM EST"
+  },
+  {
+    "key": "9c814ecf0c9da104f0d0",
+    "name": "Next Game: Arsenal V Manchester United: Performance View on 2026-12-20 at 11:00AM EST",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "SS+event8.uk",
+      "uk.SS+event8.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/N/Next Game  Arsenal V Manchester United  Performance View on 2026-12-20 at 11 00AM EST"
+  },
+  {
+    "key": "cd06fd003340295dbc7a",
+    "name": "Next Game: AS Maaya vs. Vitesse FC on 2026-12-20 at 10:30AM EST",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "DAZN9.uk",
+      "uk.DAZN9.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/N/Next Game  AS Maaya vs. Vitesse FC on 2026-12-20 at 10 30AM EST"
+  },
+  {
     "key": "11dad67b7c91b4c84540",
     "name": "Next Game: ASC Police vs. ASC SNIM on 2026-12-21 at 12:00PM EST",
     "type": "sports",
@@ -102572,6 +104046,25 @@
     ],
     "providerIds": {},
     "folder": "sports/N/Next Game  ASC Police vs. ASC SNIM on 2026-12-21 at 12 00PM EST"
+  },
+  {
+    "key": "d184094800ccfd2c5d4a",
+    "name": "Next Game: ASFA Yennenga vs. AS Sonabel on 2026-12-20 at 10:30AM EST",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "DAZN10.uk",
+      "uk.DAZN10.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/N/Next Game  ASFA Yennenga vs. AS Sonabel on 2026-12-20 at 10 30AM EST"
   },
   {
     "key": "99822ec8365f5ec2d4d1",
@@ -103626,6 +105119,25 @@
     "folder": "sports/N/Next Game  Bolton Wanderers FC @ Wrexham AFC on 2027-01-01 at 10 00AM EST"
   },
   {
+    "key": "53469c1d67a2baf30125",
+    "name": "Next Game: Bordeaux Bègles - Section Paloise on 2026-12-20 at 03:05PM EST",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "DAZN9.uk",
+      "uk.DAZN9.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/N/Next Game  Bordeaux Bègles - Section Paloise on 2026-12-20 at 03 05PM EST"
+  },
+  {
     "key": "3038941a716993b1fa64",
     "name": "Next Game: Boreham Wood FC @ Barrow AFC on 2027-01-19 at 02:45PM EST",
     "type": "sports",
@@ -104052,6 +105564,25 @@
     "folder": "sports/N/Next Game  Brentford FC @ Ipswich Town on 2026-12-26 at 10 00AM EST"
   },
   {
+    "key": "3c66192487c60ee8ffd4",
+    "name": "Next Game: Brescia - Porto Viro on 2026-12-20 at 11:30AM EST",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "DAZN5.uk",
+      "uk.DAZN5.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/N/Next Game  Brescia - Porto Viro on 2026-12-20 at 11 30AM EST"
+  },
+  {
     "key": "5c30e0418f58f266a690",
     "name": "Next Game: Brighton \\u0026 Hove Albion FC @ Brentford FC on 2027-01-18 at 03:00PM EST",
     "type": "sports",
@@ -104138,6 +105669,45 @@
     ],
     "providerIds": {},
     "folder": "sports/N/Next Game  Brighton  u0026 Hove Albion FC @ Tottenham Hotspur on 2026-12-29 at 02 30PM EST"
+  },
+  {
+    "key": "a25874bfc264d2edfe79",
+    "name": "Next Game: Brighton v Ipswich on 2026-12-20 at 07:55AM EST",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "SS+event3.uk",
+      "uk.SS+event3.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/N/Next Game  Brighton v Ipswich on 2026-12-20 at 07 55AM EST"
+  },
+  {
+    "key": "18cbc0dcb5f39c7af300",
+    "name": "Next Game: Bristol Bears vs. Harlequins on 2026-12-20 at 09:50AM EST",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "SN+8.ca",
+      "canada.SN+8.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Rugby",
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/N/Next Game  Bristol Bears vs. Harlequins on 2026-12-20 at 09 50AM EST"
   },
   {
     "key": "a49ae43d52941e440eba",
@@ -104823,6 +106393,25 @@
     "folder": "sports/N/Next Game  Carolina @ Vegas on 2026-12-21 at 10 00PM EST"
   },
   {
+    "key": "1a36ee034c87e26b8648",
+    "name": "Next Game: Celta de Vigo - Atlético de Madrid on 2026-12-20 at 10:15AM EST",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "DAZN4.uk",
+      "uk.DAZN4.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/N/Next Game  Celta de Vigo - Atlético de Madrid on 2026-12-20 at 10 15AM EST"
+  },
+  {
     "key": "066419c281943584fd80",
     "name": "Next Game: Celta de Vigo II - Eldense on 2026-12-21 at 02:30PM EST",
     "type": "sports",
@@ -105084,6 +106673,25 @@
     ],
     "providerIds": {},
     "folder": "sports/N/Next Game  Charlton Athletic @ Swansea City on 2027-01-01 at 10 00AM EST"
+  },
+  {
+    "key": "94d8dee5e00558285710",
+    "name": "Next Game: Charlton v Arsenal on 2026-12-20 at 06:45AM EST",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "SS+event1.uk",
+      "uk.SS+event1.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/N/Next Game  Charlton v Arsenal on 2026-12-20 at 06 45AM EST"
   },
   {
     "key": "83a3d8675ba427ce7ebb",
@@ -105524,6 +107132,25 @@
     "folder": "sports/N/Next Game  Colchester United FC @ Fleetwood Town FC on 2027-01-09 at 10 00AM EST"
   },
   {
+    "key": "658d96237b235bf98287",
+    "name": "Next Game: Colchester v Fleetwood on 2026-12-20 at 07:45AM EST",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "SS+event2.uk",
+      "uk.SS+event2.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/N/Next Game  Colchester v Fleetwood on 2026-12-20 at 07 45AM EST"
+  },
+  {
     "key": "f8ae1928c9852d626dd2",
     "name": "Next Game: Colorado @ Anaheim on 2026-12-27 at 08:00PM EST",
     "type": "sports",
@@ -105961,6 +107588,47 @@
     ],
     "providerIds": {},
     "folder": "sports/N/Next Game  Dallas @ Montreal on 2026-12-27 at 07 00PM EST"
+  },
+  {
+    "key": "9f420b5628476faa20f4",
+    "name": "Next Game: Dallas @ Winnipeg on 2026-12-20 at 05:00PM EST",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "SN+16.ca",
+      "SN+17.ca",
+      "canada.SN+16.ca",
+      "canada.SN+17.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Hockey",
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/N/Next Game  Dallas @ Winnipeg on 2026-12-20 at 05 00PM EST"
+  },
+  {
+    "key": "a9935bebd788b3ca0b6f",
+    "name": "Next Game: Deportivo A Coruña - Real Madrid on 2026-12-20 at 03:00PM EST",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "DAZN1.uk",
+      "uk.DAZN1.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/N/Next Game  Deportivo A Coruña - Real Madrid on 2026-12-20 at 03 00PM EST"
   },
   {
     "key": "0f6175fdecc813074a00",
@@ -107020,6 +108688,45 @@
     "folder": "sports/N/Next Game  FC Halifax Town vs Harrogate Town FC on 2026-12-26 at 10 00AM EST"
   },
   {
+    "key": "f6533af2c7f1e0b5f1f2",
+    "name": "Next Game: Feyenoord vs. FC Twente on 2026-12-20 at 08:20AM EST",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "SN+7.ca",
+      "canada.SN+7.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Soccer",
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/N/Next Game  Feyenoord vs. FC Twente on 2026-12-20 at 08 20AM EST"
+  },
+  {
+    "key": "12b10ad24aa83166c138",
+    "name": "Next Game: Fiorentina v Bologna on 2026-12-20 at 05:57AM EST",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "DAZN3.uk",
+      "uk.DAZN3.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/N/Next Game  Fiorentina v Bologna on 2026-12-20 at 05 57AM EST"
+  },
+  {
     "key": "50cd6e7481f45deef15e",
     "name": "Next Game: Fleetwood Town FC @ Port Vale FC on 2027-01-01 at 10:00AM EST",
     "type": "sports",
@@ -107224,6 +108931,26 @@
     "folder": "sports/N/Next Game  French Language Broadcast  Montreal @ Columbus on 2026-12-22 at 07 00PM EST"
   },
   {
+    "key": "d22523dd10f06552714f",
+    "name": "Next Game: French Language Broadcast: Ottawa @ Chicago on 2026-12-20 at 08:00AM EST",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "SN+21.ca",
+      "canada.SN+21.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Hockey",
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/N/Next Game  French Language Broadcast  Ottawa @ Chicago on 2026-12-20 at 08 00AM EST"
+  },
+  {
     "key": "51149128f70154066c9a",
     "name": "Next Game: French Language Broadcast: Ottawa @ New York on 2026-12-27 at 07:00PM EST",
     "type": "sports",
@@ -107376,6 +109103,44 @@
     "folder": "sports/N/Next Game  Gatineau Olympiques @ Sherbrooke Phœnix on 2026-12-31 at 01 00PM EST"
   },
   {
+    "key": "5440640491a4cc83f2fe",
+    "name": "Next Game: Genoa - Udinese on 2026-12-20 at 11:27AM EST",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "DAZN1.uk",
+      "uk.DAZN1.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/N/Next Game  Genoa - Udinese on 2026-12-20 at 11 27AM EST"
+  },
+  {
+    "key": "1806675affe9182ae69e",
+    "name": "Next Game: Getafe - Levante on 2026-12-20 at 12:30PM EST",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "DAZN2.uk",
+      "uk.DAZN2.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/N/Next Game  Getafe - Levante on 2026-12-20 at 12 30PM EST"
+  },
+  {
     "key": "48ea8f7a12dc3fe1becc",
     "name": "Next Game: Gillingham FC @ Cheltenham Town FC on 2027-01-09 at 10:00AM EST",
     "type": "sports",
@@ -107440,6 +109205,26 @@
     ],
     "providerIds": {},
     "folder": "sports/N/Next Game  Gillingham FC @ Port Vale FC on 2027-01-19 at 02 45PM EST"
+  },
+  {
+    "key": "3d076d7fff67165cc3f2",
+    "name": "Next Game: Golden State @ Milwaukee on 2026-12-20 at 08:00PM EST",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "SN+2.ca",
+      "canada.SN+2.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Basketball",
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/N/Next Game  Golden State @ Milwaukee on 2026-12-20 at 08 00PM EST"
   },
   {
     "key": "25ee67ed9f5b9679c7d5",
@@ -108396,6 +110181,25 @@
     "folder": "sports/N/Next Game  Kingston Frontenacs @ Ottawa 67's on 2026-12-30 at 02 00PM EST"
   },
   {
+    "key": "0a1d40fd63c09463f2c7",
+    "name": "Next Game: Kingston, Ontario : Day 6 - Men’s Final on 2026-12-20 at 04:00PM EST",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "DAZN2.uk",
+      "uk.DAZN2.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/N/Next Game  Kingston, Ontario   Day 6 - Men’s Final on 2026-12-20 at 04 00PM EST"
+  },
+  {
     "key": "6553f58a1b49df35bd8f",
     "name": "Next Game: Kitchener Rangers @ Flint Firebirds on 2027-01-03 at 03:00PM EST",
     "type": "sports",
@@ -108459,6 +110263,45 @@
     "folder": "sports/N/Next Game  KS Korabi vs. FK Kukësi on 2026-12-23 at 07 30AM EST"
   },
   {
+    "key": "034c82b297455c744e05",
+    "name": "Next Game: La Cure Waves vs. Bolton City on 2026-12-20 at 06:30AM EST",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "DAZN2.uk",
+      "uk.DAZN2.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/N/Next Game  La Cure Waves vs. Bolton City on 2026-12-20 at 06 30AM EST"
+  },
+  {
+    "key": "453553d328d0d5dc5db4",
+    "name": "Next Game: LaLiga: Alaves vs. Elche on 2026-12-20 at 12:18PM EST",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "TSN+07.ca",
+      "canada.TSN+07.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Soccer",
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/N/Next Game  LaLiga  Alaves vs. Elche on 2026-12-20 at 12 18PM EST"
+  },
+  {
     "key": "93019357a68b1fdb53fb",
     "name": "Next Game: LaLiga: Athletic Club vs. Real Betis on 2026-12-21 at 02:48PM EST",
     "type": "sports",
@@ -108477,6 +110320,66 @@
     ],
     "providerIds": {},
     "folder": "sports/N/Next Game  LaLiga  Athletic Club vs. Real Betis on 2026-12-21 at 02 48PM EST"
+  },
+  {
+    "key": "62cd75574207be04747e",
+    "name": "Next Game: LaLiga: Deportivo vs. Real Madrid on 2026-12-20 at 02:30PM EST",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "TSN+08.ca",
+      "canada.TSN+08.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Soccer",
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/N/Next Game  LaLiga  Deportivo vs. Real Madrid on 2026-12-20 at 02 30PM EST"
+  },
+  {
+    "key": "6cfab070d9ad1b32d1dc",
+    "name": "Next Game: LaLiga: Getafe vs. Levante on 2026-12-20 at 12:18PM EST",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "TSN+09.ca",
+      "canada.TSN+09.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Soccer",
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/N/Next Game  LaLiga  Getafe vs. Levante on 2026-12-20 at 12 18PM EST"
+  },
+  {
+    "key": "92810516c95ed544a2e6",
+    "name": "Next Game: LaLiga: Rayo Vallecano vs. Malaga on 2026-12-20 at 07:48AM EST",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "TSN+07.ca",
+      "canada.TSN+07.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Soccer",
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/N/Next Game  LaLiga  Rayo Vallecano vs. Malaga on 2026-12-20 at 07 48AM EST"
   },
   {
     "key": "c57fff14f0f3d5edf0dc",
@@ -108913,6 +110816,45 @@
     "folder": "sports/N/Next Game  Liverpool @ Sunderland on 2027-01-05 at 03 15PM EST"
   },
   {
+    "key": "014d1a4a83e888986da8",
+    "name": "Next Game: Liverpool v Crystal Palace on 2026-12-20 at 08:45AM EST",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "SS+event6.uk",
+      "uk.SS+event6.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/N/Next Game  Liverpool v Crystal Palace on 2026-12-20 at 08 45AM EST"
+  },
+  {
+    "key": "77219ea7e73df9baeffa",
+    "name": "Next Game: Liverpool vs. Crystal Palace on 2026-12-20 at 08:50AM EST",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "SN+6.ca",
+      "canada.SN+6.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Soccer",
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/N/Next Game  Liverpool vs. Crystal Palace on 2026-12-20 at 08 50AM EST"
+  },
+  {
     "key": "dc51b48838b8fc7b2b51",
     "name": "Next Game: Livingston @ East Kilbride on 2027-01-16 at 10:00AM EST",
     "type": "sports",
@@ -109035,6 +110977,26 @@
     ],
     "providerIds": {},
     "folder": "sports/N/Next Game  London Knights @ Sarnia Sting on 2026-12-29 at 06 05PM EST"
+  },
+  {
+    "key": "81d65bb01020c409f4d8",
+    "name": "Next Game: Los Angeles @ Buffalo on 2026-12-20 at 06:00PM EST",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "SN+1.ca",
+      "canada.SN+1.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Hockey",
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/N/Next Game  Los Angeles @ Buffalo on 2026-12-20 at 06 00PM EST"
   },
   {
     "key": "a7a2d9124d7307f892ce",
@@ -109965,6 +111927,48 @@
     "folder": "sports/N/Next Game  Motherwell @ Hibernian on 2027-01-09 at 10 00AM EST"
   },
   {
+    "key": "ac54180a5a1ab59c205d",
+    "name": "Next Game: Nashville @ New Jersey on 2026-12-20 at 07:00PM EST",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "SN+24.ca",
+      "SN+25.ca",
+      "canada.SN+24.ca",
+      "canada.SN+25.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Hockey",
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/N/Next Game  Nashville @ New Jersey on 2026-12-20 at 07 00PM EST"
+  },
+  {
+    "key": "0c506b1d760d922e9a88",
+    "name": "Next Game: NBA Basketball on 2026-12-20 at 03:30PM EST",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "TSN4K.ca",
+      "canada.TSN4K.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Basketball",
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/N/Next Game  NBA Basketball on 2026-12-20 at 03 30PM EST"
+  },
+  {
     "key": "1638ef0c1708cf6a0728",
     "name": "Next Game: NBA Basketball on 2026-12-30 at 07:30PM EST",
     "type": "sports",
@@ -110025,6 +112029,46 @@
     "folder": "sports/N/Next Game  NCAA Men's Basketball  Florida A&M vs. Florida on 2026-12-21 at 07 00PM EST"
   },
   {
+    "key": "89d40207d0ec281f7539",
+    "name": "Next Game: NCAA Men's Basketball: Houston vs. Florida State on 2026-12-20 at 01:00PM EST",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "TSN+04.ca",
+      "canada.TSN+04.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Basketball",
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/N/Next Game  NCAA Men's Basketball  Houston vs. Florida State on 2026-12-20 at 01 00PM EST"
+  },
+  {
+    "key": "5a97bbe44a30cf50f0c9",
+    "name": "Next Game: NCAA Men's Basketball: Illinois vs. Missouri on 2026-12-20 at 07:30PM EST",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "TSN+05.ca",
+      "canada.TSN+05.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Basketball",
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/N/Next Game  NCAA Men's Basketball  Illinois vs. Missouri on 2026-12-20 at 07 30PM EST"
+  },
+  {
     "key": "570e2dbe915cbe27a052",
     "name": "Next Game: NCAA Men's Basketball: Indiana State vs. Kansas on 2026-12-22 at 06:00PM EST",
     "type": "sports",
@@ -110083,6 +112127,66 @@
     ],
     "providerIds": {},
     "folder": "sports/N/Next Game  NCAA Men's Basketball  Syracuse vs. Duke on 2026-12-28 at 06 00PM EST"
+  },
+  {
+    "key": "45f3168b0498b0abea69",
+    "name": "Next Game: NCAA Men's Basketball: UConn vs. Virginia on 2026-12-20 at 03:00PM EST",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "TSN+06.ca",
+      "canada.TSN+06.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Basketball",
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/N/Next Game  NCAA Men's Basketball  UConn vs. Virginia on 2026-12-20 at 03 00PM EST"
+  },
+  {
+    "key": "6eb12ac8b20ef03abe50",
+    "name": "Next Game: NCAA Women's Basketball: Clemson vs. Louisville on 2026-12-20 at 05:30PM EST",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "TSN+04.ca",
+      "canada.TSN+04.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Basketball",
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/N/Next Game  NCAA Women's Basketball  Clemson vs. Louisville on 2026-12-20 at 05 30PM EST"
+  },
+  {
+    "key": "fc4a4eb320125dbb4b7c",
+    "name": "Next Game: NCAA Women's Basketball: Kentucky vs. Virginia on 2026-12-20 at 03:30PM EST",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "TSN+05.ca",
+      "canada.TSN+05.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Basketball",
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/N/Next Game  NCAA Women's Basketball  Kentucky vs. Virginia on 2026-12-20 at 03 30PM EST"
   },
   {
     "key": "1cc403cd3ab67a159af6",
@@ -110149,6 +112253,28 @@
     ],
     "providerIds": {},
     "folder": "sports/N/Next Game  New York Islanders @ Boston on 2026-12-26 at 07 00PM EST"
+  },
+  {
+    "key": "c11391d6c1b793366dc3",
+    "name": "Next Game: New York Rangers @ New York Islanders on 2026-12-20 at 07:00PM EST",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "SN+22.ca",
+      "SN+23.ca",
+      "canada.SN+22.ca",
+      "canada.SN+23.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Hockey",
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/N/Next Game  New York Rangers @ New York Islanders on 2026-12-20 at 07 00PM EST"
   },
   {
     "key": "27d79b04265312f5f158",
@@ -110603,6 +112729,25 @@
     "folder": "sports/N/Next Game  Norwich City @ West Ham United on 2026-12-26 at 10 00AM EST"
   },
   {
+    "key": "9969c8378237f71f7f93",
+    "name": "Next Game: Notch vs. Inter Wanica on 2026-12-20 at 02:30PM EST",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "DAZN5.uk",
+      "uk.DAZN5.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/N/Next Game  Notch vs. Inter Wanica on 2026-12-20 at 02 30PM EST"
+  },
+  {
     "key": "2873fb264b34ebdd587b",
     "name": "Next Game: Nottingham Forest @ Manchester City on 2027-01-16 at 10:00AM EST",
     "type": "sports",
@@ -110667,6 +112812,25 @@
     ],
     "providerIds": {},
     "folder": "sports/N/Next Game  Nottingham Forest @ Newcastle United on 2026-12-30 at 02 30PM EST"
+  },
+  {
+    "key": "8208b61dc761544c7d5d",
+    "name": "Next Game: Nottm Forest v Everton on 2026-12-20 at 07:55AM EST",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "SS+event4.uk",
+      "uk.SS+event4.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/N/Next Game  Nottm Forest v Everton on 2026-12-20 at 07 55AM EST"
   },
   {
     "key": "ac7272a69e34376ec488",
@@ -110752,6 +112916,25 @@
     ],
     "providerIds": {},
     "folder": "sports/N/Next Game  Notts County v Blackpool on 2026-12-22 at 01 45PM EST"
+  },
+  {
+    "key": "f0bb7e8204fe1a285629",
+    "name": "Next Game: Nouakchott Académie vs. ASC Gendrim on 2026-12-20 at 02:50PM EST",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "DAZN8.uk",
+      "uk.DAZN8.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/N/Next Game  Nouakchott Académie vs. ASC Gendrim on 2026-12-20 at 02 50PM EST"
   },
   {
     "key": "328f4be2ce9a76ce1424",
@@ -110979,6 +113162,28 @@
     "folder": "sports/N/Next Game  Ottawa 67's @ Kingston Frontenacs on 2026-12-31 at 02 05PM EST"
   },
   {
+    "key": "f5abc1aab7f729ebc9e0",
+    "name": "Next Game: Ottawa @ Chicago on 2026-12-20 at 08:00AM EST",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "SN+13.ca",
+      "SN+14.ca",
+      "canada.SN+13.ca",
+      "canada.SN+14.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Hockey",
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/N/Next Game  Ottawa @ Chicago on 2026-12-20 at 08 00AM EST"
+  },
+  {
     "key": "89f69c36f0b562913e74",
     "name": "Next Game: Ottawa @ New York Islanders on 2026-12-27 at 07:00PM EST",
     "type": "sports",
@@ -111153,6 +113358,28 @@
     "folder": "sports/N/Next Game  Peterborough Petes @ North Bay Battalion on 2027-01-03 at 01 00PM EST"
   },
   {
+    "key": "c6e7e9f5861f90dcc0b6",
+    "name": "Next Game: Peterborough Petes @ Oshawa Generals on 2026-12-20 at 05:05PM EST",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "OshawaGenerals.ohl",
+      "PeterboroughPetes.ohl",
+      "canada.OshawaGenerals.ohl",
+      "canada.PeterboroughPetes.ohl"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Hockey",
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/N/Next Game  Peterborough Petes @ Oshawa Generals on 2026-12-20 at 05 05PM EST"
+  },
+  {
     "key": "8275185013cc2764b75d",
     "name": "Next Game: Peterborough United FC @ AFC Wimbledon on 2027-01-01 at 10:00AM EST",
     "type": "sports",
@@ -111219,6 +113446,26 @@
     "folder": "sports/N/Next Game  Peterborough United FC @ Reading FC on 2026-12-29 at 03 00PM EST"
   },
   {
+    "key": "f9e60b0ed5cb021f5eee",
+    "name": "Next Game: Philadelphia @ Boston on 2026-12-20 at 01:00PM EST",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "SN+15.ca",
+      "canada.SN+15.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Hockey",
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/N/Next Game  Philadelphia @ Boston on 2026-12-20 at 01 00PM EST"
+  },
+  {
     "key": "e6aa80bd7278fb147f0a",
     "name": "Next Game: Philadelphia @ Chicago on 2026-12-27 at 03:00PM EST",
     "type": "sports",
@@ -111257,6 +113504,25 @@
     ],
     "providerIds": {},
     "folder": "sports/N/Next Game  Phoenix @ Dallas on 2026-12-26 at 08 00PM EST"
+  },
+  {
+    "key": "c813721946fef9a65fed",
+    "name": "Next Game: Pigotts Bullets SC vs. Greenbay Hoppers FC on 2026-12-20 at 04:00PM EST",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "DAZN3.uk",
+      "uk.DAZN3.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/N/Next Game  Pigotts Bullets SC vs. Greenbay Hoppers FC on 2026-12-20 at 04 00PM EST"
   },
   {
     "key": "c83d55708ba6fe8ea32a",
@@ -111539,6 +113805,25 @@
     ],
     "providerIds": {},
     "folder": "sports/N/Next Game  Portsmouth FC @ Millwall FC on 2026-12-29 at 02 45PM EST"
+  },
+  {
+    "key": "41ca0e4a43b495a412a2",
+    "name": "Next Game: Potters Tigers FC vs. Garden Stars FC on 2026-12-20 at 06:00PM EST",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "DAZN5.uk",
+      "uk.DAZN5.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/N/Next Game  Potters Tigers FC vs. Garden Stars FC on 2026-12-20 at 06 00PM EST"
   },
   {
     "key": "c35b68cd1348a44a56ac",
@@ -111932,6 +114217,25 @@
     "folder": "sports/N/Next Game  Québec Remparts @ Shawinigan Cataractes on 2026-12-28 at 06 00PM EST"
   },
   {
+    "key": "2bfc90020fc3bfd7ccb7",
+    "name": "Next Game: Rams - Cowboys (Domestic) on 2026-12-20 at 04:25PM EST",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "DAZN6.uk",
+      "uk.DAZN6.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/N/Next Game  Rams - Cowboys (Domestic) on 2026-12-20 at 04 25PM EST"
+  },
+  {
     "key": "a06cb107b22ea42ff5ab",
     "name": "Next Game: Rangers @ Dundee United on 2027-01-09 at 12:30PM EST",
     "type": "sports",
@@ -112014,6 +114318,44 @@
     ],
     "providerIds": {},
     "folder": "sports/N/Next Game  Rangers @ St. Johnstone on 2027-01-13 at 03 00PM EST"
+  },
+  {
+    "key": "321c2abcf7c2f43a1ec3",
+    "name": "Next Game: Rayo Vallecano - Málaga on 2026-12-20 at 08:00AM EST",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "DAZN1.uk",
+      "uk.DAZN1.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/N/Next Game  Rayo Vallecano - Málaga on 2026-12-20 at 08 00AM EST"
+  },
+  {
+    "key": "ac4dd771df54e4ce0452",
+    "name": "Next Game: Rayon Sports WFC vs. Indahangarwa WFC on 2026-12-20 at 08:00AM EST",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "DAZN5.uk",
+      "uk.DAZN5.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/N/Next Game  Rayon Sports WFC vs. Indahangarwa WFC on 2026-12-20 at 08 00AM EST"
   },
   {
     "key": "f7d661ccd3b72cbeb6ce",
@@ -112526,6 +114868,25 @@
     "folder": "sports/N/Next Game  Rouyn-Noranda Huskies @ Val-d'Or Foreurs on 2026-12-31 at 01 00PM EST"
   },
   {
+    "key": "bc0dd754c0111f577983",
+    "name": "Next Game: RS Berkane vs. US Touarga on 2026-12-20 at 07:00AM EST",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "DAZN10.uk",
+      "uk.DAZN10.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/N/Next Game  RS Berkane vs. US Touarga on 2026-12-20 at 07 00AM EST"
+  },
+  {
     "key": "5fbd9f0f16689bea746d",
     "name": "Next Game: Réal du Faso vs. Sporting Cascades on 2026-12-23 at 10:30AM EST",
     "type": "sports",
@@ -112611,6 +114972,25 @@
     "folder": "sports/N/Next Game  Saint John Sea Dogs @ Cape Breton Eagles on 2026-12-28 at 05 00PM EST"
   },
   {
+    "key": "357999b68779f606265e",
+    "name": "Next Game: Saint Moritz - Giant Slalom Women - Manche 2 on 2026-12-20 at 06:15AM EST",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "DAZN7.uk",
+      "uk.DAZN7.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/N/Next Game  Saint Moritz - Giant Slalom Women - Manche 2 on 2026-12-20 at 06 15AM EST"
+  },
+  {
     "key": "a6ef0d19088b504f0c94",
     "name": "Next Game: Salford City FC @ Crawley Town FC on 2027-01-16 at 10:00AM EST",
     "type": "sports",
@@ -112673,6 +115053,25 @@
     "folder": "sports/N/Next Game  Salford City FC @ York City FC on 2027-01-01 at 10 00AM EST"
   },
   {
+    "key": "1393df92da551b6f17e7",
+    "name": "Next Game: Salitas FC vs. US Comoé on 2026-12-20 at 10:30AM EST",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "DAZN8.uk",
+      "uk.DAZN8.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/N/Next Game  Salitas FC vs. US Comoé on 2026-12-20 at 10 30AM EST"
+  },
+  {
     "key": "fbd4e129301083d383ab",
     "name": "Next Game: San Jose @ Seattle on 2026-12-22 at 09:40PM EST",
     "type": "sports",
@@ -112691,6 +115090,25 @@
     ],
     "providerIds": {},
     "folder": "sports/N/Next Game  San Jose @ Seattle on 2026-12-22 at 09 40PM EST"
+  },
+  {
+    "key": "5af716f565a4ec87e499",
+    "name": "Next Game: Santa Rosa vs. Banda Abou on 2026-12-20 at 06:45PM EST",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "DAZN1.uk",
+      "uk.DAZN1.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/N/Next Game  Santa Rosa vs. Banda Abou on 2026-12-20 at 06 45PM EST"
   },
   {
     "key": "7f07b7cf70407a63ecba",
@@ -112803,6 +115221,25 @@
     "folder": "sports/N/Next Game  Saskatoon Blades @ Swift Current Broncos on 2027-01-02 at 06 00PM EST"
   },
   {
+    "key": "4a6c63efb35095a67b9e",
+    "name": "Next Game: Scandicci - Vallefoglia on 2026-12-20 at 10:00AM EST",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "DAZN2.uk",
+      "uk.DAZN2.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/N/Next Game  Scandicci - Vallefoglia on 2026-12-20 at 10 00AM EST"
+  },
+  {
     "key": "cf7708e119fe3af8f6b0",
     "name": "Next Game: Scunthorpe United vs FC Halifax Town on 2026-12-28 at 10:00AM EST",
     "type": "sports",
@@ -112841,6 +115278,28 @@
     ],
     "providerIds": {},
     "folder": "sports/N/Next Game  Scunthorpe United vs Woking on 2027-01-02 at 10 00AM EST"
+  },
+  {
+    "key": "b4d39374db88479c557e",
+    "name": "Next Game: Seattle @ Colorado on 2026-12-20 at 08:00PM EST",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "SN+26.ca",
+      "SN+27.ca",
+      "canada.SN+26.ca",
+      "canada.SN+27.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Hockey",
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/N/Next Game  Seattle @ Colorado on 2026-12-20 at 08 00PM EST"
   },
   {
     "key": "98ae5ce162860b7eaddf",
@@ -112885,6 +115344,25 @@
     ],
     "providerIds": {},
     "folder": "sports/N/Next Game  Seattle Thunderbirds @ Spokane Chiefs on 2027-01-02 at 08 05PM EST"
+  },
+  {
+    "key": "a7236786dbfc2ee2dbcf",
+    "name": "Next Game: Serie A Live on 2026-12-20 at 06:00AM EST",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "DAZN6.uk",
+      "uk.DAZN6.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/N/Next Game  Serie A Live on 2026-12-20 at 06 00AM EST"
   },
   {
     "key": "1271ad6679ffe75b5268",
@@ -113518,6 +115996,25 @@
     "folder": "sports/N/Next Game  St. Johnstone @ Motherwell on 2027-01-02 at 10 00AM EST"
   },
   {
+    "key": "69871d71a974e8f197f9",
+    "name": "Next Game: St. Louis FC vs. Rovers FC on 2026-12-20 at 07:00AM EST",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "DAZN9.uk",
+      "uk.DAZN9.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/N/Next Game  St. Louis FC vs. Rovers FC on 2026-12-20 at 07 00AM EST"
+  },
+  {
     "key": "fd026f1b771b9d7a2a9e",
     "name": "Next Game: St. Louis @ Florida on 2026-12-21 at 07:00PM EST",
     "type": "sports",
@@ -114057,6 +116554,25 @@
     "folder": "sports/N/Next Game  Sunderland @ RSC Anderlecht on 2027-01-21 at 04 00PM EST"
   },
   {
+    "key": "3817d326dd3e124bfb09",
+    "name": "Next Game: Sunderland v Palace on 2026-12-20 at 07:55AM EST",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "SS+event5.uk",
+      "uk.SS+event5.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/N/Next Game  Sunderland v Palace on 2026-12-20 at 07 55AM EST"
+  },
+  {
     "key": "db56efefc09f3df13ac0",
     "name": "Next Game: Supercoppa Live on 2026-12-21 at 11:30AM EST",
     "type": "sports",
@@ -114093,6 +116609,25 @@
     ],
     "providerIds": {},
     "folder": "sports/N/Next Game  Supercoppa Live on 2026-12-22 at 02 00PM EST"
+  },
+  {
+    "key": "8d99f0b027d9948d409c",
+    "name": "Next Game: SuperLega Afterhours Vodcast on 2026-12-20 at 03:30PM EST",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "DAZN10.uk",
+      "uk.DAZN10.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/N/Next Game  SuperLega Afterhours Vodcast on 2026-12-20 at 03 30PM EST"
   },
   {
     "key": "204127bdced5400d6e72",
@@ -114365,6 +116900,26 @@
     ],
     "providerIds": {},
     "folder": "sports/N/Next Game  t68 vs Gateshead on 2026-12-26 at 10 00AM EST"
+  },
+  {
+    "key": "d8be2a22ba900a258aba",
+    "name": "Next Game: Tampa Bay @ Detroit on 2026-12-20 at 05:00PM EST",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "SN+18.ca",
+      "canada.SN+18.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Hockey",
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/N/Next Game  Tampa Bay @ Detroit on 2026-12-20 at 05 00PM EST"
   },
   {
     "key": "57dfc9defdc7270321e4",
@@ -114802,6 +117357,25 @@
     "folder": "sports/N/Next Game  Tranmere Rovers FC @ Grimsby Town FC on 2027-01-01 at 10 00AM EST"
   },
   {
+    "key": "0a5633f937cd4316b0de",
+    "name": "Next Game: Trentino - Cuneo on 2026-12-20 at 10:00AM EST",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "DAZN6.uk",
+      "uk.DAZN6.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/N/Next Game  Trentino - Cuneo on 2026-12-20 at 10 00AM EST"
+  },
+  {
     "key": "5d25720464ca58f5bf84",
     "name": "Next Game: Tri-City Americans @ Portland Winterhawks on 2026-12-27 at 06:00PM EST",
     "type": "sports",
@@ -114844,6 +117418,25 @@
     ],
     "providerIds": {},
     "folder": "sports/N/Next Game  Tri-City Americans @ Prince Albert Raiders on 2027-01-06 at 07 00PM EST"
+  },
+  {
+    "key": "e7067c40edd256148b1f",
+    "name": "Next Game: Union Saint-Gilloise - Club Brugge on 2026-12-20 at 12:30PM EST",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "DAZN3.uk",
+      "uk.DAZN3.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/N/Next Game  Union Saint-Gilloise - Club Brugge on 2026-12-20 at 12 30PM EST"
   },
   {
     "key": "55582863e073d86fd9d6",
@@ -115071,6 +117664,25 @@
     "folder": "sports/N/Next Game  Vegas @ San Jose on 2026-12-26 at 10 00PM EST"
   },
   {
+    "key": "dde220b612518244c3a2",
+    "name": "Next Game: Venezia - Monza on 2026-12-20 at 08:42AM EST",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "DAZN7.uk",
+      "uk.DAZN7.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/N/Next Game  Venezia - Monza on 2026-12-20 at 08 42AM EST"
+  },
+  {
     "key": "c7e2fcaf6e63212dae45",
     "name": "Next Game: Vero Milano - Bergamo 1991 on 2026-12-23 at 02:00PM EST",
     "type": "sports",
@@ -115088,6 +117700,25 @@
     ],
     "providerIds": {},
     "folder": "sports/N/Next Game  Vero Milano - Bergamo 1991 on 2026-12-23 at 02 00PM EST"
+  },
+  {
+    "key": "b1497b2e5a492a74dfbc",
+    "name": "Next Game: Vero Milano - Macerata on 2026-12-20 at 10:00AM EST",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "DAZN3.uk",
+      "uk.DAZN3.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/N/Next Game  Vero Milano - Macerata on 2026-12-20 at 10 00AM EST"
   },
   {
     "key": "93e69cebd70e8f5ff49b",
@@ -115196,6 +117827,44 @@
     ],
     "providerIds": {},
     "folder": "sports/N/Next Game  Victoriaville Tigres @ Sherbrooke Phœnix on 2026-12-28 at 06 00PM EST"
+  },
+  {
+    "key": "e619a664fbcc9c54c754",
+    "name": "Next Game: Victory Boys vs. Inter Willemstad on 2026-12-20 at 04:30PM EST",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "DAZN7.uk",
+      "uk.DAZN7.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/N/Next Game  Victory Boys vs. Inter Willemstad on 2026-12-20 at 04 30PM EST"
+  },
+  {
+    "key": "aa59aaee06d7c34b07d4",
+    "name": "Next Game: Vikings - Lions (Domestic) on 2026-12-20 at 08:20PM EST",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "DAZN3.uk",
+      "uk.DAZN3.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/N/Next Game  Vikings - Lions (Domestic) on 2026-12-20 at 08 20PM EST"
   },
   {
     "key": "1b0e59437a734ffbe434",
@@ -115338,6 +118007,28 @@
     ],
     "providerIds": {},
     "folder": "sports/N/Next Game  Washington @ Toronto on 2026-12-21 at 01 30PM EST"
+  },
+  {
+    "key": "4bbec1ed9bd45ab069a1",
+    "name": "Next Game: Washington @ Toronto on 2026-12-21 at 02:00PM EST",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "SN+1.ca",
+      "SN+13.ca",
+      "canada.SN+1.ca",
+      "canada.SN+13.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Hockey",
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/N/Next Game  Washington @ Toronto on 2026-12-21 at 02 00PM EST"
   },
   {
     "key": "6d1ccd06395ac52f6a05",
@@ -115570,6 +118261,45 @@
     ],
     "providerIds": {},
     "folder": "sports/N/Next Game  West Ham United @ Southampton on 2026-12-29 at 03 15PM EST"
+  },
+  {
+    "key": "9245e4207a66a7216514",
+    "name": "Next Game: West Ham United vs. Birmingham City on 2026-12-20 at 08:50AM EST",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "SN+5.ca",
+      "canada.SN+5.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Soccer",
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/N/Next Game  West Ham United vs. Birmingham City on 2026-12-20 at 08 50AM EST"
+  },
+  {
+    "key": "e0f7cf9254519e35b9ea",
+    "name": "Next Game: West Ham v Birmingham on 2026-12-20 at 08:45AM EST",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "SS+event7.uk",
+      "uk.SS+event7.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/N/Next Game  West Ham v Birmingham on 2026-12-20 at 08 45AM EST"
   },
   {
     "key": "3e276d586a1db33d51bf",
@@ -115893,6 +118623,25 @@
     ],
     "providerIds": {},
     "folder": "sports/N/Next Game  Wolverhampton Wanderers @ Watford FC on 2026-12-29 at 02 45PM EST"
+  },
+  {
+    "key": "3abfafbd48ab47f08ce6",
+    "name": "Next Game: World Darts Championship - Day 10 Session 2 on 2026-12-20 at 02:00PM EST",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "DAZN4.uk",
+      "uk.DAZN4.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/N/Next Game  World Darts Championship - Day 10 Session 2 on 2026-12-20 at 02 00PM EST"
   },
   {
     "key": "016963d7e13b9701481e",
@@ -116393,6 +119142,25 @@
     "folder": "sports/N/Next Game  York City FC @ Oldham Athletic AFC on 2026-12-26 at 10 00AM EST"
   },
   {
+    "key": "106eb81f32002710dd8f",
+    "name": "Next Game: Şəfa FK vs. İmişli PFK on 2026-12-20 at 07:00AM EST",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "DAZN8.uk",
+      "uk.DAZN8.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/N/Next Game  Şəfa FK vs. İmişli PFK on 2026-12-20 at 07 00AM EST"
+  },
+  {
     "key": "10591866833552858255",
     "name": "NFL 360",
     "type": "sports",
@@ -116448,7 +119216,9 @@
     "type": "sports",
     "year": null,
     "channels": [
+      "TSN1.ca",
       "TSN3.ca",
+      "canada.TSN1.ca",
       "canada.TSN3.ca"
     ],
     "sources": [
@@ -116968,6 +119738,7 @@
       "45399",
       "NFLNETWORK.us",
       "NFLNetwork.ca",
+      "canada.NFLNetwork.ca",
       "fast.119180",
       "fast.121189",
       "fast.121705",
@@ -116980,7 +119751,8 @@
       "guides/Master.xml.gz",
       "guides/TVPassport.xml",
       "guides/TVPassport.xml.gz",
-      "guides/canada.xml"
+      "guides/canada.xml",
+      "guides/canada.xml.gz"
     ],
     "categories": [
       "Episode",
@@ -117067,6 +119839,13 @@
     "type": "sports",
     "year": null,
     "channels": [
+      "CTV2Alberta-ACCNET.ca",
+      "CTV2Atlantic-ASN.ca",
+      "CTV2Barrie-CKVR.ca",
+      "CTV2London-CFPL.ca",
+      "CTV2Ottawa-CHRO.ca",
+      "CTV2VancouverVictoria-CIVI.ca",
+      "CTV2Windsor-CHWI.ca",
       "CTVCalgary-CFCN.ca",
       "CTVEdmonton-CFRN.ca",
       "CTVHalifax-CJCH.ca",
@@ -117089,6 +119868,13 @@
       "CTVVancouver-CIVT.ca",
       "CTVWinnipeg-CKY.ca",
       "CTVYorkton-CICC.ca",
+      "canada.CTV2Alberta-ACCNET.ca",
+      "canada.CTV2Atlantic-ASN.ca",
+      "canada.CTV2Barrie-CKVR.ca",
+      "canada.CTV2London-CFPL.ca",
+      "canada.CTV2Ottawa-CHRO.ca",
+      "canada.CTV2VancouverVictoria-CIVI.ca",
+      "canada.CTV2Windsor-CHWI.ca",
       "canada.CTVCalgary-CFCN.ca",
       "canada.CTVEdmonton-CFRN.ca",
       "canada.CTVHalifax-CJCH.ca",
@@ -117130,16 +119916,20 @@
     "channels": [
       "FOX..us",
       "FOX.PORTLAND.us",
+      "FOXWFXT-East.ca",
+      "canada.FOXWFXT-East.ca",
       "tvpassport.FOX..us",
       "tvpassport.FOX.PORTLAND.us"
     ],
     "sources": [
       "guides/Master.xml.gz",
       "guides/TVPassport.xml",
-      "guides/TVPassport.xml.gz"
+      "guides/TVPassport.xml.gz",
+      "guides/canada.xml.gz"
     ],
     "categories": [
       "Football",
+      "Series",
       "Sports"
     ],
     "providerIds": {},
@@ -117913,6 +120703,7 @@
       "canada.TelusNHLCenterIce7.ca",
       "canada.TelusNHLCenterIce8.ca",
       "canada.sportspkg451.ca",
+      "canada.sportspkg453.ca",
       "canada.sportspkg454.ca",
       "canada.sportspkg455.ca",
       "canada.sportspkg456.ca",
@@ -117929,6 +120720,7 @@
       "fast.65460",
       "fast.74436",
       "sportspkg451.ca",
+      "sportspkg453.ca",
       "sportspkg454.ca",
       "sportspkg455.ca",
       "sportspkg456.ca",
@@ -117970,6 +120762,24 @@
     ],
     "providerIds": {},
     "folder": "sports/N/NHL Hockey"
+  },
+  {
+    "key": "b9a077066980254e59d4",
+    "name": "NHL Hockey Central Saturday",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "tvpassport.NHLNetwork.us@SD"
+    ],
+    "sources": [
+      "guides/Master.xml.gz"
+    ],
+    "categories": [
+      "Sports",
+      "Talk Show"
+    ],
+    "providerIds": {},
+    "folder": "sports/N/NHL Hockey Central Saturday"
   },
   {
     "key": "cea3cf0148e02af4003e",
@@ -118859,6 +121669,7 @@
       "FOX.SPORTS.1.us",
       "FOX.SPORTS.2.us",
       "FoxSportsRacing.ca",
+      "canada.FoxSportsRacing.ca",
       "fast.129130",
       "tvpassport.FOX.SPORTS.1.us",
       "tvpassport.FOX.SPORTS.2.us"
@@ -118868,7 +121679,8 @@
       "guides/Master.xml.gz",
       "guides/TVPassport.xml",
       "guides/TVPassport.xml.gz",
-      "guides/canada.xml"
+      "guides/canada.xml",
+      "guides/canada.xml.gz"
     ],
     "categories": [
       "Auto Racing",
@@ -120225,6 +123037,25 @@
     "folder": "sports/N/Not So Fast, My Friend  A Lee Corso Special"
   },
   {
+    "key": "43d084d2996125945f82",
+    "name": "Notch vs. Inter Wanica",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "DAZN5.uk",
+      "uk.DAZN5.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/N/Notch vs. Inter Wanica"
+  },
+  {
     "key": "27c194326e4d668c2f88",
     "name": "Nottingham Forest @ Manchester City",
     "type": "sports",
@@ -120311,6 +123142,25 @@
     "folder": "sports/N/Nottingham Forest vs Everton FC"
   },
   {
+    "key": "908c65b70ee419984118",
+    "name": "Nottm Forest v Everton",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "SS+event4.uk",
+      "uk.SS+event4.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/N/Nottm Forest v Everton"
+  },
+  {
     "key": "3241e766d91ebe62ea92",
     "name": "Notts County FC @ Barnsley",
     "type": "sports",
@@ -120394,6 +123244,25 @@
     ],
     "providerIds": {},
     "folder": "sports/N/Notts County v Blackpool"
+  },
+  {
+    "key": "aa0db0e3751525a732d3",
+    "name": "Nouakchott Académie vs. ASC Gendrim",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "DAZN8.uk",
+      "uk.DAZN8.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/N/Nouakchott Académie vs. ASC Gendrim"
   },
   {
     "key": "a37c855b6af5e2e53d68",
@@ -120651,6 +123520,7 @@
       "guides/TVPassport.xml.gz"
     ],
     "categories": [
+      "Miscellaneous",
       "Series",
       "Sports",
       "Wrestling"
@@ -121707,10 +124577,13 @@
     "type": "sports",
     "year": null,
     "channels": [
-      "FoxSportsRacing.ca"
+      "FoxSportsRacing.ca",
+      "canada.FoxSportsRacing.ca"
     ],
     "sources": [
-      "guides/canada.xml"
+      "guides/Master.xml.gz",
+      "guides/canada.xml",
+      "guides/canada.xml.gz"
     ],
     "categories": [
       "Auto racing",
@@ -122490,10 +125363,31 @@
     "year": null,
     "channels": [
       "RogersTVBarrie.ca",
+      "RogersTVLondon.ca",
+      "RogersTVNorthDurham-Kawartha.ca",
       "RogersTVOshawa_Whitby.ca",
+      "RogersTVOwenSound.ca",
+      "RogersTVStThomas.ca",
+      "RogersTVWaterloo.ca",
+      "canada.RogersTVBarrie.ca",
+      "canada.RogersTVLondon.ca",
+      "canada.RogersTVNorthDurham-Kawartha.ca",
       "canada.RogersTVOshawa_Whitby.ca",
+      "canada.RogersTVOwenSound.ca",
+      "canada.RogersTVStThomas.ca",
+      "canada.RogersTVWaterloo.ca",
       "canada.sportspkg466.ca",
-      "sportspkg466.ca"
+      "canada.sportspkg467.ca",
+      "canada.sportspkg468.ca",
+      "canada.sportspkg469.ca",
+      "canada.sportspkg470.ca",
+      "canada.sportspkg471.ca",
+      "sportspkg466.ca",
+      "sportspkg467.ca",
+      "sportspkg468.ca",
+      "sportspkg469.ca",
+      "sportspkg470.ca",
+      "sportspkg471.ca"
     ],
     "sources": [
       "guides/Master.xml.gz",
@@ -124115,10 +127009,13 @@
     "type": "sports",
     "year": null,
     "channels": [
-      "OneSoccer.ca"
+      "OneSoccer.ca",
+      "canada.OneSoccer.ca"
     ],
     "sources": [
-      "guides/canada.xml"
+      "guides/Master.xml.gz",
+      "guides/canada.xml",
+      "guides/canada.xml.gz"
     ],
     "categories": [
       "Soccer",
@@ -124172,6 +127069,25 @@
     ],
     "providerIds": {},
     "folder": "sports/O/Onx Hunt Gameday"
+  },
+  {
+    "key": "ef3d3149f4287cf1bb37",
+    "name": "Open All Mics",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "BBCOneScotland.uk",
+      "uk.BBCOneScotland.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/O/Open All Mics"
   },
   {
     "key": "4c40ba1b14f077389b1a",
@@ -124547,6 +127463,28 @@
     ],
     "providerIds": {},
     "folder": "sports/O/Ottawa 67's @ Kingston Frontenacs"
+  },
+  {
+    "key": "332ea05090aac76a778c",
+    "name": "Ottawa @ Chicago",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "SN+13.ca",
+      "SN+14.ca",
+      "canada.SN+13.ca",
+      "canada.SN+14.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Hockey",
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/O/Ottawa @ Chicago"
   },
   {
     "key": "7c8c9ead845df780bb67",
@@ -124955,16 +127893,20 @@
     "type": "sports",
     "year": null,
     "channels": [
+      "MLBNetwork.ca",
       "MLBNetwork.us@SD",
+      "canada.MLBNetwork.ca",
       "tvpassport.MLBNetwork.us@SD"
     ],
     "sources": [
       "guides/Master.xml.gz",
       "guides/TVPassport.xml",
-      "guides/TVPassport.xml.gz"
+      "guides/TVPassport.xml.gz",
+      "guides/canada.xml.gz"
     ],
     "categories": [
       "Baseball",
+      "Cooking",
       "Sports",
       "Talk Shows"
     ],
@@ -125344,13 +128286,16 @@
     "type": "sports",
     "year": null,
     "channels": [
+      "MLBNetwork.ca",
       "MLBNetwork.us@SD",
+      "canada.MLBNetwork.ca",
       "tvpassport.MLBNetwork.us@SD"
     ],
     "sources": [
       "guides/Master.xml.gz",
       "guides/TVPassport.xml",
-      "guides/TVPassport.xml.gz"
+      "guides/TVPassport.xml.gz",
+      "guides/canada.xml.gz"
     ],
     "categories": [
       "Baseball",
@@ -125806,6 +128751,7 @@
       "fast.34313",
       "fast.59976",
       "fast.90119",
+      "tvpassport.ESPN.NEWS.us",
       "tvpassport.ESPN.us@SD"
     ],
     "sources": [
@@ -126499,6 +129445,28 @@
     ],
     "providerIds": {},
     "folder": "sports/P/Peterborough Petes @ North Bay Battalion"
+  },
+  {
+    "key": "7a2db8fb8bd16f0fd6ff",
+    "name": "Peterborough Petes @ Oshawa Generals",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "OshawaGenerals.ohl",
+      "PeterboroughPetes.ohl",
+      "canada.OshawaGenerals.ohl",
+      "canada.PeterboroughPetes.ohl"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Hockey",
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/P/Peterborough Petes @ Oshawa Generals"
   },
   {
     "key": "cae6233dc870591ccec6",
@@ -127284,6 +130252,26 @@
     "folder": "sports/P/Phil Taylor  The Power and the Glory"
   },
   {
+    "key": "afd8600b5bead2909feb",
+    "name": "Philadelphia @ Boston",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "SN+15.ca",
+      "canada.SN+15.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Hockey",
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/P/Philadelphia @ Boston"
+  },
+  {
     "key": "2659ef0262fbca8d2f80",
     "name": "Philadelphia @ Chicago",
     "type": "sports",
@@ -127582,6 +130570,25 @@
     ],
     "providerIds": {},
     "folder": "sports/P/Pigman  The Series"
+  },
+  {
+    "key": "8475a0bad4eb9cc84d59",
+    "name": "Pigotts Bullets SC vs. Greenbay Hoppers FC",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "DAZN3.uk",
+      "uk.DAZN3.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/P/Pigotts Bullets SC vs. Greenbay Hoppers FC"
   },
   {
     "key": "ef4be850e50bc53dbc30",
@@ -128553,8 +131560,12 @@
       "GolfChannel.ca",
       "NBC.BOSTON.us",
       "NBC.PORTLAND.us",
+      "NBCWBTS-East.ca",
       "SkySportsGolf.uk",
+      "TSN2.ca",
       "canada.GolfChannel.ca",
+      "canada.NBCWBTS-East.ca",
+      "canada.TSN2.ca",
       "tvpassport.NBC.BOSTON.us",
       "tvpassport.NBC.PORTLAND.us",
       "uk.SkySportsGolf.uk"
@@ -128687,7 +131698,8 @@
       "124268",
       "CBSSportsNetworkUSA.us@SD",
       "fast.124268",
-      "tvpassport.CBSSportsNetworkUSA.us@SD"
+      "tvpassport.CBSSportsNetworkUSA.us@SD",
+      "tvpassport.VICE.us"
     ],
     "sources": [
       "guides/FAST.xml.gz",
@@ -128967,7 +131979,8 @@
       "16485",
       "59976",
       "fast.16485",
-      "fast.59976"
+      "fast.59976",
+      "tvpassport.ESPN.NEWS.us"
     ],
     "sources": [
       "guides/FAST.xml.gz",
@@ -128975,8 +131988,10 @@
     ],
     "categories": [
       "Basketball",
+      "Series",
       "Show",
       "Special",
+      "Sports",
       "Sports non-event"
     ],
     "providerIds": {},
@@ -129045,6 +132060,24 @@
     ],
     "providerIds": {},
     "folder": "sports/P/Popdarts East Coast Wildcard"
+  },
+  {
+    "key": "50660e4ea9669e93d02c",
+    "name": "Popdarts West Coast Wildcard",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "tvpassport.ESPN.NEWS.us"
+    ],
+    "sources": [
+      "guides/Master.xml.gz"
+    ],
+    "categories": [
+      "Miscellaneous",
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/P/Popdarts West Coast Wildcard"
   },
   {
     "key": "563ab553ba35c24546b9",
@@ -129579,6 +132612,25 @@
     ],
     "providerIds": {},
     "folder": "sports/P/Postseason Replay"
+  },
+  {
+    "key": "9f496fbd0584fe4d25ad",
+    "name": "Potters Tigers FC vs. Garden Stars FC",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "DAZN5.uk",
+      "uk.DAZN5.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/P/Potters Tigers FC vs. Garden Stars FC"
   },
   {
     "key": "44c99b5f39bea677562e",
@@ -131778,9 +134830,11 @@
     "channels": [
       "SportsNetWorld2.ca",
       "SportsNetWorld3.ca",
+      "SportsNetWorld4.ca",
       "SportsnetWorld.ca",
       "canada.SportsNetWorld2.ca",
       "canada.SportsNetWorld3.ca",
+      "canada.SportsNetWorld4.ca",
       "canada.SportsnetWorld.ca"
     ],
     "sources": [
@@ -133625,6 +136679,7 @@
       "NESN.PLUS.us",
       "NESN.us",
       "Sportsnet360.ca",
+      "SportsnetOne.ca",
       "TSN5.ca",
       "canada.CBCCalgary-CBRT.ca",
       "canada.CBCEdmonton-CBXT.ca",
@@ -133641,6 +136696,7 @@
       "canada.CBCWinnipeg-CBWT.ca",
       "canada.CBCYellowknife-CFYK.ca",
       "canada.Sportsnet360.ca",
+      "canada.SportsnetOne.ca",
       "canada.TSN5.ca",
       "tvpassport.NESN.PLUS.us",
       "tvpassport.NESN.us"
@@ -134700,6 +137756,25 @@
     "folder": "sports/R/Rally of the Voyageurs"
   },
   {
+    "key": "ce916aeb68316c86bf3d",
+    "name": "Rams - Cowboys (Domestic)",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "DAZN6.uk",
+      "uk.DAZN6.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/R/Rams - Cowboys (Domestic)"
+  },
+  {
     "key": "cb5d56bf115d920cab0e",
     "name": "Rangers @ Dundee United",
     "type": "sports",
@@ -134914,6 +137989,44 @@
     ],
     "providerIds": {},
     "folder": "sports/R/Raptors in 30"
+  },
+  {
+    "key": "c02d9b442921279afc81",
+    "name": "Rayo Vallecano - Málaga",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "DAZN1.uk",
+      "uk.DAZN1.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/R/Rayo Vallecano - Málaga"
+  },
+  {
+    "key": "3511d6e841657871e61d",
+    "name": "Rayon Sports WFC vs. Indahangarwa WFC",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "DAZN5.uk",
+      "uk.DAZN5.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/R/Rayon Sports WFC vs. Indahangarwa WFC"
   },
   {
     "key": "16de36b0269b71a0c5ee",
@@ -138462,6 +141575,25 @@
     "folder": "sports/R/RoyalTea"
   },
   {
+    "key": "efa3f7569e2fd3215f10",
+    "name": "RS Berkane vs. US Touarga",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "DAZN10.uk",
+      "uk.DAZN10.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/R/RS Berkane vs. US Touarga"
+  },
+  {
     "key": "4694cd026aa6e76d4607",
     "name": "RTÉ Racing",
     "type": "sports",
@@ -138483,6 +141615,29 @@
     ],
     "providerIds": {},
     "folder": "sports/R/RTÉ Racing"
+  },
+  {
+    "key": "502209bf0e807317d09f",
+    "name": "RTÉ Sport Awards 2026",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "RTEOne+1.ie",
+      "RTEOne.ie",
+      "uk.RTEOne+1.ie",
+      "uk.RTEOne.ie"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Awards",
+      "Sport",
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/R/RTÉ Sport Awards 2026"
   },
   {
     "key": "e67be888c97a8c836975",
@@ -139414,6 +142569,25 @@
     "folder": "sports/S/Saint John Sea Dogs @ Cape Breton Eagles"
   },
   {
+    "key": "a6ab521c25d6852018f3",
+    "name": "Saint Moritz - Giant Slalom Women - Manche 2",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "DAZN7.uk",
+      "uk.DAZN7.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/S/Saint Moritz - Giant Slalom Women - Manche 2"
+  },
+  {
     "key": "49cccce5c3bf5bb7fda2",
     "name": "Saints All-Access Podcast",
     "type": "sports",
@@ -139634,6 +142808,25 @@
     "folder": "sports/S/Salford City FC @ York City FC"
   },
   {
+    "key": "0a6ab2507bba28f1da4b",
+    "name": "Salitas FC vs. US Comoé",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "DAZN8.uk",
+      "uk.DAZN8.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/S/Salitas FC vs. US Comoé"
+  },
+  {
     "key": "36aa2306a7ccb6b8f57b",
     "name": "Salon Nautique Paris 2013",
     "type": "sports",
@@ -139832,6 +143025,25 @@
     ],
     "providerIds": {},
     "folder": "sports/S/Sans réserve"
+  },
+  {
+    "key": "6cb0d274862e85a073cd",
+    "name": "Santa Rosa vs. Banda Abou",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "DAZN1.uk",
+      "uk.DAZN1.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/S/Santa Rosa vs. Banda Abou"
   },
   {
     "key": "5f6accd1dd19a64e2d47",
@@ -140228,6 +143440,25 @@
     ],
     "providerIds": {},
     "folder": "sports/S/SC With Jay Onrait"
+  },
+  {
+    "key": "968667680a1e8b847bc7",
+    "name": "Scandicci - Vallefoglia",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "DAZN2.uk",
+      "uk.DAZN2.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/S/Scandicci - Vallefoglia"
   },
   {
     "key": "85beee38a7b94b2037dc",
@@ -141019,6 +144250,28 @@
     ],
     "providerIds": {},
     "folder": "sports/S/Seasons on the Fly"
+  },
+  {
+    "key": "fcfdaf523a4093519e3d",
+    "name": "Seattle @ Colorado",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "SN+26.ca",
+      "SN+27.ca",
+      "canada.SN+26.ca",
+      "canada.SN+27.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Hockey",
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/S/Seattle @ Colorado"
   },
   {
     "key": "a0c5c2e4a6b7966d58d8",
@@ -141877,6 +145130,25 @@
     ],
     "providerIds": {},
     "folder": "sports/S/Serie A Full Impact"
+  },
+  {
+    "key": "3d3f46d1cd07b946fcae",
+    "name": "Serie A Live",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "DAZN6.uk",
+      "uk.DAZN6.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/S/Serie A Live"
   },
   {
     "key": "8299cfb3b011b7402b13",
@@ -143887,6 +147159,7 @@
       "CrawleyTownFC.efl",
       "CreweAlexandraFC.efl",
       "CrystalPalace.epl",
+      "DAZN10.uk",
       "DAZN2.uk",
       "DAZN3.uk",
       "DAZN4.uk",
@@ -143997,6 +147270,9 @@
       "SN+25.ca",
       "SN+26.ca",
       "SN+27.ca",
+      "SN+5.ca",
+      "SN+6.ca",
+      "SN+7.ca",
       "SaginawSpirit.ohl",
       "SaintJohnSeaDogs.qmjhl",
       "SalfordCityFC.efl",
@@ -144107,6 +147383,9 @@
       "canada.SN+25.ca",
       "canada.SN+26.ca",
       "canada.SN+27.ca",
+      "canada.SN+5.ca",
+      "canada.SN+6.ca",
+      "canada.SN+7.ca",
       "canada.SaginawSpirit.ohl",
       "canada.SaintJohnSeaDogs.qmjhl",
       "canada.SarniaSting.ohl",
@@ -144121,6 +147400,8 @@
       "canada.TSN+02.ca",
       "canada.TSN+03.ca",
       "canada.TSN+04.ca",
+      "canada.TSN+05.ca",
+      "canada.TSN+08.ca",
       "canada.TSN4K.ca",
       "canada.Tri-CityAmericans.whl",
       "canada.VancouverGiants.whl",
@@ -144204,6 +147485,7 @@
       "uk.CrawleyTownFC.efl",
       "uk.CreweAlexandraFC.efl",
       "uk.CrystalPalace.epl",
+      "uk.DAZN10.uk",
       "uk.DAZN2.uk",
       "uk.DAZN3.uk",
       "uk.DAZN4.uk",
@@ -144308,6 +147590,7 @@
       "MLB",
       "NHL",
       "OHL",
+      "Rugby",
       "Shows",
       "Soccer",
       "Sports",
@@ -145800,6 +149083,27 @@
     "folder": "sports/S/Solihull Moors vs t68"
   },
   {
+    "key": "e1ad9b1c722c7bccb563",
+    "name": "Somhairle Spins",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "BBCAlba.uk",
+      "uk.BBCAlba.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Cycling",
+      "Sports",
+      "Travel"
+    ],
+    "providerIds": {},
+    "folder": "sports/S/Somhairle Spins"
+  },
+  {
     "key": "a3a282b8d0e827858391",
     "name": "Sonrak vs. Buakhiao: ONE Friday Fights 140-Bangkok",
     "type": "sports",
@@ -146143,6 +149447,27 @@
     ],
     "providerIds": {},
     "folder": "sports/S/Spanish La Liga"
+  },
+  {
+    "key": "2c8f3c4e18c7e3f1752e",
+    "name": "Spanish Primera Division Soccer",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "TSN4.ca",
+      "canada.TSN4.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Series",
+      "Soccer",
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/S/Spanish Primera Division Soccer"
   },
   {
     "key": "f17aca7ac37a1f25ec9b",
@@ -148588,8 +151913,10 @@
     "channels": [
       "VirginMediaFour.ie",
       "VirginOne+1.ie",
+      "VirginOne.ie",
       "uk.VirginMediaFour.ie",
-      "uk.VirginOne+1.ie"
+      "uk.VirginOne+1.ie",
+      "uk.VirginOne.ie"
     ],
     "sources": [
       "guides/Master.xml.gz",
@@ -149587,6 +152914,25 @@
     ],
     "providerIds": {},
     "folder": "sports/S/St. Louis Blues Classic Game"
+  },
+  {
+    "key": "05aa45c9374b14ae48b3",
+    "name": "St. Louis FC vs. Rovers FC",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "DAZN9.uk",
+      "uk.DAZN9.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/S/St. Louis FC vs. Rovers FC"
   },
   {
     "key": "bcb6cb10f02458d0dda3",
@@ -151094,6 +154440,25 @@
     "folder": "sports/S/Sunderland @ RSC Anderlecht"
   },
   {
+    "key": "8c0f6a28f22bf2217bf4",
+    "name": "Sunderland v Palace",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "SS+event5.uk",
+      "uk.SS+event5.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/S/Sunderland v Palace"
+  },
+  {
     "key": "c738b4802658f363d1dd",
     "name": "Sunderland vs Crystal Palace",
     "type": "sports",
@@ -151174,6 +154539,24 @@
     ],
     "providerIds": {},
     "folder": "sports/S/Super Bowl Live"
+  },
+  {
+    "key": "38b33e6ba55042ee5be2",
+    "name": "Super Bowl LVII Champions: 2022 Kansas City Chiefs",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "tvpassport.TRUTV.us"
+    ],
+    "sources": [
+      "guides/Master.xml.gz"
+    ],
+    "categories": [
+      "Football",
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/S/Super Bowl LVII Champions  2022 Kansas City Chiefs"
   },
   {
     "key": "f0bd9dca3ffce2a6561c",
@@ -151597,6 +154980,25 @@
     ],
     "providerIds": {},
     "folder": "sports/S/Superleague Greece Soccer"
+  },
+  {
+    "key": "95abb0acadf830d71f6c",
+    "name": "SuperLega Afterhours Vodcast",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "DAZN10.uk",
+      "uk.DAZN10.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/S/SuperLega Afterhours Vodcast"
   },
   {
     "key": "077da06508e5b9fdca91",
@@ -152672,6 +156074,26 @@
     ],
     "providerIds": {},
     "folder": "sports/T/Tampa Bay 28  Sports This Week"
+  },
+  {
+    "key": "4570316f8a8d091cadf7",
+    "name": "Tampa Bay @ Detroit",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "SN+18.ca",
+      "canada.SN+18.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Hockey",
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/T/Tampa Bay @ Detroit"
   },
   {
     "key": "1a1f11707a27ad86c696",
@@ -155648,7 +159070,8 @@
     "year": null,
     "channels": [
       "187516",
-      "fast.187516"
+      "fast.187516",
+      "tvpassport.VICE.us"
     ],
     "sources": [
       "guides/FAST.xml.gz",
@@ -155657,7 +159080,9 @@
     "categories": [
       "Series",
       "Show",
-      "Sports talk"
+      "Sports",
+      "Sports talk",
+      "Talk Show"
     ],
     "providerIds": {},
     "folder": "sports/T/The Ariel Helwani Show"
@@ -156061,6 +159486,28 @@
     "folder": "sports/T/The Best of Serena Williams"
   },
   {
+    "key": "578899def2ba06e4bbb3",
+    "name": "The Best of the 70s",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "ITV4+1.uk",
+      "ITV4.uk",
+      "uk.ITV4+1.uk",
+      "uk.ITV4.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Documentary",
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/T/The Best of the 70s"
+  },
+  {
     "key": "a3f494a274769937981f",
     "name": "The Best of the 80s",
     "type": "sports",
@@ -156130,12 +159577,14 @@
     "channels": [
       "95602",
       "GAMEPLUS.ca",
+      "canada.GAMEPLUS.ca",
       "fast.95602"
     ],
     "sources": [
       "guides/FAST.xml.gz",
       "guides/Master.xml.gz",
-      "guides/canada.xml"
+      "guides/canada.xml",
+      "guides/canada.xml.gz"
     ],
     "categories": [
       "Series",
@@ -156312,6 +159761,27 @@
     ],
     "providerIds": {},
     "folder": "sports/T/The Big Swing With Jimmy Roberts"
+  },
+  {
+    "key": "84aff5a9015794885234",
+    "name": "The Big Trebles and Doubles Challenge",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "ModusSuperSeriesDarts.uk",
+      "uk.ModusSuperSeriesDarts.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Darts",
+      "Special",
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/T/The Big Trebles and Doubles Challenge"
   },
   {
     "key": "5ad5dc43b46c20648f6f",
@@ -168076,6 +171546,25 @@
     "folder": "sports/T/Trending Now"
   },
   {
+    "key": "3dd1a3d101fbc04fe8f4",
+    "name": "Trentino - Cuneo",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "DAZN6.uk",
+      "uk.DAZN6.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/T/Trentino - Cuneo"
+  },
+  {
     "key": "bbf3082c60ed89175e35",
     "name": "Trev Gowdy's Monsterfish",
     "type": "sports",
@@ -170884,6 +174373,25 @@
     ],
     "providerIds": {},
     "folder": "sports/U/Unfiltered with Ricky Bo and Bill Colarulo"
+  },
+  {
+    "key": "7e4bea41452f8c849692",
+    "name": "Union Saint-Gilloise - Club Brugge",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "DAZN3.uk",
+      "uk.DAZN3.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/U/Union Saint-Gilloise - Club Brugge"
   },
   {
     "key": "adb340ecfdd3a8d13ce0",
@@ -173987,6 +177495,25 @@
     "folder": "sports/V/Vendée Globe"
   },
   {
+    "key": "9d82c07ca7ed6e94f428",
+    "name": "Venezia - Monza",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "DAZN7.uk",
+      "uk.DAZN7.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/V/Venezia - Monza"
+  },
+  {
     "key": "67684e35d448209b40b8",
     "name": "Venezia vs Monza",
     "type": "sports",
@@ -174024,6 +177551,25 @@
     ],
     "providerIds": {},
     "folder": "sports/V/Vero Milano - Bergamo 1991"
+  },
+  {
+    "key": "67e0763b532c8068e131",
+    "name": "Vero Milano - Macerata",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "DAZN3.uk",
+      "uk.DAZN3.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/V/Vero Milano - Macerata"
   },
   {
     "key": "2f866eff50624f20859a",
@@ -174132,6 +177678,25 @@
     ],
     "providerIds": {},
     "folder": "sports/V/Victoriaville Tigres @ Sherbrooke Phœnix"
+  },
+  {
+    "key": "bc1f5e673ca141f99735",
+    "name": "Victory Boys vs. Inter Willemstad",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "DAZN7.uk",
+      "uk.DAZN7.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/V/Victory Boys vs. Inter Willemstad"
   },
   {
     "key": "8b7028fa5b665ba3d86b",
@@ -174258,6 +177823,25 @@
     ],
     "providerIds": {},
     "folder": "sports/V/Viii Sports 2024 National Championship"
+  },
+  {
+    "key": "c92dc30f2283e78c3da8",
+    "name": "Vikings - Lions (Domestic)",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "DAZN3.uk",
+      "uk.DAZN3.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/V/Vikings - Lions (Domestic)"
   },
   {
     "key": "a3e927209194ed7999ea",
@@ -176932,6 +180516,27 @@
     "folder": "sports/W/Week 3"
   },
   {
+    "key": "f73a4ae3e4c35d93bc65",
+    "name": "Weekend Sports Breakfast",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "talkSPORT_TV.uk",
+      "uk.talkSPORT_TV.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Soccer",
+      "Sports",
+      "Sports talk"
+    ],
+    "providerIds": {},
+    "folder": "sports/W/Weekend Sports Breakfast"
+  },
+  {
     "key": "e12f78e779a15052230b",
     "name": "Weekend Sports Breakfast with Shebahn Aherne & Tony Cascarino",
     "type": "sports",
@@ -177161,6 +180766,45 @@
     ],
     "providerIds": {},
     "folder": "sports/W/West Ham United @ Southampton"
+  },
+  {
+    "key": "9451c3a6339061fe37f7",
+    "name": "West Ham United vs. Birmingham City",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "SN+5.ca",
+      "canada.SN+5.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Soccer",
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/W/West Ham United vs. Birmingham City"
+  },
+  {
+    "key": "8e6b94e1f6279e78aa96",
+    "name": "West Ham v Birmingham",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "SS+event7.uk",
+      "uk.SS+event7.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/W/West Ham v Birmingham"
   },
   {
     "key": "6949d170635feb3b7cd4",
@@ -177800,6 +181444,26 @@
     ],
     "providerIds": {},
     "folder": "sports/W/Wheeler Dealers World Tour"
+  },
+  {
+    "key": "92f095791f8d1806d782",
+    "name": "When Stevie Met Salah",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "LFCTV.uk",
+      "uk.LFCTV.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Football",
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/W/When Stevie Met Salah"
   },
   {
     "key": "67730a2418ff7d0782f7",
@@ -182208,6 +185872,8 @@
       "89714",
       "ABC.BOSTON.us",
       "ABC.PORTLAND.us",
+      "ABCWCVB-East.ca",
+      "ABCWKBW.ca",
       "CBSSportsNetworkUSA.us@SD",
       "CW..us",
       "ESPN.us@SD",
@@ -182218,12 +185884,18 @@
       "NBC.PORTLAND.us",
       "NCAACollegeSportsPackage1.ca",
       "NCAACollegeSportsPackage2.ca",
+      "NCAACollegeSportsPackage3.ca",
       "NESN.PLUS.us",
       "NESN.us",
       "TSN2.ca",
+      "TSN3.ca",
+      "canada.ABCWCVB-East.ca",
+      "canada.ABCWKBW.ca",
       "canada.NCAACollegeSportsPackage1.ca",
       "canada.NCAACollegeSportsPackage2.ca",
+      "canada.NCAACollegeSportsPackage3.ca",
       "canada.TSN2.ca",
+      "canada.TSN3.ca",
       "canada.sportspkg444.ca",
       "canada.sportspkg445.ca",
       "canada.sportspkg446.ca",
@@ -182335,6 +186007,10 @@
       "173352",
       "ABC.BOSTON.us",
       "ABC.PORTLAND.us",
+      "ABCWCVB-East.ca",
+      "ABCWKBW.ca",
+      "canada.ABCWCVB-East.ca",
+      "canada.ABCWKBW.ca",
       "fast.173352",
       "tvpassport.ABC.BOSTON.us",
       "tvpassport.ABC.PORTLAND.us"
@@ -182343,7 +186019,8 @@
       "guides/FAST.xml.gz",
       "guides/Master.xml.gz",
       "guides/TVPassport.xml",
-      "guides/TVPassport.xml.gz"
+      "guides/TVPassport.xml.gz",
+      "guides/canada.xml.gz"
     ],
     "categories": [
       "Series",
@@ -182493,17 +186170,21 @@
     "type": "sports",
     "year": null,
     "channels": [
+      "CommonwealthBroadcastingNetwork.ca",
       "SkySportsCricket.uk",
       "SkySportsMix.uk",
+      "canada.CommonwealthBroadcastingNetwork.ca",
       "uk.SkySportsCricket.uk",
       "uk.SkySportsMix.uk"
     ],
     "sources": [
       "guides/Master.xml.gz",
+      "guides/canada.xml.gz",
       "guides/uk.xml.gz"
     ],
     "categories": [
       "Cricket",
+      "Series",
       "Sports"
     ],
     "providerIds": {},
@@ -182555,6 +186236,7 @@
     "type": "sports",
     "year": null,
     "channels": [
+      "ATNCricketPlus.ca",
       "CommonwealthBroadcastingNetwork.ca",
       "SkySportsCricket.uk",
       "SkySportsMainEvent.uk",
@@ -182565,6 +186247,7 @@
       "TNTSports3.uk",
       "TNTSports4.uk",
       "WILLOW.ca",
+      "canada.ATNCricketPlus.ca",
       "canada.CommonwealthBroadcastingNetwork.ca",
       "canada.WILLOW.ca",
       "uk.SkySportsCricket.uk",
@@ -183678,6 +187361,25 @@
     "folder": "sports/W/World Cup Warm-Up"
   },
   {
+    "key": "af8a7bc635feda62a380",
+    "name": "World Darts Championship - Day 10 Session 2",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "DAZN4.uk",
+      "uk.DAZN4.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/W/World Darts Championship - Day 10 Session 2"
+  },
+  {
     "key": "7bb9d1d314bcdfcd4b34",
     "name": "World Darts Championship - Day 11 Session 1",
     "type": "sports",
@@ -184764,9 +188466,11 @@
     "year": null,
     "channels": [
       "146962",
+      "PremierSports1.uk",
       "PremierSports2.ie",
       "PremierSports2.uk",
       "fast.146962",
+      "uk.PremierSports1.uk",
       "uk.PremierSports2.ie",
       "uk.PremierSports2.uk"
     ],
@@ -187229,6 +190933,25 @@
     ],
     "providerIds": {},
     "folder": "sports/D/Ídolos del Deporte Mexicano"
+  },
+  {
+    "key": "4dd8aac137051fa98e18",
+    "name": "Şəfa FK vs. İmişli PFK",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "DAZN8.uk",
+      "uk.DAZN8.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/F/Şəfa FK vs. İmişli PFK"
   },
   {
     "key": "c4b74655fa92b2337996",
