@@ -1162,7 +1162,7 @@ jobs:
             tvguide-donor-airings-v1-
 
       - name: Restore Gracenote scraper cache
-        uses: actions/cache@v4
+        uses: actions/cache/restore@v4
         continue-on-error: true
         with:
           path: ${{ runner.temp }}/gracenote-data/cache
@@ -1198,7 +1198,7 @@ jobs:
           import langdetect
           PY
 
-      - name: Retrieve Gracenote extended XMLTV guide
+      - name: Retrieve Gracenote grid then targeted catalogue details
         if: steps.gracenote_setup.outcome == 'success'
         continue-on-error: true
         timeout-minutes: 50
@@ -1212,7 +1212,7 @@ jobs:
             <setting id="zipcode">04102</setting>
             <setting id="lineupid">USA-ME18440-DEFAULT</setting>
             <setting id="days">1</setting>
-            <setting id="xdetails">true</setting>
+            <setting id="xdetails">false</setting>
             <setting id="xdesc">true</setting>
             <setting id="langdetect">true</setting>
             <setting id="redays">1</setting>
@@ -1257,8 +1257,209 @@ jobs:
                           setattr(cls,name,wrap(original,name))
           try:install_capture()
           except Exception as e:print('Gracenote raw capture unavailable:',type(e).__name__)
+          try:
+              import os, json, re, datetime, collections, time, logging, atexit, html
+              from pathlib import Path
+              import xml.etree.ElementTree as E
+              from gracenote2epg.parser import DataParser
+              base=Path(os.environ['RUNNER_TEMP'])
+              out=base/'synopsis-sources'
+              cache=base/'gracenote-data/cache/targeted-catalogues-v1'
+              cache.mkdir(parents=True,exist_ok=True)
+              root=E.parse('guides/tvguidetivimateguide.xml').getroot()
+              def norm(x): return re.sub(r'[^\w]+',' ',str(x or '').casefold()).strip()
+              def clean(x): return ' '.join(html.unescape(re.sub(r'<[^>]+>',' ',str(x or ''))).split())
+              def txt(p,t):return p.findtext(t) or ''
+              def stamp(s):
+                  try:return int(datetime.datetime.strptime(s,'%Y%m%d%H%M%S %z').timestamp())
+                  except ValueError:return s
+              display_records=collections.defaultdict(list)
+              for line in Path('/tmp/tvguide-display-records.jsonl').read_text().splitlines():
+                  r=json.loads(line);display_records[(r['channel'],int(r['start']))].append(r)
+              def split(p):
+                  d=txt(p,'desc'); suffix=''; prefix=''; ep=''; season=number=None
+                  m=re.search(r'\s*\((\d{1,2}/\d{1,2}/\d{4}|\d{4})\)$',d)
+                  if m:suffix=m.group();d=d[:m.start()]
+                  rows=display_records.get((p.get('channel'),stamp(p.get('start',''))),[])
+                  for r in reversed(rows):
+                      if r['packed']!=txt(p,'desc'):continue
+                      template=r.get('template','')
+                      if template.count('__TVGUIDE_SYNOPSIS_BODY__')==1:
+                          pre,post=template.split('__TVGUIDE_SYNOPSIS_BODY__')
+                          ep=r['episodeTitle'] if r['programType'] in ('series','miniseries') else ''
+                          code=r['episodeCode'] if r['programType'] in ('series','miniseries') else ''
+                          a=re.search(r'S(\d+)',code);b=re.search(r'E(\d+)',code)
+                          return r['description'],pre,post,ep,int(a.group(1)) if a else None,int(b.group(1)) if b else None
+                      ep=r['episodeTitle'] if r['programType'] in ('series','miniseries') else ''
+                      code=r['episodeCode'] if r['programType'] in ('series','miniseries') else ''
+                      label=' - '.join(x for x in (ep,code) if x)
+                      if label and (d==label or d.startswith(label+'. ')):
+                          prefix=label+'. ';d=d[len(label):].lstrip('. ')
+                      elif label:
+                          continue
+                      a=re.search(r'S(\d+)',code);b=re.search(r'E(\d+)',code)
+                      return d,prefix,suffix,ep,int(a.group(1)) if a else None,int(b.group(1)) if b else None
+                  m=re.match(r'(?:(.*?) - )?(S\d+(?:E\d+)?|E\d+)(?:\. |$)',d)
+                  if m:
+                      prefix=m.group();ep=m.group(1) or '';code=m.group(2);d=d[m.end():]
+                      a=re.search(r'S(\d+)',code);b=re.search(r'E(\d+)',code);season=int(a.group(1)) if a else None;number=int(b.group(1)) if b else None
+                  return d,prefix,suffix,ep,season,number
+              import difflib, unicodedata
+
+              def title_key(value):
+                  value=unicodedata.normalize('NFKD',str(value or '')).casefold().replace('&',' and ')
+                  value=''.join(c for c in value if not unicodedata.combining(c))
+                  value=re.sub(r"[’']",'',value)
+                  return norm(value)
+
+              def title_match(a,b):
+                  a,b=title_key(a),title_key(b)
+                  if not a or not b:return False
+                  if a==b:return True
+                  if min(len(a),len(b))<8:return False
+                  aa,bb=set(a.split()),set(b.split())
+                  return difflib.SequenceMatcher(None,a,b).ratio()>=.86 or (len(aa&bb)>=2 and len(aa&bb)/max(len(aa),len(bb))>=.8)
+              def channel_key(v):return title_key(re.sub(r'\.us$','',str(v or ''),flags=re.I))
+
+              def channel_names(tree):
+                  return {c.get('id'):{channel_key(c.get('id')),*(channel_key(x.text) for x in c.findall('display-name'))}-{''} for c in tree.findall('channel')}
+
+              target_names=channel_names(root)
+              station_groups=[('wcsh','news center maine','nbc 6'),('wlbz','nbc 2'),('wgme','cbs 13'),('wmtw','channel 8','abc 8'),('wpx t','wpxt','cw maine'),('wfvx','fox 22'),('wabi','tv 5')]
+              def station_ids(names):
+                  return {i for i,g in enumerate(station_groups) if any(re.search(r'(?<!\w)'+re.escape(alias)+r'(?!\w)',name) for name in names for alias in g)}
+              def local_match(channel,a,b):
+                  a,b=title_key(a),title_key(b)
+                  if not all(re.search(r'\b(news|newscast|weather)\b',v) for v in (a,b)):return False
+                  station=station_ids(target_names.get(channel,set()))
+                  aa,bb=station_ids({a}),station_ids({b})
+                  if aa and bb and not aa&bb:return False
+                  if station and ((aa and not aa&station) or (bb and not bb&station)):return False
+                  times=lambda v:set(re.findall(r'\b(?:[1-9]|1[0-2])(?:\s*[ap]m)?\b',v))
+                  # Explicit conflicting dayparts are never treated as aliases.
+                  for x,y in [('morning','evening'),('noon','midnight')]:
+                      if (x in a and y in b) or (y in a and x in b):return False
+                  return bool(station and (aa or bb) and (aa&bb or aa&station or bb&station))
+              def map_channels(tree):
+                  mapping={}
+                  for source,names in channel_names(tree).items():
+                      if source in target_names:mapping[source]=source;continue
+                      matches=[target for target,aliases in target_names.items() if names&aliases]
+                      if not matches:
+                          ids=station_ids(names)
+                          if len(ids)==1:matches=[target for target,aliases in target_names.items() if station_ids(aliases)==ids]
+                      if len(matches)==1:mapping[source]=matches[0]
+                  return mapping
+              def year_of(v):
+                  m=re.search(r'\b(19\d{2}|20\d{2})\b',str(v or ''));return m.group() if m else ''
+              parser_holder=[]
+              original_guide=DataParser.download_and_parse_guide
+              def capture_parser(self,*args,**kwargs):
+                  parser_holder.append(self)
+                  return original_guide(self,*args,**kwargs)
+              DataParser.download_and_parse_guide=capture_parser
+              class RateWatch(logging.Handler):
+                  def __init__(self):super().__init__();self.hit=False
+                  def emit(self,record):
+                      if re.search(r'\b429\b|too many requests',record.getMessage(),re.I):self.hit=True
+
+              def targeted():
+                  partial=out/'gracenote.partial.xml'
+                  if not partial.exists() or not parser_holder:return
+                  donor=E.parse(partial).getroot()
+                  if not donor.findall('programme'):return
+                  # Publish the usable grid before any optional catalogue network work.
+                  import shutil
+                  shutil.copyfile(partial,out/'gracenote.xml')
+                  raw=out/'gracenote-raw.jsonl'
+                  rows=collections.defaultdict(list)
+                  for line in raw.read_text().splitlines():
+                      r=json.loads(line)
+                      if r.get('kind')=='grid':
+                          e=r['data'].get('parsed',{})
+                          if e.get('epshow') and e.get('epstart'):rows[(int(float(e['epstart'])),title_key(e['epshow']))].append(e)
+                  mapping=map_channels(donor)
+                  targets={(p.get('channel'),stamp(p.get('start',''))):p for p in root.findall('programme')}
+                  needs=set(); matched=0
+                  for q in donor.findall('programme'):
+                      p=targets.get((mapping.get(q.get('channel')),stamp(q.get('start',''))))
+                      if p is None:continue
+                      title=txt(p,'title');dt=txt(q,'title');de=txt(q,'sub-title')
+                      body,pre,suffix,ep,sn,en=split(p)
+                      same=title_match(title,dt) or local_match(p.get('channel'),title,dt)
+                      if re.search(r'\b(football|basketball|baseball|hockey|soccer|sports|tennis|golf|nfl|nba|nhl|mlb)\b',title_key(title)):
+                          a,b=set(title_key(title).split()),set(title_key(dt).split())
+                          same=same or bool(len(a&b)>=2 and len(a&b)/max(len(a),len(b))>=.6)
+                      if not same or (ep and de and not title_match(ep,de)):continue
+                      movie='Movie' in [x.text for x in p.findall('category')]
+                      if movie and year_of(txt(q,'date')) and year_of(suffix) and year_of(txt(q,'date'))!=year_of(suffix):continue
+                      rr=rows.get((stamp(p.get('start','')),title_key(dt)),[])
+                      if de or ep:rr=[e for e in rr if title_match(de or ep,e.get('eptitle'))]
+                      ids={str(e.get('epid')) for e in rr if e.get('epid')}
+                      if len(ids)!=1:continue
+                      eid=next(iter(ids))
+                      if movie!=eid.startswith('MV'):continue
+                      matched+=1
+                      for e in rr:
+                          if str(e.get('epid'))!=eid:continue
+                          sid=eid[:10] if movie else str(e.get('epseries') or eid[:10])
+                          if re.fullmatch(r'(?:SH|MV)\d{8}',sid):needs.add(sid)
+                  print(f'[Gracenote targeted] matched airings={matched} unique catalogue IDs={len(needs)}',flush=True)
+                  def emit(sid,data):
+                      with raw.open('a',encoding='utf-8') as f:f.write(json.dumps({'kind':'catalogue','id':sid,'data':data},ensure_ascii=False,default=str)+'\n')
+                  downloader=parser_holder[-1].series_downloader
+                  pending=[];hits=0;downloaded=0;attempts=0
+                  for sid in sorted(needs):
+                      f=cache/(sid+'.json')
+                      try:
+                          data=json.loads(f.read_text()) if time.time()-f.stat().st_mtime<(90 if sid.startswith("MV") else 7)*86400 else None
+                      except (OSError,ValueError):data=None
+                      if not data:
+                          try:data=downloader.get_cached_series_details(sid)
+                          except Exception:data=None
+                      if isinstance(data,dict) and data:emit(sid,data);hits+=1
+                      else:pending.append(sid)
+                  queue=cache/'deferred.json'
+                  def checkpoint():
+                      tmp=queue.with_suffix('.tmp');tmp.write_text(json.dumps(pending));tmp.replace(queue)
+                  checkpoint()
+                  watch=RateWatch();logging.getLogger().addHandler(watch)
+                  deadline=min(time.monotonic()+35*60,float(os.environ.get('GRACENOTE_DEADLINE', 'inf')));cooldown=30;delay=1.0; failures=collections.Counter()
+                  while pending and time.monotonic()<deadline:
+                      sid=pending[0];watch.hit=False;attempts+=1
+                      try:
+                          downloader.download_series_details([sid],workers=1)
+                          data=downloader.get_cached_series_details(sid)
+                      except Exception as exc:
+                          data=None
+                          if '429' in str(exc):watch.hit=True
+                      if isinstance(data,dict) and data:
+                          f=cache/(sid+'.json');tmp=f.with_suffix('.tmp');tmp.write_text(json.dumps(data,ensure_ascii=False,default=str));tmp.replace(f)
+                          emit(sid,data);downloaded+=1;pending.pop(0);checkpoint()
+                      elif not watch.hit:
+                          failures[sid]+=1
+                          # Keep unresolved IDs for later runs, without blocking the rest of this run.
+                          pending.append(pending.pop(0));checkpoint()
+                          if attempts>=len(needs)+downloaded:break
+                      if watch.hit:
+                          print(f'[Gracenote targeted] rate limited; cooldown {cooldown}s',flush=True)
+                          if time.monotonic()+cooldown>=deadline:break
+                          time.sleep(cooldown);cooldown=60 if cooldown==30 else 120 if cooldown==60 else 300;delay=min(10,delay*2)
+                      else:
+                          if data:cooldown=30;delay=max(1,delay*.8)
+                          time.sleep(delay)
+                  logging.getLogger().removeHandler(watch)
+                  checkpoint()
+                  print(f'[Gracenote targeted] cache hits={hits} requests={attempts} downloaded={downloaded} deferred={len(pending)}',flush=True)
+
+              def safe_targeted():
+                  try:targeted()
+                  except Exception as exc:print(f'::warning::Gracenote targeted catalogue retrieval incomplete: {type(exc).__name__}: {exc}',flush=True)
+              atexit.register(safe_targeted)
+          except Exception as exc:print(f"::warning::Gracenote targeted setup unavailable: {exc}",flush=True)
           PY
-          "$RUNNER_TEMP/gracenote-venv/bin/tv_grab_gracenote2epg" \
+          export GRACENOTE_DEADLINE=$(python3 -c 'import time; print(time.monotonic()+40*60)')
+          timeout --signal=TERM --kill-after=15s 43m "$RUNNER_TEMP/gracenote-venv/bin/tv_grab_gracenote2epg" \
             --basedir "$RUNNER_TEMP/gracenote-data" \
             --config-file "$RUNNER_TEMP/gracenote-data/conf/gracenote2epg.xml" \
             --days 1 --zip 04102 --lineupid USA-ME18440-DEFAULT \
@@ -1272,6 +1473,14 @@ jobs:
           p.replace(p.with_name('gracenote.xml'))
           print('Gracenote programmes:',len(root.findall('programme')))
           PY
+
+      - name: Save Gracenote grid and catalogue cache
+        if: always() && steps.gracenote_setup.outcome == 'success'
+        continue-on-error: true
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ runner.temp }}/gracenote-data/cache
+          key: gracenote-spectrum-v2-${{ github.run_id }}-${{ github.run_attempt }}
 
       - name: Retrieve existing TVPassport donor guide
         continue-on-error: true
@@ -1804,10 +2013,20 @@ jobs:
           # Conservative local ceilings, not claims of provider entitlements.
           settings={'TMDB':(3,10),'TheTVDB':(2,2),'Trakt':(2,1),'OMDb':(2,2),'Apple':(1,.25),'TVMaze':(2,2),'TVGuide backend':(5,5)}
           limits={p:threading.BoundedSemaphore(n) for p,(n,r) in settings.items()}
-          expiry={'TMDB':604800,'TheTVDB':604800,'Trakt':259200,'OMDb':604800,'Apple':86400,'TVMaze':86400,'TVGuide backend':43200}
+          expiry={'TMDB':2592000,'TheTVDB':2592000,'Trakt':604800,'OMDb':2592000,'Apple':604800,'TVMaze':259200,'TVGuide backend':604800}
           budgets=collections.Counter(); provider_status=collections.Counter()
           provider_lock=threading.RLock(); inflight={}; next_at={}; cooldown={}; disabled=set(); slowdown=collections.defaultdict(lambda:1)
           deadline=time.monotonic()+float(os.getenv('SYNOPSIS_BUDGET_SECONDS','7200'))
+          strikes=collections.Counter(); refusal=collections.Counter(); deferred=dict(response_cache.get('__deferred__',{})); last_checkpoint=0
+          def checkpoint(force=False):
+              global last_checkpoint
+              with cache_lock:
+                  if not force and time.monotonic()-last_checkpoint<60:return
+                  response_cache['__deferred__']=deferred
+                  response_cache['__omdb_request_times__']=list(omdb_times)
+                  response_path.parent.mkdir(parents=True,exist_ok=True)
+                  tmp=response_path.with_suffix('.tmp');tmp.write_text(json.dumps(response_cache,ensure_ascii=False));tmp.replace(response_path)
+                  last_checkpoint=time.monotonic()
           # Rolling 24-hour OMDb allowance survives normal Actions cache restoration.
           quota_key='__omdb_request_times__'
           omdb_times=[t for t in response_cache.get(quota_key,[]) if isinstance(t,(int,float)) and t>time.time()-86400]
@@ -1830,15 +2049,15 @@ jobs:
               while True:
                   with provider_lock:
                       now=time.monotonic()
-                      if provider in disabled or now>=deadline or budgets[provider]>=20000:
+                      if provider in disabled or now>=deadline:
                           report(provider,'deferred');return False
                       due=max(next_at.get(provider,0),cooldown.get(provider,0))
-                      if due>=deadline or due-now>120:
+                      if due>=deadline:
                           report(provider,'deferred');return False
                       if due<=now:
                           if provider=='OMDb':
                               omdb_times[:]=[t for t in omdb_times if t>time.time()-86400]
-                              if len(omdb_times)>=900:report(provider,'quota deferred');return False
+                              if len(omdb_times)>=900:disabled.add(provider);report(provider,'local quota deferred');return False
                               omdb_times.append(time.time())
                           budgets[provider]+=1
                           next_at[provider]=now+slowdown[provider]/settings[provider][1]
@@ -1866,7 +2085,10 @@ jobs:
                           report(provider,'requests attempted')
                           try:
                               req=urllib.request.Request(url,data=post,headers={'User-Agent':'festy-epg/1.0',**(headers or {})})
-                              with urllib.request.urlopen(req,timeout=20) as r:data=json.load(r)
+                              with urllib.request.urlopen(req,timeout=20) as r:
+                                  data=json.load(r)
+                                  for h in ('X-RateLimit-Limit','X-RateLimit-Remaining','Retry-After'):
+                                      if r.headers.get(h) is not None:report(provider,h+'='+str(r.headers[h]))
                               if not isinstance(data,(dict,list)):raise ValueError('Invalid JSON shape')
                               if provider=='OMDb' and isinstance(data,dict) and re.search(r'request limit|invalid api key',str(data.get('Error','')),re.I):
                                   with provider_lock:disabled.add(provider)
@@ -1876,7 +2098,12 @@ jobs:
                                   value=d.get('item',d.get('items')) if isinstance(d,dict) else None
                                   if not isinstance(value,(dict,list)):raise ValueError('Unknown backend response')
                                   data=('exists',value)
-                              result=data;status='success';ttl=expiry[provider];report(provider,'successful responses');break
+                              result=data;status='success';ttl=expiry[provider]
+                              if '/search' in url or '/seasons/' in url or '/episodes' in url:ttl=min(ttl,604800)
+                              if provider=='OMDb' and isinstance(data,dict) and data.get('Response')=='False':ttl=604800
+                              with provider_lock:
+                                  strikes[provider]=0;refusal[provider]=0;slowdown[provider]=max(1,slowdown[provider]*.8)
+                              report(provider,'successful responses');break
                           except Exception as e:
                               code=getattr(e,'code',None);report(provider,'errors')
                               if code==404:
@@ -1888,23 +2115,34 @@ jobs:
                                   else:status='not-found';ttl=604800
                                   break
                               if code in (401,403,405):
-                                  with provider_lock:disabled.add(provider)
+                                  try:message=e.read().decode(errors='replace')
+                                  except Exception:message=''
+                                  with provider_lock:
+                                      refusal[provider]+=1
+                                      if code==401 or refusal[provider]>=2 or re.search(r'invalid api key|daily (?:request )?(?:limit|quota)|request limit reached',message,re.I):disabled.add(provider)
                                   report(provider,'access refused');break
                               wait=retry_wait(e,attempt)
                               if code==429:
                                   report(provider,'rate limits')
                                   with provider_lock:
+                                      strikes[provider]+=1
+                                      wait=max(wait,(30,60,120,300)[min(strikes[provider]-1,3)])
                                       slowdown[provider]=min(16,slowdown[provider]*2)
                                       cooldown[provider]=max(cooldown.get(provider,0),time.monotonic()+wait)
-                                      if attempt>=4 or wait>120:disabled.add(provider)
-                              if attempt>=4 or wait>120 or time.monotonic()+wait>=deadline:break
-                              time.sleep(wait)
+                                  report(provider,'cooldown events')
+                              if attempt>=4 or time.monotonic()+wait>=deadline:break
+                              if code!=429:time.sleep(wait)
                   if status=='transient':report(provider,'failed or deferred requests')
                   if persist:
                       with cache_lock:
                           # Do not destroy an older successful response on temporary failure.
-                          if status!='transient' or not isinstance(entry,dict) or entry.get('status')!='success':
+                          if status=='success' or not isinstance(entry,dict) or entry.get('status')!='success':
                               response_cache[key]={'time':time.time(),'data':result,'status':status,'ttl':ttl}
+                          if status=='transient':
+                              deferred[key]={'provider':provider,'time':time.time(),'reason':'unavailable or deferred'}
+                              if entry.get('status')=='success':result=entry.get('data');report(provider,'stale successful fallback')
+                          else:deferred.pop(key,None)
+                          checkpoint()
                   return result
               finally:
                   with cache_lock:
@@ -2202,7 +2440,8 @@ jobs:
           for lo,hi,expected in [(0,99,11),(100,124,9),(125,149,5),(150,174,4),(175,199,3),(200,225,0),(226,250,1),(251,300,2),(301,325,6),(326,350,7),(351,400,8),(401,500,10),(501,1000,12)]:
               assert tier(lo)==tier(hi)==expected
               if lo>0: assert tier(lo-1)!=expected
-              assert select([test_candidate(hi),test_candidate(lo)])['count']==lo
+              assert select([test_candidate(hi),test_candidate(lo)])['count']==(lo if lo else hi), f'Tier {expected}: shortest nonempty candidate'
+          assert select([test_candidate(0)]) is None, 'Empty synopsis must remain ineligible'
           assert select([test_candidate(202,truncated=True)]) is None
           assert select([test_candidate(202,'A'),test_candidate(202,'B'),test_candidate(232)])['count']==202
           assert episode_identity('Example title','Example title',4,7,4,8,'2020-01-01','2020-01-01')
@@ -2263,17 +2502,27 @@ jobs:
           summary['quality']=dict(quality)
           summary_path.write_text(json.dumps(summary,indent=2))
           Path('/tmp/tvguide-oversized.json').write_text(json.dumps(oversized,ensure_ascii=False,indent=2))
-          response_cache[quota_key]=omdb_times
-          tmp=response_path.with_suffix(".tmp")
-          tmp.write_text(json.dumps(response_cache,ensure_ascii=False));tmp.replace(response_path)
+          checkpoint(force=True)
           print("Provider request report:",json.dumps(provider_status,indent=2))
           import shutil
-          shutil.copyfile('/tmp/tvguide-candidates.jsonl','config/.tvguide-candidate-cache.jsonl')
+          candidate_path=Path('config/.tvguide-candidate-cache.jsonl')
+          merged={}
+          for source in (candidate_path,Path('/tmp/tvguide-candidates.jsonl')):
+              if not source.exists():continue
+              for line in source.open():
+                  try:
+                      row=json.loads(line);key=(row['channel'],row['start'],row['title']);merged[key]=row
+                  except (ValueError,KeyError):continue
+          tmp=candidate_path.with_suffix('.tmp')
+          with tmp.open('w') as f:
+              for row in merged.values():f.write(json.dumps(row,ensure_ascii=False)+'\n')
+          tmp.replace(candidate_path)
           print('Winners:',counts,'Unresolved:',len(unresolved),'Provider errors:',errors)
           output=E.tostring(root,encoding='UTF-8',xml_declaration=True);E.fromstring(output);P.write_bytes(output)
           PYTHON
 
       - name: Save persistent donor airing cache
+        if: always()
         continue-on-error: true
         uses: actions/cache/save@v4
         with:
@@ -2377,15 +2626,6 @@ jobs:
           gzip -t guides/tvguidetivimateguide.xml.gz
           gzip -dc guides/tvguidetivimateguide.xml.gz | cmp - guides/tvguidetivimateguide.xml
 
-      - name: Upload dry-run guide
-        if: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}
-        uses: actions/upload-artifact@v4
-        with:
-          name: tvguide-dry-run
-          path: |
-            guides/tvguidetivimateguide.xml
-            guides/tvguidetivimateguide.xml.gz
-
       - name: Package generated files for publishing
         run: |
           tar -czf /tmp/tvguide-publish.tar.gz guides/tvguidetivimateguide.xml guides/tvguidetivimateguide.xml.gz
@@ -2395,7 +2635,6 @@ jobs:
       # TVDB_API_KEY, TRAKT_CLIENT_ID, TMDB_API_KEY or TMDB_READ_TOKEN, OMDB_API_KEY.
       # Donor XML URLs are optional fallbacks; authorized IMDb/network access is not yet configured.
       - name: Publish with retry protection
-        if: ${{ github.event_name != 'workflow_dispatch' || !inputs.dry_run }}
         run: |
           set -euo pipefail
 
