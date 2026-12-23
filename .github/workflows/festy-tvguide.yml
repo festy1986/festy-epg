@@ -39,6 +39,16 @@ jobs:
           cd epg
           npm ci
 
+      - name: Restore TVGuide and TVMaze response caches
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            ${{ runner.temp }}/tvguide-original-details
+            ${{ runner.temp }}/tvmaze-original-cache.json
+          key: tvguide-original-v1-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            tvguide-original-v1-
+
       - name: Build TiviMate channel source from curated list plus raw IDs
         run: |
           mkdir -p epg/sites/tvguide.com
@@ -233,33 +243,33 @@ jobs:
           )
           EOF
 
-      - name: Restore TVGuide and TMDB research caches
-        uses: actions/cache/restore@v4
-        with:
-          path: |
-            config/.tvguide-og-details
-            config/.tmdb-og-cache.json
-          key: tvguide-og-tmdb-v1-${{ github.run_id }}-${{ github.run_attempt }}
-          restore-keys: |
-            tvguide-og-tmdb-v1-
-
       - name: Write enriched TVGuide config
         run: |
           cat > epg/sites/tvguide.com/tvguide.com.config.js <<'EOF'
           const axios = require('axios')
           const dayjs = require('dayjs')
           const fs = require('fs')
+          const path = require('path')
           const crypto = require('crypto')
-          const detailDir = require('path').resolve(__dirname, '../../..', 'config/.tvguide-og-details')
-          fs.mkdirSync(detailDir, { recursive: true })
-          const pendingDetails = new Map()
+          const detailCacheDir = path.join(process.env.RUNNER_TEMP, 'tvguide-original-details')
+          const detailPending = new Map()
+          const detailTTL = 90 * 86400000
+          const detailRefresh = 30 * 86400000
+          fs.mkdirSync(detailCacheDir, { recursive: true })
+          for (const name of fs.readdirSync(detailCacheDir)) {
+            try {
+              const file = path.join(detailCacheDir, name)
+              const entry = JSON.parse(fs.readFileSync(file, 'utf8'))
+              if (Date.now() - (entry.lastUsed || entry.savedAt || 0) > detailTTL) fs.unlinkSync(file)
+            } catch {}
+          }
 
           const SCHEDULE_TIMEOUT = Number(process.env.TVGUIDE_SCHEDULE_TIMEOUT || 8000)
 
           module.exports = {
             site: 'tvguide.com',
             delay: 200,
-            days: 1,
+            days: 14,
 
             url({ date, channel }) {
               const [providerId, sourceId] = String(channel.site_id).split('#')
@@ -355,15 +365,6 @@ jobs:
                     // Do not emit separate sub-title, episode-num, or date fields here, because TiviMate
                     // may use them to rebuild/duplicate display text outside the packed description.
 
-                    const template = buildPackedDescription({
-                      programType, episodeTitle, episodeCode, description: '__TMDB_BODY__',
-                      airDate, releaseYear, suppressDisplayDate
-                    })
-                    fs.appendFileSync('/tmp/tvguide-tmdb-records.jsonl', JSON.stringify({
-                      channel: channel.xmltv_id, start: Number(item.startTime), title,
-                      episodeTitle, seasonNumber, episodeNumber, airDate, releaseYear,
-                      programType, description, packed: finalDescription, template
-                    }) + '\n')
                     return program
                   })
                 )
@@ -455,23 +456,34 @@ jobs:
 
           async function loadProgramDetails(item, channel) {
             if (!item.programDetails) return {}
-            const id = crypto.createHash('sha256').update(item.programDetails).digest('hex')
-            const file = require('path').join(detailDir, id + '.json')
+            const key = crypto.createHash('sha256').update(String(item.programDetails)).digest('hex')
+            const file = path.join(detailCacheDir, `${key}.json`)
+            let stale = null
             try {
-              const cached = JSON.parse(fs.readFileSync(file, 'utf8'))
-              if (Date.now() - cached.time < 7 * 86400000) return cached.value
-            } catch {}
-            if (pendingDetails.has(id)) return pendingDetails.get(id)
-            const task = loadProgramDetailsUncached(item, channel).then(value => {
-              if (value && Object.keys(value).length) {
-                const tmp = file + '.' + process.pid + '.tmp'
-                fs.writeFileSync(tmp, JSON.stringify({time: Date.now(), value}))
-                fs.renameSync(tmp, file)
+              const entry = JSON.parse(fs.readFileSync(file, 'utf8'))
+              if (Date.now() - (entry.lastUsed || entry.savedAt) < detailTTL && entry.value && Object.keys(entry.value).length) {
+                stale = entry.value
+                entry.lastUsed = Date.now()
+                const temp = `${file}.${process.pid}.${crypto.randomUUID()}.tmp`
+                fs.writeFileSync(temp, JSON.stringify(entry))
+                fs.renameSync(temp, file)
+                if (Date.now() - entry.savedAt < detailRefresh) return entry.value
               }
-              return value
-            }).finally(() => pendingDetails.delete(id))
-            pendingDetails.set(id, task)
-            return task
+            } catch {}
+            if (detailPending.has(key)) return detailPending.get(key)
+            const pending = (async () => {
+              const value = await loadProgramDetailsUncached(item, channel)
+              if (value && Object.keys(value).length) {
+                try {
+                  const temp = `${file}.${process.pid}.${crypto.randomUUID()}.tmp`
+                  fs.writeFileSync(temp, JSON.stringify({ savedAt: Date.now(), lastUsed: Date.now(), value }))
+                  fs.renameSync(temp, file)
+                } catch (err) { console.log(`[CACHE WRITE] ${err.message}`) }
+              }
+              return value && Object.keys(value).length ? value : (stale || value)
+            })()
+            detailPending.set(key, pending)
+            try { return await pending } finally { detailPending.delete(key) }
           }
 
           async function loadProgramDetailsUncached(item, channel) {
@@ -739,7 +751,6 @@ jobs:
       - name: Grab TiviMate guide with schedule recovery
         run: |
           cd epg
-          : > /tmp/tvguide-tmdb-records.jsonl
 
           rm -f ../guides/tvguidetivimateguide.xml
           rm -f ../guides/tvguidetivimateguide.pass*.xml
@@ -764,7 +775,7 @@ jobs:
             npm run grab -- \
               --channels=sites/tvguide.com/festy-tivimate.channels.xml \
               --output="../guides/tvguidetivimateguide.${PASS_NAME}.xml" \
-              --days=1 \
+              --days=14 \
               --maxConnections="$MAX_CONNECTIONS" \
               2>&1 | tee "../guides/tvguidetivimateguide.${PASS_NAME}.log"
 
@@ -900,154 +911,14 @@ jobs:
 
           cd ..
 
-      - name: Replace verified synopses from TMDB
-        env:
-          TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
-        run: |
-          python -u <<'PYTHON'
-          import os,json,time,re,unicodedata,urllib.request,urllib.parse,urllib.error,collections,datetime,html
-          from pathlib import Path
-          from xml.etree import ElementTree as E
-          from concurrent.futures import ThreadPoolExecutor
-          import threading
-          started=time.monotonic(); stats=collections.Counter(); lock=threading.RLock(); rate=threading.Lock(); next_at=0
-          key=os.environ.get('TMDB_API_KEY',''); cachepath=Path('config/.tmdb-og-cache.json')
-          try: cache=json.loads(cachepath.read_text())
-          except (OSError,ValueError): cache={}
-          def save():
-              cachepath.parent.mkdir(parents=True,exist_ok=True); tmp=cachepath.with_suffix('.tmp'); tmp.write_text(json.dumps(cache,ensure_ascii=False)); tmp.replace(cachepath)
-          def api(path,**params):
-              global next_at
-              ck=path+'?'+urllib.parse.urlencode(sorted(params.items()))
-              with lock:
-                  entry=cache.get(ck,{})
-                  if time.time()-entry.get('time',0)<entry.get('ttl',604800):
-                      stats['cache hits']+=1; return entry['data']
-              if not key:return None
-              for attempt in range(3):
-                  with rate:
-                      time.sleep(max(0,next_at-time.monotonic())); next_at=time.monotonic()+.15
-                  with lock:stats['API requests']+=1
-                  try:
-                      url='https://api.themoviedb.org/3/'+path+'?'+urllib.parse.urlencode(dict(params,api_key=key,language='en-US'))
-                      with urllib.request.urlopen(url,timeout=15) as r:data=json.load(r)
-                      with lock:cache[ck]={'time':time.time(),'ttl':604800,'data':data};stats['successful responses']+=1
-                      return data
-                  except urllib.error.HTTPError as e:
-                      with lock:stats['API errors']+=1
-                      if e.code==404:
-                          with lock:cache[ck]={'time':time.time(),'ttl':86400,'data':None}
-                          return None
-                      if e.code in (401,403):return None
-                      if e.code==429:
-                          with rate:next_at=max(next_at,time.monotonic()+max(2,float(e.headers.get('Retry-After','5'))))
-                      elif e.code<500:return None
-                  except (OSError,ValueError):
-                      with lock:stats['API errors']+=1
-                  time.sleep(2**attempt)
-              return entry.get('data')
-          def norm(s):return ''.join(c for c in unicodedata.normalize('NFKD',str(s or '').casefold().replace('&','and')) if c.isalnum())
-          def clean(s):
-              s=html.unescape(re.sub(r'<[^>]+>',' ',s or ''));s=re.sub(r'\s*\((?:played by|portrayed by|voiced by|starring) [^()]+\)','',s,flags=re.I)
-              return ' '.join(s.split())
-          def valid(s):return bool(s and not re.search(r'(?:\.\.\.|…|read more)\s*$',s,re.I))
-          def date(s):
-              try:return datetime.datetime.strptime(s,'%m/%d/%Y').date().isoformat()
-              except (ValueError,TypeError):return ''
-          # Sidecar from the original parser avoids guessing where packed metadata ends.
-          rows=collections.defaultdict(list)
-          for line in Path('/tmp/tvguide-tmdb-records.jsonl').read_text().splitlines():
-              r=json.loads(line);rows[(r['channel'],r['start'])].append(r)
-          p=Path('guides/tvguidetivimateguide.xml');tree=E.parse(p);root=tree.getroot(); groups=collections.defaultdict(list)
-          for q in root.findall('programme'):
-              stats['programmes']+=1
-              try:start=int(datetime.datetime.strptime(q.get('start'),'%Y%m%d%H%M%S %z').timestamp())
-              except ValueError:stats['unmatched metadata']+=1;continue
-              desc=q.findtext('desc') or ''; title=q.findtext('title') or ''
-              matches=[r for r in rows[(q.get('channel'),start)] if r['title']==title and r['packed']==desc]
-              if not matches:stats['unmatched metadata']+=1;continue
-              r=matches[-1]; kind=r['programType']
-              if kind not in ('movie','series','miniseries'):stats['unsupported programmes']+=1;continue
-              groups[(title,'movie' if kind=='movie' else 'tv')].append((q,r))
-          def research(group):
-              (title,kind),items=group; result=[]
-              candidates=[r for r in (api('search/'+kind,query=title) or {}).get('results',[]) if norm(r.get('title' if kind=='movie' else 'name'))==norm(title)]
-              catalogues=[]
-              for c in candidates:
-                  rid=c['id']; detail=api(f'{kind}/{rid}') or {}; episodes=[]
-                  if kind=='tv':
-                      for season in detail.get('seasons',[]):
-                          n=season.get('season_number'); data=api(f'tv/{rid}/season/{n}') or {};episodes.extend(data.get('episodes',[]))
-                  catalogues.append((c,detail,episodes))
-              for q,r in items:
-                  found=[]; ep=norm(r['episodeTitle']); sn=str(r['seasonNumber']); en=str(r['episodeNumber']); ad=date(r['airDate'])
-                  for c,d,episodes in catalogues:
-                      if kind=='movie':
-                          if r['releaseYear'] and str(r['releaseYear'])==str(c.get('release_date',''))[:4]:found.append(clean(d.get('overview')))
-                      else:
-                          for e in episodes:
-                              named=bool(ep and ep==norm(e.get('name'))); numbered=bool(sn and en and sn==str(e.get('season_number')) and en==str(e.get('episode_number'))); dated=bool(ad and ad==e.get('air_date')); conflict=bool(ad and e.get('air_date') and not dated)
-                              if (named and (numbered or dated or not conflict) and (ep not in ('pilot','finale','special') or numbered or dated)) or (not ep and numbered and not conflict) or (not ep and dated and not (sn and en)):
-                                  found.append(clean(e.get('overview')))
-                  # Reject ambiguous episode/movie matches rather than selecting an unrelated plot.
-                  found=set(x for x in found if valid(x))
-                  if len(found)==1:result.append((q,r,next(iter(found))))
-                  else:
-                      with lock:stats['ambiguous or missing synopsis']+=1
-              return result
-          ranges=[(200,225),(226,250),(251,300),(175,199),(150,174),(125,149),(301,325),(326,350),(351,400),(100,124),(401,500),(0,99),(501,10**9)]
-          hist=collections.Counter(); before=collections.Counter(); protected=[]
-          def bucket(s):return next(i for i,(a,b) in enumerate(ranges) if a<=len(s)<=b)
-          if not key:print('[TMDB] Missing TMDB_API_KEY; retaining original guide')
-          else:
-              with ThreadPoolExecutor(max_workers=4) as ex:
-                  for i,results in enumerate(ex.map(research,groups.items()),1):
-                      for q,r,body in results:
-                          old=r['description']; template=r['template']; new=template.replace('__TMDB_BODY__',body)
-                          d=q.find('desc')
-                          if d is None:d=E.SubElement(q,'desc',{'lang':'en'})
-                          stats['matched']+=1;stats['replaced' if (d.text or '')!=new else 'identical']+=1;d.text=new
-                          hist[bucket(body)]+=1;before[bucket(old)]+=1
-                          protected.append([q.get('channel'),q.get('start'),q.findtext('title'),new])
-                      if i%10==0:print(f'[TMDB] {i}/{len(groups)} title groups; matched={stats["matched"]}',flush=True)
-                      if i%20==0:
-                          with lock:save()
-              save()
-          # Keep original XML formatting for downstream grep-based validation and existing TVMaze code.
-          import xml.sax.saxutils as sx
-          original=p.read_text(); updates={(a,b,c):d for a,b,c,d in protected}
-          def patch(m):
-              block=m.group();q=E.fromstring(block); new=updates.get((q.get('channel'),q.get('start'),q.findtext('title')))
-              if new is None:return block
-              tag='<desc lang="en">'+sx.escape(new)+'</desc>'
-              if re.search(r'<desc\b[^>]*>.*?</desc>',block,re.S):return re.sub(r'<desc\b[^>]*>.*?</desc>',lambda _:tag,block,count=1,flags=re.S)
-              return block.replace('</programme>',tag+'\n</programme>')
-          updated=re.sub(r'<programme\b[^>]*>.*?</programme>',patch,original,flags=re.S);E.fromstring(updated);p.write_text(updated)
-          Path('/tmp/tmdb-protected.json').write_text(json.dumps(protected))
-          lines=['## TMDB synopsis replacement receipt','',f'Title groups: {len(groups)}',f'Elapsed: {time.monotonic()-started:.1f}s',f'Unmatched airings: {stats["programmes"]-stats["matched"]}']+[f'{k}: {v}' for k,v in sorted(stats.items())]+['','| Priority | Characters | Original matched | TMDB matched | TMDB % |','|---:|---|---:|---:|---:|']
-          for i,(a,b) in enumerate(ranges):lines.append(f'| {i+1} | {a}–{b if i!=12 else "+"} | {before[i]} | {hist[i]} | {100*hist[i]/max(1,stats["matched"]):.1f}% |')
-          receipt='\n'.join(lines);print(receipt)
-          if os.getenv('GITHUB_STEP_SUMMARY'):
-              with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as f:f.write(receipt+'\n')
-          PYTHON
-
-      - name: Save TVGuide and TMDB research caches
-        if: always()
-        uses: actions/cache/save@v4
-        with:
-          path: |
-            config/.tvguide-og-details
-            config/.tmdb-og-cache.json
-          key: tvguide-og-tmdb-v1-${{ github.run_id }}-${{ github.run_attempt }}
-
       - name: Fill missing TiviMate metadata from TVMaze
         run: |
           node <<'EOF'
           const fs = require('fs')
 
           const guidePath = 'guides/tvguidetivimateguide.xml'
-          const cachePath = 'config/.tvmaze-tivimate-cache.json'
-          const tmdbProtected = new Map(JSON.parse(fs.readFileSync('/tmp/tmdb-protected.json','utf8')).map(([ch,start,title,desc]) => [JSON.stringify([ch,start,title]),desc]))
+          const cachePath = require('path').join(process.env.RUNNER_TEMP, 'tvmaze-original-cache.json')
+          const legacyCachePath = 'config/.tvmaze-tivimate-cache.json'
 
           if (!fs.existsSync(guidePath)) {
             console.error(`Missing ${guidePath}`)
@@ -1057,13 +928,34 @@ jobs:
           const xml = fs.readFileSync(guidePath, 'utf8')
           let cache = {}
 
-          if (fs.existsSync(cachePath)) {
+          if (fs.existsSync(cachePath) || fs.existsSync(legacyCachePath)) {
             try {
-              cache = JSON.parse(fs.readFileSync(cachePath, 'utf8'))
+              cache = JSON.parse(fs.readFileSync(fs.existsSync(cachePath) ? cachePath : legacyCachePath, 'utf8'))
             } catch {
               cache = {}
             }
           }
+
+          const mazeTTL = 90 * 86400000
+          const mazeRefresh = 7 * 86400000
+          for (const key of Object.keys(cache)) {
+            let entry = cache[key]
+            if (!entry) { delete cache[key]; continue }
+            if (!Object.prototype.hasOwnProperty.call(entry, 'lastUsed')) {
+              entry = cache[key] = { value: entry, savedAt: 0, lastUsed: Date.now() }
+            }
+            if (!entry.value || (Array.isArray(entry.value) && !entry.value.length) || Date.now() - entry.lastUsed > mazeTTL) delete cache[key]
+          }
+          function mazeCached(key) {
+            const entry = cache[key]
+            if (!entry) return null
+            entry.lastUsed = Date.now()
+            return entry
+          }
+          function mazeStore(key, value) {
+            cache[key] = { value, savedAt: Date.now(), lastUsed: Date.now() }
+          }
+          const runMisses = new Set()
 
           const stats = {
             programmes: 0,
@@ -1200,8 +1092,10 @@ jobs:
 
           async function tvmazeSearchShow(title) {
             const key = `show:${normalize(title)}`
-            if (Object.prototype.hasOwnProperty.call(cache, key)) return cache[key]
+            const prior = mazeCached(key)
+            if (prior && Date.now() - prior.savedAt < mazeRefresh) return prior.value
 
+            if (runMisses.has(key)) return prior?.value || null
             const url = `https://api.tvmaze.com/search/shows?q=${encodeURIComponent(title)}`
             const result = await fetchJsonWithRetries(url, `search ${title}`)
             const candidates = Array.isArray(result) ? result.map(x => x.show).filter(Boolean) : []
@@ -1221,20 +1115,24 @@ jobs:
 
             if (bestScore < 80) best = null
 
-            cache[key] = best
+            if (best) mazeStore(key, best)
+            else runMisses.add(key)
             await sleep(250)
-            return best
+            return best || prior?.value || null
           }
 
           async function tvmazeEpisodes(showId) {
             const key = `episodes:${showId}`
-            if (Object.prototype.hasOwnProperty.call(cache, key)) return cache[key]
+            const prior = mazeCached(key)
+            if (prior && Date.now() - prior.savedAt < mazeRefresh) return prior.value
 
+            if (runMisses.has(key)) return prior?.value || []
             const url = `https://api.tvmaze.com/shows/${showId}/episodes`
             const episodes = await fetchJsonWithRetries(url, `episodes ${showId}`)
-            cache[key] = Array.isArray(episodes) ? episodes : []
+            if (Array.isArray(episodes) && episodes.length) mazeStore(key, episodes)
+            else runMisses.add(key)
             await sleep(250)
-            return cache[key]
+            return Array.isArray(episodes) && episodes.length ? episodes : (prior?.value || [])
           }
 
           async function fetchJsonWithRetries(url, label) {
@@ -1561,16 +1459,7 @@ jobs:
             // Add only missing episode title, missing SxxExx, missing synopsis, or missing airdate.
             // Never replace TVGuide's existing synopsis just because one metadata piece is missing.
             const existingDesc = getTag(updated, 'desc')
-            let packedDesc = buildTvmazePackedDescription(existingDesc, show, episode, updated)
-            const attrs = updated.match(/^<programme\b([^>]*)>/i)?.[1] || ''
-            const ch = decodeXml(attrs.match(/\bchannel="([^"]*)"/)?.[1] || '')
-            const start = attrs.match(/\bstart="([^"]*)"/)?.[1] || ''
-            if (tmdbProtected.has(JSON.stringify([ch,start,getTag(updated,'title')]))) {
-              // Keep the TMDB body and all original packed metadata intact.
-              packedDesc = existingDesc
-              const displayDate = formatDateDisplay(episode?.airdate)
-              if (displayDate && !splitTrailingDisplayDate(existingDesc).dateText && !shouldSuppressTvmazeDisplayDate(updated,episode?.airdate) && !descHasDisplayDate(existingDesc,episode?.airdate)) packedDesc += ` (${displayDate})`
-            }
+            const packedDesc = buildTvmazePackedDescription(existingDesc, show, episode, updated)
 
             if (packedDesc && packedDesc !== existingDesc) {
               updated = replaceTag(updated, 'desc', packedDesc)
@@ -1637,7 +1526,6 @@ jobs:
             }
 
             fs.writeFileSync(guidePath, out.join(''))
-            fs.mkdirSync(require('path').dirname(cachePath), { recursive: true })
             fs.writeFileSync(cachePath, JSON.stringify(cache, null, 2))
 
             console.log('[TVMAZE] missing-only enrichment complete')
@@ -1658,6 +1546,15 @@ jobs:
             process.exit(1)
           })
           EOF
+
+      - name: Save TVGuide and TVMaze response caches
+        if: ${{ always() && !cancelled() }}
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            ${{ runner.temp }}/tvguide-original-details
+            ${{ runner.temp }}/tvmaze-original-cache.json
+          key: tvguide-original-v1-${{ github.run_id }}-${{ github.run_attempt }}
 
       - name: Validate TiviMate output
         run: |
