@@ -9,7 +9,7 @@ jobs:
     timeout-minutes: 60
     env:
       GUIDE_DAYS: '1'
-      TVGUIDE_CACHE_DIR: ${{ runner.temp }}/diagnostic-cache
+      TVGUIDE_CACHE_DIR: ${{ github.workspace }}/.cache/diagnostic-cache
       TMDB: ${{ secrets.TMDB_API_KEY }}
       REELDB: ${{ secrets.REELDB_API_KEY }}
       TRAKT: ${{ secrets.TRAKT_CLIENT_ID }}
