@@ -1,0 +1,109 @@
+name: Migrate programme library safely
+on:
+  workflow_dispatch:
+    inputs:
+      phase:
+        description: 'Copy first; cleanup only after destination verification'
+        type: choice
+        options: [copy, cleanup]
+        default: copy
+      confirm_cleanup:
+        description: 'For cleanup type REMOVE VERIFIED LIBRARY'
+        required: false
+        type: string
+permissions:
+  contents: read
+concurrency:
+  group: programme-library-migration
+  cancel-in-progress: false
+jobs:
+  migrate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - name: Checkout source snapshot
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          token: ${{ secrets.LIBRARY_MIGRATION_TOKEN }}
+          ref: main
+          path: source
+          sparse-checkout: |
+            config/programme-library
+            .github/workflows
+      - name: Checkout destination
+        uses: actions/checkout@v4
+        with:
+          repository: festy1986/festy-programme-library
+          ref: main
+          token: ${{ secrets.LIBRARY_MIGRATION_TOKEN }}
+          fetch-depth: 1
+          path: destination
+      - name: Copy or verify and remove
+        env:
+          PHASE: ${{ inputs.phase }}
+          CONFIRM: ${{ inputs.confirm_cleanup }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import pathlib, subprocess, hashlib, json, shutil, os, re
+          S=pathlib.Path('source'); D=pathlib.Path('destination')
+          def git(root,*args):
+              return subprocess.check_output(['git','-C',str(root),*args],text=True).strip()
+          def configure(root):
+              git(root,'config','user.name','github-actions[bot]')
+              git(root,'config','user.email','41898282+github-actions[bot]@users.noreply.github.com')
+          def digest(p):
+              h=hashlib.sha256()
+              with p.open('rb') as f:
+                  for block in iter(lambda:f.read(1024*1024),b''):h.update(block)
+              return h.hexdigest()
+          root=S/'config/programme-library'
+          assert (root/'index.json').is_file(), 'Missing library index'
+          manifest={}
+          for p in root.rglob('*'):
+              if p.is_symlink():raise RuntimeError(f'Unexpected symlink: {p}')
+              if p.is_file():manifest[p.relative_to(S).as_posix()]=digest(p)
+          workflows=[]
+          for p in (S/'.github/workflows').iterdir():
+              if p.suffix.lower() not in ('.yml','.yaml'):continue
+              if re.match(r'^(?:programme[-_]library[-_]|apple[-_]catalogue[-_]diagnostic)',p.name,re.I):
+                  workflows.append(p.relative_to(S).as_posix())
+          assert len([p for p in workflows if 'programme-library-' in p.lower()])>=6, 'Expected six collectors; inspect filenames before proceeding'
+          for p in workflows:manifest[p]=digest(S/p)
+          print('Files:',len(manifest),'Workflows:',workflows,flush=True)
+          def target(p):
+              # Stage exact workflow originals outside Actions until cross-repo discovery is adapted.
+              return D/('migration/original-workflows/'+pathlib.Path(p).name if p in workflows else p)
+          receipt=D/'migration/receipt.json'
+          configure(S);configure(D)
+          if os.environ['PHASE']=='copy':
+              for p,h in manifest.items():
+                  dest=target(p)
+                  if dest.exists() and digest(dest)!=h:raise RuntimeError(f'Destination conflict: {dest}; refusing overwrite')
+                  if not dest.exists():
+                      dest.parent.mkdir(parents=True,exist_ok=True);shutil.copy2(S/p,dest)
+              for p,h in manifest.items():assert digest(target(p))==h,p
+              receipt.parent.mkdir(parents=True,exist_ok=True)
+              receipt.write_text(json.dumps({'source_commit':git(S,'rev-parse','HEAD'),'files':manifest,'workflows':workflows},indent=2)+'\n')
+              git(D,'add','--','config/programme-library','migration')
+              if subprocess.run(['git','-C',str(D),'diff','--cached','--quiet']).returncode==1:
+                  git(D,'commit','-m','Migrate verified programme library snapshot')
+              git(D,'push','origin','HEAD:main')
+              git(D,'fetch','origin','main')
+              assert git(D,'rev-parse','HEAD')==git(D,'rev-parse','FETCH_HEAD')
+              print('COPY VERIFIED AND PUSHED. Source unchanged.',flush=True)
+          else:
+              assert os.environ['CONFIRM']=='REMOVE VERIFIED LIBRARY','Cleanup confirmation missing'
+              saved=json.loads(receipt.read_text())
+              assert saved['files']==manifest,'Source changed since copy; refusing cleanup'
+              assert sorted(saved['workflows'])==sorted(workflows),'Workflow list changed'
+              for p,h in manifest.items():assert target(p).is_file() and digest(target(p))==h,f'Destination mismatch: {p}'
+              # Only delete explicitly verified library and project workflow paths.
+              git(S,'rm','-r','--','config/programme-library',*workflows)
+              git(S,'commit','-m','Remove verified migrated programme library from current tree')
+              # No force push or automatic rebase: concurrent changes require a fresh run.
+              git(S,'push','origin','HEAD:main')
+              print('CLEANUP COMPLETE. Original Git history remains intact.',flush=True)
+          PY
