@@ -2,11 +2,6 @@ name: TVguide-Tivimate
 
 on:
   workflow_dispatch:
-    inputs:
-      dry_run:
-        description: 'Run full retrieval and validation without publishing'
-        type: boolean
-        default: false
   schedule:
     - cron: '0 0 * * *'
       timezone: "America/New_York"
