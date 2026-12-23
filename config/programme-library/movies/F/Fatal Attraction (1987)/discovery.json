@@ -6,15 +6,20 @@
       "year": "1987",
       "channels": [
         "MiramaxMovieChannel.us",
-        "combined-fast.MiramaxMovieChannel.us"
+        "SHOWTIME.WOMEN.us",
+        "combined-fast.MiramaxMovieChannel.us",
+        "tvpassport.SHOWTIME.WOMEN.us"
       ],
       "sources": [
         "guides/Master.xml.gz",
+        "guides/TVPassport.xml",
+        "guides/TVPassport.xml.gz",
         "guides/combinedfast.xml.gz"
       ],
       "categories": [
         "Drama",
         "Movie",
+        "Movies",
         "Thriller"
       ],
       "providerIds": {},

@@ -361,6 +361,8 @@
         "96147",
         "96308",
         "99540",
+        "CBS.BOSTON.us",
+        "CBS.PORTLAND.us",
         "CBSKIRO-West.ca",
         "CBSWBZ-East.ca",
         "CBSWIVB-EAST.ca",
@@ -719,11 +721,15 @@
         "fast.91556",
         "fast.96147",
         "fast.96308",
-        "fast.99540"
+        "fast.99540",
+        "tvpassport.CBS.BOSTON.us",
+        "tvpassport.CBS.PORTLAND.us"
       ],
       "sources": [
         "guides/FAST.xml.gz",
         "guides/Master.xml.gz",
+        "guides/TVPassport.xml",
+        "guides/TVPassport.xml.gz",
         "guides/canada.xml"
       ],
       "categories": [

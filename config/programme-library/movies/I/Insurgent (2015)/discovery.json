@@ -5,16 +5,23 @@
       "type": "movies",
       "year": "2015",
       "channels": [
-        "Slice.ca"
+        "MOVIETIME.ca",
+        "Slice.ca",
+        "tvpassport.MOVIETIME.ca"
       ],
       "sources": [
+        "guides/Master.xml.gz",
+        "guides/TVPassport.xml",
+        "guides/TVPassport.xml.gz",
         "guides/canada.xml"
       ],
       "categories": [
         "Action",
         "Adventure",
         "Movie",
+        "Movies",
         "Romance",
+        "Sci-Fi",
         "Science fiction",
         "Thriller"
       ],

@@ -91711,10 +91711,14 @@
     "type": "news",
     "year": null,
     "channels": [
-      "EuroNews.ca"
+      "EuroNews.ca",
+      "Euronews.uk",
+      "uk.Euronews.uk"
     ],
     "sources": [
-      "guides/canada.xml"
+      "guides/Master.xml.gz",
+      "guides/canada.xml",
+      "guides/uk.xml.gz"
     ],
     "categories": [
       "News",
@@ -177171,6 +177175,28 @@
     "folder": "news/M/Made In France24"
   },
   {
+    "key": "5081cb0d798485318f96",
+    "name": "Made in Hollywood",
+    "type": "news",
+    "year": null,
+    "channels": [
+      "CW..us",
+      "tvpassport.CW..us"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/TVPassport.xml",
+      "guides/TVPassport.xml.gz"
+    ],
+    "categories": [
+      "News Magazine",
+      "Performing Arts",
+      "Series"
+    ],
+    "providerIds": {},
+    "folder": "news/M/Made in Hollywood"
+  },
+  {
     "key": "241d509cfe280d126291",
     "name": "Madhyarna Khabar",
     "type": "news",
@@ -230210,6 +230236,26 @@
     "folder": "news/P/Prime Happenings"
   },
   {
+    "key": "907fc36e50425dc55158",
+    "name": "Prime Minister's Questions",
+    "type": "news",
+    "year": null,
+    "channels": [
+      "BBCParliament.uk",
+      "uk.BBCParliament.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "News",
+      "Politics"
+    ],
+    "providerIds": {},
+    "folder": "news/P/Prime Minister's Questions"
+  },
+  {
     "key": "0deaa08677533daa2093",
     "name": "Prime News",
     "type": "news",
@@ -253581,11 +253627,13 @@
       "101449",
       "89542",
       "89690",
+      "TNTSports2.uk",
       "TNTSports4.uk",
       "fast.101443",
       "fast.101449",
       "fast.89542",
       "fast.89690",
+      "uk.TNTSports2.uk",
       "uk.TNTSports4.uk"
     ],
     "sources": [
@@ -254957,6 +255005,25 @@
     ],
     "providerIds": {},
     "folder": "news/T/The World At One"
+  },
+  {
+    "key": "4f669898a6d55b09d05b",
+    "name": "The World Report",
+    "type": "news",
+    "year": null,
+    "channels": [
+      "NDTVWorld.uk",
+      "uk.NDTVWorld.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "News"
+    ],
+    "providerIds": {},
+    "folder": "news/T/The World Report"
   },
   {
     "key": "c25fd3703937443238f2",
@@ -257051,6 +257118,26 @@
     ],
     "providerIds": {},
     "folder": "news/T/Times Now Wide Angle"
+  },
+  {
+    "key": "c7c0b30fcc560f80afa3",
+    "name": "Timpeall na Tíre",
+    "type": "news",
+    "year": null,
+    "channels": [
+      "TG4.ie",
+      "uk.TG4.ie"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Community",
+      "News Magazine"
+    ],
+    "providerIds": {},
+    "folder": "news/T/Timpeall na Tíre"
   },
   {
     "key": "de506b10786900aa06ba",
@@ -281396,6 +281483,26 @@
     ],
     "providerIds": {},
     "folder": "news/W/WINK Weekend News at 11PM Sunday"
+  },
+  {
+    "key": "c04443e49575d7d99677",
+    "name": "Winter Solstice at Newgrange",
+    "type": "news",
+    "year": null,
+    "channels": [
+      "RTENews.ie",
+      "uk.RTENews.ie"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Natural World",
+      "News"
+    ],
+    "providerIds": {},
+    "folder": "news/W/Winter Solstice at Newgrange"
   },
   {
     "key": "19569b2cb73d86076ff3",

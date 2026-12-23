@@ -141,6 +141,27 @@
     "folder": "sports/1/12 Sports Tonight"
   },
   {
+    "key": "4e0a0ee3758fe6fbbcfd",
+    "name": "14 Days in Gainesville",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "ESPN2.us",
+      "tvpassport.ESPN2.us"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/TVPassport.xml",
+      "guides/TVPassport.xml.gz"
+    ],
+    "categories": [
+      "Documentary",
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/1/14 Days in Gainesville"
+  },
+  {
     "key": "0ab4454fd8ce7e1dde5c",
     "name": "15 Minutos",
     "type": "sports",
@@ -1319,17 +1340,22 @@
     "channels": [
       "16485",
       "59976",
+      "ESPN.NEWS.us",
       "fast.16485",
-      "fast.59976"
+      "fast.59976",
+      "tvpassport.ESPN.NEWS.us"
     ],
     "sources": [
       "guides/FAST.xml.gz",
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/TVPassport.xml",
+      "guides/TVPassport.xml.gz"
     ],
     "categories": [
       "Entertainment",
       "Show",
       "Special",
+      "Sports",
       "Sports non-event"
     ],
     "providerIds": {},
@@ -8599,6 +8625,26 @@
     "folder": "sports/A/ACC Huddle"
   },
   {
+    "key": "f046a8ea130a8dc8ac22",
+    "name": "ACC Women's U19 Asia Cup",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "SONYMAX.uk",
+      "uk.SONYMAX.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Cricket",
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/A/ACC Women's U19 Asia Cup"
+  },
+  {
     "key": "a3301f45e56c88918209",
     "name": "Accelerating Brilliance",
     "type": "sports",
@@ -14368,6 +14414,28 @@
     "folder": "sports/A/Aston Villa @ AFC Bournemouth"
   },
   {
+    "key": "a5fe7a516c7aff1be971",
+    "name": "Aston Villa @ Chelsea",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "AstonVilla.epl",
+      "Chelsea.epl",
+      "uk.AstonVilla.epl",
+      "uk.Chelsea.epl"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Football",
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/A/Aston Villa @ Chelsea"
+  },
+  {
     "key": "be0639cdfb40d6531bd1",
     "name": "Aston Villa @ Everton",
     "type": "sports",
@@ -15230,6 +15298,26 @@
     ],
     "providerIds": {},
     "folder": "sports/A/Audibles"
+  },
+  {
+    "key": "9bbc9d2d50787dbb63c5",
+    "name": "Augusta National Women's Amateur 2026 Official Film",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "SkySportsGolf.uk",
+      "uk.SkySportsGolf.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Golf",
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/A/Augusta National Women's Amateur 2026 Official Film"
   },
   {
     "key": "56e6d3183f60497df7c9",
@@ -28167,6 +28255,29 @@
     "folder": "sports/C/Car S.O.S"
   },
   {
+    "key": "6bc175ece3b1c29de8fa",
+    "name": "Car S.O.S: Ultimate Countdown",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "NationalGeographicChannel+1.uk",
+      "NationalGeographicChannel.uk",
+      "uk.NationalGeographicChannel+1.uk",
+      "uk.NationalGeographicChannel.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Motoring",
+      "Reality",
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/C/Car S.O.S  Ultimate Countdown"
+  },
+  {
     "key": "6f8423c483afafb5fd2f",
     "name": "Carabao Cup Highlights",
     "type": "sports",
@@ -30719,6 +30830,26 @@
     "folder": "sports/C/Chelsea @ Crystal Palace"
   },
   {
+    "key": "d897d7f82930a3c3573d",
+    "name": "Chelsea FC vs Aston Villa",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "canada.PremierLeagueTV.ca",
+      "canada.fuboSportsNetwork.ca",
+      "canada.fuboSportsNetwork4K.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz"
+    ],
+    "categories": [
+      "Soccer",
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/C/Chelsea FC vs Aston Villa"
+  },
+  {
     "key": "669c4a8fdbbdf6cc499a",
     "name": "Chelsea @ Ipswich Town",
     "type": "sports",
@@ -32751,6 +32882,27 @@
     ],
     "providerIds": {},
     "folder": "sports/C/College Basketball"
+  },
+  {
+    "key": "3942268c2fcb7fee7a6f",
+    "name": "College Basketball Live Scoreboard",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "ESPN.us@SD",
+      "tvpassport.ESPN.us@SD"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/TVPassport.xml",
+      "guides/TVPassport.xml.gz"
+    ],
+    "categories": [
+      "Basketball",
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/C/College Basketball Live Scoreboard"
   },
   {
     "key": "aba8cc8d5776c0fc16c6",
@@ -39844,6 +39996,25 @@
     "folder": "sports/D/Dude Perfect Compilations"
   },
   {
+    "key": "7e96dbc7e2f3dcc54a3d",
+    "name": "Duke vs. Texas Tech",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "AmazonUKEvent0.uk",
+      "uk.AmazonUKEvent0.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/D/Duke vs. Texas Tech"
+  },
+  {
     "key": "664131dfbb8fc3831942",
     "name": "Dumbest Stuff on Wheels",
     "type": "sports",
@@ -46102,8 +46273,10 @@
     "type": "sports",
     "year": null,
     "channels": [
+      "CBS.PORTLAND.us",
       "NESN.PLUS.us",
       "NESN.us",
+      "tvpassport.CBS.PORTLAND.us",
       "tvpassport.NESN.PLUS.us",
       "tvpassport.NESN.us"
     ],
@@ -56021,6 +56194,28 @@
     ],
     "providerIds": {},
     "folder": "sports/F/From the Vault"
+  },
+  {
+    "key": "15d84205328cd0a1cad5",
+    "name": "Frozen Fenway Classics",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "NESN.PLUS.us",
+      "tvpassport.NESN.PLUS.us"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/TVPassport.xml",
+      "guides/TVPassport.xml.gz"
+    ],
+    "categories": [
+      "Hockey",
+      "Series",
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/F/Frozen Fenway Classics"
   },
   {
     "key": "e37a02807452fd2b9a4f",
@@ -70349,6 +70544,26 @@
     "folder": "sports/H/Huddersfield Town @ Stockport County"
   },
   {
+    "key": "6055dcc86bd14926e506",
+    "name": "Hulencourt Women's Open, LET Golf",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "SkySportsMix.uk",
+      "uk.SkySportsMix.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Golf",
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/H/Hulencourt Women's Open, LET Golf"
+  },
+  {
     "key": "34bb0a6c4632bed8994b",
     "name": "Hull City @ Brentford FC",
     "type": "sports",
@@ -70823,6 +71038,26 @@
     ],
     "providerIds": {},
     "folder": "sports/I/ICC T20 World Cup"
+  },
+  {
+    "key": "b3024d15eec45e5a4041",
+    "name": "ICC Women's Champions Trophy 2027: Schedule Launch",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "SkySportsCricket.uk",
+      "uk.SkySportsCricket.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Cricket",
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/I/ICC Women's Champions Trophy 2027  Schedule Launch"
   },
   {
     "key": "1ce62bcc174f0b00bae4",
@@ -74619,7 +74854,9 @@
     "year": null,
     "channels": [
       "TNTSports1.uk",
-      "uk.TNTSports1.uk"
+      "TNTSports2.uk",
+      "uk.TNTSports1.uk",
+      "uk.TNTSports2.uk"
     ],
     "sources": [
       "guides/Master.xml.gz",
@@ -76685,6 +76922,26 @@
     ],
     "providerIds": {},
     "folder": "sports/K/KC Sports Tonight"
+  },
+  {
+    "key": "5a00abb30f94969c6c01",
+    "name": "Keep Calm and Slalom",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "TNTSports1.uk",
+      "uk.TNTSports1.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Alpine Skiing",
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/K/Keep Calm and Slalom"
   },
   {
     "key": "e647b8e1c7a045ee85b0",
@@ -80082,7 +80339,9 @@
     "type": "sports",
     "year": null,
     "channels": [
+      "TNTSports1.uk",
       "TNTSports3.uk",
+      "uk.TNTSports1.uk",
       "uk.TNTSports3.uk"
     ],
     "sources": [
@@ -80315,17 +80574,21 @@
     "type": "sports",
     "year": null,
     "channels": [
+      "LFCTV.uk",
       "NESN.PLUS.us",
       "NESN.us",
       "tvpassport.NESN.PLUS.us",
-      "tvpassport.NESN.us"
+      "tvpassport.NESN.us",
+      "uk.LFCTV.uk"
     ],
     "sources": [
       "guides/Master.xml.gz",
       "guides/TVPassport.xml",
-      "guides/TVPassport.xml.gz"
+      "guides/TVPassport.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [
+      "Football",
       "Soccer",
       "Sports"
     ],
@@ -81127,6 +81390,25 @@
     ],
     "providerIds": {},
     "folder": "sports/L/Live on the Line"
+  },
+  {
+    "key": "e52947fdc34ca2747a4d",
+    "name": "Live Premiership Women's Rugby",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "BBCRedButton.uk",
+      "uk.BBCRedButton.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/L/Live Premiership Women's Rugby"
   },
   {
     "key": "830733b5d85c57857f3e",
@@ -83306,7 +83588,9 @@
     "type": "sports",
     "year": null,
     "channels": [
+      "TNTSports2.uk",
       "TNTSports3.uk",
+      "uk.TNTSports2.uk",
       "uk.TNTSports3.uk"
     ],
     "sources": [
@@ -90137,6 +90421,36 @@
     "folder": "sports/M/Monday Night Countdown"
   },
   {
+    "key": "bc15476252671a101c58",
+    "name": "Monday Night Football",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "SkySportsMainEvent.uk",
+      "SkySportsMainEventUHD.uk",
+      "SkySportsPremierLeague.uk",
+      "SkySportsPremierLeagueROI.uk",
+      "SkySportsUltraHD.uk",
+      "uk.SkySportsMainEvent.uk",
+      "uk.SkySportsMainEventUHD.uk",
+      "uk.SkySportsPremierLeague.uk",
+      "uk.SkySportsPremierLeagueROI.uk",
+      "uk.SkySportsUltraHD.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Football",
+      "Soccer",
+      "Sport",
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/M/Monday Night Football"
+  },
+  {
     "key": "5e8f3fa618c87f78b98a",
     "name": "Monday Night Football with Peyton and Eli: Patriots vs. Chiefs",
     "type": "sports",
@@ -94848,6 +95162,24 @@
     "folder": "sports/N/Newswire with Craig Mish"
   },
   {
+    "key": "7867fa233565b4c49b7b",
+    "name": "Next Event: Chelsea FC vs Aston Villa on 2026-12-21 at 02:45PM EST",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "canada.fuboSportsNetwork4K.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz"
+    ],
+    "categories": [
+      "Soccer",
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/N/Next Event  Chelsea FC vs Aston Villa on 2026-12-21 at 02 45PM EST"
+  },
+  {
     "key": "3d728384edc94530c0ea",
     "name": "Next Event: Hull City vs Liverpool on 2026-12-26 at 12:15PM EST",
     "type": "sports",
@@ -97311,6 +97643,25 @@
     "folder": "sports/N/Next Event  NHL  Calgary Flames at Dallas Stars on 2026-12-22 at 08 00PM EST"
   },
   {
+    "key": "69b956c011ff97e69983",
+    "name": "Next Event: NHL: Carolina Hurricanes at Vegas Golden Knights on 2026-12-21 at 10:00PM EST",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "canada.rogerssupersports455.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz"
+    ],
+    "categories": [
+      "Hockey",
+      "NHL",
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/N/Next Event  NHL  Carolina Hurricanes at Vegas Golden Knights on 2026-12-21 at 10 00PM EST"
+  },
+  {
     "key": "a5205810c94d9f6cc9df",
     "name": "Next Event: NHL: Columbus Blue Jackets at Washington Capitals on 2026-12-26 at 08:00PM EST",
     "type": "sports",
@@ -97603,6 +97954,25 @@
     ],
     "providerIds": {},
     "folder": "sports/N/Next Event  NHL  St. Louis Blues at Colorado Avalanche on 2026-12-29 at 09 00PM EST"
+  },
+  {
+    "key": "ee0fcb0ea2169eaac555",
+    "name": "Next Event: NHL: St. Louis Blues at Florida Panthers on 2026-12-21 at 07:00PM EST",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "canada.rogerssupersports454.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz"
+    ],
+    "categories": [
+      "Hockey",
+      "NHL",
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/N/Next Event  NHL  St. Louis Blues at Florida Panthers on 2026-12-21 at 07 00PM EST"
   },
   {
     "key": "69300447734b6f0f48fd",
@@ -98255,6 +98625,24 @@
     "folder": "sports/N/Next Event  USCBM  Duke at Georgia Tech on 2026-12-30 at 07 30PM EST"
   },
   {
+    "key": "2c9671e4049e041ed6d4",
+    "name": "Next Event: USCBM: Florida A&M at Florida on 2026-12-21 at 07:00PM EST",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "canada.rogerssupersports445.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz"
+    ],
+    "categories": [
+      "Sports",
+      "USCBM"
+    ],
+    "providerIds": {},
+    "folder": "sports/N/Next Event  USCBM  Florida A&M at Florida on 2026-12-21 at 07 00PM EST"
+  },
+  {
     "key": "b2b4fa5e951584b8402c",
     "name": "Next Event: USCBM: Gardner-Webb at Kentucky on 2026-12-28 at 07:00PM EST",
     "type": "sports",
@@ -98493,6 +98881,24 @@
     ],
     "providerIds": {},
     "folder": "sports/N/Next Event  USCBW  Alabama at South Carolina on 2026-12-31 at 07 00PM EST"
+  },
+  {
+    "key": "0f8b8ad1bc479c5e7b94",
+    "name": "Next Event: USCBW: Norfolk State at North Carolina on 2026-12-21 at 04:00PM EST",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "canada.rogerssupersports444.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz"
+    ],
+    "categories": [
+      "Sports",
+      "USCBW"
+    ],
+    "providerIds": {},
+    "folder": "sports/N/Next Event  USCBW  Norfolk State at North Carolina on 2026-12-21 at 04 00PM EST"
   },
   {
     "key": "a165d0228e6a4023dd03",
@@ -99875,6 +100281,28 @@
     ],
     "providerIds": {},
     "folder": "sports/N/Next Game  Aston Villa @ AFC Bournemouth on 2027-01-02 at 12 30PM EST"
+  },
+  {
+    "key": "4117cc0708254ae92986",
+    "name": "Next Game: Aston Villa @ Chelsea on 2026-12-21 at 03:00PM EST",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "AstonVilla.epl",
+      "Chelsea.epl",
+      "uk.AstonVilla.epl",
+      "uk.Chelsea.epl"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Football",
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/N/Next Game  Aston Villa @ Chelsea on 2026-12-21 at 03 00PM EST"
   },
   {
     "key": "ab062bcfe589da46e26b",
@@ -101620,6 +102048,25 @@
     ],
     "providerIds": {},
     "folder": "sports/N/Next Game  Buffalo @ Pittsburgh on 2026-12-22 at 07 00PM EST"
+  },
+  {
+    "key": "afccb35342e09666fd79",
+    "name": "Next Game: Buongiorno Serie A on 2026-12-22 at 02:00AM EST",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "DAZN1.uk",
+      "uk.DAZN1.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/N/Next Game  Buongiorno Serie A on 2026-12-22 at 02 00AM EST"
   },
   {
     "key": "09e4abf2a52e49b9324a",
@@ -104091,6 +104538,25 @@
     ],
     "providerIds": {},
     "folder": "sports/N/Next Game  Flint Firebirds @ Soo Greyhounds on 2026-12-30 at 06 07PM EST"
+  },
+  {
+    "key": "26b526d6e4564eb13504",
+    "name": "Next Game: Focus Serie A on 2026-12-22 at 03:00AM EST",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "DAZN2.uk",
+      "uk.DAZN2.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/N/Next Game  Focus Serie A on 2026-12-22 at 03 00AM EST"
   },
   {
     "key": "ca6891c7af06121e7902",
@@ -110680,6 +111146,25 @@
     "folder": "sports/N/Next Game  Sudbury Wolves @ Niagara IceDogs on 2027-01-03 at 01 00PM EST"
   },
   {
+    "key": "b6af6db73196b5c4fab3",
+    "name": "Next Game: Sululta vs. Dire Dawa on 2026-12-22 at 05:00AM EST",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "DAZN3.uk",
+      "uk.DAZN3.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/N/Next Game  Sululta vs. Dire Dawa on 2026-12-22 at 05 00AM EST"
+  },
+  {
     "key": "9d68232ba40d6989562d",
     "name": "Next Game: Sunderland @ Chelsea on 2027-01-16 at 10:00AM EST",
     "type": "sports",
@@ -114221,6 +114706,25 @@
     "folder": "sports/N/NHL  Calgary Flames at Dallas Stars"
   },
   {
+    "key": "d5227994860b05d0df0d",
+    "name": "NHL: Carolina Hurricanes at Vegas Golden Knights",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "canada.rogerssupersports455.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz"
+    ],
+    "categories": [
+      "Hockey",
+      "NHL",
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/N/NHL  Carolina Hurricanes at Vegas Golden Knights"
+  },
+  {
     "key": "2c68437f20ecda5eead4",
     "name": "NHL Centre Ice",
     "type": "sports",
@@ -114965,6 +115469,25 @@
     ],
     "providerIds": {},
     "folder": "sports/N/NHL  St. Louis Blues at Colorado Avalanche"
+  },
+  {
+    "key": "0bd558823fbd67ca83b8",
+    "name": "NHL: St. Louis Blues at Florida Panthers",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "canada.rogerssupersports454.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz"
+    ],
+    "categories": [
+      "Hockey",
+      "NHL",
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/N/NHL  St. Louis Blues at Florida Panthers"
   },
   {
     "key": "6bcdc864e2ca0716b16e",
@@ -124775,11 +125298,14 @@
     "year": null,
     "channels": [
       "GolfChannel.ca",
-      "canada.GolfChannel.ca"
+      "SkySportsGolf.uk",
+      "canada.GolfChannel.ca",
+      "uk.SkySportsGolf.uk"
     ],
     "sources": [
       "guides/Master.xml.gz",
-      "guides/canada.xml.gz"
+      "guides/canada.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [
       "Golf",
@@ -127081,6 +127607,7 @@
       "TNTSports3.uk",
       "TNTSportsUltimate.uk",
       "USA.us",
+      "talkSPORT_TV.uk",
       "tvpassport.USA.us",
       "uk.MUTV.uk",
       "uk.PremierSports1.ie",
@@ -127093,7 +127620,8 @@
       "uk.TNTSports1.uk",
       "uk.TNTSports2.uk",
       "uk.TNTSports3.uk",
-      "uk.TNTSportsUltimate.uk"
+      "uk.TNTSportsUltimate.uk",
+      "uk.talkSPORT_TV.uk"
     ],
     "sources": [
       "guides/Master.xml.gz",
@@ -127296,8 +127824,10 @@
     "channels": [
       "175549",
       "TNTSports2.uk",
+      "TNTSports4.uk",
       "fast.175549",
-      "uk.TNTSports2.uk"
+      "uk.TNTSports2.uk",
+      "uk.TNTSports4.uk"
     ],
     "sources": [
       "guides/FAST.xml.gz",
@@ -132540,6 +133070,32 @@
     ],
     "providerIds": {},
     "folder": "sports/R/Reelistic Outdoors"
+  },
+  {
+    "key": "956b169c8c52754e055e",
+    "name": "Ref Watch",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "SkySportsNews.uk",
+      "SkySportsPremierLeague.uk",
+      "SkySportsPremierLeagueROI.uk",
+      "uk.SkySportsNews.uk",
+      "uk.SkySportsPremierLeague.uk",
+      "uk.SkySportsPremierLeagueROI.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Football",
+      "Soccer",
+      "Sport",
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/R/Ref Watch"
   },
   {
     "key": "fbec32cd6a1f979f2324",
@@ -137861,8 +138417,10 @@
     "type": "sports",
     "year": null,
     "channels": [
+      "TNTSports1.uk",
       "TNTSports2.uk",
       "TNTSports4.uk",
+      "uk.TNTSports1.uk",
       "uk.TNTSports2.uk",
       "uk.TNTSports4.uk"
     ],
@@ -141549,6 +142107,27 @@
     ],
     "providerIds": {},
     "folder": "sports/S/Soccer's American Dream"
+  },
+  {
+    "key": "c932a5a2d90cbd6be4bb",
+    "name": "Soccer Saturday",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "SkySportsPremierLeagueROI.uk",
+      "uk.SkySportsPremierLeagueROI.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Soccer",
+      "Sport",
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/S/Soccer Saturday"
   },
   {
     "key": "de7038461b85b4902f50",
@@ -146405,6 +146984,26 @@
     "folder": "sports/S/Strongman  Clash on the Coast"
   },
   {
+    "key": "815a8993233e0061f775",
+    "name": "Stuart Broad: My Greatest Spells",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "SkySportsCricket.uk",
+      "uk.SkySportsCricket.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Cricket",
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/S/Stuart Broad  My Greatest Spells"
+  },
+  {
     "key": "4cb1aae6a6a55f5237be",
     "name": "Studio 42 With Bob Costas",
     "type": "sports",
@@ -146430,6 +147029,27 @@
     ],
     "providerIds": {},
     "folder": "sports/S/Studio 42 With Bob Costas"
+  },
+  {
+    "key": "37af6f4ac964f62c646d",
+    "name": "Stupid Robot Fighting League American Championship",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "ESPN.NEWS.us",
+      "tvpassport.ESPN.NEWS.us"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/TVPassport.xml",
+      "guides/TVPassport.xml.gz"
+    ],
+    "categories": [
+      "Sports",
+      "eSports"
+    ],
+    "providerIds": {},
+    "folder": "sports/S/Stupid Robot Fighting League American Championship"
   },
   {
     "key": "af627d9e6cd7dd76a24d",
@@ -146553,6 +147173,25 @@
     ],
     "providerIds": {},
     "folder": "sports/S/Sudbury Wolves @ Niagara IceDogs"
+  },
+  {
+    "key": "38d3b58e64f606d77a2f",
+    "name": "Sululta vs. Dire Dawa",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "DAZN3.uk",
+      "uk.DAZN3.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/S/Sululta vs. Dire Dawa"
   },
   {
     "key": "af384c0ccc3f8c3c89e7",
@@ -148004,7 +148643,9 @@
     "type": "sports",
     "year": null,
     "channels": [
+      "TNTSports1.uk",
       "TNTSports4.uk",
+      "uk.TNTSports1.uk",
       "uk.TNTSports4.uk"
     ],
     "sources": [
@@ -148143,6 +148784,26 @@
     ],
     "providerIds": {},
     "folder": "sports/T/t68 vs Gateshead"
+  },
+  {
+    "key": "a0f26cbeef1450124807",
+    "name": "Tadej Pogacar: Anatomy of a GOAT",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "TNTSports3.uk",
+      "uk.TNTSports3.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Road cycling",
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/T/Tadej Pogacar  Anatomy of a GOAT"
   },
   {
     "key": "fd1d132685ec97d824a4",
@@ -149219,13 +149880,35 @@
     "folder": "sports/T/Tennis  ATP Mexican Open 2026"
   },
   {
+    "key": "7154b267a93798fb2d55",
+    "name": "Tennis: ATP Monte Carlo Masters 2026",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "SkySportsTennis.uk",
+      "uk.SkySportsTennis.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Sports",
+      "Tennis"
+    ],
+    "providerIds": {},
+    "folder": "sports/T/Tennis  ATP Monte Carlo Masters 2026"
+  },
+  {
     "key": "57dbac5efc67ad621b5d",
     "name": "Tennis: ATP Paris Masters 2026",
     "type": "sports",
     "year": null,
     "channels": [
       "SkySportsPlus.uk",
-      "uk.SkySportsPlus.uk"
+      "SkySportsTennis.uk",
+      "uk.SkySportsPlus.uk",
+      "uk.SkySportsTennis.uk"
     ],
     "sources": [
       "guides/Master.xml.gz",
@@ -149446,6 +150129,26 @@
     ],
     "providerIds": {},
     "folder": "sports/T/Tennis  WTA Finals 2026"
+  },
+  {
+    "key": "f1fb9c847f7fb49268a1",
+    "name": "Tennis: WTA Hamburg Open 2026",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "SkySportsMix.uk",
+      "uk.SkySportsMix.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Sports",
+      "Tennis"
+    ],
+    "providerIds": {},
+    "folder": "sports/T/Tennis  WTA Hamburg Open 2026"
   },
   {
     "key": "e4ca863b467533bda507",
@@ -152014,10 +152717,12 @@
       "NBC.SPORTS.BOSTON.us",
       "TNTSports1.uk",
       "TNTSports2.uk",
+      "TNTSports3.uk",
       "TNTSports4.uk",
       "tvpassport.NBC.SPORTS.BOSTON.us",
       "uk.TNTSports1.uk",
       "uk.TNTSports2.uk",
+      "uk.TNTSports3.uk",
       "uk.TNTSports4.uk"
     ],
     "sources": [
@@ -153945,6 +154650,28 @@
     "folder": "sports/T/The Effect  Knicks in 26"
   },
   {
+    "key": "df2c2226cba77e08273f",
+    "name": "The EFL Show",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "SkySportsFootball.uk",
+      "SkySportsNews.uk",
+      "uk.SkySportsFootball.uk",
+      "uk.SkySportsNews.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Football",
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/T/The EFL Show"
+  },
+  {
     "key": "fb283977a4ada5cb32eb",
     "name": "The Express Preview",
     "type": "sports",
@@ -154593,7 +155320,9 @@
     "year": null,
     "channels": [
       "SkySportsGolf.uk",
-      "uk.SkySportsGolf.uk"
+      "SkySportsMix.uk",
+      "uk.SkySportsGolf.uk",
+      "uk.SkySportsMix.uk"
     ],
     "sources": [
       "guides/Master.xml.gz",
@@ -163184,8 +163913,10 @@
     "year": null,
     "channels": [
       "TNTSports1.uk",
+      "TNTSports2.uk",
       "TNTSports4.uk",
       "uk.TNTSports1.uk",
+      "uk.TNTSports2.uk",
       "uk.TNTSports4.uk"
     ],
     "sources": [
@@ -163789,6 +164520,30 @@
     "folder": "sports/T/Triton Poker Series Montenegro"
   },
   {
+    "key": "75cf456703460b9e0322",
+    "name": "Trofeo de Campeones",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "PremierSports2.ie",
+      "PremierSports2.uk",
+      "uk.PremierSports2.ie",
+      "uk.PremierSports2.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Football",
+      "Soccer",
+      "Sport",
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/T/Trofeo de Campeones"
+  },
+  {
     "key": "2eebb6083e38218b142c",
     "name": "Trophy Cyclo-Cross",
     "type": "sports",
@@ -164306,7 +165061,9 @@
     "type": "sports",
     "year": null,
     "channels": [
+      "TNTSports3.uk",
       "TNTSports4.uk",
+      "uk.TNTSports3.uk",
       "uk.TNTSports4.uk"
     ],
     "sources": [
@@ -164377,7 +165134,9 @@
     "type": "sports",
     "year": null,
     "channels": [
+      "TNTSports3.uk",
       "TNTSports4.uk",
+      "uk.TNTSports3.uk",
       "uk.TNTSports4.uk"
     ],
     "sources": [
@@ -164418,8 +165177,10 @@
     "year": null,
     "channels": [
       "179944",
+      "TNTSports3.uk",
       "TNTSports4.uk",
       "fast.179944",
+      "uk.TNTSports3.uk",
       "uk.TNTSports4.uk"
     ],
     "sources": [
@@ -167776,6 +168537,24 @@
     "folder": "sports/U/USCBM  East Carolina at Memphis"
   },
   {
+    "key": "26b70c76d56366f43703",
+    "name": "USCBM: Florida A&M at Florida",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "canada.rogerssupersports445.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz"
+    ],
+    "categories": [
+      "Sports",
+      "USCBM"
+    ],
+    "providerIds": {},
+    "folder": "sports/U/USCBM  Florida A&M at Florida"
+  },
+  {
     "key": "3becc419f7b04db44e96",
     "name": "USCBM: Gardner-Webb at Kentucky",
     "type": "sports",
@@ -168134,6 +168913,24 @@
     ],
     "providerIds": {},
     "folder": "sports/U/USCBW  Duke at Virginia"
+  },
+  {
+    "key": "f51a27d12e23a24c4b0a",
+    "name": "USCBW: Norfolk State at North Carolina",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "canada.rogerssupersports444.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz"
+    ],
+    "categories": [
+      "Sports",
+      "USCBW"
+    ],
+    "providerIds": {},
+    "folder": "sports/U/USCBW  Norfolk State at North Carolina"
   },
   {
     "key": "5dbfe0b44381aee20526",
@@ -171365,6 +172162,24 @@
     "folder": "sports/W/Washington Sports Wrap"
   },
   {
+    "key": "01e815c62fbc8397c56b",
+    "name": "Watch 4K Coverage of Live Sports Action",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "canada.TSN4K.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz"
+    ],
+    "categories": [
+      "Miscellaneous",
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/W/Watch 4K Coverage of Live Sports Action"
+  },
+  {
     "key": "6da5e5b0885077ffe7b3",
     "name": "Watch With: World Cup 2026 with IShowSpeed",
     "type": "sports",
@@ -173130,6 +173945,26 @@
     ],
     "providerIds": {},
     "folder": "sports/W/Wild World of Western Sports"
+  },
+  {
+    "key": "71d7a7ce3e76b095bb94",
+    "name": "Williams & Mansell: Red 5",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "SkyDocumentaries.uk",
+      "uk.SkyDocumentaries.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Motorsport",
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/W/Williams & Mansell  Red 5"
   },
   {
     "key": "29eeea18132d34c2ad3e",
@@ -180015,6 +180850,82 @@
     ],
     "providerIds": {},
     "folder": "sports/W/WOW - Women Of Wrestling"
+  },
+  {
+    "key": "e4682e4f7432f36432f7",
+    "name": "WPT Choctaw - Part 2",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "canada.fuboSportsNetwork.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz"
+    ],
+    "categories": [
+      "Card games",
+      "Poker",
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/W/WPT Choctaw - Part 2"
+  },
+  {
+    "key": "40f937bdce874a9e3ce6",
+    "name": "WPT Choctaw - Part 3",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "canada.fuboSportsNetwork.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz"
+    ],
+    "categories": [
+      "Card games",
+      "Poker",
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/W/WPT Choctaw - Part 3"
+  },
+  {
+    "key": "170e02213927cefb3e6e",
+    "name": "WPT Choctaw - Part 4",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "canada.fuboSportsNetwork.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz"
+    ],
+    "categories": [
+      "Card games",
+      "Poker",
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/W/WPT Choctaw - Part 4"
+  },
+  {
+    "key": "a470d289da52d6e7db0e",
+    "name": "WPT Choctaw - Part 5",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "canada.fuboSportsNetwork.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz"
+    ],
+    "categories": [
+      "Card games",
+      "Poker",
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/W/WPT Choctaw - Part 5"
   },
   {
     "key": "cc64330039d58e4017bb",

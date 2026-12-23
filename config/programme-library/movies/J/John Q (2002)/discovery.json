@@ -7,16 +7,21 @@
       "channels": [
         "CinePop.ca",
         "Max.ca",
+        "TRUTV.us",
         "canada.CinePop.ca",
-        "canada.Max.ca"
+        "canada.Max.ca",
+        "tvpassport.TRUTV.us"
       ],
       "sources": [
         "guides/Master.xml.gz",
+        "guides/TVPassport.xml",
+        "guides/TVPassport.xml.gz",
         "guides/canada.xml.gz"
       ],
       "categories": [
         "Drama",
-        "Movie"
+        "Movie",
+        "Movies"
       ],
       "providerIds": {},
       "folder": "movies/J/John Q (2002)",

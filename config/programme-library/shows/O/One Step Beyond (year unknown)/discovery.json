@@ -5,21 +5,28 @@
       "type": "shows",
       "year": null,
       "channels": [
+        "METV.PLUS.us",
         "TalkingPicturesTV.uk",
+        "tvpassport.METV.PLUS.us",
         "uk.TalkingPicturesTV.uk"
       ],
       "sources": [
         "guides/Master.xml.gz",
+        "guides/TVPassport.xml",
+        "guides/TVPassport.xml.gz",
         "guides/uk.xml.gz"
       ],
       "categories": [
         "Anthology",
-        "Science Fiction"
+        "Sci-Fi",
+        "Science Fiction",
+        "Series"
       ],
       "providerIds": {},
       "folder": "shows/O/One Step Beyond (year unknown)",
       "catalogueComplete": false,
       "observedSeasonNumbers": [
+        1,
         2
       ]
     }

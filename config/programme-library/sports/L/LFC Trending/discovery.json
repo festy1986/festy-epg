@@ -5,17 +5,21 @@
       "type": "sports",
       "year": null,
       "channels": [
+        "LFCTV.uk",
         "NESN.PLUS.us",
         "NESN.us",
         "tvpassport.NESN.PLUS.us",
-        "tvpassport.NESN.us"
+        "tvpassport.NESN.us",
+        "uk.LFCTV.uk"
       ],
       "sources": [
         "guides/Master.xml.gz",
         "guides/TVPassport.xml",
-        "guides/TVPassport.xml.gz"
+        "guides/TVPassport.xml.gz",
+        "guides/uk.xml.gz"
       ],
       "categories": [
+        "Football",
         "Soccer",
         "Sports"
       ],

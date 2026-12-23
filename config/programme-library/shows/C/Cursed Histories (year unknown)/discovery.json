@@ -5,15 +5,21 @@
       "type": "shows",
       "year": null,
       "channels": [
+        "Blaze(Freeview).uk",
+        "Blaze.uk",
         "SuperChannelQuest.ca",
-        "canada.SuperChannelQuest.ca"
+        "canada.SuperChannelQuest.ca",
+        "uk.Blaze(Freeview).uk",
+        "uk.Blaze.uk"
       ],
       "sources": [
         "guides/Master.xml.gz",
         "guides/canada.xml",
-        "guides/canada.xml.gz"
+        "guides/canada.xml.gz",
+        "guides/uk.xml.gz"
       ],
       "categories": [
+        "Documentary",
         "History",
         "Series"
       ],
