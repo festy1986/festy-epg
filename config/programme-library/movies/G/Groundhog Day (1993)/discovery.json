@@ -6,6 +6,7 @@
       "year": "1993",
       "channels": [
         "BBC.AMERICA.us",
+        "CINESONY.us",
         "CTVCalgary-CFCN.ca",
         "CTVEdmonton-CFRN.ca",
         "CTVHalifax-CJCH.ca",
@@ -28,13 +29,17 @@
         "CTVVancouver-CIVT.ca",
         "CTVYorkton-CICC.ca",
         "GameTVCanada.ca",
+        "tivimate.BBC.AMERICA.us",
+        "tivimate.CINESONY.us",
         "tvpassport.BBC.AMERICA.us"
       ],
       "sources": [
         "guides/Master.xml.gz",
         "guides/TVPassport.xml",
         "guides/TVPassport.xml.gz",
-        "guides/canada.xml"
+        "guides/canada.xml",
+        "guides/tvguidetivimateguide.xml",
+        "guides/tvguidetivimateguide.xml.gz"
       ],
       "categories": [
         "Movie",

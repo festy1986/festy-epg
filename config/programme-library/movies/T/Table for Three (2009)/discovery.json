@@ -7,13 +7,18 @@
       "channels": [
         "STARZ.CINEMA.us",
         "STARZ.COMEDY.us",
+        "STARZ.ENCORE.CLASSIC.us",
+        "tivimate.STARZ.COMEDY.us",
+        "tivimate.STARZ.ENCORE.CLASSIC.us",
         "tvpassport.STARZ.CINEMA.us",
         "tvpassport.STARZ.COMEDY.us"
       ],
       "sources": [
         "guides/Master.xml.gz",
         "guides/TVPassport.xml",
-        "guides/TVPassport.xml.gz"
+        "guides/TVPassport.xml.gz",
+        "guides/tvguidetivimateguide.xml",
+        "guides/tvguidetivimateguide.xml.gz"
       ],
       "categories": [
         "Movie",

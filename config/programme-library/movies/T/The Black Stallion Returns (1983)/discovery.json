@@ -5,9 +5,12 @@
       "type": "movies",
       "year": "1983",
       "channels": [
+        "MGM+.us",
         "MGM.HORROR.us",
         "MGMPLUS.MARQUEE.us",
         "MGMPLUS.us",
+        "tivimate.MGM+.us",
+        "tivimate.MGMPLUS.MARQUEE.us",
         "tvpassport.MGM.HORROR.us",
         "tvpassport.MGMPLUS.MARQUEE.us",
         "tvpassport.MGMPLUS.us"
@@ -15,7 +18,9 @@
       "sources": [
         "guides/Master.xml.gz",
         "guides/TVPassport.xml",
-        "guides/TVPassport.xml.gz"
+        "guides/TVPassport.xml.gz",
+        "guides/tvguidetivimateguide.xml",
+        "guides/tvguidetivimateguide.xml.gz"
       ],
       "categories": [
         "Children",

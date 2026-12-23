@@ -5,13 +5,20 @@
       "type": "movies",
       "year": "2020",
       "channels": [
+        "STARZ.ENCORE.ACTION.us",
         "STARZ.ENCORE.BLACK.us",
+        "STARZ.ENCORE.us",
+        "tivimate.STARZ.ENCORE.ACTION.us",
+        "tivimate.STARZ.ENCORE.BLACK.us",
+        "tivimate.STARZ.ENCORE.us",
         "tvpassport.STARZ.ENCORE.BLACK.us"
       ],
       "sources": [
         "guides/Master.xml.gz",
         "guides/TVPassport.xml",
-        "guides/TVPassport.xml.gz"
+        "guides/TVPassport.xml.gz",
+        "guides/tvguidetivimateguide.xml",
+        "guides/tvguidetivimateguide.xml.gz"
       ],
       "categories": [
         "Action",

@@ -8,6 +8,8 @@
         "STARZ.EDGE.us",
         "STARZ.ENCORE.ACTION.us",
         "STARZ.ENCORE.us",
+        "tivimate.STARZ.EDGE.us",
+        "tivimate.STARZ.ENCORE.ACTION.us",
         "tvpassport.STARZ.EDGE.us",
         "tvpassport.STARZ.ENCORE.ACTION.us",
         "tvpassport.STARZ.ENCORE.us"
@@ -15,7 +17,9 @@
       "sources": [
         "guides/Master.xml.gz",
         "guides/TVPassport.xml",
-        "guides/TVPassport.xml.gz"
+        "guides/TVPassport.xml.gz",
+        "guides/tvguidetivimateguide.xml",
+        "guides/tvguidetivimateguide.xml.gz"
       ],
       "categories": [
         "Action",

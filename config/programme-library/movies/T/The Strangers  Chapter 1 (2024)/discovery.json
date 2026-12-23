@@ -5,15 +5,21 @@
       "type": "movies",
       "year": "2024",
       "channels": [
+        "HBO.DRAMA.us",
+        "HBO.MOVIES.us",
         "HBOSignature.us@East",
         "HBOZone.us@East",
+        "tivimate.HBO.DRAMA.us",
+        "tivimate.HBO.MOVIES.us",
         "tvpassport.HBOSignature.us@East",
         "tvpassport.HBOZone.us@East"
       ],
       "sources": [
         "guides/Master.xml.gz",
         "guides/TVPassport.xml",
-        "guides/TVPassport.xml.gz"
+        "guides/TVPassport.xml.gz",
+        "guides/tvguidetivimateguide.xml",
+        "guides/tvguidetivimateguide.xml.gz"
       ],
       "categories": [
         "Horror",

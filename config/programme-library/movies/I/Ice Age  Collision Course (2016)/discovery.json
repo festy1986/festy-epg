@@ -5,9 +5,16 @@
       "type": "movies",
       "year": "2016",
       "channels": [
+        "DISNEY.CHANNEL.us",
         "FREEFORM.us",
+        "FREEFRM.us",
+        "FX.MOVIE.CHANNEL.us",
         "FXM.us",
         "FXX.us",
+        "tivimate.DISNEY.CHANNEL.us",
+        "tivimate.FREEFRM.us",
+        "tivimate.FX.MOVIE.CHANNEL.us",
+        "tivimate.FXX.us",
         "tvpassport.FREEFORM.us",
         "tvpassport.FXM.us",
         "tvpassport.FXX.us"
@@ -15,7 +22,9 @@
       "sources": [
         "guides/Master.xml.gz",
         "guides/TVPassport.xml",
-        "guides/TVPassport.xml.gz"
+        "guides/TVPassport.xml.gz",
+        "guides/tvguidetivimateguide.xml",
+        "guides/tvguidetivimateguide.xml.gz"
       ],
       "categories": [
         "Animated",

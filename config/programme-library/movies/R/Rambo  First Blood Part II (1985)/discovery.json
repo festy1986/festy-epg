@@ -5,16 +5,21 @@
       "type": "movies",
       "year": "1985",
       "channels": [
+        "SHOWTIME.EXTREME.us",
         "SkyCinemaAction.uk",
+        "tivimate.SHOWTIME.EXTREME.us",
         "uk.SkyCinemaAction.uk"
       ],
       "sources": [
         "guides/Master.xml.gz",
+        "guides/tvguidetivimateguide.xml",
+        "guides/tvguidetivimateguide.xml.gz",
         "guides/uk.xml.gz"
       ],
       "categories": [
         "Action",
-        "Film"
+        "Film",
+        "Movie"
       ],
       "providerIds": {},
       "folder": "movies/R/Rambo  First Blood Part II (1985)",

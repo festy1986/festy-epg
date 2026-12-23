@@ -5,9 +5,12 @@
       "type": "movies",
       "year": "1963",
       "channels": [
+        "MGM+.us",
         "MGM.HORROR.us",
         "MGMPLUS.DRIVE.IN.us",
         "MGMPLUS.us",
+        "tivimate.MGM+.us",
+        "tivimate.MGMPLUS.DRIVE.IN.us",
         "tvpassport.MGM.HORROR.us",
         "tvpassport.MGMPLUS.DRIVE.IN.us",
         "tvpassport.MGMPLUS.us"
@@ -15,7 +18,9 @@
       "sources": [
         "guides/Master.xml.gz",
         "guides/TVPassport.xml",
-        "guides/TVPassport.xml.gz"
+        "guides/TVPassport.xml.gz",
+        "guides/tvguidetivimateguide.xml",
+        "guides/tvguidetivimateguide.xml.gz"
       ],
       "categories": [
         "Action",

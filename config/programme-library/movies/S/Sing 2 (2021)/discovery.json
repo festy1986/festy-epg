@@ -6,8 +6,13 @@
       "year": "2021",
       "channels": [
         "BRAVO.us",
+        "E!.us",
         "E.us",
         "NICKELODEON.us",
+        "SyFy.us",
+        "tivimate.BRAVO.us",
+        "tivimate.E!.us",
+        "tivimate.SyFy.us",
         "tvpassport.BRAVO.us",
         "tvpassport.E.us",
         "tvpassport.NICKELODEON.us"
@@ -15,7 +20,9 @@
       "sources": [
         "guides/Master.xml.gz",
         "guides/TVPassport.xml",
-        "guides/TVPassport.xml.gz"
+        "guides/TVPassport.xml.gz",
+        "guides/tvguidetivimateguide.xml",
+        "guides/tvguidetivimateguide.xml.gz"
       ],
       "categories": [
         "Animated",

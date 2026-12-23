@@ -6,14 +6,22 @@
       "year": "2019",
       "channels": [
         "STARZ.CINEMA.us",
+        "STARZ.ENCORE.CLASSIC.us",
         "STARZ.ENCORE.SUSPENSE.us",
+        "STARZ.ENCORE.us",
+        "tivimate.STARZ.CINEMA.us",
+        "tivimate.STARZ.ENCORE.CLASSIC.us",
+        "tivimate.STARZ.ENCORE.SUSPENSE.us",
+        "tivimate.STARZ.ENCORE.us",
         "tvpassport.STARZ.CINEMA.us",
         "tvpassport.STARZ.ENCORE.SUSPENSE.us"
       ],
       "sources": [
         "guides/Master.xml.gz",
         "guides/TVPassport.xml",
-        "guides/TVPassport.xml.gz"
+        "guides/TVPassport.xml.gz",
+        "guides/tvguidetivimateguide.xml",
+        "guides/tvguidetivimateguide.xml.gz"
       ],
       "categories": [
         "Drama",

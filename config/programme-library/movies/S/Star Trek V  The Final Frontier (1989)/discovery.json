@@ -5,9 +5,14 @@
       "type": "movies",
       "year": "1989",
       "channels": [
+        "MGM+.us",
         "MGM.HORROR.us",
         "MGMPLUS.us",
         "SHOWTIME.FAMILY.ZONE.us",
+        "SHOWTIME.SHOWCASE.us",
+        "tivimate.MGM+.us",
+        "tivimate.SHOWTIME.FAMILY.ZONE.us",
+        "tivimate.SHOWTIME.SHOWCASE.us",
         "tvpassport.MGM.HORROR.us",
         "tvpassport.MGMPLUS.us",
         "tvpassport.SHOWTIME.FAMILY.ZONE.us"
@@ -15,7 +20,9 @@
       "sources": [
         "guides/Master.xml.gz",
         "guides/TVPassport.xml",
-        "guides/TVPassport.xml.gz"
+        "guides/TVPassport.xml.gz",
+        "guides/tvguidetivimateguide.xml",
+        "guides/tvguidetivimateguide.xml.gz"
       ],
       "categories": [
         "Movie",

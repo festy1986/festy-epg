@@ -5,11 +5,15 @@
       "type": "movies",
       "year": "2020",
       "channels": [
+        "DISNEY.CHANNEL.us",
         "DisneyPlusCinema.uk",
+        "tivimate.DISNEY.CHANNEL.us",
         "uk.DisneyPlusCinema.uk"
       ],
       "sources": [
         "guides/Master.xml.gz",
+        "guides/tvguidetivimateguide.xml",
+        "guides/tvguidetivimateguide.xml.gz",
         "guides/uk.xml.gz"
       ],
       "categories": [
@@ -17,6 +21,7 @@
         "Comedy",
         "Fantasy",
         "General",
+        "Movie",
         "Movie/Drama"
       ],
       "providerIds": {},

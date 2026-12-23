@@ -7,13 +7,17 @@
       "channels": [
         "SHOWTIME.FAMILY.ZONE.us",
         "SHOWTIME.WOMEN.us",
+        "tivimate.SHOWTIME.FAMILY.ZONE.us",
+        "tivimate.SHOWTIME.WOMEN.us",
         "tvpassport.SHOWTIME.FAMILY.ZONE.us",
         "tvpassport.SHOWTIME.WOMEN.us"
       ],
       "sources": [
         "guides/Master.xml.gz",
         "guides/TVPassport.xml",
-        "guides/TVPassport.xml.gz"
+        "guides/TVPassport.xml.gz",
+        "guides/tvguidetivimateguide.xml",
+        "guides/tvguidetivimateguide.xml.gz"
       ],
       "categories": [
         "Comedy",

@@ -5,13 +5,17 @@
       "type": "movies",
       "year": "1998",
       "channels": [
+        "STARZ.CINEMA.us",
         "STARZ.ENCORE.BLACK.us",
+        "tivimate.STARZ.CINEMA.us",
         "tvpassport.STARZ.ENCORE.BLACK.us"
       ],
       "sources": [
         "guides/Master.xml.gz",
         "guides/TVPassport.xml",
-        "guides/TVPassport.xml.gz"
+        "guides/TVPassport.xml.gz",
+        "guides/tvguidetivimateguide.xml",
+        "guides/tvguidetivimateguide.xml.gz"
       ],
       "categories": [
         "Drama",

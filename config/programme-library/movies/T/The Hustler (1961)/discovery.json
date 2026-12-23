@@ -5,15 +5,19 @@
       "type": "movies",
       "year": "1961",
       "channels": [
+        "FX.MOVIE.CHANNEL.us",
         "FXM.us",
         "HOLLYWOOD.SUITE.70S.ca",
+        "tivimate.FX.MOVIE.CHANNEL.us",
         "tvpassport.FXM.us",
         "tvpassport.HOLLYWOOD.SUITE.70S.ca"
       ],
       "sources": [
         "guides/Master.xml.gz",
         "guides/TVPassport.xml",
-        "guides/TVPassport.xml.gz"
+        "guides/TVPassport.xml.gz",
+        "guides/tvguidetivimateguide.xml",
+        "guides/tvguidetivimateguide.xml.gz"
       ],
       "categories": [
         "Drama",

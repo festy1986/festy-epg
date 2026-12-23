@@ -5,12 +5,18 @@
       "type": "movies",
       "year": "1987",
       "channels": [
+        "SHOWTIME.EXTREME.us",
+        "SHOWTIME.SHOWCASE.us",
         "SuperChannelVault.ca",
-        "canada.SuperChannelVault.ca"
+        "canada.SuperChannelVault.ca",
+        "tivimate.SHOWTIME.EXTREME.us",
+        "tivimate.SHOWTIME.SHOWCASE.us"
       ],
       "sources": [
         "guides/Master.xml.gz",
-        "guides/canada.xml.gz"
+        "guides/canada.xml.gz",
+        "guides/tvguidetivimateguide.xml",
+        "guides/tvguidetivimateguide.xml.gz"
       ],
       "categories": [
         "Action",

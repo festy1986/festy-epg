@@ -6,10 +6,14 @@
       "year": "1976",
       "channels": [
         "RETROPLEX.us",
+        "RETRPLEXHD.us",
         "STARZ.ENCORE.ACTION.us",
         "STARZ.ENCORE.CLASSIC.us",
         "STARZ.ENCORE.SUSPENSE.us",
         "STARZ.ENCORE.us",
+        "tivimate.RETRPLEXHD.us",
+        "tivimate.STARZ.ENCORE.CLASSIC.us",
+        "tivimate.STARZ.ENCORE.SUSPENSE.us",
         "tvpassport.RETROPLEX.us",
         "tvpassport.STARZ.ENCORE.ACTION.us",
         "tvpassport.STARZ.ENCORE.CLASSIC.us",
@@ -19,7 +23,9 @@
       "sources": [
         "guides/Master.xml.gz",
         "guides/TVPassport.xml",
-        "guides/TVPassport.xml.gz"
+        "guides/TVPassport.xml.gz",
+        "guides/tvguidetivimateguide.xml",
+        "guides/tvguidetivimateguide.xml.gz"
       ],
       "categories": [
         "Action",

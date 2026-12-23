@@ -5,6 +5,7 @@
       "type": "movies",
       "year": "2005",
       "channels": [
+        "MGM+.us",
         "MGM.HORROR.us",
         "MGMPLUS.DRIVE.IN.us",
         "MGMPLUS.HITS.us",
@@ -12,6 +13,15 @@
         "MGMPLUS.us",
         "PARAMOUNT.PLUS.SHOWTIME.us",
         "SHOWTIME.FAMILY.ZONE.us",
+        "THE.MOVIE.CHANNEL.us",
+        "TMC.XTRA.us",
+        "tivimate.MGM+.us",
+        "tivimate.MGMPLUS.DRIVE.IN.us",
+        "tivimate.MGMPLUS.HITS.us",
+        "tivimate.MGMPLUS.MARQUEE.us",
+        "tivimate.SHOWTIME.FAMILY.ZONE.us",
+        "tivimate.THE.MOVIE.CHANNEL.us",
+        "tivimate.TMC.XTRA.us",
         "tvpassport.MGM.HORROR.us",
         "tvpassport.MGMPLUS.DRIVE.IN.us",
         "tvpassport.MGMPLUS.HITS.us",
@@ -23,7 +33,9 @@
       "sources": [
         "guides/Master.xml.gz",
         "guides/TVPassport.xml",
-        "guides/TVPassport.xml.gz"
+        "guides/TVPassport.xml.gz",
+        "guides/tvguidetivimateguide.xml",
+        "guides/tvguidetivimateguide.xml.gz"
       ],
       "categories": [
         "Adventure",

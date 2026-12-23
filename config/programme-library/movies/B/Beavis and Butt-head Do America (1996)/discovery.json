@@ -5,10 +5,17 @@
       "type": "movies",
       "year": "1996",
       "channels": [
-        "SuperChannelVault.ca"
+        "SHOWTIME.NEXT.us",
+        "SuperChannelVault.ca",
+        "THE.MOVIE.CHANNEL.us",
+        "tivimate.SHOWTIME.NEXT.us",
+        "tivimate.THE.MOVIE.CHANNEL.us"
       ],
       "sources": [
-        "guides/canada.xml"
+        "guides/Master.xml.gz",
+        "guides/canada.xml",
+        "guides/tvguidetivimateguide.xml",
+        "guides/tvguidetivimateguide.xml.gz"
       ],
       "categories": [
         "Animated",

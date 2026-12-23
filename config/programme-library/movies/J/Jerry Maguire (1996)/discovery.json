@@ -9,9 +9,17 @@
         "CINEMAX.HITS.us",
         "CINEMAX.us",
         "HBO.COMEDY.us",
+        "HBO.HITS.us",
+        "HBO.MOVIES.us",
+        "HBO.us",
         "HBO2.us@East",
         "HBOZone.us@East",
         "TRUTV.us",
+        "tivimate.HBO.COMEDY.us",
+        "tivimate.HBO.HITS.us",
+        "tivimate.HBO.MOVIES.us",
+        "tivimate.HBO.us",
+        "tivimate.TRUTV.us",
         "tvpassport.CINEMAX.CLASSICS.us",
         "tvpassport.CINEMAX.HITS.us",
         "tvpassport.CINEMAX.us",
@@ -23,7 +31,9 @@
       "sources": [
         "guides/Master.xml.gz",
         "guides/TVPassport.xml",
-        "guides/TVPassport.xml.gz"
+        "guides/TVPassport.xml.gz",
+        "guides/tvguidetivimateguide.xml",
+        "guides/tvguidetivimateguide.xml.gz"
       ],
       "categories": [
         "Movie",

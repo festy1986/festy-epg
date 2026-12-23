@@ -7,13 +7,23 @@
       "channels": [
         "MGMPLUS.DRIVE.IN.us",
         "MOVIETIME.ca",
+        "SHOWTIME.EXTREME.us",
+        "SHOWTIME.SHOWCASE.us",
+        "THE.MOVIE.CHANNEL.us",
+        "TMC.XTRA.us",
+        "tivimate.SHOWTIME.EXTREME.us",
+        "tivimate.SHOWTIME.SHOWCASE.us",
+        "tivimate.THE.MOVIE.CHANNEL.us",
+        "tivimate.TMC.XTRA.us",
         "tvpassport.MGMPLUS.DRIVE.IN.us",
         "tvpassport.MOVIETIME.ca"
       ],
       "sources": [
         "guides/Master.xml.gz",
         "guides/TVPassport.xml",
-        "guides/TVPassport.xml.gz"
+        "guides/TVPassport.xml.gz",
+        "guides/tvguidetivimateguide.xml",
+        "guides/tvguidetivimateguide.xml.gz"
       ],
       "categories": [
         "Movie",

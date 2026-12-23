@@ -5,6 +5,7 @@
       "type": "movies",
       "year": "2012",
       "channels": [
+        "AMC.us",
         "CTVSciFiChannel.ca",
         "Crave2.ca",
         "Crave3.ca",
@@ -15,12 +16,15 @@
         "canada.CTVSciFiChannel.ca",
         "canada.Crave2.ca",
         "canada.Crave3.ca",
+        "tivimate.AMC.us",
         "uk.SkyCinemaSci-fiAndHorror.uk"
       ],
       "sources": [
         "guides/Master.xml.gz",
         "guides/canada.xml",
         "guides/canada.xml.gz",
+        "guides/tvguidetivimateguide.xml",
+        "guides/tvguidetivimateguide.xml.gz",
         "guides/uk.xml.gz"
       ],
       "categories": [

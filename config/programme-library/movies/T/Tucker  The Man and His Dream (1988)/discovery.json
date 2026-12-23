@@ -7,13 +7,20 @@
       "channels": [
         "MOVIEPLEX.us",
         "RETROPLEX.us",
+        "RETRPLEXHD.us",
+        "STARZ.ENCORE.CLASSIC.us",
+        "tivimate.MOVIEPLEX.us",
+        "tivimate.RETRPLEXHD.us",
+        "tivimate.STARZ.ENCORE.CLASSIC.us",
         "tvpassport.MOVIEPLEX.us",
         "tvpassport.RETROPLEX.us"
       ],
       "sources": [
         "guides/Master.xml.gz",
         "guides/TVPassport.xml",
-        "guides/TVPassport.xml.gz"
+        "guides/TVPassport.xml.gz",
+        "guides/tvguidetivimateguide.xml",
+        "guides/tvguidetivimateguide.xml.gz"
       ],
       "categories": [
         "History",

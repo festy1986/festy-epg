@@ -5,10 +5,13 @@
       "type": "movies",
       "year": "2000",
       "channels": [
+        "FX.MOVIE.CHANNEL.us",
         "FX.us",
         "FXM.us",
         "STARZ1.ca",
         "canada.STARZ1.ca",
+        "tivimate.FX.MOVIE.CHANNEL.us",
+        "tivimate.FX.us",
         "tvpassport.FX.us",
         "tvpassport.FXM.us"
       ],
@@ -16,7 +19,9 @@
         "guides/Master.xml.gz",
         "guides/TVPassport.xml",
         "guides/TVPassport.xml.gz",
-        "guides/canada.xml.gz"
+        "guides/canada.xml.gz",
+        "guides/tvguidetivimateguide.xml",
+        "guides/tvguidetivimateguide.xml.gz"
       ],
       "categories": [
         "Movie",

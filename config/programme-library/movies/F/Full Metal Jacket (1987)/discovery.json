@@ -5,9 +5,13 @@
       "type": "movies",
       "year": "1987",
       "channels": [
+        "HBO.DRAMA.us",
+        "HBO.MOVIES.us",
         "HBO2.us@East",
         "HBOSignature.us@East",
         "HBOZone.us@East",
+        "tivimate.HBO.DRAMA.us",
+        "tivimate.HBO.MOVIES.us",
         "tvpassport.HBO2.us@East",
         "tvpassport.HBOSignature.us@East",
         "tvpassport.HBOZone.us@East"
@@ -15,7 +19,9 @@
       "sources": [
         "guides/Master.xml.gz",
         "guides/TVPassport.xml",
-        "guides/TVPassport.xml.gz"
+        "guides/TVPassport.xml.gz",
+        "guides/tvguidetivimateguide.xml",
+        "guides/tvguidetivimateguide.xml.gz"
       ],
       "categories": [
         "Movie",

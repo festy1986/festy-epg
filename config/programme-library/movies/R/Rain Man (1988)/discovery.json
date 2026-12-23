@@ -10,6 +10,11 @@
         "MGMPLUS.DRIVE.IN.us",
         "MGMPLUS.HITS.us",
         "MGMPLUS.MARQUEE.us",
+        "tivimate.CINEMAX.CLASSICS.us",
+        "tivimate.CINEMAX.us",
+        "tivimate.MGMPLUS.DRIVE.IN.us",
+        "tivimate.MGMPLUS.HITS.us",
+        "tivimate.MGMPLUS.MARQUEE.us",
         "tvpassport.CINEMAX.CLASSICS.us",
         "tvpassport.CINEMAX.us",
         "tvpassport.MGMPLUS.DRIVE.IN.us",
@@ -19,7 +24,9 @@
       "sources": [
         "guides/Master.xml.gz",
         "guides/TVPassport.xml",
-        "guides/TVPassport.xml.gz"
+        "guides/TVPassport.xml.gz",
+        "guides/tvguidetivimateguide.xml",
+        "guides/tvguidetivimateguide.xml.gz"
       ],
       "categories": [
         "Drama",

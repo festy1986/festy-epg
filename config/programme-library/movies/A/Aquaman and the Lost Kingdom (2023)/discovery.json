@@ -5,13 +5,19 @@
       "type": "movies",
       "year": "2023",
       "channels": [
+        "HBO.MOVIES.us",
         "HBOZone.us@East",
+        "TNT.us",
+        "tivimate.HBO.MOVIES.us",
+        "tivimate.TNT.us",
         "tvpassport.HBOZone.us@East"
       ],
       "sources": [
         "guides/Master.xml.gz",
         "guides/TVPassport.xml",
-        "guides/TVPassport.xml.gz"
+        "guides/TVPassport.xml.gz",
+        "guides/tvguidetivimateguide.xml",
+        "guides/tvguidetivimateguide.xml.gz"
       ],
       "categories": [
         "Action",

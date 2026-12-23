@@ -5,16 +5,21 @@
       "type": "movies",
       "year": "2004",
       "channels": [
+        "STARZ.INBLACK.us",
         "SkyCinemaComedy.uk",
+        "tivimate.STARZ.INBLACK.us",
         "uk.SkyCinemaComedy.uk"
       ],
       "sources": [
         "guides/Master.xml.gz",
+        "guides/tvguidetivimateguide.xml",
+        "guides/tvguidetivimateguide.xml.gz",
         "guides/uk.xml.gz"
       ],
       "categories": [
         "Comedy",
-        "Film"
+        "Film",
+        "Movie"
       ],
       "providerIds": {},
       "folder": "movies/W/White Chicks (2004)",

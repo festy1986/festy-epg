@@ -5,9 +5,11 @@
       "type": "movies",
       "year": "1988",
       "channels": [
+        "MGM+.us",
         "MGM.HORROR.us",
         "MGMPLUS.us",
         "MLBNetwork.us@SD",
+        "tivimate.MGM+.us",
         "tvpassport.MGM.HORROR.us",
         "tvpassport.MGMPLUS.us",
         "tvpassport.MLBNetwork.us@SD"
@@ -15,7 +17,9 @@
       "sources": [
         "guides/Master.xml.gz",
         "guides/TVPassport.xml",
-        "guides/TVPassport.xml.gz"
+        "guides/TVPassport.xml.gz",
+        "guides/tvguidetivimateguide.xml",
+        "guides/tvguidetivimateguide.xml.gz"
       ],
       "categories": [
         "Movie",

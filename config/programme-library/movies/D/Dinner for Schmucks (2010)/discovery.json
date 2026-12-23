@@ -8,6 +8,15 @@
         "MGMPLUS.DRIVE.IN.us",
         "MGMPLUS.HITS.us",
         "SHOWTIME.NEXT.us",
+        "SHOWTIME.SHOWCASE.us",
+        "THE.MOVIE.CHANNEL.us",
+        "TMC.XTRA.us",
+        "tivimate.MGMPLUS.DRIVE.IN.us",
+        "tivimate.MGMPLUS.HITS.us",
+        "tivimate.SHOWTIME.NEXT.us",
+        "tivimate.SHOWTIME.SHOWCASE.us",
+        "tivimate.THE.MOVIE.CHANNEL.us",
+        "tivimate.TMC.XTRA.us",
         "tvpassport.MGMPLUS.DRIVE.IN.us",
         "tvpassport.MGMPLUS.HITS.us",
         "tvpassport.SHOWTIME.NEXT.us"
@@ -15,7 +24,9 @@
       "sources": [
         "guides/Master.xml.gz",
         "guides/TVPassport.xml",
-        "guides/TVPassport.xml.gz"
+        "guides/TVPassport.xml.gz",
+        "guides/tvguidetivimateguide.xml",
+        "guides/tvguidetivimateguide.xml.gz"
       ],
       "categories": [
         "Comedy",

@@ -8,6 +8,8 @@
         "BBC.AMERICA.us",
         "IFC.us",
         "STARZ.2.CANADA.ca",
+        "tivimate.BBC.AMERICA.us",
+        "tivimate.IFC.us",
         "tvpassport.BBC.AMERICA.us",
         "tvpassport.IFC.us",
         "tvpassport.STARZ.2.CANADA.ca"
@@ -15,7 +17,9 @@
       "sources": [
         "guides/Master.xml.gz",
         "guides/TVPassport.xml",
-        "guides/TVPassport.xml.gz"
+        "guides/TVPassport.xml.gz",
+        "guides/tvguidetivimateguide.xml",
+        "guides/tvguidetivimateguide.xml.gz"
       ],
       "categories": [
         "Drama",

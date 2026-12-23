@@ -5,13 +5,19 @@
       "type": "movies",
       "year": "2025",
       "channels": [
+        "HBO.MOVIES.us",
+        "HBO.us",
         "HBOZone.us@East",
+        "tivimate.HBO.MOVIES.us",
+        "tivimate.HBO.us",
         "tvpassport.HBOZone.us@East"
       ],
       "sources": [
         "guides/Master.xml.gz",
         "guides/TVPassport.xml",
-        "guides/TVPassport.xml.gz"
+        "guides/TVPassport.xml.gz",
+        "guides/tvguidetivimateguide.xml",
+        "guides/tvguidetivimateguide.xml.gz"
       ],
       "categories": [
         "Fantasy",

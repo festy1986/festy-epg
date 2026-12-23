@@ -5,13 +5,17 @@
       "type": "movies",
       "year": "2013",
       "channels": [
+        "DISCOVERY.FAMILY.us",
         "DISCOVERY.us",
+        "tivimate.DISCOVERY.FAMILY.us",
         "tvpassport.DISCOVERY.us"
       ],
       "sources": [
         "guides/Master.xml.gz",
         "guides/TVPassport.xml",
-        "guides/TVPassport.xml.gz"
+        "guides/TVPassport.xml.gz",
+        "guides/tvguidetivimateguide.xml",
+        "guides/tvguidetivimateguide.xml.gz"
       ],
       "categories": [
         "Animated",

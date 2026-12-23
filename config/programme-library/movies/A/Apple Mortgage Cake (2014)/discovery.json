@@ -6,8 +6,17 @@
       "year": "2014",
       "channels": [
         "MOVIEPLEX.us",
+        "STARZ.ENCORE.BLACK.us",
+        "STARZ.ENCORE.FAMILY.us",
         "STARZ.IN.BLACK.us",
+        "STARZ.INBLACK.us",
         "STARZ.KIDS.AND.FAMILY.us",
+        "STARZ.KIDS.And.FAMILY.us",
+        "tivimate.MOVIEPLEX.us",
+        "tivimate.STARZ.ENCORE.BLACK.us",
+        "tivimate.STARZ.ENCORE.FAMILY.us",
+        "tivimate.STARZ.INBLACK.us",
+        "tivimate.STARZ.KIDS.And.FAMILY.us",
         "tvpassport.MOVIEPLEX.us",
         "tvpassport.STARZ.IN.BLACK.us",
         "tvpassport.STARZ.KIDS.AND.FAMILY.us"
@@ -15,7 +24,9 @@
       "sources": [
         "guides/Master.xml.gz",
         "guides/TVPassport.xml",
-        "guides/TVPassport.xml.gz"
+        "guides/TVPassport.xml.gz",
+        "guides/tvguidetivimateguide.xml",
+        "guides/tvguidetivimateguide.xml.gz"
       ],
       "categories": [
         "Docu-Drama",

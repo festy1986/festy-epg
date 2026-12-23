@@ -7,7 +7,12 @@
       "channels": [
         "MOVIEPLEX.us",
         "STARZ.CINEMA.us",
+        "STARZ.ENCORE.ACTION.us",
         "STARZ.ENCORE.SUSPENSE.us",
+        "tivimate.MOVIEPLEX.us",
+        "tivimate.STARZ.CINEMA.us",
+        "tivimate.STARZ.ENCORE.ACTION.us",
+        "tivimate.STARZ.ENCORE.SUSPENSE.us",
         "tvpassport.MOVIEPLEX.us",
         "tvpassport.STARZ.CINEMA.us",
         "tvpassport.STARZ.ENCORE.SUSPENSE.us"
@@ -15,7 +20,9 @@
       "sources": [
         "guides/Master.xml.gz",
         "guides/TVPassport.xml",
-        "guides/TVPassport.xml.gz"
+        "guides/TVPassport.xml.gz",
+        "guides/tvguidetivimateguide.xml",
+        "guides/tvguidetivimateguide.xml.gz"
       ],
       "categories": [
         "Horror",

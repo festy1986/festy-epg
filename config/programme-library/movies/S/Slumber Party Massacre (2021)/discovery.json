@@ -5,10 +5,15 @@
       "type": "movies",
       "year": "2021",
       "channels": [
-        "MuchMusic.ca"
+        "MuchMusic.ca",
+        "SyFy.us",
+        "tivimate.SyFy.us"
       ],
       "sources": [
-        "guides/canada.xml"
+        "guides/Master.xml.gz",
+        "guides/canada.xml",
+        "guides/tvguidetivimateguide.xml",
+        "guides/tvguidetivimateguide.xml.gz"
       ],
       "categories": [
         "Horror",

@@ -5,13 +5,23 @@
       "type": "movies",
       "year": "2011",
       "channels": [
+        "HBO.MOVIES.us",
         "HBOZone.us@East",
+        "SHOWTIME.EXTREME.us",
+        "SHOWTIME.WOMEN.us",
+        "TMC.XTRA.us",
+        "tivimate.HBO.MOVIES.us",
+        "tivimate.SHOWTIME.EXTREME.us",
+        "tivimate.SHOWTIME.WOMEN.us",
+        "tivimate.TMC.XTRA.us",
         "tvpassport.HBOZone.us@East"
       ],
       "sources": [
         "guides/Master.xml.gz",
         "guides/TVPassport.xml",
-        "guides/TVPassport.xml.gz"
+        "guides/TVPassport.xml.gz",
+        "guides/tvguidetivimateguide.xml",
+        "guides/tvguidetivimateguide.xml.gz"
       ],
       "categories": [
         "Horror",
