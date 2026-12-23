@@ -5,7 +5,7 @@
       "name": "Season 1",
       "season": 1,
       "numberOfEpisodes": null,
-      "observedEpisodeCount": 5,
+      "observedEpisodeCount": 7,
       "catalogueComplete": false,
       "episodes": [
         {
@@ -51,11 +51,31 @@
         {
           "description": null,
           "entertainmentProduct": {
+            "name": "Luxury Water Tower",
+            "type": "episode",
+            "season": 1,
+            "episode": 9,
+            "originalAirDate": "2021"
+          }
+        },
+        {
+          "description": null,
+          "entertainmentProduct": {
             "name": null,
             "type": "episode",
             "season": 1,
             "episode": 10,
             "originalAirDate": null
+          }
+        },
+        {
+          "description": null,
+          "entertainmentProduct": {
+            "name": "Scottish Lighthouse",
+            "type": "episode",
+            "season": 1,
+            "episode": 10,
+            "originalAirDate": "2021"
           }
         }
       ]

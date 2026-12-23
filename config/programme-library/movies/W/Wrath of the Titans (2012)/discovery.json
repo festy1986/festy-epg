@@ -5,15 +5,18 @@
       "type": "movies",
       "year": "2012",
       "channels": [
-        "MovieTime.ca"
+        "MovieTime.ca",
+        "uk.SkyCinemaAction.uk"
       ],
       "sources": [
+        "guides/Master.xml.gz",
         "guides/canada.xml"
       ],
       "categories": [
         "Action",
         "Adventure",
         "Fantasy",
+        "Film",
         "Movie"
       ],
       "providerIds": {},

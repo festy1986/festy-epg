@@ -5,7 +5,7 @@
       "name": "Season 1",
       "season": 1,
       "numberOfEpisodes": null,
-      "observedEpisodeCount": 2,
+      "observedEpisodeCount": 5,
       "catalogueComplete": false,
       "episodes": [
         {
@@ -21,10 +21,40 @@
         {
           "description": null,
           "entertainmentProduct": {
+            "name": "Mars or Bust",
+            "type": "episode",
+            "season": 1,
+            "episode": 2,
+            "originalAirDate": "2017"
+          }
+        },
+        {
+          "description": null,
+          "entertainmentProduct": {
             "name": "Space Shuttle Shuffle",
             "type": "episode",
             "season": 1,
             "episode": 3,
+            "originalAirDate": "2017"
+          }
+        },
+        {
+          "description": null,
+          "entertainmentProduct": {
+            "name": "Trains, Rockets, and Pains",
+            "type": "episode",
+            "season": 1,
+            "episode": 5,
+            "originalAirDate": "2017"
+          }
+        },
+        {
+          "description": null,
+          "entertainmentProduct": {
+            "name": "Columbia",
+            "type": "episode",
+            "season": 1,
+            "episode": 6,
             "originalAirDate": "2017"
           }
         }

@@ -6,7 +6,8 @@
       "year": null,
       "channels": [
         "SHOWTIME.NEXT.us",
-        "tivimate.SHOWTIME.NEXT.us"
+        "tivimate.SHOWTIME.NEXT.us",
+        "uk.RTE2+1.ie"
       ],
       "sources": [
         "guides/Master.xml.gz",
@@ -14,12 +15,16 @@
         "guides/tvguidetivimateguide.xml.gz"
       ],
       "categories": [
-        "Series"
+        "Comedy",
+        "Series",
+        "Thriller"
       ],
       "providerIds": {},
       "folder": "shows/T/The Outlaws (year unknown)",
       "catalogueComplete": false,
-      "observedSeasonNumbers": []
+      "observedSeasonNumbers": [
+        3
+      ]
     }
   }
 }

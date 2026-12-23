@@ -41924,7 +41924,8 @@
     "year": null,
     "channels": [
       "70130",
-      "fast.70130"
+      "fast.70130",
+      "uk.France24.uk"
     ],
     "sources": [
       "guides/FAST.xml.gz",
@@ -91160,6 +91161,24 @@
     "folder": "news/E/Europe Today"
   },
   {
+    "key": "68c95a52f1c047eefcad",
+    "name": "European Parliament Report",
+    "type": "news",
+    "year": null,
+    "channels": [
+      "uk.RTEOne+1.ie"
+    ],
+    "sources": [
+      "guides/Master.xml.gz"
+    ],
+    "categories": [
+      "News",
+      "Politics"
+    ],
+    "providerIds": {},
+    "folder": "news/E/European Parliament Report"
+  },
+  {
     "key": "088be4a29c522c427ab0",
     "name": "Evansville & Tri-State Afternoon Headlines & Weather",
     "type": "news",
@@ -96430,7 +96449,8 @@
       "fast.145598",
       "fast.210947",
       "fast.58646",
-      "tvpassport.CNN.us"
+      "tvpassport.CNN.us",
+      "uk.CNN.uk"
     ],
     "sources": [
       "guides/FAST.xml.gz",
@@ -249637,6 +249657,24 @@
     "folder": "news/T/The Ingraham Angle"
   },
   {
+    "key": "5c5ea3d5db05426deea1",
+    "name": "The Interface",
+    "type": "news",
+    "year": null,
+    "channels": [
+      "uk.BBCNewsChannel.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz"
+    ],
+    "categories": [
+      "News",
+      "Technology"
+    ],
+    "providerIds": {},
+    "folder": "news/T/The Interface"
+  },
+  {
     "key": "eb066d52720754d31986",
     "name": "The Interview",
     "type": "news",
@@ -257722,6 +257760,28 @@
     ],
     "providerIds": {},
     "folder": "news/T/TNNB Sankalp"
+  },
+  {
+    "key": "a0ffdfd0ecdcc4787528",
+    "name": "To Catch a Killer",
+    "type": "news",
+    "year": null,
+    "channels": [
+      "uk.TeessideTV.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz"
+    ],
+    "categories": [
+      "Documentary",
+      "Education/Science/Factual Topics",
+      "Factual Crime",
+      "News/Current Affairs",
+      "Special",
+      "T & T"
+    ],
+    "providerIds": {},
+    "folder": "news/T/To Catch a Killer"
   },
   {
     "key": "8255436b15d8a0835531",
@@ -276632,6 +276692,23 @@
     ],
     "providerIds": {},
     "folder": "news/W/Weeknight Newswest 9 at 10pm"
+  },
+  {
+    "key": "0a9ca53cbb64cdb4a5ec",
+    "name": "Well Fed",
+    "type": "news",
+    "year": null,
+    "channels": [
+      "uk.CNN.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz"
+    ],
+    "categories": [
+      "News"
+    ],
+    "providerIds": {},
+    "folder": "news/W/Well Fed"
   },
   {
     "key": "50efb345ffe291d8e08e",
