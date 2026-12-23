@@ -229,7 +229,21 @@ jobs:
           if not manifest.exists():raise SystemExit('Waiting for partitioned discovery inventory')
           records={}
           for part in json.loads(manifest.read_text())['partitions']:records.update(json.loads((ROOT/part).read_text()))
-          print('Inventory:',len(records),flush=True)
+          def apple_kind(r):
+           kind=str(r.get('type') or '').lower()
+           title=str(r.get('name') or '')
+           cats=' '.join(map(str,r.get('categories') or [])).lower()
+           if kind in ('local-news','news','sports') or re.search(r'\b(?:paid programming|infomercial|local news|national news|news broadcast|live sports)\b',title+' '+cats,re.I):return None
+           if kind=='movies' or re.search(r'\b(?:movies?|films?|made.for.tv|movie of the week)\b',cats):return 'movies'
+           if kind in ('shows','specials') or r.get('seasons') or r.get('observedEpisodes') or re.search(r'\b(?:series|shows?|sitcom|miniseries|mini.series|drama|comedy|reality|documentary|documentaries|animation|animated|specials?|game show|talk show|limited series)\b',cats):return 'shows'
+           return None
+          inventory_total=len(records)
+          eligible={}
+          for key,r in records.items():
+           kind=apple_kind(r)
+           if kind:eligible[key]={**r,'type':kind}
+          records=eligible
+          print(f'Inventory: {inventory_total}; Apple eligible: {len(records)}; excluded before API calls: {inventory_total-len(records)}',flush=True)
           counts={}; last=time.monotonic(); started=last; last_report=0
           print(f'Workers: {workers}; request rate: {rate}/s',flush=True)
           def report(active):
