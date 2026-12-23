@@ -303915,18 +303915,30 @@
     "type": "other",
     "year": null,
     "channels": [
+      "MGMPresentsAction.us",
+      "combined-fast.MGMPresentsAction.us",
       "mgm-presents-action",
       "plex.mgm-presents-action"
     ],
     "sources": [
       "guides/Master.xml.gz",
       "guides/Plex.xml",
-      "guides/Plex.xml.gz"
+      "guides/Plex.xml.gz",
+      "guides/combinedfast.xml.gz"
     ],
-    "categories": [],
+    "categories": [
+      "Movies"
+    ],
     "providerIds": {},
     "seasons": {},
-    "observedEpisodes": {},
+    "observedEpisodes": {
+      "b9828e6ba041f4a75751": {
+        "name": null,
+        "season": null,
+        "episode": null,
+        "originalAirDate": "2001"
+      }
+    },
     "folder": "other/A/Anti-Trust"
   },
   "54d7100a04dbc67f7037": {
@@ -343328,12 +343340,18 @@
     "type": "other",
     "year": null,
     "channels": [
+      "MGMPresentsHorror.us",
+      "combined-fast.MGMPresentsHorror.us",
       "mgm-presents-horror"
     ],
     "sources": [
+      "guides/Master.xml.gz",
+      "guides/combinedfast.xml.gz",
       "guides/mgm-horror.xml.gz"
     ],
-    "categories": [],
+    "categories": [
+      "Horror"
+    ],
     "providerIds": {},
     "seasons": {},
     "observedEpisodes": {
@@ -550755,15 +550773,20 @@
     "type": "other",
     "year": null,
     "channels": [
+      "MGMPresentsAction.us",
+      "combined-fast.MGMPresentsAction.us",
       "mgm-presents-action",
       "plex.mgm-presents-action"
     ],
     "sources": [
       "guides/Master.xml.gz",
       "guides/Plex.xml",
-      "guides/Plex.xml.gz"
+      "guides/Plex.xml.gz",
+      "guides/combinedfast.xml.gz"
     ],
-    "categories": [],
+    "categories": [
+      "Movies"
+    ],
     "providerIds": {},
     "seasons": {},
     "observedEpisodes": {
@@ -550772,6 +550795,12 @@
         "season": null,
         "episode": null,
         "originalAirDate": "03/28/2003"
+      },
+      "2fa7dedc5c49634c1915": {
+        "name": null,
+        "season": null,
+        "episode": null,
+        "originalAirDate": "2003"
       }
     },
     "folder": "other/B/Bulletproof Monk"
@@ -653868,10 +653897,12 @@
     "type": "shows",
     "year": null,
     "channels": [
+      "PremierLeagueTV.ca",
       "canada.PremierLeagueTV.ca"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
     ],
     "categories": [],
     "providerIds": {},
@@ -661961,12 +661992,16 @@
     "type": "sports",
     "year": null,
     "channels": [
+      "PremierLeagueTV.ca",
       "canada.PremierLeagueTV.ca",
       "canada.fuboSportsNetwork.ca",
-      "canada.fuboSportsNetwork4K.ca"
+      "canada.fuboSportsNetwork4K.ca",
+      "fuboSportsNetwork.ca",
+      "fuboSportsNetwork4K.ca"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
     ],
     "categories": [
       "Soccer",
@@ -709410,10 +709445,12 @@
     "type": "shows",
     "year": null,
     "channels": [
-      "canada.fuboSportsNetwork.ca"
+      "canada.fuboSportsNetwork.ca",
+      "fuboSportsNetwork.ca"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
     ],
     "categories": [],
     "providerIds": {},
@@ -947014,10 +947051,12 @@
     "type": "shows",
     "year": null,
     "channels": [
-      "canada.fuboSportsNetwork.ca"
+      "canada.fuboSportsNetwork.ca",
+      "fuboSportsNetwork.ca"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
     ],
     "categories": [],
     "providerIds": {},
@@ -1665780,7 +1665819,8 @@
     ],
     "sources": [
       "guides/Master.xml.gz",
-      "guides/canada.xml"
+      "guides/canada.xml",
+      "guides/canada.xml.gz"
     ],
     "categories": [
       "Politics",
@@ -1760722,10 +1760762,12 @@
     "type": "other",
     "year": null,
     "channels": [
+      "EMCITV.ca",
       "canada.EMCITV.ca"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
     ],
     "categories": [
       "Religion"
@@ -1929391,10 +1929433,12 @@
     "type": "other",
     "year": null,
     "channels": [
+      "EMCITV.ca",
       "canada.EMCITV.ca"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
     ],
     "categories": [
       "Religion"
@@ -2248936,7 +2248980,8 @@
     ],
     "sources": [
       "guides/Master.xml.gz",
-      "guides/canada.xml"
+      "guides/canada.xml",
+      "guides/canada.xml.gz"
     ],
     "categories": [],
     "providerIds": {},
@@ -2249569,10 +2249614,12 @@
     "type": "shows",
     "year": null,
     "channels": [
+      "PremierLeagueTV.ca",
       "canada.PremierLeagueTV.ca"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
     ],
     "categories": [],
     "providerIds": {},
@@ -2249737,10 +2249784,12 @@
     "type": "shows",
     "year": null,
     "channels": [
+      "PremierLeagueTV.ca",
       "canada.PremierLeagueTV.ca"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
     ],
     "categories": [],
     "providerIds": {},
@@ -2377707,10 +2377756,12 @@
     "type": "sports",
     "year": null,
     "channels": [
-      "canada.fuboSportsNetwork4K.ca"
+      "canada.fuboSportsNetwork4K.ca",
+      "fuboSportsNetwork4K.ca"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
     ],
     "categories": [
       "Soccer",
@@ -2380318,10 +2380369,12 @@
     "type": "sports",
     "year": null,
     "channels": [
-      "canada.rogerssupersports455.ca"
+      "canada.rogerssupersports455.ca",
+      "rogerssupersports455.ca"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
     ],
     "categories": [
       "Hockey",
@@ -2380646,10 +2380699,12 @@
     "type": "sports",
     "year": null,
     "channels": [
-      "canada.rogerssupersports454.ca"
+      "canada.rogerssupersports454.ca",
+      "rogerssupersports454.ca"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
     ],
     "categories": [
       "Hockey",
@@ -2381347,10 +2381402,12 @@
     "type": "sports",
     "year": null,
     "channels": [
-      "canada.rogerssupersports445.ca"
+      "canada.rogerssupersports445.ca",
+      "rogerssupersports445.ca"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
     ],
     "categories": [
       "Sports",
@@ -2381618,10 +2381675,12 @@
     "type": "sports",
     "year": null,
     "channels": [
-      "canada.rogerssupersports444.ca"
+      "canada.rogerssupersports444.ca",
+      "rogerssupersports444.ca"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
     ],
     "categories": [
       "Sports",
@@ -2402522,10 +2402581,12 @@
     "type": "sports",
     "year": null,
     "channels": [
-      "canada.rogerssupersports455.ca"
+      "canada.rogerssupersports455.ca",
+      "rogerssupersports455.ca"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
     ],
     "categories": [
       "Hockey",
@@ -2404308,10 +2404369,12 @@
     "type": "sports",
     "year": null,
     "channels": [
-      "canada.rogerssupersports454.ca"
+      "canada.rogerssupersports454.ca",
+      "rogerssupersports454.ca"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
     ],
     "categories": [
       "Hockey",
@@ -2632667,10 +2632730,12 @@
     "type": "shows",
     "year": null,
     "channels": [
+      "PremierLeagueTV.ca",
       "canada.PremierLeagueTV.ca"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
     ],
     "categories": [],
     "providerIds": {},
@@ -3076571,10 +3076636,12 @@
     "type": "shows",
     "year": null,
     "channels": [
+      "PremierLeagueTV.ca",
       "canada.PremierLeagueTV.ca"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
     ],
     "categories": [],
     "providerIds": {},
@@ -3120133,15 +3120200,20 @@
     "type": "other",
     "year": null,
     "channels": [
+      "MGMPresentsAction.us",
+      "combined-fast.MGMPresentsAction.us",
       "mgm-presents-action",
       "plex.mgm-presents-action"
     ],
     "sources": [
       "guides/Master.xml.gz",
       "guides/Plex.xml",
-      "guides/Plex.xml.gz"
+      "guides/Plex.xml.gz",
+      "guides/combinedfast.xml.gz"
     ],
-    "categories": [],
+    "categories": [
+      "Movies"
+    ],
     "providerIds": {},
     "seasons": {},
     "observedEpisodes": {
@@ -3120150,6 +3120222,12 @@
         "season": null,
         "episode": null,
         "originalAirDate": "03/31/1995"
+      },
+      "8ee2291927dc628d165c": {
+        "name": null,
+        "season": null,
+        "episode": null,
+        "originalAirDate": "1995"
       }
     },
     "folder": "other/T/Tank Girl"
@@ -3203563,6 +3203641,8 @@
     "type": "other",
     "year": null,
     "channels": [
+      "MGMPresentsHorror.us",
+      "combined-fast.MGMPresentsHorror.us",
       "mgm-presents-horror",
       "plex.mgm-presents-horror"
     ],
@@ -3203570,9 +3203650,12 @@
       "guides/Master.xml.gz",
       "guides/Plex.xml",
       "guides/Plex.xml.gz",
+      "guides/combinedfast.xml.gz",
       "guides/mgm-horror.xml.gz"
     ],
-    "categories": [],
+    "categories": [
+      "Horror"
+    ],
     "providerIds": {},
     "seasons": {},
     "observedEpisodes": {
@@ -3203596,6 +3203679,8 @@
     "type": "other",
     "year": null,
     "channels": [
+      "MGMPresentsHorror.us",
+      "combined-fast.MGMPresentsHorror.us",
       "mgm-presents-horror",
       "plex.mgm-presents-horror"
     ],
@@ -3203603,9 +3203688,12 @@
       "guides/Master.xml.gz",
       "guides/Plex.xml",
       "guides/Plex.xml.gz",
+      "guides/combinedfast.xml.gz",
       "guides/mgm-horror.xml.gz"
     ],
-    "categories": [],
+    "categories": [
+      "Horror"
+    ],
     "providerIds": {},
     "seasons": {},
     "observedEpisodes": {
@@ -3236627,15 +3236715,20 @@
     "type": "other",
     "year": null,
     "channels": [
+      "MGMPresentsAction.us",
+      "combined-fast.MGMPresentsAction.us",
       "mgm-presents-action",
       "plex.mgm-presents-action"
     ],
     "sources": [
       "guides/Master.xml.gz",
       "guides/Plex.xml",
-      "guides/Plex.xml.gz"
+      "guides/Plex.xml.gz",
+      "guides/combinedfast.xml.gz"
     ],
-    "categories": [],
+    "categories": [
+      "Movies"
+    ],
     "providerIds": {},
     "seasons": {},
     "observedEpisodes": {
@@ -3236644,6 +3236737,12 @@
         "season": null,
         "episode": null,
         "originalAirDate": "07/26/2002"
+      },
+      "ca364fc5335f1bf73b6c": {
+        "name": null,
+        "season": null,
+        "episode": null,
+        "originalAirDate": "2002"
       }
     },
     "folder": "other/T/The Crocodile Hunter  Collision Course"
@@ -3694344,10 +3694443,12 @@
     "type": "sports",
     "year": null,
     "channels": [
-      "canada.rogerssupersports445.ca"
+      "canada.rogerssupersports445.ca",
+      "rogerssupersports445.ca"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
     ],
     "categories": [
       "Sports",
@@ -3694741,10 +3694842,12 @@
     "type": "sports",
     "year": null,
     "channels": [
-      "canada.rogerssupersports444.ca"
+      "canada.rogerssupersports444.ca",
+      "rogerssupersports444.ca"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
     ],
     "categories": [
       "Sports",
@@ -3745793,10 +3745896,12 @@
     "type": "sports",
     "year": null,
     "channels": [
+      "TSN4K.ca",
       "canada.TSN4K.ca"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
     ],
     "categories": [
       "Miscellaneous",
@@ -3868946,10 +3869051,12 @@
     "type": "sports",
     "year": null,
     "channels": [
-      "canada.fuboSportsNetwork.ca"
+      "canada.fuboSportsNetwork.ca",
+      "fuboSportsNetwork.ca"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
     ],
     "categories": [
       "Card games",
@@ -3868966,10 +3869073,12 @@
     "type": "sports",
     "year": null,
     "channels": [
-      "canada.fuboSportsNetwork.ca"
+      "canada.fuboSportsNetwork.ca",
+      "fuboSportsNetwork.ca"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
     ],
     "categories": [
       "Card games",
@@ -3868986,10 +3869095,12 @@
     "type": "sports",
     "year": null,
     "channels": [
-      "canada.fuboSportsNetwork.ca"
+      "canada.fuboSportsNetwork.ca",
+      "fuboSportsNetwork.ca"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
     ],
     "categories": [
       "Card games",
@@ -3869006,10 +3869117,12 @@
     "type": "sports",
     "year": null,
     "channels": [
-      "canada.fuboSportsNetwork.ca"
+      "canada.fuboSportsNetwork.ca",
+      "fuboSportsNetwork.ca"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
     ],
     "categories": [
       "Card games",

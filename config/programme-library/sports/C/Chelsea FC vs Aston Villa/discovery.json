@@ -5,12 +5,16 @@
       "type": "sports",
       "year": null,
       "channels": [
+        "PremierLeagueTV.ca",
         "canada.PremierLeagueTV.ca",
         "canada.fuboSportsNetwork.ca",
-        "canada.fuboSportsNetwork4K.ca"
+        "canada.fuboSportsNetwork4K.ca",
+        "fuboSportsNetwork.ca",
+        "fuboSportsNetwork4K.ca"
       ],
       "sources": [
-        "guides/Master.xml.gz"
+        "guides/Master.xml.gz",
+        "guides/canada.xml.gz"
       ],
       "categories": [
         "Soccer",
