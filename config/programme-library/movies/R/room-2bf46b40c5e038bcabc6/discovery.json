@@ -1,0 +1,31 @@
+{
+  "data": {
+    "item": {
+      "name": "Room",
+      "type": "movies",
+      "year": "2015",
+      "channels": [
+        "CINEMAX.HITS.us",
+        "CINEMAX.us",
+        "HollywoodSuite2000sMovies.ca",
+        "canada.HollywoodSuite2000sMovies.ca",
+        "tvpassport.CINEMAX.HITS.us",
+        "tvpassport.CINEMAX.us"
+      ],
+      "sources": [
+        "guides/Master.xml.gz",
+        "guides/TVPassport.xml",
+        "guides/TVPassport.xml.gz",
+        "guides/canada.xml.gz"
+      ],
+      "categories": [
+        "Drama",
+        "Movie",
+        "Movies"
+      ],
+      "providerIds": {},
+      "catalogueComplete": false,
+      "observedSeasonNumbers": []
+    }
+  }
+}

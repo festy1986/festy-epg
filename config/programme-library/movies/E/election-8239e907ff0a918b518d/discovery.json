@@ -1,0 +1,31 @@
+{
+  "data": {
+    "item": {
+      "name": "Election",
+      "type": "movies",
+      "year": "1999",
+      "channels": [
+        "MGMPLUS.DRIVE.IN.us",
+        "MGMPLUS.MARQUEE.us",
+        "SuperChannelVault.ca",
+        "canada.SuperChannelVault.ca",
+        "tvpassport.MGMPLUS.DRIVE.IN.us",
+        "tvpassport.MGMPLUS.MARQUEE.us"
+      ],
+      "sources": [
+        "guides/Master.xml.gz",
+        "guides/TVPassport.xml",
+        "guides/TVPassport.xml.gz",
+        "guides/canada.xml.gz"
+      ],
+      "categories": [
+        "Comedy",
+        "Movie",
+        "Movies"
+      ],
+      "providerIds": {},
+      "catalogueComplete": false,
+      "observedSeasonNumbers": []
+    }
+  }
+}

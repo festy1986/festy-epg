@@ -1,0 +1,27 @@
+{
+  "data": {
+    "item": {
+      "name": "Weather AM",
+      "type": "specials",
+      "year": null,
+      "channels": [
+        "WeatherNetwork.ca",
+        "WeatherNetworkToronto.ca",
+        "canada.WeatherNetwork.ca",
+        "canada.WeatherNetworkToronto.ca"
+      ],
+      "sources": [
+        "guides/Master.xml.gz",
+        "guides/canada.xml",
+        "guides/canada.xml.gz"
+      ],
+      "categories": [
+        "Special",
+        "Weather"
+      ],
+      "providerIds": {},
+      "catalogueComplete": false,
+      "observedSeasonNumbers": []
+    }
+  }
+}

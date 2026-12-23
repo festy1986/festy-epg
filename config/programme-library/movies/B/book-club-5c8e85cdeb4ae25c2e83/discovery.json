@@ -1,0 +1,33 @@
+{
+  "data": {
+    "item": {
+      "name": "Book Club",
+      "type": "movies",
+      "year": "2018",
+      "channels": [
+        "MGM.HORROR.us",
+        "MGMPLUS.MARQUEE.us",
+        "MGMPLUS.us",
+        "MovieTime.ca",
+        "tvpassport.MGM.HORROR.us",
+        "tvpassport.MGMPLUS.MARQUEE.us",
+        "tvpassport.MGMPLUS.us"
+      ],
+      "sources": [
+        "guides/Master.xml.gz",
+        "guides/TVPassport.xml",
+        "guides/TVPassport.xml.gz",
+        "guides/canada.xml"
+      ],
+      "categories": [
+        "Movie",
+        "Movies",
+        "Romance",
+        "Romantic comedy"
+      ],
+      "providerIds": {},
+      "catalogueComplete": false,
+      "observedSeasonNumbers": []
+    }
+  }
+}

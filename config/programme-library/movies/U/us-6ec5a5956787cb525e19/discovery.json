@@ -1,0 +1,30 @@
+{
+  "data": {
+    "item": {
+      "name": "Us",
+      "type": "movies",
+      "year": "2019",
+      "channels": [
+        "CINEMAX.ACTION.us",
+        "CINEMAX.HITS.us",
+        "CINEMAX.us",
+        "tvpassport.CINEMAX.ACTION.us",
+        "tvpassport.CINEMAX.HITS.us",
+        "tvpassport.CINEMAX.us"
+      ],
+      "sources": [
+        "guides/Master.xml.gz",
+        "guides/TVPassport.xml",
+        "guides/TVPassport.xml.gz"
+      ],
+      "categories": [
+        "Horror",
+        "Movie",
+        "Movies"
+      ],
+      "providerIds": {},
+      "catalogueComplete": false,
+      "observedSeasonNumbers": []
+    }
+  }
+}

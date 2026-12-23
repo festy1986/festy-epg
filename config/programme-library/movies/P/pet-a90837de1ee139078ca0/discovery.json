@@ -1,0 +1,30 @@
+{
+  "data": {
+    "item": {
+      "name": "Pet",
+      "type": "movies",
+      "year": "2016",
+      "channels": [
+        "INDIEPLEX.us",
+        "STARZ.CINEMA.us",
+        "STARZ.ENCORE.SUSPENSE.us",
+        "tvpassport.INDIEPLEX.us",
+        "tvpassport.STARZ.CINEMA.us",
+        "tvpassport.STARZ.ENCORE.SUSPENSE.us"
+      ],
+      "sources": [
+        "guides/Master.xml.gz",
+        "guides/TVPassport.xml",
+        "guides/TVPassport.xml.gz"
+      ],
+      "categories": [
+        "Movie",
+        "Movies",
+        "Thriller"
+      ],
+      "providerIds": {},
+      "catalogueComplete": false,
+      "observedSeasonNumbers": []
+    }
+  }
+}

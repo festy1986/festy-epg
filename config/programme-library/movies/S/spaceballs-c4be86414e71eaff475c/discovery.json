@@ -1,0 +1,33 @@
+{
+  "data": {
+    "item": {
+      "name": "Spaceballs",
+      "type": "movies",
+      "year": "1987",
+      "channels": [
+        "AMC.ca",
+        "BBC.AMERICA.us",
+        "MGMPLUS.DRIVE.IN.us",
+        "MGMPLUS.MARQUEE.us",
+        "canada.AMC.ca",
+        "tvpassport.BBC.AMERICA.us",
+        "tvpassport.MGMPLUS.DRIVE.IN.us",
+        "tvpassport.MGMPLUS.MARQUEE.us"
+      ],
+      "sources": [
+        "guides/Master.xml.gz",
+        "guides/TVPassport.xml",
+        "guides/TVPassport.xml.gz",
+        "guides/canada.xml.gz"
+      ],
+      "categories": [
+        "Comedy",
+        "Movie",
+        "Movies"
+      ],
+      "providerIds": {},
+      "catalogueComplete": false,
+      "observedSeasonNumbers": []
+    }
+  }
+}

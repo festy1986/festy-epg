@@ -1,0 +1,36 @@
+{
+  "data": {
+    "item": {
+      "name": "Cupertino",
+      "type": "shows",
+      "year": null,
+      "channels": [
+        "CBS.BOSTON.us",
+        "CBS.PORTLAND.us",
+        "CBS.us",
+        "ota-locals.CBS.PORTLAND.us",
+        "tivimate.CBS.us",
+        "tvpassport.CBS.BOSTON.us",
+        "tvpassport.CBS.PORTLAND.us"
+      ],
+      "sources": [
+        "guides/Master.xml.gz",
+        "guides/OTALocalsguide.xml.gz",
+        "guides/TVPassport.xml",
+        "guides/TVPassport.xml.gz",
+        "guides/tvguidetivimateguide.xml",
+        "guides/tvguidetivimateguide.xml.gz"
+      ],
+      "categories": [
+        "Drama",
+        "Legal",
+        "Series"
+      ],
+      "providerIds": {},
+      "catalogueComplete": false,
+      "observedSeasonNumbers": [
+        1
+      ]
+    }
+  }
+}

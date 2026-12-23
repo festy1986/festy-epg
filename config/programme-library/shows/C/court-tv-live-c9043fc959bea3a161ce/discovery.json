@@ -1,0 +1,30 @@
+{
+  "data": {
+    "item": {
+      "name": "Court TV Live",
+      "type": "shows",
+      "year": null,
+      "channels": [
+        "111043",
+        "123605",
+        "COURT.TV.us",
+        "fast.111043",
+        "fast.123605",
+        "ota-locals.COURT.TV.us"
+      ],
+      "sources": [
+        "guides/FAST.xml.gz",
+        "guides/Master.xml.gz",
+        "guides/OTALocalsguide.xml.gz"
+      ],
+      "categories": [
+        "Episode",
+        "Law",
+        "Series"
+      ],
+      "providerIds": {},
+      "catalogueComplete": false,
+      "observedSeasonNumbers": []
+    }
+  }
+}

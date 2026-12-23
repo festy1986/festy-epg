@@ -1,0 +1,31 @@
+{
+  "data": {
+    "item": {
+      "name": "Rodeo",
+      "type": "sports",
+      "year": null,
+      "channels": [
+        "123179",
+        "CBSSportsNetworkUSA.us@SD",
+        "fast.123179",
+        "tvpassport.CBSSportsNetworkUSA.us@SD"
+      ],
+      "sources": [
+        "guides/FAST.xml.gz",
+        "guides/Master.xml.gz",
+        "guides/TVPassport.xml",
+        "guides/TVPassport.xml.gz"
+      ],
+      "categories": [
+        "Rodeo",
+        "Series",
+        "Show",
+        "Sports",
+        "Sports event"
+      ],
+      "providerIds": {},
+      "catalogueComplete": false,
+      "observedSeasonNumbers": []
+    }
+  }
+}

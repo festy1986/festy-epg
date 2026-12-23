@@ -1,0 +1,31 @@
+{
+  "data": {
+    "item": {
+      "name": "Full Court",
+      "type": "sports",
+      "year": null,
+      "channels": [
+        "NBATV.ca",
+        "NBATV.us@SD",
+        "canada.NBATV.ca",
+        "tvpassport.NBATV.us@SD"
+      ],
+      "sources": [
+        "guides/Master.xml.gz",
+        "guides/TVPassport.xml",
+        "guides/TVPassport.xml.gz",
+        "guides/canada.xml.gz"
+      ],
+      "categories": [
+        "Basketball",
+        "Series",
+        "Sports"
+      ],
+      "providerIds": {},
+      "catalogueComplete": false,
+      "observedSeasonNumbers": [
+        1
+      ]
+    }
+  }
+}

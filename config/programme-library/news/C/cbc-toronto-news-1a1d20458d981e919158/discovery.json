@@ -1,0 +1,28 @@
+{
+  "data": {
+    "item": {
+      "name": "CBC Toronto News",
+      "type": "news",
+      "year": null,
+      "channels": [
+        "CBCOttawa-CBOT.ca",
+        "CBCToronto-CBLT.ca",
+        "CBCWindsor-CBET.ca",
+        "CBCYellowknife-CFYK.ca",
+        "canada.CBCToronto-CBLT.ca",
+        "canada.CBCWindsor-CBET.ca"
+      ],
+      "sources": [
+        "guides/Master.xml.gz",
+        "guides/canada.xml",
+        "guides/canada.xml.gz"
+      ],
+      "categories": [
+        "News"
+      ],
+      "providerIds": {},
+      "catalogueComplete": false,
+      "observedSeasonNumbers": []
+    }
+  }
+}

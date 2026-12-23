@@ -1,0 +1,35 @@
+{
+  "data": {
+    "item": {
+      "name": "In Fisherman TV",
+      "type": "sports",
+      "year": null,
+      "channels": [
+        "168912",
+        "OUTDOOR.CHANNEL.us",
+        "fast.168912",
+        "tvpassport.OUTDOOR.CHANNEL.us"
+      ],
+      "sources": [
+        "guides/FAST.xml.gz",
+        "guides/Master.xml.gz",
+        "guides/TVPassport.xml",
+        "guides/TVPassport.xml.gz"
+      ],
+      "categories": [
+        "Episode",
+        "Fishing",
+        "Outdoors",
+        "Series",
+        "Sports",
+        "Sports non-event"
+      ],
+      "providerIds": {},
+      "catalogueComplete": false,
+      "observedSeasonNumbers": [
+        43,
+        44
+      ]
+    }
+  }
+}

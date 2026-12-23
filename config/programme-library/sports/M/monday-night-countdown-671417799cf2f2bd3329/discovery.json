@@ -1,0 +1,31 @@
+{
+  "data": {
+    "item": {
+      "name": "Monday Night Countdown",
+      "type": "sports",
+      "year": null,
+      "channels": [
+        "ESPN.us@SD",
+        "NFLNETWORK.us",
+        "NFLNetwork.ca",
+        "canada.NFLNetwork.ca",
+        "tvpassport.ESPN.us@SD",
+        "tvpassport.NFLNETWORK.us"
+      ],
+      "sources": [
+        "guides/Master.xml.gz",
+        "guides/TVPassport.xml",
+        "guides/TVPassport.xml.gz",
+        "guides/canada.xml.gz"
+      ],
+      "categories": [
+        "Football",
+        "Series",
+        "Sports"
+      ],
+      "providerIds": {},
+      "catalogueComplete": false,
+      "observedSeasonNumbers": []
+    }
+  }
+}

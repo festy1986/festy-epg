@@ -1,0 +1,35 @@
+{
+  "data": {
+    "item": {
+      "name": "Men vs. Food",
+      "type": "shows",
+      "year": null,
+      "channels": [
+        "DISCOVERY.CHANNEL.us",
+        "DiscoveryChannel.ca",
+        "DiscoveryChannel.us@East",
+        "canada.DiscoveryChannel.ca",
+        "tivimate.DISCOVERY.CHANNEL.us",
+        "tvpassport.DiscoveryChannel.us@East"
+      ],
+      "sources": [
+        "guides/Master.xml.gz",
+        "guides/TVPassport.xml",
+        "guides/TVPassport.xml.gz",
+        "guides/canada.xml.gz",
+        "guides/tvguidetivimateguide.xml",
+        "guides/tvguidetivimateguide.xml.gz"
+      ],
+      "categories": [
+        "Entertainment",
+        "Performing Arts",
+        "Series"
+      ],
+      "providerIds": {},
+      "catalogueComplete": false,
+      "observedSeasonNumbers": [
+        1
+      ]
+    }
+  }
+}

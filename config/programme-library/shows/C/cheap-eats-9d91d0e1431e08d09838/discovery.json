@@ -1,0 +1,36 @@
+{
+  "data": {
+    "item": {
+      "name": "Cheap Eats",
+      "type": "shows",
+      "year": null,
+      "channels": [
+        "COOKING.CHANNEL.us",
+        "CookingChannel.us@SD",
+        "tivimate.COOKING.CHANNEL.us",
+        "tvpassport.CookingChannel.us@SD"
+      ],
+      "sources": [
+        "guides/Master.xml.gz",
+        "guides/TVPassport.xml",
+        "guides/TVPassport.xml.gz",
+        "guides/tvguidetivimateguide.xml",
+        "guides/tvguidetivimateguide.xml.gz"
+      ],
+      "categories": [
+        "Food",
+        "Series",
+        "Travel"
+      ],
+      "providerIds": {},
+      "catalogueComplete": false,
+      "observedSeasonNumbers": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    }
+  }
+}

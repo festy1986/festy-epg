@@ -1,0 +1,29 @@
+{
+  "data": {
+    "item": {
+      "name": "NBC Nightly News: Great Americans",
+      "type": "news",
+      "year": null,
+      "channels": [
+        "NBC.BOSTON.us",
+        "NBC.PORTLAND.us",
+        "NBCWBTS-East.ca",
+        "canada.NBCWBTS-East.ca",
+        "tvpassport.NBC.BOSTON.us",
+        "tvpassport.NBC.PORTLAND.us"
+      ],
+      "sources": [
+        "guides/Master.xml.gz",
+        "guides/TVPassport.xml",
+        "guides/TVPassport.xml.gz",
+        "guides/canada.xml.gz"
+      ],
+      "categories": [
+        "News"
+      ],
+      "providerIds": {},
+      "catalogueComplete": false,
+      "observedSeasonNumbers": []
+    }
+  }
+}

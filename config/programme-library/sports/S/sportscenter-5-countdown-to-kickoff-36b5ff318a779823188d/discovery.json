@@ -1,0 +1,30 @@
+{
+  "data": {
+    "item": {
+      "name": "SportsCenter 5: Countdown to Kickoff",
+      "type": "sports",
+      "year": null,
+      "channels": [
+        "ABC.BOSTON.us",
+        "ABCWCVB-East.ca",
+        "canada.ABCWCVB-East.ca",
+        "tvpassport.ABC.BOSTON.us"
+      ],
+      "sources": [
+        "guides/Master.xml.gz",
+        "guides/TVPassport.xml",
+        "guides/TVPassport.xml.gz",
+        "guides/canada.xml.gz"
+      ],
+      "categories": [
+        "Special",
+        "Specials",
+        "Sports",
+        "Sports talk"
+      ],
+      "providerIds": {},
+      "catalogueComplete": false,
+      "observedSeasonNumbers": []
+    }
+  }
+}
