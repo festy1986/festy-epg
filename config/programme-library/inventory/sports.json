@@ -17785,6 +17785,28 @@
     "folder": "sports/B/Baseball Night in N.Y"
   },
   {
+    "key": "09920a8bbbdbefacca84",
+    "name": "Baseball's Seasons",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "MLBNetwork.us@SD",
+      "tvpassport.MLBNetwork.us@SD"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/TVPassport.xml",
+      "guides/TVPassport.xml.gz"
+    ],
+    "categories": [
+      "Baseball",
+      "Series",
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/B/Baseball's Seasons"
+  },
+  {
     "key": "7d40d90a0e49807b8c36",
     "name": "Baseball Tonight with Buster Olney",
     "type": "sports",
@@ -26408,7 +26430,9 @@
     "type": "sports",
     "year": null,
     "channels": [
+      "NESN.PLUS.us",
       "NESN.us",
+      "tvpassport.NESN.PLUS.us",
       "tvpassport.NESN.us"
     ],
     "sources": [
@@ -26429,7 +26453,9 @@
     "type": "sports",
     "year": null,
     "channels": [
+      "NESN.PLUS.us",
       "NESN.us",
+      "tvpassport.NESN.PLUS.us",
       "tvpassport.NESN.us"
     ],
     "sources": [
@@ -28618,6 +28644,27 @@
     ],
     "providerIds": {},
     "folder": "sports/C/Carcass"
+  },
+  {
+    "key": "d7812a1715a24c4f8172",
+    "name": "Carded",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "MLBNetwork.us@SD",
+      "tvpassport.MLBNetwork.us@SD"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/TVPassport.xml",
+      "guides/TVPassport.xml.gz"
+    ],
+    "categories": [
+      "Baseball",
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/C/Carded"
   },
   {
     "key": "3cedd659c506a246026c",
@@ -33272,7 +33319,9 @@
     "year": null,
     "channels": [
       "ESPN.us@SD",
-      "tvpassport.ESPN.us@SD"
+      "ESPN2.us",
+      "tvpassport.ESPN.us@SD",
+      "tvpassport.ESPN2.us"
     ],
     "sources": [
       "guides/Master.xml.gz",
@@ -44000,11 +44049,15 @@
     "type": "sports",
     "year": null,
     "channels": [
+      "CBSSportsNetworkUSA.us@SD",
       "SportsnetWorld.ca",
-      "canada.SportsnetWorld.ca"
+      "canada.SportsnetWorld.ca",
+      "tvpassport.CBSSportsNetworkUSA.us@SD"
     ],
     "sources": [
       "guides/Master.xml.gz",
+      "guides/TVPassport.xml",
+      "guides/TVPassport.xml.gz",
       "guides/canada.xml.gz"
     ],
     "categories": [
@@ -56542,17 +56595,23 @@
     "channels": [
       "16485",
       "59976",
+      "ESPN.NEWS.us",
       "fast.16485",
-      "fast.59976"
+      "fast.59976",
+      "tvpassport.ESPN.NEWS.us"
     ],
     "sources": [
       "guides/FAST.xml.gz",
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/TVPassport.xml",
+      "guides/TVPassport.xml.gz"
     ],
     "categories": [
       "Chess",
+      "Miscellaneous",
       "Show",
       "Special",
+      "Sports",
       "Sports non-event"
     ],
     "providerIds": {},
@@ -68810,16 +68869,20 @@
     "channels": [
       "58570",
       "58690",
+      "NHLNetwork.us@SD",
       "RogersTVOwenSound.ca",
       "TSN2.ca",
       "canada.RogersTVOwenSound.ca",
       "canada.TSN2.ca",
       "fast.58570",
-      "fast.58690"
+      "fast.58690",
+      "tvpassport.NHLNetwork.us@SD"
     ],
     "sources": [
       "guides/FAST.xml.gz",
       "guides/Master.xml.gz",
+      "guides/TVPassport.xml",
+      "guides/TVPassport.xml.gz",
       "guides/canada.xml.gz"
     ],
     "categories": [
@@ -84315,20 +84378,25 @@
       "92255",
       "92374",
       "SportsmanChannel.ca",
+      "VICE.us",
       "canada.SportsmanChannel.ca",
       "fast.18822",
       "fast.65732",
       "fast.92255",
-      "fast.92374"
+      "fast.92374",
+      "tvpassport.VICE.us"
     ],
     "sources": [
       "guides/FAST.xml.gz",
       "guides/Master.xml.gz",
+      "guides/TVPassport.xml",
+      "guides/TVPassport.xml.gz",
       "guides/canada.xml.gz"
     ],
     "categories": [
       "Episode",
       "Fishing",
+      "Series",
       "Sports",
       "Sports non-event"
     ],
@@ -90140,6 +90208,7 @@
     ],
     "categories": [
       "Baseball",
+      "Series",
       "Show",
       "Sports",
       "Sports non-event",
@@ -94340,6 +94409,27 @@
     "folder": "sports/N/NBA Playback  Summer League"
   },
   {
+    "key": "e67c5685f18f93c5014f",
+    "name": "NBA Reacts",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "NBATV.us@SD",
+      "tvpassport.NBATV.us@SD"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/TVPassport.xml",
+      "guides/TVPassport.xml.gz"
+    ],
+    "categories": [
+      "Basketball",
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/N/NBA Reacts"
+  },
+  {
     "key": "853a3cb576030f2f6eae",
     "name": "NBA Rooks",
     "type": "sports",
@@ -95019,6 +95109,29 @@
     ],
     "providerIds": {},
     "folder": "sports/N/NCAA Men's Basketball  Syracuse vs. Duke"
+  },
+  {
+    "key": "531de084be2c62dffb2a",
+    "name": "NCAA Women's Volleyball Tournament Studio",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "ABC.BOSTON.us",
+      "ABC.PORTLAND.us",
+      "tvpassport.ABC.BOSTON.us",
+      "tvpassport.ABC.PORTLAND.us"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/TVPassport.xml",
+      "guides/TVPassport.xml.gz"
+    ],
+    "categories": [
+      "Sports",
+      "Volleyball"
+    ],
+    "providerIds": {},
+    "folder": "sports/N/NCAA Women's Volleyball Tournament Studio"
   },
   {
     "key": "6d46f125329bb3a18bc6",
@@ -115501,7 +115614,9 @@
     "type": "sports",
     "year": null,
     "channels": [
+      "FOX..us",
       "FOX.PORTLAND.us",
+      "tvpassport.FOX..us",
       "tvpassport.FOX.PORTLAND.us"
     ],
     "sources": [
@@ -123125,6 +123240,28 @@
     "folder": "sports/O/Outspoken With Dan Sileo"
   },
   {
+    "key": "e99a5a4081514bbb99b6",
+    "name": "Over the Plate",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "MLBNetwork.us@SD",
+      "tvpassport.MLBNetwork.us@SD"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/TVPassport.xml",
+      "guides/TVPassport.xml.gz"
+    ],
+    "categories": [
+      "Baseball",
+      "Sports",
+      "Talk Shows"
+    ],
+    "providerIds": {},
+    "folder": "sports/O/Over the Plate"
+  },
+  {
     "key": "35b946fa62f163af760e",
     "name": "Overdrive",
     "type": "sports",
@@ -126684,12 +126821,18 @@
     "year": null,
     "channels": [
       "GolfChannel.ca",
+      "NBC.BOSTON.us",
+      "NBC.PORTLAND.us",
       "SkySportsGolf.uk",
       "canada.GolfChannel.ca",
+      "tvpassport.NBC.BOSTON.us",
+      "tvpassport.NBC.PORTLAND.us",
       "uk.SkySportsGolf.uk"
     ],
     "sources": [
       "guides/Master.xml.gz",
+      "guides/TVPassport.xml",
+      "guides/TVPassport.xml.gz",
       "guides/canada.xml.gz",
       "guides/uk.xml.gz"
     ],
@@ -144117,6 +144260,29 @@
     "folder": "sports/S/Spanish La Liga"
   },
   {
+    "key": "f17aca7ac37a1f25ec9b",
+    "name": "Spartan Bare Knuckle",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "VICE.us",
+      "tvpassport.VICE.us"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/TVPassport.xml",
+      "guides/TVPassport.xml.gz"
+    ],
+    "categories": [
+      "Documentary",
+      "Miscellaneous",
+      "Series",
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/S/Spartan Bare Knuckle"
+  },
+  {
     "key": "0c070c85aa9fd10a8092",
     "name": "Speak of the Devils",
     "type": "sports",
@@ -156593,6 +156759,7 @@
     ],
     "categories": [
       "Hunting",
+      "Series",
       "Sports"
     ],
     "providerIds": {},
@@ -174235,6 +174402,27 @@
     "folder": "sports/W/We Are Liverpool"
   },
   {
+    "key": "258ba7d42004dfdcaca3",
+    "name": "We Need to Talk",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "CBSSportsNetworkUSA.us@SD",
+      "tvpassport.CBSSportsNetworkUSA.us@SD"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/TVPassport.xml",
+      "guides/TVPassport.xml.gz"
+    ],
+    "categories": [
+      "Sports",
+      "Talk Show"
+    ],
+    "providerIds": {},
+    "folder": "sports/W/We Need to Talk"
+  },
+  {
     "key": "e97c43f4ca661aef3682",
     "name": "We Outside",
     "type": "sports",
@@ -183316,7 +183504,9 @@
     "type": "sports",
     "year": null,
     "channels": [
+      "ESPN.us@SD",
       "ESPN2.us",
+      "tvpassport.ESPN.us@SD",
       "tvpassport.ESPN2.us"
     ],
     "sources": [

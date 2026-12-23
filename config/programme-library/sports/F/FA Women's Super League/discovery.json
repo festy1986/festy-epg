@@ -5,11 +5,15 @@
       "type": "sports",
       "year": null,
       "channels": [
+        "CBSSportsNetworkUSA.us@SD",
         "SportsnetWorld.ca",
-        "canada.SportsnetWorld.ca"
+        "canada.SportsnetWorld.ca",
+        "tvpassport.CBSSportsNetworkUSA.us@SD"
       ],
       "sources": [
         "guides/Master.xml.gz",
+        "guides/TVPassport.xml",
+        "guides/TVPassport.xml.gz",
         "guides/canada.xml.gz"
       ],
       "categories": [

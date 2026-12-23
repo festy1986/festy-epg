@@ -5,20 +5,25 @@
       "type": "shows",
       "year": null,
       "channels": [
+        "AANDE.us",
         "AandE.ca",
         "Crime+Investigation+1.uk",
         "Crime+Investigation.uk",
+        "tvpassport.AANDE.us",
         "uk.Crime+Investigation+1.uk",
         "uk.Crime+Investigation.uk"
       ],
       "sources": [
         "guides/Master.xml.gz",
+        "guides/TVPassport.xml",
+        "guides/TVPassport.xml.gz",
         "guides/canada.xml",
         "guides/uk.xml.gz"
       ],
       "categories": [
         "Crime",
         "Law",
+        "Legal",
         "Series"
       ],
       "providerIds": {},

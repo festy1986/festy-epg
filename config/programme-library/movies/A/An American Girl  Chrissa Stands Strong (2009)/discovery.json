@@ -5,15 +5,23 @@
       "type": "movies",
       "year": "2009",
       "channels": [
+        "HBO.2.CANADA.ca",
         "HBO1.ca",
-        "HBO2.ca"
+        "HBO2.ca",
+        "hbo1-hd/4230",
+        "tvpassport.HBO.2.CANADA.ca",
+        "tvpassport.hbo1-hd/4230"
       ],
       "sources": [
+        "guides/Master.xml.gz",
+        "guides/TVPassport.xml",
+        "guides/TVPassport.xml.gz",
         "guides/canada.xml"
       ],
       "categories": [
         "Drama",
-        "Movie"
+        "Movie",
+        "Movies"
       ],
       "providerIds": {},
       "folder": "movies/A/An American Girl  Chrissa Stands Strong (2009)",

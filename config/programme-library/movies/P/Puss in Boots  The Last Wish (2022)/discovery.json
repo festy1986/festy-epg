@@ -11,10 +11,16 @@
         "STARZ2.ca",
         "canada.CTVSciFiChannel.ca",
         "canada.STARZ1.ca",
+        "crave2-east/86",
+        "crave3-east/85",
+        "tvpassport.crave2-east/86",
+        "tvpassport.crave3-east/85",
         "uk.BBCOne.uk"
       ],
       "sources": [
         "guides/Master.xml.gz",
+        "guides/TVPassport.xml",
+        "guides/TVPassport.xml.gz",
         "guides/canada.xml",
         "guides/canada.xml.gz",
         "guides/uk.xml.gz"
@@ -26,7 +32,8 @@
         "Children's",
         "Comedy",
         "Film",
-        "Movie"
+        "Movie",
+        "Movies"
       ],
       "providerIds": {},
       "folder": "movies/P/Puss in Boots  The Last Wish (2022)",

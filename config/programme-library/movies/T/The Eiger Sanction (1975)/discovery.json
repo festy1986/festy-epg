@@ -5,12 +5,16 @@
       "type": "movies",
       "year": "1975",
       "channels": [
+        "HOLLYWOOD.SUITE.70S.ca",
         "HollywoodSuite70s+Movies.ca",
         "Legend.uk",
+        "tvpassport.HOLLYWOOD.SUITE.70S.ca",
         "uk.Legend.uk"
       ],
       "sources": [
         "guides/Master.xml.gz",
+        "guides/TVPassport.xml",
+        "guides/TVPassport.xml.gz",
         "guides/canada.xml",
         "guides/uk.xml.gz"
       ],
@@ -18,6 +22,7 @@
         "Adventure",
         "Film",
         "Movie",
+        "Movies",
         "Thriller"
       ],
       "providerIds": {},

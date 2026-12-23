@@ -5,15 +5,22 @@
       "type": "movies",
       "year": "2013",
       "channels": [
-        "Showcase.ca"
+        "SYFY.us",
+        "Showcase.ca",
+        "tvpassport.SYFY.us"
       ],
       "sources": [
+        "guides/Master.xml.gz",
+        "guides/TVPassport.xml",
+        "guides/TVPassport.xml.gz",
         "guides/canada.xml"
       ],
       "categories": [
         "Action",
         "Drama",
         "Movie",
+        "Movies",
+        "Sci-Fi",
         "Science fiction",
         "Thriller"
       ],

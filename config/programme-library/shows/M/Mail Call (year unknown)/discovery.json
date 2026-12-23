@@ -6,14 +6,19 @@
       "year": null,
       "channels": [
         "126439",
-        "fast.126439"
+        "MILITARY.HISTORY.us",
+        "fast.126439",
+        "tvpassport.MILITARY.HISTORY.us"
       ],
       "sources": [
         "guides/FAST.xml.gz",
-        "guides/Master.xml.gz"
+        "guides/Master.xml.gz",
+        "guides/TVPassport.xml",
+        "guides/TVPassport.xml.gz"
       ],
       "categories": [
         "Episode",
+        "History",
         "Military",
         "Series",
         "War"
@@ -22,7 +27,8 @@
       "folder": "shows/M/Mail Call (year unknown)",
       "catalogueComplete": false,
       "observedSeasonNumbers": [
-        1
+        1,
+        7
       ]
     }
   }

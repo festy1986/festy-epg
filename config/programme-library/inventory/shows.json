@@ -5980,6 +5980,7 @@
       "guides/tvguidetivimateguide.xml.gz"
     ],
     "categories": [
+      "Comedy",
       "Episode",
       "Game Shows",
       "Game show",
@@ -18474,6 +18475,29 @@
     ],
     "providerIds": {},
     "folder": "shows/A/A Very Arctic Christmas (year unknown)"
+  },
+  {
+    "key": "0cd5dad02e4b4257d348",
+    "name": "A Very Brady Christmas",
+    "type": "shows",
+    "year": null,
+    "channels": [
+      "METV.us",
+      "tvpassport.METV.us"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/TVPassport.xml",
+      "guides/TVPassport.xml.gz"
+    ],
+    "categories": [
+      "Comedy",
+      "Holidays",
+      "Movies",
+      "Series"
+    ],
+    "providerIds": {},
+    "folder": "shows/A/A Very Brady Christmas (year unknown)"
   },
   {
     "key": "dde3af188b586b522122",
@@ -36792,13 +36816,17 @@
       "fast.120460",
       "fast.90401",
       "fast.92172",
+      "hi-heroes-icons-network-hd/33483",
       "ota-locals.HEROES.AND.ICONS.us",
-      "tivimate.WPXT-DT2.us"
+      "tivimate.WPXT-DT2.us",
+      "tvpassport.hi-heroes-icons-network-hd/33483"
     ],
     "sources": [
       "guides/FAST.xml.gz",
       "guides/Master.xml.gz",
       "guides/OTALocalsguide.xml.gz",
+      "guides/TVPassport.xml",
+      "guides/TVPassport.xml.gz",
       "guides/tvguidetivimateguide.xml",
       "guides/tvguidetivimateguide.xml.gz"
     ],
@@ -49358,13 +49386,17 @@
       "fast.120460",
       "fast.90401",
       "fast.92172",
+      "hi-heroes-icons-network-hd/33483",
       "ota-locals.HEROES.AND.ICONS.us",
-      "tivimate.WPXT-DT2.us"
+      "tivimate.WPXT-DT2.us",
+      "tvpassport.hi-heroes-icons-network-hd/33483"
     ],
     "sources": [
       "guides/FAST.xml.gz",
       "guides/Master.xml.gz",
       "guides/OTALocalsguide.xml.gz",
+      "guides/TVPassport.xml",
+      "guides/TVPassport.xml.gz",
       "guides/tvguidetivimateguide.xml",
       "guides/tvguidetivimateguide.xml.gz"
     ],
@@ -49372,6 +49404,7 @@
       "Animals",
       "Community",
       "Episode",
+      "Local",
       "Series"
     ],
     "providerIds": {},
@@ -50790,15 +50823,20 @@
       "canada.JLTV.ca",
       "fast.112484",
       "fast.115226",
-      "fast.157277"
+      "fast.157277",
+      "retro-tv-hd/7255",
+      "tvpassport.retro-tv-hd/7255"
     ],
     "sources": [
       "guides/FAST.xml.gz",
       "guides/Master.xml.gz",
+      "guides/TVPassport.xml",
+      "guides/TVPassport.xml.gz",
       "guides/canada.xml.gz"
     ],
     "categories": [
       "Episode",
+      "Holidays",
       "Series",
       "Western"
     ],
@@ -65196,10 +65234,12 @@
     "channels": [
       "11187",
       "58812",
+      "HISTORY.CHANNEL.us",
       "THE.WEATHER.CHANNEL.us",
       "fast.11187",
       "fast.58812",
       "tivimate.THE.WEATHER.CHANNEL.us",
+      "tvpassport.HISTORY.CHANNEL.us",
       "tvpassport.THE.WEATHER.CHANNEL.us"
     ],
     "sources": [
@@ -76178,6 +76218,28 @@
     ],
     "providerIds": {},
     "folder": "shows/B/Berendo Street Baptist Church (year unknown)"
+  },
+  {
+    "key": "2b8ceb0ea915d4be94c6",
+    "name": "Berenstain Bears",
+    "type": "shows",
+    "year": null,
+    "channels": [
+      "DISNEY.CHANNEL.us",
+      "tvpassport.DISNEY.CHANNEL.us"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/TVPassport.xml",
+      "guides/TVPassport.xml.gz"
+    ],
+    "categories": [
+      "Animated",
+      "Children",
+      "Series"
+    ],
+    "providerIds": {},
+    "folder": "shows/B/Berenstain Bears (year unknown)"
   },
   {
     "key": "1b73dff1c111d02dc90f",
@@ -91946,11 +92008,13 @@
       "fast.70436",
       "fast.82773",
       "ota-locals.METV.us",
+      "retro-tv-hd/7255",
       "tivimate.INSP.us",
       "tivimate.WMTW-DT2.us",
       "tvpassport.AXS.TV.us",
       "tvpassport.INSP.us",
-      "tvpassport.METV.us"
+      "tvpassport.METV.us",
+      "tvpassport.retro-tv-hd/7255"
     ],
     "sources": [
       "guides/FAST.xml.gz",
@@ -98500,6 +98564,27 @@
     ],
     "providerIds": {},
     "folder": "shows/B/Buddy's Bakery Rescue (year unknown)"
+  },
+  {
+    "key": "090a277bc22d1cb2a761",
+    "name": "Buddy vs. Christmas",
+    "type": "shows",
+    "year": null,
+    "channels": [
+      "DISCOVERY.us",
+      "tvpassport.DISCOVERY.us"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/TVPassport.xml",
+      "guides/TVPassport.xml.gz"
+    ],
+    "categories": [
+      "Holidays",
+      "Series"
+    ],
+    "providerIds": {},
+    "folder": "shows/B/Buddy vs. Christmas (year unknown)"
   },
   {
     "key": "90ff9b0c8983dbe0f4f2",
@@ -106799,6 +106884,7 @@
       "63980",
       "64571",
       "79775",
+      "CW..us",
       "fast.10413",
       "fast.108200",
       "fast.11582",
@@ -106819,15 +106905,19 @@
       "fast.63903",
       "fast.63980",
       "fast.64571",
-      "fast.79775"
+      "fast.79775",
+      "tvpassport.CW..us"
     ],
     "sources": [
       "guides/FAST.xml.gz",
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/TVPassport.xml",
+      "guides/TVPassport.xml.gz"
     ],
     "categories": [
       "Educational",
       "Episode",
+      "Instructional",
       "Series"
     ],
     "providerIds": {},
@@ -113719,6 +113809,7 @@
     "type": "shows",
     "year": null,
     "channels": [
+      "ABC.BOSTON.us",
       "ABC.PORTLAND.us",
       "ABC.us",
       "FOX..us",
@@ -113726,6 +113817,7 @@
       "NBC.PORTLAND.us",
       "ota-locals.ABC.PORTLAND.us",
       "tivimate.ABC.us",
+      "tvpassport.ABC.BOSTON.us",
       "tvpassport.ABC.PORTLAND.us",
       "tvpassport.FOX..us",
       "tvpassport.FOX.PORTLAND.us",
@@ -130206,11 +130298,14 @@
       "THE.WEATHER.CHANNEL.us",
       "canada.DiscoveryChannel.ca",
       "fast.167588",
-      "tivimate.THE.WEATHER.CHANNEL.us"
+      "tivimate.THE.WEATHER.CHANNEL.us",
+      "tvpassport.THE.WEATHER.CHANNEL.us"
     ],
     "sources": [
       "guides/FAST.xml.gz",
       "guides/Master.xml.gz",
+      "guides/TVPassport.xml",
+      "guides/TVPassport.xml.gz",
       "guides/canada.xml",
       "guides/canada.xml.gz",
       "guides/tvguidetivimateguide.xml",
@@ -130220,6 +130315,7 @@
       "Documentary",
       "Episode",
       "Reality",
+      "Reality TV",
       "Series"
     ],
     "providerIds": {},
@@ -134426,6 +134522,27 @@
     ],
     "providerIds": {},
     "folder": "shows/C/Color Magic (year unknown)"
+  },
+  {
+    "key": "34f73d9103497c412145",
+    "name": "Color Theories by Julio Torres",
+    "type": "shows",
+    "year": null,
+    "channels": [
+      "HBO.COMEDY.us",
+      "tvpassport.HBO.COMEDY.us"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/TVPassport.xml",
+      "guides/TVPassport.xml.gz"
+    ],
+    "categories": [
+      "Comedy",
+      "Specials"
+    ],
+    "providerIds": {},
+    "folder": "shows/C/Color Theories by Julio Torres (year unknown)"
   },
   {
     "key": "c4c73e3c89607ee37533",
@@ -150399,15 +150516,19 @@
     "type": "shows",
     "year": null,
     "channels": [
+      "CRAVE.4.ca",
       "HBO.2.CANADA.ca",
       "HBO1.ca",
       "HBO2.ca",
       "canada.HBO1.ca",
       "canada.HBO2.ca",
+      "crave1-east/72",
       "crave2-east/86",
       "crave3-east/85",
       "hbo1-hd/4230",
+      "tvpassport.CRAVE.4.ca",
       "tvpassport.HBO.2.CANADA.ca",
+      "tvpassport.crave1-east/72",
       "tvpassport.crave2-east/86",
       "tvpassport.crave3-east/85",
       "tvpassport.hbo1-hd/4230"
@@ -186695,6 +186816,7 @@
       "91008",
       "94929",
       "CW..us",
+      "METV.PLUS.us",
       "fast.10313",
       "fast.10638",
       "fast.10850",
@@ -186738,7 +186860,8 @@
       "fast.76882",
       "fast.91008",
       "fast.94929",
-      "tvpassport.CW..us"
+      "tvpassport.CW..us",
+      "tvpassport.METV.PLUS.us"
     ],
     "sources": [
       "guides/FAST.xml.gz",
@@ -189706,6 +189829,27 @@
     "folder": "shows/D/Dusty's Neighbourhood (year unknown)"
   },
   {
+    "key": "83f9f0f20706d1fba1d5",
+    "name": "Dusty's Trail",
+    "type": "shows",
+    "year": null,
+    "channels": [
+      "retro-tv-hd/7255",
+      "tvpassport.retro-tv-hd/7255"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/TVPassport.xml",
+      "guides/TVPassport.xml.gz"
+    ],
+    "categories": [
+      "Comedy",
+      "Series"
+    ],
+    "providerIds": {},
+    "folder": "shows/D/Dusty's Trail (year unknown)"
+  },
+  {
     "key": "b632587bcda60966094d",
     "name": "Dut's Grindz & Goodtimes",
     "type": "shows",
@@ -190670,11 +190814,15 @@
     "year": null,
     "channels": [
       "119266",
-      "fast.119266"
+      "METV.PLUS.us",
+      "fast.119266",
+      "tvpassport.METV.PLUS.us"
     ],
     "sources": [
       "guides/FAST.xml.gz",
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/TVPassport.xml",
+      "guides/TVPassport.xml.gz"
     ],
     "categories": [
       "Episode",
@@ -191231,6 +191379,7 @@
       "NBC.us",
       "NBCWBTS-East.ca",
       "canada.NBCWBTS-East.ca",
+      "cozi-network/33436",
       "fast.100525",
       "fast.101399",
       "fast.10366",
@@ -191376,7 +191525,8 @@
       "ota-locals.NBC.PORTLAND.us",
       "tivimate.NBC.us",
       "tvpassport.NBC.BOSTON.us",
-      "tvpassport.NBC.PORTLAND.us"
+      "tvpassport.NBC.PORTLAND.us",
+      "tvpassport.cozi-network/33436"
     ],
     "sources": [
       "guides/FAST.xml.gz",
@@ -200295,10 +200445,17 @@
     "type": "shows",
     "year": null,
     "channels": [
+      "HBO.2.CANADA.ca",
       "HBO1.ca",
-      "HBO2.ca"
+      "HBO2.ca",
+      "hbo1-hd/4230",
+      "tvpassport.HBO.2.CANADA.ca",
+      "tvpassport.hbo1-hd/4230"
     ],
     "sources": [
+      "guides/Master.xml.gz",
+      "guides/TVPassport.xml",
+      "guides/TVPassport.xml.gz",
       "guides/canada.xml"
     ],
     "categories": [
@@ -205171,6 +205328,7 @@
       "94929",
       "97697",
       "97938",
+      "ABC.PORTLAND.us",
       "fast.100745",
       "fast.102703",
       "fast.10333",
@@ -205307,17 +205465,22 @@
       "fast.83057",
       "fast.94929",
       "fast.97697",
-      "fast.97938"
+      "fast.97938",
+      "tvpassport.ABC.PORTLAND.us"
     ],
     "sources": [
       "guides/FAST.xml.gz",
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/TVPassport.xml",
+      "guides/TVPassport.xml.gz"
     ],
     "categories": [
       "Entertainment",
       "Episode",
+      "Performing Arts",
       "Series",
-      "Talk"
+      "Talk",
+      "Talk Shows"
     ],
     "providerIds": {},
     "folder": "shows/E/Entertainers  With Byron Allen (year unknown)"
@@ -219364,11 +219527,15 @@
     "year": null,
     "channels": [
       "119266",
-      "fast.119266"
+      "METV.PLUS.us",
+      "fast.119266",
+      "tvpassport.METV.PLUS.us"
     ],
     "sources": [
       "guides/FAST.xml.gz",
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/TVPassport.xml",
+      "guides/TVPassport.xml.gz"
     ],
     "categories": [
       "Drama",
@@ -224437,11 +224604,15 @@
     "year": null,
     "channels": [
       "119266",
-      "fast.119266"
+      "METV.PLUS.us",
+      "fast.119266",
+      "tvpassport.METV.PLUS.us"
     ],
     "sources": [
       "guides/FAST.xml.gz",
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/TVPassport.xml",
+      "guides/TVPassport.xml.gz"
     ],
     "categories": [
       "Drama",
@@ -224883,6 +225054,7 @@
       "Crime drama",
       "Drama",
       "Episode",
+      "Holidays",
       "Series",
       "Thriller"
     ],
@@ -239758,6 +239930,7 @@
       "96143",
       "99484",
       "NBCWBTS-East.ca",
+      "cozi-network/33436",
       "fast.10388",
       "fast.10406",
       "fast.10425",
@@ -239855,18 +240028,23 @@
       "fast.91494",
       "fast.91501",
       "fast.96143",
-      "fast.99484"
+      "fast.99484",
+      "tvpassport.cozi-network/33436"
     ],
     "sources": [
       "guides/FAST.xml.gz",
       "guides/Master.xml.gz",
+      "guides/TVPassport.xml",
+      "guides/TVPassport.xml.gz",
       "guides/canada.xml"
     ],
     "categories": [
       "Educational",
       "Episode",
       "Health",
-      "Series"
+      "Instructional",
+      "Series",
+      "Specials"
     ],
     "providerIds": {},
     "folder": "shows/F/Forever Young With Dr. Pablo Prichard (year unknown)"
@@ -244074,17 +244252,22 @@
     "channels": [
       "52199",
       "68385",
+      "REELZ.us",
       "fast.52199",
-      "fast.68385"
+      "fast.68385",
+      "tvpassport.REELZ.us"
     ],
     "sources": [
       "guides/FAST.xml.gz",
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/TVPassport.xml",
+      "guides/TVPassport.xml.gz"
     ],
     "categories": [
       "Anthology",
       "Crime",
       "Episode",
+      "Regular",
       "Series"
     ],
     "providerIds": {},
@@ -273319,6 +273502,7 @@
       "CBSWBZ-East.ca",
       "CBSWIVB-EAST.ca",
       "CJON-NTV.ca",
+      "CRIME.AND.INVESTIGATION.us",
       "CrimePlusInvestigation.ca",
       "GlobalBC-CHAN.ca",
       "GlobalCalgary-CICT.ca",
@@ -273357,7 +273541,8 @@
       "ota-locals.CBS.PORTLAND.us",
       "tivimate.CBS.us",
       "tvpassport.CBS.BOSTON.us",
-      "tvpassport.CBS.PORTLAND.us"
+      "tvpassport.CBS.PORTLAND.us",
+      "tvpassport.CRIME.AND.INVESTIGATION.us"
     ],
     "sources": [
       "guides/Master.xml.gz",
@@ -275250,6 +275435,27 @@
     ],
     "providerIds": {},
     "folder": "shows/H/Hawaiian Xtreme Sports TV (year unknown)"
+  },
+  {
+    "key": "343b125dba4d66591631",
+    "name": "Hawkeye and the Last of the Mohicans",
+    "type": "shows",
+    "year": null,
+    "channels": [
+      "retro-tv-hd/7255",
+      "tvpassport.retro-tv-hd/7255"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/TVPassport.xml",
+      "guides/TVPassport.xml.gz"
+    ],
+    "categories": [
+      "Regular",
+      "Series"
+    ],
+    "providerIds": {},
+    "folder": "shows/H/Hawkeye and the Last of the Mohicans (year unknown)"
   },
   {
     "key": "b34dd55265e2d8206897",
@@ -278160,12 +278366,14 @@
       "fast.91530",
       "fast.92172",
       "fast.96681",
+      "hi-heroes-icons-network-hd/33483",
       "ota-locals.ABC.PORTLAND.us",
       "ota-locals.HEROES.AND.ICONS.us",
       "tivimate.ABC.us",
       "tivimate.WPXT-DT2.us",
       "tvpassport.ABC.BOSTON.us",
-      "tvpassport.ABC.PORTLAND.us"
+      "tvpassport.ABC.PORTLAND.us",
+      "tvpassport.hi-heroes-icons-network-hd/33483"
     ],
     "sources": [
       "guides/FAST.xml.gz",
@@ -282046,6 +282254,7 @@
       "Episode",
       "Fantasy",
       "Holiday",
+      "Holidays",
       "Series"
     ],
     "providerIds": {},
@@ -283774,6 +283983,27 @@
     ],
     "providerIds": {},
     "folder": "shows/H/History's Crazy Rich Ancients (year unknown)"
+  },
+  {
+    "key": "0451b41a44460e4d09d4",
+    "name": "History's Greatest Escapes With Morgan Freeman",
+    "type": "shows",
+    "year": null,
+    "channels": [
+      "HISTORY.CHANNEL.us",
+      "tvpassport.HISTORY.CHANNEL.us"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/TVPassport.xml",
+      "guides/TVPassport.xml.gz"
+    ],
+    "categories": [
+      "Documentary",
+      "Series"
+    ],
+    "providerIds": {},
+    "folder": "shows/H/History's Greatest Escapes With Morgan Freeman (year unknown)"
   },
   {
     "key": "10ab586a3459d9314c29",
@@ -317287,6 +317517,7 @@
       "Cooking",
       "Episode",
       "Food",
+      "Holidays",
       "Reality",
       "Reality TV",
       "Series"
@@ -323705,14 +323936,20 @@
     "year": null,
     "channels": [
       "DISCOVERY.CHANNEL.us",
-      "tivimate.DISCOVERY.CHANNEL.us"
+      "DiscoveryChannel.us@East",
+      "tivimate.DISCOVERY.CHANNEL.us",
+      "tvpassport.DiscoveryChannel.us@East"
     ],
     "sources": [
       "guides/Master.xml.gz",
+      "guides/TVPassport.xml",
+      "guides/TVPassport.xml.gz",
       "guides/tvguidetivimateguide.xml",
       "guides/tvguidetivimateguide.xml.gz"
     ],
     "categories": [
+      "Documentary",
+      "Instructional",
       "Series"
     ],
     "providerIds": {},
@@ -327973,11 +328210,15 @@
     "year": null,
     "channels": [
       "119266",
-      "fast.119266"
+      "METV.PLUS.us",
+      "fast.119266",
+      "tvpassport.METV.PLUS.us"
     ],
     "sources": [
       "guides/FAST.xml.gz",
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/TVPassport.xml",
+      "guides/TVPassport.xml.gz"
     ],
     "categories": [
       "Drama",
@@ -344533,20 +344774,25 @@
     "type": "shows",
     "year": null,
     "channels": [
+      "AANDE.us",
       "AandE.ca",
       "Crime+Investigation+1.uk",
       "Crime+Investigation.uk",
+      "tvpassport.AANDE.us",
       "uk.Crime+Investigation+1.uk",
       "uk.Crime+Investigation.uk"
     ],
     "sources": [
       "guides/Master.xml.gz",
+      "guides/TVPassport.xml",
+      "guides/TVPassport.xml.gz",
       "guides/canada.xml",
       "guides/uk.xml.gz"
     ],
     "categories": [
       "Crime",
       "Law",
+      "Legal",
       "Series"
     ],
     "providerIds": {},
@@ -372601,11 +372847,15 @@
       "117354",
       "136414",
       "fast.117354",
-      "fast.136414"
+      "fast.136414",
+      "retro-tv-hd/7255",
+      "tvpassport.retro-tv-hd/7255"
     ],
     "sources": [
       "guides/FAST.xml.gz",
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/TVPassport.xml",
+      "guides/TVPassport.xml.gz"
     ],
     "categories": [
       "Episode",
@@ -392938,14 +393188,19 @@
     "year": null,
     "channels": [
       "126439",
-      "fast.126439"
+      "MILITARY.HISTORY.us",
+      "fast.126439",
+      "tvpassport.MILITARY.HISTORY.us"
     ],
     "sources": [
       "guides/FAST.xml.gz",
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/TVPassport.xml",
+      "guides/TVPassport.xml.gz"
     ],
     "categories": [
       "Episode",
+      "History",
       "Military",
       "Series",
       "War"
@@ -393797,6 +394052,7 @@
     "categories": [
       "Children",
       "Family",
+      "Holidays",
       "Musical comedy",
       "Series"
     ],
@@ -432337,6 +432593,7 @@
     "categories": [
       "Drama",
       "Episode",
+      "Holidays",
       "Mystery",
       "Series",
       "Show"
@@ -434317,6 +434574,7 @@
       "NBC.PORTLAND.us",
       "NBCWBTS-East.ca",
       "canada.NBCWBTS-East.ca",
+      "cozi-network/33436",
       "fast.101665",
       "fast.10366",
       "fast.10388",
@@ -434428,7 +434686,8 @@
       "fast.96143",
       "fast.99484",
       "tvpassport.NBC.BOSTON.us",
-      "tvpassport.NBC.PORTLAND.us"
+      "tvpassport.NBC.PORTLAND.us",
+      "tvpassport.cozi-network/33436"
     ],
     "sources": [
       "guides/FAST.xml.gz",
@@ -437216,6 +437475,28 @@
     ],
     "providerIds": {},
     "folder": "shows/M/My Lottery Dream Home (year unknown)"
+  },
+  {
+    "key": "e667c56f8b5506c8bba7",
+    "name": "My Lottery Dream Home: David's Holiday Extravaganza",
+    "type": "shows",
+    "year": null,
+    "channels": [
+      "DISCOVERY.us",
+      "tvpassport.DISCOVERY.us"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/TVPassport.xml",
+      "guides/TVPassport.xml.gz"
+    ],
+    "categories": [
+      "Reality TV",
+      "Series",
+      "Specials"
+    ],
+    "providerIds": {},
+    "folder": "shows/M/My Lottery Dream Home  David's Holiday Extravaganza (year unknown)"
   },
   {
     "key": "bae249a4545eeb450bab",
@@ -459426,15 +459707,20 @@
     "type": "shows",
     "year": null,
     "channels": [
+      "REELZ.us",
       "STARZ.INBLACK.us",
-      "tivimate.STARZ.INBLACK.us"
+      "tivimate.STARZ.INBLACK.us",
+      "tvpassport.REELZ.us"
     ],
     "sources": [
       "guides/Master.xml.gz",
+      "guides/TVPassport.xml",
+      "guides/TVPassport.xml.gz",
       "guides/tvguidetivimateguide.xml",
       "guides/tvguidetivimateguide.xml.gz"
     ],
     "categories": [
+      "Documentary",
       "Series"
     ],
     "providerIds": {},
@@ -465484,18 +465770,24 @@
     "channels": [
       "52199",
       "68385",
+      "REELZ.us",
       "fast.52199",
-      "fast.68385"
+      "fast.68385",
+      "tvpassport.REELZ.us"
     ],
     "sources": [
       "guides/FAST.xml.gz",
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/TVPassport.xml",
+      "guides/TVPassport.xml.gz"
     ],
     "categories": [
       "Crime",
       "Episode",
       "Law",
+      "Legal",
       "Reality",
+      "Reality TV",
       "Series"
     ],
     "providerIds": {},
@@ -471758,15 +472050,19 @@
       "119266",
       "20364",
       "43352",
+      "METV.PLUS.us",
       "fast.10362",
       "fast.10656",
       "fast.119266",
       "fast.20364",
-      "fast.43352"
+      "fast.43352",
+      "tvpassport.METV.PLUS.us"
     ],
     "sources": [
       "guides/FAST.xml.gz",
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/TVPassport.xml",
+      "guides/TVPassport.xml.gz"
     ],
     "categories": [
       "Documentary",
@@ -510061,14 +510357,18 @@
     "type": "shows",
     "year": null,
     "channels": [
+      "CRAVE.4.ca",
       "Crave2.ca",
       "Crave3.ca",
       "SuperEcran4.ca",
       "canada.Crave2.ca",
       "canada.Crave3.ca",
       "canada.SuperEcran4.ca",
+      "crave1-east/72",
       "crave2-east/86",
       "crave3-east/85",
+      "tvpassport.CRAVE.4.ca",
+      "tvpassport.crave1-east/72",
       "tvpassport.crave2-east/86",
       "tvpassport.crave3-east/85"
     ],
@@ -510161,13 +510461,17 @@
       "119266",
       "121154",
       "35905",
+      "METV.PLUS.us",
       "fast.119266",
       "fast.121154",
-      "fast.35905"
+      "fast.35905",
+      "tvpassport.METV.PLUS.us"
     ],
     "sources": [
       "guides/FAST.xml.gz",
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/TVPassport.xml",
+      "guides/TVPassport.xml.gz"
     ],
     "categories": [
       "Community",
@@ -529688,6 +529992,28 @@
     ],
     "providerIds": {},
     "folder": "shows/R/Restaurant Impossible  Last Call (year unknown)"
+  },
+  {
+    "key": "ce2928f45ec887fad93b",
+    "name": "Restaurant Startup",
+    "type": "shows",
+    "year": null,
+    "channels": [
+      "CNBC.us",
+      "tvpassport.CNBC.us"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/TVPassport.xml",
+      "guides/TVPassport.xml.gz"
+    ],
+    "categories": [
+      "Business",
+      "Food",
+      "Series"
+    ],
+    "providerIds": {},
+    "folder": "shows/R/Restaurant Startup (year unknown)"
   },
   {
     "key": "a71059083d8d9ebdb1d4",
@@ -557254,15 +557580,20 @@
     "type": "shows",
     "year": null,
     "channels": [
+      "FYI.us",
       "VICE.us",
-      "tivimate.VICE.us"
+      "tivimate.VICE.us",
+      "tvpassport.FYI.us"
     ],
     "sources": [
       "guides/Master.xml.gz",
+      "guides/TVPassport.xml",
+      "guides/TVPassport.xml.gz",
       "guides/tvguidetivimateguide.xml",
       "guides/tvguidetivimateguide.xml.gz"
     ],
     "categories": [
+      "Documentary",
       "Series"
     ],
     "providerIds": {},
@@ -572767,6 +573098,28 @@
     "folder": "shows/S/Skin Can Breathe (year unknown)"
   },
   {
+    "key": "388c3cda8a1b640d5bcc",
+    "name": "Skin Tight",
+    "type": "shows",
+    "year": null,
+    "channels": [
+      "DISCOVERY.LIFE.us",
+      "tvpassport.DISCOVERY.LIFE.us"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/TVPassport.xml",
+      "guides/TVPassport.xml.gz"
+    ],
+    "categories": [
+      "Documentary",
+      "Reality TV",
+      "Series"
+    ],
+    "providerIds": {},
+    "folder": "shows/S/Skin Tight (year unknown)"
+  },
+  {
     "key": "a48135cb4258509831f8",
     "name": "Skindigenous",
     "type": "shows",
@@ -575656,22 +576009,27 @@
       "52756",
       "55494",
       "60259",
+      "antenna-network-hd/17231",
       "fast.120970",
       "fast.132158",
       "fast.52756",
       "fast.55494",
-      "fast.60259"
+      "fast.60259",
+      "tvpassport.antenna-network-hd/17231"
     ],
     "sources": [
       "guides/FAST.xml.gz",
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/TVPassport.xml",
+      "guides/TVPassport.xml.gz"
     ],
     "categories": [
       "Episode",
       "Series",
       "Show",
       "Sitcom",
-      "Soap"
+      "Soap",
+      "Soaps"
     ],
     "providerIds": {},
     "folder": "shows/S/Soap (year unknown)"
@@ -598861,6 +599219,27 @@
     "folder": "shows/S/Susana y Álvaro en Milenio (year unknown)"
   },
   {
+    "key": "468098645e6577677009",
+    "name": "Susie",
+    "type": "shows",
+    "year": null,
+    "channels": [
+      "retro-tv-hd/7255",
+      "tvpassport.retro-tv-hd/7255"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/TVPassport.xml",
+      "guides/TVPassport.xml.gz"
+    ],
+    "categories": [
+      "Series",
+      "Sitcom"
+    ],
+    "providerIds": {},
+    "folder": "shows/S/Susie (year unknown)"
+  },
+  {
     "key": "637cc02f0823347dbc1b",
     "name": "Susie McCabe: Best Behaviour",
     "type": "shows",
@@ -601255,6 +601634,7 @@
       "91501",
       "92021",
       "97520",
+      "cozi-network/33436",
       "fast.101399",
       "fast.102370",
       "fast.10328",
@@ -601333,17 +601713,21 @@
       "fast.91494",
       "fast.91501",
       "fast.92021",
-      "fast.97520"
+      "fast.97520",
+      "tvpassport.cozi-network/33436"
     ],
     "sources": [
       "guides/FAST.xml.gz",
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/TVPassport.xml",
+      "guides/TVPassport.xml.gz"
     ],
     "categories": [
       "Animals",
       "Educational",
       "Episode",
       "Reality",
+      "Reality TV",
       "Series"
     ],
     "providerIds": {},
@@ -605446,12 +605830,15 @@
       "fast.66446",
       "fast.73194",
       "ota-locals.FOX.PORTLAND.us",
-      "tivimate.WGME-DT2.us"
+      "tivimate.WGME-DT2.us",
+      "tvpassport.FOX.PORTLAND.us"
     ],
     "sources": [
       "guides/FAST.xml.gz",
       "guides/Master.xml.gz",
       "guides/OTALocalsguide.xml.gz",
+      "guides/TVPassport.xml",
+      "guides/TVPassport.xml.gz",
       "guides/tvguidetivimateguide.xml",
       "guides/tvguidetivimateguide.xml.gz"
     ],
@@ -605459,7 +605846,9 @@
       "Cooking",
       "Entertainment",
       "Episode",
+      "Food",
       "Series",
+      "Specials",
       "Talk"
     ],
     "providerIds": {},
@@ -612736,12 +613125,16 @@
     "channels": [
       "16618",
       "67749",
+      "DISCOVERY.us",
       "fast.16618",
-      "fast.67749"
+      "fast.67749",
+      "tvpassport.DISCOVERY.us"
     ],
     "sources": [
       "guides/FAST.xml.gz",
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/TVPassport.xml",
+      "guides/TVPassport.xml.gz"
     ],
     "categories": [
       "Adventure",
@@ -614591,6 +614984,7 @@
       "fast.138032",
       "fast.169313",
       "tivimate.TRAVEL.CHANNEL.us",
+      "tvpassport.TRAVEL.CHANNEL.us",
       "uk.DMAX+1.uk",
       "uk.DMAX.uk",
       "uk.DiscoveryScience+1.uk",
@@ -614599,6 +614993,8 @@
     "sources": [
       "guides/FAST.xml.gz",
       "guides/Master.xml.gz",
+      "guides/TVPassport.xml",
+      "guides/TVPassport.xml.gz",
       "guides/tvguidetivimateguide.xml",
       "guides/tvguidetivimateguide.xml.gz",
       "guides/uk.xml.gz"
@@ -618130,6 +618526,7 @@
       "Cooking",
       "Episode",
       "Food",
+      "Hallowe'en",
       "Series"
     ],
     "providerIds": {},
@@ -619472,6 +619869,27 @@
     ],
     "providerIds": {},
     "folder": "shows/T/The Big Interview (year unknown)"
+  },
+  {
+    "key": "aedf1bc49cb2afa96c35",
+    "name": "The Big Interview: Sneak Peek",
+    "type": "shows",
+    "year": null,
+    "channels": [
+      "AXS.TV.us",
+      "tvpassport.AXS.TV.us"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/TVPassport.xml",
+      "guides/TVPassport.xml.gz"
+    ],
+    "categories": [
+      "Regular",
+      "Series"
+    ],
+    "providerIds": {},
+    "folder": "shows/T/The Big Interview  Sneak Peek (year unknown)"
   },
   {
     "key": "a5fb7ad965a014f53711",
@@ -626008,6 +626426,7 @@
       "Comedy",
       "Episode",
       "Holiday",
+      "Holidays",
       "Series",
       "Sitcom"
     ],
@@ -626353,14 +626772,18 @@
     "year": null,
     "channels": [
       "STARZ.EDGE.us",
-      "tivimate.STARZ.EDGE.us"
+      "tivimate.STARZ.EDGE.us",
+      "tvpassport.STARZ.EDGE.us"
     ],
     "sources": [
       "guides/Master.xml.gz",
+      "guides/TVPassport.xml",
+      "guides/TVPassport.xml.gz",
       "guides/tvguidetivimateguide.xml",
       "guides/tvguidetivimateguide.xml.gz"
     ],
     "categories": [
+      "Drama",
       "Series"
     ],
     "providerIds": {},
@@ -635340,7 +635763,8 @@
       "tivimate.WMTW-DT2.us",
       "tvpassport.CMT.us",
       "tvpassport.HALLMARK.CHANNEL.us",
-      "tvpassport.METV.us"
+      "tvpassport.METV.us",
+      "tvpassport.TV.LAND.us"
     ],
     "sources": [
       "guides/FAST.xml.gz",
@@ -647156,6 +647580,27 @@
     "folder": "shows/T/The Lord of the Rings  The Rings of Power (year unknown)"
   },
   {
+    "key": "a6d766721bd086506c39",
+    "name": "The Loretta Young Show",
+    "type": "shows",
+    "year": null,
+    "channels": [
+      "retro-tv-hd/7255",
+      "tvpassport.retro-tv-hd/7255"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/TVPassport.xml",
+      "guides/TVPassport.xml.gz"
+    ],
+    "categories": [
+      "Drama",
+      "Series"
+    ],
+    "providerIds": {},
+    "folder": "shows/T/The Loretta Young Show (year unknown)"
+  },
+  {
     "key": "9f893c53eb245c3a6454",
     "name": "The Lost City",
     "type": "shows",
@@ -651680,11 +652125,14 @@
       "fast.26046",
       "fast.73541",
       "fast.74134",
-      "tivimate.TV.LAND.us"
+      "tivimate.TV.LAND.us",
+      "tvpassport.TV.LAND.us"
     ],
     "sources": [
       "guides/FAST.xml.gz",
       "guides/Master.xml.gz",
+      "guides/TVPassport.xml",
+      "guides/TVPassport.xml.gz",
       "guides/tvguidetivimateguide.xml",
       "guides/tvguidetivimateguide.xml.gz"
     ],
@@ -660673,11 +661121,15 @@
     "type": "shows",
     "year": null,
     "channels": [
+      "SILVER.SCREEN.CLASSICS.ca",
       "SilverScreenClassics.ca",
-      "canada.SilverScreenClassics.ca"
+      "canada.SilverScreenClassics.ca",
+      "tvpassport.SILVER.SCREEN.CLASSICS.ca"
     ],
     "sources": [
       "guides/Master.xml.gz",
+      "guides/TVPassport.xml",
+      "guides/TVPassport.xml.gz",
       "guides/canada.xml.gz"
     ],
     "categories": [
@@ -675187,6 +675639,27 @@
     "folder": "shows/T/The Warehouse Church (year unknown)"
   },
   {
+    "key": "841cec7e57b01c765118",
+    "name": "The Wargame",
+    "type": "shows",
+    "year": null,
+    "channels": [
+      "HISTORY.CHANNEL.us",
+      "tvpassport.HISTORY.CHANNEL.us"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/TVPassport.xml",
+      "guides/TVPassport.xml.gz"
+    ],
+    "categories": [
+      "Docu-Series",
+      "Series"
+    ],
+    "providerIds": {},
+    "folder": "shows/T/The Wargame (year unknown)"
+  },
+  {
     "key": "d4b2d494722eaa1d61fa",
     "name": "The Warmup",
     "type": "shows",
@@ -676815,11 +677288,15 @@
     "year": null,
     "channels": [
       "119266",
-      "fast.119266"
+      "METV.PLUS.us",
+      "fast.119266",
+      "tvpassport.METV.PLUS.us"
     ],
     "sources": [
       "guides/FAST.xml.gz",
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/TVPassport.xml",
+      "guides/TVPassport.xml.gz"
     ],
     "categories": [
       "Children",
@@ -679782,9 +680259,11 @@
       "fast.92448",
       "fast.97697",
       "fast.97938",
+      "hi-heroes-icons-network-hd/33483",
       "ota-locals.HEROES.AND.ICONS.us",
       "tivimate.WPXT-DT2.us",
-      "tvpassport.CW..us"
+      "tvpassport.CW..us",
+      "tvpassport.hi-heroes-icons-network-hd/33483"
     ],
     "sources": [
       "guides/FAST.xml.gz",
@@ -696671,6 +697150,28 @@
     ],
     "providerIds": {},
     "folder": "shows/T/Trasmuro (year unknown)"
+  },
+  {
+    "key": "76328140dbdfbd17a8b2",
+    "name": "Trauma: Life in the ER",
+    "type": "shows",
+    "year": null,
+    "channels": [
+      "DISCOVERY.LIFE.us",
+      "tvpassport.DISCOVERY.LIFE.us"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/TVPassport.xml",
+      "guides/TVPassport.xml.gz"
+    ],
+    "categories": [
+      "Documentary",
+      "Reality TV",
+      "Series"
+    ],
+    "providerIds": {},
+    "folder": "shows/T/Trauma  Life in the ER (year unknown)"
   },
   {
     "key": "d837a000bcd7c12121d3",
@@ -734510,6 +735011,7 @@
       "NBC.us",
       "NBCWBTS-East.ca",
       "canada.NBCWBTS-East.ca",
+      "cozi-network/33436",
       "fast.10386",
       "fast.10388",
       "fast.10425",
@@ -734620,7 +735122,8 @@
       "ota-locals.NBC.PORTLAND.us",
       "tivimate.NBC.us",
       "tvpassport.NBC.BOSTON.us",
-      "tvpassport.NBC.PORTLAND.us"
+      "tvpassport.NBC.PORTLAND.us",
+      "tvpassport.cozi-network/33436"
     ],
     "sources": [
       "guides/FAST.xml.gz",
@@ -753173,21 +753676,26 @@
       "14767",
       "44940",
       "66143",
+      "UP.TV.us",
       "UPTV.us",
       "fast.129082",
       "fast.14767",
       "fast.44940",
       "fast.66143",
-      "tivimate.UPTV.us"
+      "tivimate.UPTV.us",
+      "tvpassport.UP.TV.us"
     ],
     "sources": [
       "guides/FAST.xml.gz",
       "guides/Master.xml.gz",
+      "guides/TVPassport.xml",
+      "guides/TVPassport.xml.gz",
       "guides/tvguidetivimateguide.xml",
       "guides/tvguidetivimateguide.xml.gz"
     ],
     "categories": [
       "Episode",
+      "Lifestyle",
       "Religious",
       "Self improvement",
       "Series"

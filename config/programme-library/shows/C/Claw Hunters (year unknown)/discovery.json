@@ -11,11 +11,14 @@
         "THE.WEATHER.CHANNEL.us",
         "canada.DiscoveryChannel.ca",
         "fast.167588",
-        "tivimate.THE.WEATHER.CHANNEL.us"
+        "tivimate.THE.WEATHER.CHANNEL.us",
+        "tvpassport.THE.WEATHER.CHANNEL.us"
       ],
       "sources": [
         "guides/FAST.xml.gz",
         "guides/Master.xml.gz",
+        "guides/TVPassport.xml",
+        "guides/TVPassport.xml.gz",
         "guides/canada.xml",
         "guides/canada.xml.gz",
         "guides/tvguidetivimateguide.xml",
@@ -25,6 +28,7 @@
         "Documentary",
         "Episode",
         "Reality",
+        "Reality TV",
         "Series"
       ],
       "providerIds": {},

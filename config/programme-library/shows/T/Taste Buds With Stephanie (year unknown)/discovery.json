@@ -78,12 +78,15 @@
         "fast.66446",
         "fast.73194",
         "ota-locals.FOX.PORTLAND.us",
-        "tivimate.WGME-DT2.us"
+        "tivimate.WGME-DT2.us",
+        "tvpassport.FOX.PORTLAND.us"
       ],
       "sources": [
         "guides/FAST.xml.gz",
         "guides/Master.xml.gz",
         "guides/OTALocalsguide.xml.gz",
+        "guides/TVPassport.xml",
+        "guides/TVPassport.xml.gz",
         "guides/tvguidetivimateguide.xml",
         "guides/tvguidetivimateguide.xml.gz"
       ],
@@ -91,7 +94,9 @@
         "Cooking",
         "Entertainment",
         "Episode",
+        "Food",
         "Series",
+        "Specials",
         "Talk"
       ],
       "providerIds": {},

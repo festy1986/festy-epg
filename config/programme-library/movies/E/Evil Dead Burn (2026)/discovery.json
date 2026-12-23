@@ -5,20 +5,26 @@
       "type": "movies",
       "year": "2026",
       "channels": [
+        "CRAVE.4.ca",
         "SkyCinemaPremiere+1.uk",
         "SkyCinemaPremiere.uk",
         "SkyCinemaSci-fiAndHorror.uk",
+        "tvpassport.CRAVE.4.ca",
         "uk.SkyCinemaPremiere+1.uk",
         "uk.SkyCinemaPremiere.uk",
         "uk.SkyCinemaSci-fiAndHorror.uk"
       ],
       "sources": [
         "guides/Master.xml.gz",
+        "guides/TVPassport.xml",
+        "guides/TVPassport.xml.gz",
         "guides/uk.xml.gz"
       ],
       "categories": [
         "Film",
-        "Horror"
+        "Horror",
+        "Movie",
+        "Movies"
       ],
       "providerIds": {},
       "folder": "movies/E/Evil Dead Burn (2026)",
