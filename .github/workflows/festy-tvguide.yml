@@ -1657,13 +1657,44 @@ jobs:
           TVPASSPORT_XML_URL: ${{ vars.TVPASSPORT_XML_URL }}
         run: |
           python -m pip install lxml
-          python <<'PYTHON'
+          python -u <<'PYTHON'
           import os, re, json, html, datetime, urllib.request, urllib.parse, time, collections, concurrent.futures, functools
           from pathlib import Path
           from lxml import etree as E
           P=Path('guides/tvguidetivimateguide.xml')
           original=P.read_bytes(); root=E.fromstring(original)
           programmes=root.findall('programme')
+          import threading
+          progress_start=time.monotonic()
+          progress_lock=threading.RLock()
+          progress_stop=threading.Event()
+          progress=collections.Counter()
+          active={}
+          def progress_snapshot():
+              with progress_lock:
+                  return dict(progress),list(active.values())
+          def heartbeat():
+              while not progress_stop.wait(15):
+                  try:
+                      stats,working=progress_snapshot()
+                      total=len(programmes); done=stats.get('collected',0); elapsed=time.monotonic()-progress_start
+                      pct=100*done/max(1,total); filled=int(pct/5)
+                      eta=f'{elapsed*(total-done)/done:.0f}s' if done else 'unknown'
+                      print(f'[PROGRESS] [{"#"*filled}{"-"*(20-filled)}] {done}/{total} ({pct:.1f}%) collected; selected={stats.get("selected",0)}; elapsed={elapsed:.0f}s; estimated remaining={eta}; candidates={stats.get("candidates",0)}',flush=True)
+                      print('[ACTIVE] '+(' | '.join(working) or 'initializing indexes or finalizing output'),flush=True)
+                      lock=globals().get('provider_lock')
+                      if lock is not None:
+                          with lock:
+                              snapshot=dict(provider_status); paused=dict(cooldown); stopped=set(disabled)
+                          for provider in settings:
+                              def count(label):return snapshot.get(provider+': '+label,0)
+                              remaining=max(0,paused.get(provider,0)-time.monotonic())
+                              state='suspended' if provider in stopped else f'cooldown {remaining:.0f}s' if remaining else 'available'
+                              print(f'[PROVIDER] {provider}: {state}; requests={count("requests attempted")}; cache hits={count("cache hit")}; successes={count("successful responses")}; errors={count("errors")}; 429s={count("rate limits")}; deferred={count("deferred")+count("local quota deferred")}; deduplicated={count("duplicate requests avoided")}',flush=True)
+                  except Exception as exc:
+                      print('[PROGRESS] monitoring error:',type(exc).__name__,flush=True)
+          print(f'[START] Synopsis processing: {len(programmes)} airings (including retained history)',flush=True)
+          threading.Thread(target=heartbeat,daemon=True,name='synopsis-progress').start()
           def norm(x): return re.sub(r'[^\w]+',' ',str(x or '').casefold()).strip()
           def clean(x): return ' '.join(html.unescape(re.sub(r'<[^>]+>',' ',str(x or ''))).split())
           def tier(n):
@@ -2032,6 +2063,8 @@ jobs:
           omdb_times=[t for t in response_cache.get(quota_key,[]) if isinstance(t,(int,float)) and t>time.time()-86400]
           def report(provider,status):
               with provider_lock:provider_status[provider+': '+status]+=1
+              if status in ('rate limits','cooldown events','access refused','quota or authentication refusal','local quota deferred'):
+                  print(f'[API] {provider}: {status}',flush=True)
           def retry_wait(error,attempt):
               base=(5,15,30,60)[min(attempt,3)]
               value=getattr(error,'headers',{}).get('Retry-After') if getattr(error,'headers',None) else None
@@ -2064,6 +2097,9 @@ jobs:
                           return True
                   time.sleep(min(1,max(.01,due-now)))
           def request_json(provider,url,params=None,headers=None,backend_mode=False,post=None):
+              with progress_lock:
+                  ident=threading.get_ident()
+                  if ident in active:active[ident]=active[ident].split(' | provider=')[0]+' | provider='+provider
               if params:url+=('&' if '?' in url else '?')+urllib.parse.urlencode(params)
               key=cache_key(provider,url)
               # Login tokens are never persisted.
@@ -2447,11 +2483,22 @@ jobs:
           assert episode_identity('Example title','Example title',4,7,4,8,'2020-01-01','2020-01-01')
           assert not episode_identity('Example title','Different plot',4,7,4,7,'2020-01-01','2020-01-01')
           def safe_collect(p):
-              try:return collect(p)
+              ident=threading.get_ident()
+              with progress_lock:active[ident]=f'{p.get("channel")} / {txt(p,"title")}'
+              result=None
+              try:
+                  result=collect(p)
+                  return result
               except Exception as e:
                   report('collection','errors');print('Collection error:',txt(p,'title'),type(e).__name__)
                   body,prefix,suffix,ep,sn,en=split(p)
                   return [],prefix,suffix
+              finally:
+                  with progress_lock:
+                      active.pop(ident,None)
+                      progress['collected']+=1
+                      progress['candidates']+=len(result[0]) if result is not None else 0
+                      progress['collection errors']+=int(result is None)
 
           with concurrent.futures.ThreadPoolExecutor(max_workers=4) as executor,open('/tmp/tvguide-candidates.jsonl','w') as audit:
               for p,(pool,prefix,suffix) in zip(programmes,executor.map(safe_collect,programmes)):
@@ -2487,6 +2534,7 @@ jobs:
                       assert not prefix or value.startswith(prefix.rstrip('. ')), 'Episode display prefix lost'
                       assert not suffix or value.endswith(suffix.strip()), 'Display date/year lost'
                       publish_description(p,value)
+                  with progress_lock:progress['selected']+=1
           assert fingerprint(root)==before,'Non-description metadata changed'
           Path('/tmp/tvguide-summary.json').write_text(json.dumps({'winners':counts,'unresolved':unresolved,'provider_errors':errors,'provider_status':provider_status},indent=2))
           summary_path=Path('/tmp/tvguide-summary.json')
@@ -2519,6 +2567,8 @@ jobs:
           tmp.replace(candidate_path)
           print('Winners:',counts,'Unresolved:',len(unresolved),'Provider errors:',errors)
           output=E.tostring(root,encoding='UTF-8',xml_declaration=True);E.fromstring(output);P.write_bytes(output)
+          progress_stop.set()
+          print(f'[COMPLETE] {progress["collected"]}/{len(programmes)} collected; {progress["selected"]} selection decisions; candidates={progress["candidates"]}; collection errors={progress["collection errors"]}; elapsed={time.monotonic()-progress_start:.0f}s',flush=True)
           PYTHON
 
       - name: Save persistent donor airing cache
