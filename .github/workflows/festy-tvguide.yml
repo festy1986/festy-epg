@@ -904,6 +904,42 @@ jobs:
           p=Path('guides/tvguidetivimateguide.xml'); root=E.parse(p).getroot()
           def stamp(v):return D.datetime.strptime(v,'%Y%m%d%H%M%S %z').timestamp()
           spans=collections.defaultdict(list)
+          # Deduplicate the selected original TVGuide pass before merging recovery/history.
+          # Keep the first valid original airing, never choose by synopsis length.
+          selected={}; duplicates=0; conflicts=0; duplicate_keys=set()
+          for q in root.findall('programme'):
+              key=(q.get('channel'),stamp(q.get('start')))
+              valid=stamp(q.get('stop'))>key[1] and bool(q.findtext('title'))
+              if key in selected:
+                  previous=selected[key]; duplicates+=1; duplicate_keys.add(key)
+                  if previous.findtext('title')!=q.findtext('title') or stamp(previous.get('stop'))!=stamp(q.get('stop')):
+                      conflicts+=1
+                      print('Duplicate schedule conflict:',key,previous.findtext('title'),q.findtext('title'))
+                  if valid and not (stamp(previous.get('stop'))>key[1] and previous.findtext('title')):
+                      root.remove(previous);selected[key]=q
+                  else:root.remove(q)
+              else:selected[key]=q
+          # Keep sidecar metadata aligned with the retained airing; do not use a conflicting record.
+          for kind in ('original','display'):
+              side=Path(f'/tmp/tvguide-{kind}-records.jsonl')
+              rows=[]; kept=set()
+              for line in side.read_text().splitlines(keepends=True):
+                  r=json.loads(line); key=(r['channel'],int(r['start']))
+                  if key in duplicate_keys:
+                      q=selected[key]
+                      if kind=='original':
+                          g=r['grid']; title=g.get('title') or r['details'].get('title') or ''
+                          import re
+                          title=re.sub(r'^\s*(New|Live|Repeat)\s*[:\-]\s*','',title,flags=re.I)
+                          title=re.sub(r'\s*\((New|Live|Repeat)\)\s*$','',title,flags=re.I)
+                          title=re.sub(r'\s*[-–—]\s*(New|Live|Repeat)\s*$','',title,flags=re.I)
+                          if ' '.join(title.split())!=q.findtext('title') or int(g.get('endTime') or 0)!=stamp(q.get('stop')):continue
+                      elif r.get('packed','')!=(q.findtext('desc') or ''):continue
+                      if key in kept:continue
+                      kept.add(key)
+                  rows.append(line)
+              side.write_text(''.join(rows))
+          print('Duplicate original airings removed:',duplicates,'conflicting slots:',conflicts)
           for q in root.findall('programme'):spans[q.get('channel')].append((stamp(q.get('start')),stamp(q.get('stop'))))
           channels={c.get('id') for c in root.findall('channel')}
           def insert(q):
