@@ -259,7 +259,7 @@ jobs:
           module.exports = {
             site: 'tvguide.com',
             delay: 200,
-            days: 14,
+            days: 1,
 
             url({ date, channel }) {
               const [providerId, sourceId] = String(channel.site_id).split('#')
@@ -768,7 +768,7 @@ jobs:
             npm run grab -- \
               --channels=sites/tvguide.com/festy-tivimate.channels.xml \
               --output="../guides/tvguidetivimateguide.${PASS_NAME}.xml" \
-              --days=14 \
+              --days=1 \
               --maxConnections="$MAX_CONNECTIONS" \
               2>&1 | tee "../guides/tvguidetivimateguide.${PASS_NAME}.log"
 
@@ -852,7 +852,7 @@ jobs:
           tasks=[]
           for c in channels.findall('channel'):
               cid=c.get('xmltv_id')
-              for n in range(14):
+              for n in range(1):
                   day=today+D.timedelta(days=n);a=day.timestamp();b=a+86400;cursor=a
                   for x,y in sorted(spans.get(cid,[])):
                       if y<=cursor or x>=b:continue
@@ -1175,11 +1175,11 @@ jobs:
           <settings version="9">
             <setting id="zipcode">04102</setting>
             <setting id="lineupid">USA-ME18440-DEFAULT</setting>
-            <setting id="days">14</setting>
+            <setting id="days">1</setting>
             <setting id="xdetails">true</setting>
             <setting id="xdesc">true</setting>
             <setting id="langdetect">true</setting>
-            <setting id="redays">14</setting>
+            <setting id="redays">1</setting>
             <setting id="refresh">48</setting>
             <setting id="tvhoff">false</setting>
             <setting id="tvhmatch">false</setting>
@@ -1225,7 +1225,7 @@ jobs:
           "$RUNNER_TEMP/gracenote-venv/bin/tv_grab_gracenote2epg" \
             --basedir "$RUNNER_TEMP/gracenote-data" \
             --config-file "$RUNNER_TEMP/gracenote-data/conf/gracenote2epg.xml" \
-            --days 14 --zip 04102 --lineupid USA-ME18440-DEFAULT \
+            --days 1 --zip 04102 --lineupid USA-ME18440-DEFAULT \
             --output "$RUNNER_TEMP/synopsis-sources/gracenote.partial.xml" --console || echo "::warning::Gracenote scraper returned nonzero; checking usable XML"
           python3 - <<'PY'
           import os, xml.etree.ElementTree as E
@@ -2280,7 +2280,7 @@ jobs:
           assert all(counts[c]>0 for c in channels), 'Missing channel schedule'
           PYTHON
 
-      - name: Validate 14-day coverage and regression report
+      - name: Validate 1-day coverage and regression report
         run: |
           python - <<'PY'
           import xml.etree.ElementTree as E, datetime as D, collections, json, subprocess
@@ -2296,7 +2296,7 @@ jobs:
               return out
           idx=index(root); zone=ZoneInfo('UTC')
           day=D.datetime.now(zone).replace(hour=0,minute=0,second=0,microsecond=0)
-          end=day+D.timedelta(days=14)
+          end=day+D.timedelta(days=1)
           issues=[]; warnings=[]
           for c in root.findall('channel'):
               key=c.get('id'); spans=sorted(idx[key]); cursor=day
@@ -2305,7 +2305,7 @@ jobs:
                   if a>cursor+D.timedelta(minutes=30):issues.append([key,'gap',cursor.isoformat(),a.isoformat()])
                   cursor=max(cursor,b)
               if cursor<end-D.timedelta(minutes=30):issues.append([key,'missing tail',cursor.isoformat(),end.isoformat()])
-              for i in range(14):
+              for i in range(1):
                   a=day+D.timedelta(days=i);b=a+D.timedelta(days=1)
                   if not any(x<b and y>a for x,y in spans):issues.append([key,'missing day',a.isoformat()])
           old=subprocess.run(['git','show','HEAD:'+path],capture_output=True)
