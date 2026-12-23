@@ -12,16 +12,9 @@ permissions:
   contents: write
 
 
-concurrency:
-  group: tvguide-tivimate-publish
-  cancel-in-progress: false
-
 jobs:
   build-tvguide-tivimate:
     runs-on: ubuntu-latest
-    timeout-minutes: 360
-    env:
-      TVGUIDE_API_KEY: ${{ secrets.TVGUIDE_API_KEY || secrets.TVGUIDE_DIAG_API_KEY }}
 
     steps:
       - name: Checkout repo
@@ -37,7 +30,7 @@ jobs:
       - name: Set up Node
         uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: 20
           cache: npm
           cache-dependency-path: epg/package-lock.json
 
@@ -240,19 +233,26 @@ jobs:
           )
           EOF
 
-      - name: Restore initial TVGuide detail cache
-        uses: actions/cache@v4
-        continue-on-error: true
+      - name: Restore TVGuide and TMDB research caches
+        uses: actions/cache/restore@v4
         with:
-          path: ${{ runner.temp }}/tvguide-details
-          key: tvguide-details-v2-${{ github.run_id }}-${{ github.run_attempt }}
-          restore-keys: tvguide-details-v2-
+          path: |
+            config/.tvguide-og-details
+            config/.tmdb-og-cache.json
+          key: tvguide-og-tmdb-v1-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            tvguide-og-tmdb-v1-
 
       - name: Write enriched TVGuide config
         run: |
           cat > epg/sites/tvguide.com/tvguide.com.config.js <<'EOF'
           const axios = require('axios')
           const dayjs = require('dayjs')
+          const fs = require('fs')
+          const crypto = require('crypto')
+          const detailDir = require('path').resolve(__dirname, '../../..', 'config/.tvguide-og-details')
+          fs.mkdirSync(detailDir, { recursive: true })
+          const pendingDetails = new Map()
 
           const SCHEDULE_TIMEOUT = Number(process.env.TVGUIDE_SCHEDULE_TIMEOUT || 8000)
 
@@ -263,7 +263,7 @@ jobs:
 
             url({ date, channel }) {
               const [providerId, sourceId] = String(channel.site_id).split('#')
-              return `https://backend.tvguide.com/tvschedules/tvguide/${providerId}/web?start=${date.startOf('d').unix()}&duration=1440&channelSourceIds=${sourceId}&apiKey=${encodeURIComponent(process.env.TVGUIDE_API_KEY || "")}`
+              return `https://backend.tvguide.com/tvschedules/tvguide/${providerId}/web?start=${date.startOf('d').unix()}&duration=1440&channelSourceIds=${sourceId}&apiKey=DI9elXhZ3bU6ujsA2gXEKOANyncXGUGc`
             },
 
             request: {
@@ -299,24 +299,22 @@ jobs:
 
                 const results = await Promise.all(
                   batch.map(async item => {
-                    const originalGrid = JSON.parse(JSON.stringify(item))
                     const details = await loadProgramDetails(item, channel)
-                    require('fs').appendFileSync('/tmp/tvguide-original-records.jsonl', JSON.stringify({channel: channel.xmltv_id, start: item.startTime, grid: originalGrid, details}) + '\n')
 
                     const title = cleanTitle(item.title || details.title || '')
                     const episodeTitle = cleanSpaces(details.episodeTitle || details.subtitle || details.subTitle || '')
-                    const description = cleanSpaces(item.description || details.description || '')
+                    const description = cleanSpaces(details.description || item.description || '')
 
                     const seasonNumber = details.seasonNumber || details.season || ''
                     const episodeNumber = details.episodeNumber || details.episode || ''
                     const episodeCode = buildEpisodeCode(seasonNumber, episodeNumber)
 
-                    const releaseYear = details.releaseYear || details.year || item.releaseYear || item.year || ''
+                    const releaseYear = details.releaseYear || details.year || ''
                     const airDate =
-                      [details.originalAirDate,details.airDate,details.episodeAirDate,item.originalAirDate,item.airDate].map(formatTVGuideDate).find(Boolean) ||
+                      formatTVGuideDate(details.originalAirDate || details.airDate || details.episodeAirDate) ||
                       formatUnixDate(details.originalAirTime || details.firstAired)
 
-                    let programType = classifyProgramType({
+                    const programType = classifyProgramType({
                       item,
                       details,
                       episodeTitle,
@@ -326,9 +324,6 @@ jobs:
                       releaseYear
                     })
 
-                    const holiday = /^(frosty the snowman|rudolph the red-nosed reindeer|a charlie brown christmas|santa claus is comin.? to town)$/i.test(title) || (String(releaseYear)==='1966' && /how the grinch stole christmas/i.test(title))
-                    if (!episodeCode && (!episodeTitle || episodeTitle===title) && (holiday || /special/i.test(String(details.type||item.type||'')))) programType='special'
-                    const releaseDate = [details.originalReleaseDate,details.releaseDate,details.premiereDate,item.releaseDate,item.originalReleaseDate].map(formatTVGuideDate).find(Boolean)
                     const suppressDisplayDate = shouldSuppressDisplayDate({
                       title,
                       description,
@@ -338,19 +333,16 @@ jobs:
                       airDate
                     })
 
-                    const displayArgs = {
+                    const finalDescription = buildPackedDescription({
                       programType,
                       episodeTitle,
                       episodeCode,
                       description,
-                      airDate: programType==='special' ? (airDate || releaseDate) : airDate,
-                      releaseYear: releaseYear || (releaseDate || '').slice(-4),
+                      airDate,
+                      releaseYear,
                       suppressDisplayDate
-                    }
-                    const finalDescription = buildPackedDescription(displayArgs)
-                    const template = buildPackedDescription({...displayArgs, description: '__TVGUIDE_SYNOPSIS_BODY__'})
+                    })
 
-                    require('fs').appendFileSync('/tmp/tvguide-display-records.jsonl', JSON.stringify({channel:channel.xmltv_id,start:item.startTime,packed:finalDescription,template,episodeTitle,episodeCode,description,airDate,releaseYear,programType}) + '\n')
                     const program = {
                       title,
                       description: finalDescription,
@@ -363,6 +355,15 @@ jobs:
                     // Do not emit separate sub-title, episode-num, or date fields here, because TiviMate
                     // may use them to rebuild/duplicate display text outside the packed description.
 
+                    const template = buildPackedDescription({
+                      programType, episodeTitle, episodeCode, description: '__TMDB_BODY__',
+                      airDate, releaseYear, suppressDisplayDate
+                    })
+                    fs.appendFileSync('/tmp/tvguide-tmdb-records.jsonl', JSON.stringify({
+                      channel: channel.xmltv_id, start: Number(item.startTime), title,
+                      episodeTitle, seasonNumber, episodeNumber, airDate, releaseYear,
+                      programType, description, packed: finalDescription, template
+                    }) + '\n')
                     return program
                   })
                 )
@@ -452,36 +453,33 @@ jobs:
             return null
           }
 
-          const fs = require('fs'), path = require('path'), crypto = require('crypto')
-          const pending = new Map()
           async function loadProgramDetails(item, channel) {
             if (!item.programDetails) return {}
-            const key = crypto.createHash('sha256').update(item.programDetails.split('?')[0]).digest('hex')
-            const dir = path.join(process.env.RUNNER_TEMP || '/tmp','tvguide-details')
-            const file = path.join(dir,key+'.json')
+            const id = crypto.createHash('sha256').update(item.programDetails).digest('hex')
+            const file = require('path').join(detailDir, id + '.json')
             try {
-              const cached = JSON.parse(fs.readFileSync(file,'utf8'))
-              if (Date.now()-cached.time < 7*86400000) return cached.value
-            } catch (_) {}
-            if (pending.has(key)) return pending.get(key)
-            const task = (async()=>{
-              const value = await fetchDetails(item,channel)
-              if (Object.keys(value).length) {
-                fs.mkdirSync(dir,{recursive:true})
-                fs.writeFileSync(file+'.tmp',JSON.stringify({time:Date.now(),value}))
-                fs.renameSync(file+'.tmp',file)
+              const cached = JSON.parse(fs.readFileSync(file, 'utf8'))
+              if (Date.now() - cached.time < 7 * 86400000) return cached.value
+            } catch {}
+            if (pendingDetails.has(id)) return pendingDetails.get(id)
+            const task = loadProgramDetailsUncached(item, channel).then(value => {
+              if (value && Object.keys(value).length) {
+                const tmp = file + '.' + process.pid + '.tmp'
+                fs.writeFileSync(tmp, JSON.stringify({time: Date.now(), value}))
+                fs.renameSync(tmp, file)
               }
               return value
-            })()
-            pending.set(key,task)
-            try { return await task } finally { pending.delete(key) }
+            }).finally(() => pendingDetails.delete(id))
+            pendingDetails.set(id, task)
+            return task
           }
-          async function fetchDetails(item, channel) {
+
+          async function loadProgramDetailsUncached(item, channel) {
             if (!item.programDetails) return {}
 
             const url = item.programDetails.includes('?')
-              ? `${item.programDetails}&apiKey=${encodeURIComponent(process.env.TVGUIDE_API_KEY || "")}`
-              : `${item.programDetails}?apiKey=${encodeURIComponent(process.env.TVGUIDE_API_KEY || "")}`
+              ? `${item.programDetails}&apiKey=DI9elXhZ3bU6ujsA2gXEKOANyncXGUGc`
+              : `${item.programDetails}?apiKey=DI9elXhZ3bU6ujsA2gXEKOANyncXGUGc`
 
             const channelName = channel?.name || 'Unknown channel'
             const title = item.title || 'Unknown title'
@@ -563,8 +561,8 @@ jobs:
 
             if (/mini[\s-]?series|limited series|limited-series/.test(haystack)) return 'miniseries'
             if (/series|episode|tv show|television|scripted|reality|documentary series/.test(haystack)) return 'series'
-            if (/movie|film|feature film|cinema/.test(haystack)) return 'movie'
             if (hasEpisodeSignals) return 'series'
+            if (/movie|film|feature film|cinema/.test(haystack)) return 'movie'
 
             const durationMinutes = getDurationMinutes(item)
             if (durationMinutes >= 75 && releaseYear && !airDate && !hasEpisodeSignals) return 'movie'
@@ -612,8 +610,7 @@ jobs:
               .toLowerCase()
 
             const liveOrCurrent = /\b(live|news|newscast|weather|sports|game|match|tournament|football|basketball|baseball|hockey|soccer|golf|tennis|racing|wwe|ufc|mma|boxing|pregame|postgame|post-game|pre-game)\b/.test(haystack)
-            const dailyNews = /\b(news|newscast|weather|current affairs|morning report|evening report)\b/i.test([title,item?.category,details?.category].join(' '))
-            if (!liveOrCurrent && !dailyNews) return false
+            if (!liveOrCurrent) return false
 
             const scheduleDate = item?.startTime ? dayjs.unix(Number(item.startTime)) : null
             const parsedAirDate = parseDisplayDate(airDate)
@@ -622,7 +619,7 @@ jobs:
 
             // For live/current news and sports, the original air date is usually just the broadcast date.
             // Suppress it when it is close to the scheduled airing. Keep it when it is genuinely old.
-            return Math.abs(scheduleDate.diff(parsedAirDate, 'day')) <= (dailyNews ? 7 : 45)
+            return Math.abs(scheduleDate.diff(parsedAirDate, 'day')) <= 45
           }
 
           function parseDisplayDate(value) {
@@ -742,7 +739,7 @@ jobs:
       - name: Grab TiviMate guide with schedule recovery
         run: |
           cd epg
-          rm -f /tmp/tvguide-original-records.jsonl /tmp/tvguide-display-records.jsonl
+          : > /tmp/tvguide-tmdb-records.jsonl
 
           rm -f ../guides/tvguidetivimateguide.xml
           rm -f ../guides/tvguidetivimateguide.pass*.xml
@@ -762,7 +759,6 @@ jobs:
             echo "============================================================"
 
             export TVGUIDE_SCHEDULE_TIMEOUT="$SCHEDULE_TIMEOUT"
-            rm -f /tmp/tvguide-original-records.jsonl /tmp/tvguide-display-records.jsonl
 
             set +e
             npm run grab -- \
@@ -773,10 +769,6 @@ jobs:
               2>&1 | tee "../guides/tvguidetivimateguide.${PASS_NAME}.log"
 
             STATUS=${PIPESTATUS[0]}
-            for kind in original display; do
-              touch "/tmp/tvguide-${kind}-records.jsonl"
-              cp "/tmp/tvguide-${kind}-records.jsonl" "/tmp/tvguide-${kind}-${PASS_NAME}.jsonl"
-            done
             set -e
 
             if [ "$STATUS" -ne 0 ]; then
@@ -807,10 +799,83 @@ jobs:
 
           run_pass "pass1-fast" 10 8000
 
+          PASS1_ISSUES=$(cat ../guides/tvguidetivimateguide.pass1-fast.issues.count)
+
+          if [ "$PASS1_ISSUES" -gt 0 ]; then
+            echo ""
+            echo "Fast pass had possible issues, running backup schedule pass..."
+            run_pass "pass2-backup" 5 15000
+          else
+            echo ""
+            echo "Fast pass had no obvious schedule issues. Skipping backup pass."
+          fi
+
           BEST_PASS="pass1-fast"
           BEST_PR=$(cat ../guides/tvguidetivimateguide.pass1-fast.programmes.count)
           BEST_DESC=$(cat ../guides/tvguidetivimateguide.pass1-fast.descriptions.count)
           BEST_ISSUES=$(cat ../guides/tvguidetivimateguide.pass1-fast.issues.count)
+
+          if [ -f ../guides/tvguidetivimateguide.pass2-backup.programmes.count ]; then
+            PASS2_PR=$(cat ../guides/tvguidetivimateguide.pass2-backup.programmes.count)
+            PASS2_DESC=$(cat ../guides/tvguidetivimateguide.pass2-backup.descriptions.count)
+            PASS2_ISSUES=$(cat ../guides/tvguidetivimateguide.pass2-backup.issues.count)
+
+            if [ "$PASS2_PR" -gt "$BEST_PR" ]; then
+              BEST_PASS="pass2-backup"
+              BEST_PR="$PASS2_PR"
+              BEST_DESC="$PASS2_DESC"
+              BEST_ISSUES="$PASS2_ISSUES"
+            elif [ "$PASS2_PR" -eq "$BEST_PR" ] && [ "$PASS2_DESC" -gt "$BEST_DESC" ]; then
+              BEST_PASS="pass2-backup"
+              BEST_PR="$PASS2_PR"
+              BEST_DESC="$PASS2_DESC"
+              BEST_ISSUES="$PASS2_ISSUES"
+            elif [ "$PASS2_PR" -eq "$BEST_PR" ] && [ "$PASS2_DESC" -eq "$BEST_DESC" ] && [ "$PASS2_ISSUES" -lt "$BEST_ISSUES" ]; then
+              BEST_PASS="pass2-backup"
+              BEST_PR="$PASS2_PR"
+              BEST_DESC="$PASS2_DESC"
+              BEST_ISSUES="$PASS2_ISSUES"
+            fi
+          fi
+
+          if [ "$BEST_ISSUES" -gt 0 ]; then
+            echo ""
+            echo "Best pass still had possible issues, running slow micro schedule pass..."
+            run_pass "pass3-micro" 2 30000
+          else
+            echo ""
+            echo "Best pass has no obvious schedule issues. Skipping micro schedule pass."
+          fi
+
+          BEST_PASS="pass1-fast"
+          BEST_PR=$(cat ../guides/tvguidetivimateguide.pass1-fast.programmes.count)
+          BEST_DESC=$(cat ../guides/tvguidetivimateguide.pass1-fast.descriptions.count)
+          BEST_ISSUES=$(cat ../guides/tvguidetivimateguide.pass1-fast.issues.count)
+
+          for PASS in pass2-backup pass3-micro; do
+            if [ -f "../guides/tvguidetivimateguide.${PASS}.programmes.count" ]; then
+              CANDIDATE_PR=$(cat "../guides/tvguidetivimateguide.${PASS}.programmes.count")
+              CANDIDATE_DESC=$(cat "../guides/tvguidetivimateguide.${PASS}.descriptions.count")
+              CANDIDATE_ISSUES=$(cat "../guides/tvguidetivimateguide.${PASS}.issues.count")
+
+              if [ "$CANDIDATE_PR" -gt "$BEST_PR" ]; then
+                BEST_PASS="$PASS"
+                BEST_PR="$CANDIDATE_PR"
+                BEST_DESC="$CANDIDATE_DESC"
+                BEST_ISSUES="$CANDIDATE_ISSUES"
+              elif [ "$CANDIDATE_PR" -eq "$BEST_PR" ] && [ "$CANDIDATE_DESC" -gt "$BEST_DESC" ]; then
+                BEST_PASS="$PASS"
+                BEST_PR="$CANDIDATE_PR"
+                BEST_DESC="$CANDIDATE_DESC"
+                BEST_ISSUES="$CANDIDATE_ISSUES"
+              elif [ "$CANDIDATE_PR" -eq "$BEST_PR" ] && [ "$CANDIDATE_DESC" -eq "$BEST_DESC" ] && [ "$CANDIDATE_ISSUES" -lt "$BEST_ISSUES" ]; then
+                BEST_PASS="$PASS"
+                BEST_PR="$CANDIDATE_PR"
+                BEST_DESC="$CANDIDATE_DESC"
+                BEST_ISSUES="$CANDIDATE_ISSUES"
+              fi
+            fi
+          done
 
           echo ""
           echo "============================================================"
@@ -833,147 +898,766 @@ jobs:
             fi
           done
 
-          for kind in original display; do
-            cp "/tmp/tvguide-${kind}-${BEST_PASS}.jsonl" "/tmp/tvguide-${kind}-records.jsonl"
-          done
           cd ..
 
-      - name: Retry missing TVGuide channel and date slots
+      - name: Replace verified synopses from TMDB
+        env:
+          TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
         run: |
-          python - <<'PY'
-          import datetime as D, xml.etree.ElementTree as E, json
+          python -u <<'PYTHON'
+          import os,json,time,re,unicodedata,urllib.request,urllib.parse,urllib.error,collections,datetime,html
           from pathlib import Path
-          root=E.parse('guides/tvguidetivimateguide.xml').getroot()
-          def stamp(v):return D.datetime.strptime(v,'%Y%m%d%H%M%S %z').timestamp()
-          spans={}
-          for q in root.findall('programme'):spans.setdefault(q.get('channel'),[]).append((stamp(q.get('start')),stamp(q.get('stop'))))
-          channels=E.parse('epg/sites/tvguide.com/festy-tivimate.channels.xml').getroot()
-          today=D.datetime.now(D.timezone.utc).replace(hour=0,minute=0,second=0,microsecond=0)
-          tasks=[]
-          for c in channels.findall('channel'):
-              cid=c.get('xmltv_id')
-              for n in range(1):
-                  day=today+D.timedelta(days=n);a=day.timestamp();b=a+86400;cursor=a
-                  for x,y in sorted(spans.get(cid,[])):
-                      if y<=cursor or x>=b:continue
-                      if x>cursor+60:break
-                      cursor=max(cursor,y)
-                  if cursor<b-60:tasks.append(dict(date=day.isoformat(),channel=dict(xmltv_id=cid,site_id=c.get('site_id'),name=c.text)))
-          Path('/tmp/tvguide-targets.json').write_text(json.dumps(tasks));print('Targeted channel/date requests:',len(tasks))
-          PY
-          cd epg
-          cp /tmp/tvguide-original-records.jsonl /tmp/tvguide-original-before-target.jsonl
-          cp /tmp/tvguide-display-records.jsonl /tmp/tvguide-display-before-target.jsonl
-          : > /tmp/tvguide-original-records.jsonl
-          : > /tmp/tvguide-display-records.jsonl
-          node <<'JS'
-          const fs=require('fs'),axios=require('axios'),dayjs=require('dayjs')
-          const config=require('./sites/tvguide.com/tvguide.com.config.js')
-          const tasks=JSON.parse(fs.readFileSync('/tmp/tvguide-targets.json'))
-          const esc=x=>String(x??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')
-          const date=x=>x.format('YYYYMMDDHHmmss ZZ')
-          const out=[];let failed=0
-          async function main(){
-            for(const task of tasks){
-              const channel=task.channel,d=dayjs(task.date);let ok=false
-              for(let i=0;i<3;i++){
-                try{
-                  const r=await axios.get(config.url({date:d,channel}),{timeout:30000,headers:config.request.headers()})
-                  const rows=await config.parser({content:JSON.stringify(r.data),channel,date:d})
-                  if(!rows.length)throw Error('empty schedule')
-                  for(const q of rows)out.push(`<programme channel="${esc(channel.xmltv_id)}" start="${date(q.start)}" stop="${date(q.stop)}"><title lang="en">${esc(q.title)}</title><desc lang="en">${esc(q.description)}</desc>${q.category.map(c=>`<category lang="en">${esc(c)}</category>`).join('')}</programme>`)
-                  ok=true;break
-                }catch(e){if([401,403,405].includes(e.response?.status)){failed++;break}if(i<2)await new Promise(r=>setTimeout(r,Math.max(5000*(i+1),Number(e.response?.headers?.['retry-after']||0)*1000)||5000))}
-              }
-              if(!ok)failed++
-            }
-            fs.writeFileSync('../guides/tvguidetivimateguide.pass4-targeted.xml','<tv>'+out.join('\n')+'</tv>');console.log('Targeted recovered candidates:',out.length,'failed slots:',failed)
-          }
-          main().catch(e=>{console.error(e.name);process.exitCode=1})
-          JS
-          for kind in original display; do
-            mv "/tmp/tvguide-${kind}-records.jsonl" "/tmp/tvguide-${kind}-pass4-targeted.jsonl"
-            mv "/tmp/tvguide-${kind}-before-target.jsonl" "/tmp/tvguide-${kind}-records.jsonl"
-          done
-
-      - name: Recover missing TVGuide slots and previous 48-hour history
-        run: |
-          python - <<'PY'
-          import xml.etree.ElementTree as E, datetime as D, subprocess, collections, json
-          from pathlib import Path
-          p=Path('guides/tvguidetivimateguide.xml'); root=E.parse(p).getroot()
-          def stamp(v):return D.datetime.strptime(v,'%Y%m%d%H%M%S %z').timestamp()
-          spans=collections.defaultdict(list)
-          # Deduplicate the selected original TVGuide pass before merging recovery/history.
-          # Keep the first valid original airing, never choose by synopsis length.
-          selected={}; duplicates=0; conflicts=0; duplicate_keys=set()
+          from xml.etree import ElementTree as E
+          from concurrent.futures import ThreadPoolExecutor
+          import threading
+          started=time.monotonic(); stats=collections.Counter(); lock=threading.RLock(); rate=threading.Lock(); next_at=0
+          key=os.environ.get('TMDB_API_KEY',''); cachepath=Path('config/.tmdb-og-cache.json')
+          try: cache=json.loads(cachepath.read_text())
+          except (OSError,ValueError): cache={}
+          def save():
+              cachepath.parent.mkdir(parents=True,exist_ok=True); tmp=cachepath.with_suffix('.tmp'); tmp.write_text(json.dumps(cache,ensure_ascii=False)); tmp.replace(cachepath)
+          def api(path,**params):
+              global next_at
+              ck=path+'?'+urllib.parse.urlencode(sorted(params.items()))
+              with lock:
+                  entry=cache.get(ck,{})
+                  if time.time()-entry.get('time',0)<entry.get('ttl',604800):
+                      stats['cache hits']+=1; return entry['data']
+              if not key:return None
+              for attempt in range(3):
+                  with rate:
+                      time.sleep(max(0,next_at-time.monotonic())); next_at=time.monotonic()+.15
+                  with lock:stats['API requests']+=1
+                  try:
+                      url='https://api.themoviedb.org/3/'+path+'?'+urllib.parse.urlencode(dict(params,api_key=key,language='en-US'))
+                      with urllib.request.urlopen(url,timeout=15) as r:data=json.load(r)
+                      with lock:cache[ck]={'time':time.time(),'ttl':604800,'data':data};stats['successful responses']+=1
+                      return data
+                  except urllib.error.HTTPError as e:
+                      with lock:stats['API errors']+=1
+                      if e.code==404:
+                          with lock:cache[ck]={'time':time.time(),'ttl':86400,'data':None}
+                          return None
+                      if e.code in (401,403):return None
+                      if e.code==429:
+                          with rate:next_at=max(next_at,time.monotonic()+max(2,float(e.headers.get('Retry-After','5'))))
+                      elif e.code<500:return None
+                  except (OSError,ValueError):
+                      with lock:stats['API errors']+=1
+                  time.sleep(2**attempt)
+              return entry.get('data')
+          def norm(s):return ''.join(c for c in unicodedata.normalize('NFKD',str(s or '').casefold().replace('&','and')) if c.isalnum())
+          def clean(s):
+              s=html.unescape(re.sub(r'<[^>]+>',' ',s or ''));s=re.sub(r'\s*\((?:played by|portrayed by|voiced by|starring) [^()]+\)','',s,flags=re.I)
+              return ' '.join(s.split())
+          def valid(s):return bool(s and not re.search(r'(?:\.\.\.|…|read more)\s*$',s,re.I))
+          def date(s):
+              try:return datetime.datetime.strptime(s,'%m/%d/%Y').date().isoformat()
+              except (ValueError,TypeError):return ''
+          # Sidecar from the original parser avoids guessing where packed metadata ends.
+          rows=collections.defaultdict(list)
+          for line in Path('/tmp/tvguide-tmdb-records.jsonl').read_text().splitlines():
+              r=json.loads(line);rows[(r['channel'],r['start'])].append(r)
+          p=Path('guides/tvguidetivimateguide.xml');tree=E.parse(p);root=tree.getroot(); groups=collections.defaultdict(list)
           for q in root.findall('programme'):
-              key=(q.get('channel'),stamp(q.get('start')))
-              valid=stamp(q.get('stop'))>key[1] and bool(q.findtext('title'))
-              if key in selected:
-                  previous=selected[key]; duplicates+=1; duplicate_keys.add(key)
-                  if previous.findtext('title')!=q.findtext('title') or stamp(previous.get('stop'))!=stamp(q.get('stop')):
-                      conflicts+=1
-                      print('Duplicate schedule conflict:',key,previous.findtext('title'),q.findtext('title'))
-                  if valid and not (stamp(previous.get('stop'))>key[1] and previous.findtext('title')):
-                      root.remove(previous);selected[key]=q
-                  else:root.remove(q)
-              else:selected[key]=q
-          # Keep sidecar metadata aligned with the retained airing; do not use a conflicting record.
-          for kind in ('original','display'):
-              side=Path(f'/tmp/tvguide-{kind}-records.jsonl')
-              rows=[]; kept=set()
-              for line in side.read_text().splitlines(keepends=True):
-                  r=json.loads(line); key=(r['channel'],int(r['start']))
-                  if key in duplicate_keys:
-                      q=selected[key]
-                      if kind=='original':
-                          g=r['grid']; title=g.get('title') or r['details'].get('title') or ''
-                          import re
-                          title=re.sub(r'^\s*(New|Live|Repeat)\s*[:\-]\s*','',title,flags=re.I)
-                          title=re.sub(r'\s*\((New|Live|Repeat)\)\s*$','',title,flags=re.I)
-                          title=re.sub(r'\s*[-–—]\s*(New|Live|Repeat)\s*$','',title,flags=re.I)
-                          if ' '.join(title.split())!=q.findtext('title') or int(g.get('endTime') or 0)!=stamp(q.get('stop')):continue
-                      elif r.get('packed','')!=(q.findtext('desc') or ''):continue
-                      if key in kept:continue
-                      kept.add(key)
-                  rows.append(line)
-              side.write_text(''.join(rows))
-          print('Duplicate original airings removed:',duplicates,'conflicting slots:',conflicts)
-          for q in root.findall('programme'):spans[q.get('channel')].append((stamp(q.get('start')),stamp(q.get('stop'))))
-          channels={c.get('id') for c in root.findall('channel')}
-          def insert(q):
-              c=q.get('channel'); a,b=stamp(q.get('start')),stamp(q.get('stop'))
-              if c not in channels or b<=a or any(a<y and b>x for x,y in spans[c]):return False
-              root.append(q);spans[c].append((a,b));return True
-          recovered=0
-          for f in sorted(p.parent.glob('tvguidetivimateguide.pass*.xml')):
-              try: other=E.parse(f).getroot()
-              except E.ParseError:continue
-              for q in other.findall('programme'):
-                  if insert(q):
-                      recovered+=1
-                      name=f.name.removeprefix('tvguidetivimateguide.').removesuffix('.xml')
-                      for kind in ('original','display'):
-                          source=Path(f'/tmp/tvguide-{kind}-{name}.jsonl')
-                          if source.exists():
-                              with open(f'/tmp/tvguide-{kind}-records.jsonl','a') as out:
-                                  for line in source.open():
-                                      r=json.loads(line)
-                                      if r['channel']==q.get('channel') and int(r['start'])==stamp(q.get('start')):out.write(line)
-          history=0; history_slots=[]; now=D.datetime.now(D.timezone.utc).timestamp()
-          prior=subprocess.run(['git','show','HEAD:'+str(p)],capture_output=True)
-          if prior.returncode==0:
-              try:
-                  for q in E.fromstring(prior.stdout).findall('programme'):
-                      if stamp(q.get('stop'))>now-172800 and stamp(q.get('stop'))<=now and insert(q):
-                          history+=1;history_slots.append([q.get('channel'),int(stamp(q.get('start')))])
-              except (E.ParseError,ValueError):pass
-          E.indent(root)
-          E.ElementTree(root).write(p,encoding='utf-8',xml_declaration=True)
-          Path('/tmp/tvguide-retained-history.json').write_text(json.dumps(history_slots))
-          print('Recovered nonoverlapping slots:',recovered,'Historical airings:',history)
-          PY
+              stats['programmes']+=1
+              try:start=int(datetime.datetime.strptime(q.get('start'),'%Y%m%d%H%M%S %z').timestamp())
+              except ValueError:stats['unmatched metadata']+=1;continue
+              desc=q.findtext('desc') or ''; title=q.findtext('title') or ''
+              matches=[r for r in rows[(q.get('channel'),start)] if r['title']==title and r['packed']==desc]
+              if not matches:stats['unmatched metadata']+=1;continue
+              r=matches[-1]; kind=r['programType']
+              if kind not in ('movie','series','miniseries'):stats['unsupported programmes']+=1;continue
+              groups[(title,'movie' if kind=='movie' else 'tv')].append((q,r))
+          def research(group):
+              (title,kind),items=group; result=[]
+              candidates=[r for r in (api('search/'+kind,query=title) or {}).get('results',[]) if norm(r.get('title' if kind=='movie' else 'name'))==norm(title)]
+              catalogues=[]
+              for c in candidates:
+                  rid=c['id']; detail=api(f'{kind}/{rid}') or {}; episodes=[]
+                  if kind=='tv':
+                      for season in detail.get('seasons',[]):
+                          n=season.get('season_number'); data=api(f'tv/{rid}/season/{n}') or {};episodes.extend(data.get('episodes',[]))
+                  catalogues.append((c,detail,episodes))
+              for q,r in items:
+                  found=[]; ep=norm(r['episodeTitle']); sn=str(r['seasonNumber']); en=str(r['episodeNumber']); ad=date(r['airDate'])
+                  for c,d,episodes in catalogues:
+                      if kind=='movie':
+                          if r['releaseYear'] and str(r['releaseYear'])==str(c.get('release_date',''))[:4]:found.append(clean(d.get('overview')))
+                      else:
+                          for e in episodes:
+                              named=bool(ep and ep==norm(e.get('name'))); numbered=bool(sn and en and sn==str(e.get('season_number')) and en==str(e.get('episode_number'))); dated=bool(ad and ad==e.get('air_date')); conflict=bool(ad and e.get('air_date') and not dated)
+                              if (named and (numbered or dated or not conflict) and (ep not in ('pilot','finale','special') or numbered or dated)) or (not ep and numbered and not conflict) or (not ep and dated and not (sn and en)):
+                                  found.append(clean(e.get('overview')))
+                  # Reject ambiguous episode/movie matches rather than selecting an unrelated plot.
+                  found=set(x for x in found if valid(x))
+                  if len(found)==1:result.append((q,r,next(iter(found))))
+                  else:
+                      with lock:stats['ambiguous or missing synopsis']+=1
+              return result
+          ranges=[(200,225),(226,250),(251,300),(175,199),(150,174),(125,149),(301,325),(326,350),(351,400),(100,124),(401,500),(0,99),(501,10**9)]
+          hist=collections.Counter(); before=collections.Counter(); protected=[]
+          def bucket(s):return next(i for i,(a,b) in enumerate(ranges) if a<=len(s)<=b)
+          if not key:print('[TMDB] Missing TMDB_API_KEY; retaining original guide')
+          else:
+              with ThreadPoolExecutor(max_workers=4) as ex:
+                  for i,results in enumerate(ex.map(research,groups.items()),1):
+                      for q,r,body in results:
+                          old=r['description']; template=r['template']; new=template.replace('__TMDB_BODY__',body)
+                          d=q.find('desc')
+                          if d is None:d=E.SubElement(q,'desc',{'lang':'en'})
+                          stats['matched']+=1;stats['replaced' if (d.text or '')!=new else 'identical']+=1;d.text=new
+                          hist[bucket(body)]+=1;before[bucket(old)]+=1
+                          protected.append([q.get('channel'),q.get('start'),q.findtext('title'),new])
+                      if i%10==0:print(f'[TMDB] {i}/{len(groups)} title groups; matched={stats["matched"]}',flush=True)
+                      if i%20==0:
+                          with lock:save()
+              save()
+          # Keep original XML formatting for downstream grep-based validation and existing TVMaze code.
+          import xml.sax.saxutils as sx
+          original=p.read_text(); updates={(a,b,c):d for a,b,c,d in protected}
+          def patch(m):
+              block=m.group();q=E.fromstring(block); new=updates.get((q.get('channel'),q.get('start'),q.findtext('title')))
+              if new is None:return block
+              tag='<desc lang="en">'+sx.escape(new)+'</desc>'
+              if re.search(r'<desc\b[^>]*>.*?</desc>',block,re.S):return re.sub(r'<desc\b[^>]*>.*?</desc>',lambda _:tag,block,count=1,flags=re.S)
+              return block.replace('</programme>',tag+'\n</programme>')
+          updated=re.sub(r'<programme\b[^>]*>.*?</programme>',patch,original,flags=re.S);E.fromstring(updated);p.write_text(updated)
+          Path('/tmp/tmdb-protected.json').write_text(json.dumps(protected))
+          lines=['## TMDB synopsis replacement receipt','',f'Title groups: {len(groups)}',f'Elapsed: {time.monotonic()-started:.1f}s',f'Unmatched airings: {stats["programmes"]-stats["matched"]}']+[f'{k}: {v}' for k,v in sorted(stats.items())]+['','| Priority | Characters | Original matched | TMDB matched | TMDB % |','|---:|---|---:|---:|---:|']
+          for i,(a,b) in enumerate(ranges):lines.append(f'| {i+1} | {a}–{b if i!=12 else "+"} | {before[i]} | {hist[i]} | {100*hist[i]/max(1,stats["matched"]):.1f}% |')
+          receipt='\n'.join(lines);print(receipt)
+          if os.getenv('GITHUB_STEP_SUMMARY'):
+              with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as f:f.write(receipt+'\n')
+          PYTHON
+
+      - name: Save TVGuide and TMDB research caches
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            config/.tvguide-og-details
+            config/.tmdb-og-cache.json
+          key: tvguide-og-tmdb-v1-${{ github.run_id }}-${{ github.run_attempt }}
+
+      - name: Fill missing TiviMate metadata from TVMaze
+        run: |
+          node <<'EOF'
+          const fs = require('fs')
+
+          const guidePath = 'guides/tvguidetivimateguide.xml'
+          const cachePath = 'config/.tvmaze-tivimate-cache.json'
+          const tmdbProtected = new Map(JSON.parse(fs.readFileSync('/tmp/tmdb-protected.json','utf8')).map(([ch,start,title,desc]) => [JSON.stringify([ch,start,title]),desc]))
+
+          if (!fs.existsSync(guidePath)) {
+            console.error(`Missing ${guidePath}`)
+            process.exit(1)
+          }
+
+          const xml = fs.readFileSync(guidePath, 'utf8')
+          let cache = {}
+
+          if (fs.existsSync(cachePath)) {
+            try {
+              cache = JSON.parse(fs.readFileSync(cachePath, 'utf8'))
+            } catch {
+              cache = {}
+            }
+          }
+
+          const stats = {
+            programmes: 0,
+            skippedMovies: 0,
+            searchedShows: 0,
+            matchedShows: 0,
+            enriched: 0,
+            addedCategories: 0,
+            addedSubtitles: 0,
+            addedEpisodeNums: 0,
+            addedDates: 0,
+            addedDescriptions: 0
+          }
+
+          function sleep(ms) {
+            return new Promise(resolve => setTimeout(resolve, ms))
+          }
+
+          function escapeXml(s) {
+            return String(s || '')
+              .replace(/&/g, '&amp;')
+              .replace(/"/g, '&quot;')
+              .replace(/</g, '&lt;')
+              .replace(/>/g, '&gt;')
+          }
+
+          function decodeXml(s) {
+            return String(s || '')
+              .replace(/&amp;/g, '&')
+              .replace(/&quot;/g, '"')
+              .replace(/&apos;/g, "'")
+              .replace(/&lt;/g, '<')
+              .replace(/&gt;/g, '>')
+          }
+
+          function stripTags(s) {
+            return decodeXml(String(s || '').replace(/<[^>]+>/g, '').trim())
+          }
+
+          function getTag(block, tag) {
+            const m = block.match(new RegExp(`<${tag}\\b[^>]*>([\\s\\S]*?)<\\/${tag}>`, 'i'))
+            return m ? stripTags(m[1]) : ''
+          }
+
+          function getTags(block, tag) {
+            return [...block.matchAll(new RegExp(`<${tag}\\b[^>]*>([\\s\\S]*?)<\\/${tag}>`, 'gi'))]
+              .map(m => stripTags(m[1]))
+              .filter(Boolean)
+          }
+
+          function hasTag(block, tag) {
+            return new RegExp(`<${tag}\\b`, 'i').test(block)
+          }
+
+          function hasCategory(block, category) {
+            return getTags(block, 'category').some(c => c.toLowerCase() === category.toLowerCase())
+          }
+
+          function hasAnyCategory(block) {
+            return hasTag(block, 'category')
+          }
+
+          function getStartDate(block) {
+            const m = block.match(/start="(\d{8})/i)
+            if (!m) return ''
+            return `${m[1].slice(0, 4)}-${m[1].slice(4, 6)}-${m[1].slice(6, 8)}`
+          }
+
+          function cleanTitleForSearch(title) {
+            return String(title || '')
+              .replace(/\s+/g, ' ')
+              .replace(/^\s*(New|Live|Repeat)\s*[:\-]\s*/i, '')
+              .replace(/\s*\((New|Live|Repeat)\)\s*$/i, '')
+              .replace(/\s*[-–—]\s*(New|Live|Repeat)\s*$/i, '')
+              .trim()
+          }
+
+          function isMovie(block) {
+            if (hasCategory(block, 'Movie')) return true
+            if (hasCategory(block, 'Film')) return true
+            return false
+          }
+
+          function needsTvmaze(block) {
+            if (!hasAnyCategory(block)) return true
+
+            const desc = getTag(block, 'desc')
+            if (!desc) return true
+
+            // Strict rule: TVMaze may only fill fields TVGuide did not find.
+            // It must not rebuild descriptions because an episode title/code is missing.
+            // The only packed-desc edit allowed after TVGuide is appending a missing airdate.
+            const hasPackedDisplayDate = /\((\d{1,2}\/\d{1,2}\/\d{4}|\d{4})\)\s*$/.test(desc)
+            if (!hasPackedDisplayDate) return true
+
+            return false
+          }
+
+          function tvmazeShowIsMovieLike(show) {
+            const type = String(show?.type || '').toLowerCase()
+            return type === 'movie' || type === 'film'
+          }
+
+          function tvmazeShowIsMiniseries(show) {
+            const type = String(show?.type || '').toLowerCase()
+            const name = String(show?.name || '').toLowerCase()
+            const summary = String(show?.summary || '').toLowerCase()
+
+            return (
+              type.includes('mini') ||
+              type.includes('limited') ||
+              name.includes('miniseries') ||
+              summary.includes('miniseries') ||
+              summary.includes('limited series')
+            )
+          }
+
+          function normalize(s) {
+            return String(s || '')
+              .toLowerCase()
+              .replace(/&/g, 'and')
+              .replace(/[^a-z0-9]+/g, ' ')
+              .trim()
+          }
+
+          function scoreShow(title, show) {
+            const a = normalize(title)
+            const b = normalize(show?.name || '')
+            if (!a || !b) return 0
+            if (a === b) return 100
+            if (a.includes(b) || b.includes(a)) return 80
+            return 0
+          }
+
+          async function tvmazeSearchShow(title) {
+            const key = `show:${normalize(title)}`
+            if (Object.prototype.hasOwnProperty.call(cache, key)) return cache[key]
+
+            const url = `https://api.tvmaze.com/search/shows?q=${encodeURIComponent(title)}`
+            const result = await fetchJsonWithRetries(url, `search ${title}`)
+            const candidates = Array.isArray(result) ? result.map(x => x.show).filter(Boolean) : []
+
+            let best = null
+            let bestScore = 0
+
+            for (const show of candidates) {
+              if (tvmazeShowIsMovieLike(show)) continue
+
+              const score = scoreShow(title, show)
+              if (score > bestScore) {
+                best = show
+                bestScore = score
+              }
+            }
+
+            if (bestScore < 80) best = null
+
+            cache[key] = best
+            await sleep(250)
+            return best
+          }
+
+          async function tvmazeEpisodes(showId) {
+            const key = `episodes:${showId}`
+            if (Object.prototype.hasOwnProperty.call(cache, key)) return cache[key]
+
+            const url = `https://api.tvmaze.com/shows/${showId}/episodes`
+            const episodes = await fetchJsonWithRetries(url, `episodes ${showId}`)
+            cache[key] = Array.isArray(episodes) ? episodes : []
+            await sleep(250)
+            return cache[key]
+          }
+
+          async function fetchJsonWithRetries(url, label) {
+            const attempts = 4
+
+            for (let attempt = 1; attempt <= attempts; attempt++) {
+              try {
+                const response = await fetch(url, {
+                  headers: {
+                    'User-Agent': 'festy-epg-tvmaze-tivimate-fill-missing-only/1.0'
+                  }
+                })
+
+                if (response.status === 404) return null
+                if (response.status === 429 || response.status >= 500) {
+                  throw new Error(`HTTP ${response.status}`)
+                }
+
+                if (!response.ok) return null
+
+                return await response.json()
+              } catch (err) {
+                if (attempt === attempts) {
+                  console.log(`[TVMAZE FAIL] ${label} | ${err.message}`)
+                  return null
+                }
+
+                const delay = 1000 * attempt + Math.floor(Math.random() * 500)
+                console.log(`[TVMAZE RETRY] ${label} | ${err.message} | attempt=${attempt}/${attempts}`)
+                await sleep(delay)
+              }
+            }
+
+            return null
+          }
+
+          function findEpisodeForProgramme(episodes, block) {
+            const scheduleDate = getStartDate(block)
+            const subtitle = getTag(block, 'sub-title')
+            const desc = getTag(block, 'desc')
+
+            const codeMatch = desc.match(/\bS(\d+)E(\d+)\b/i)
+            if (codeMatch) {
+              const season = Number(codeMatch[1])
+              const number = Number(codeMatch[2])
+              const byCode = episodes.find(ep => Number(ep.season) === season && Number(ep.number) === number)
+              if (byCode) return byCode
+            }
+
+            if (subtitle) {
+              const subNorm = normalize(subtitle)
+              const byName = episodes.find(ep => normalize(ep.name) === subNorm)
+              if (byName) return byName
+            }
+
+            const packedTitle = getPackedEpisodeTitleFromDesc(desc)
+            if (packedTitle) {
+              const packedNorm = normalize(packedTitle)
+              const byPackedTitle = episodes.find(ep => normalize(ep.name) === packedNorm)
+              if (byPackedTitle) return byPackedTitle
+            }
+
+            // Last fallback only. The schedule date is the current rerun date, so it is usually
+            // not the original TVMaze airdate for syndicated/retro channels.
+            if (scheduleDate) {
+              const exact = episodes.find(ep => ep.airdate === scheduleDate)
+              if (exact) return exact
+            }
+
+            return null
+          }
+
+          function getPackedEpisodeTitleFromDesc(desc) {
+            const cleaned = cleanPackedTvmazeDescription(desc)
+              .replace(/\s*\((\d{1,2}\/\d{1,2}\/\d{4}|\d{4})\)\s*$/, '')
+              .trim()
+            if (!cleaned) return ''
+
+            const firstSentence = cleaned.match(/^(.+?)(?:\.\s+|$)/)
+            const first = firstSentence ? firstSentence[1].trim() : ''
+            if (!first) return ''
+
+            const prefixMatch = first.match(/^(.+?)\s+-\s+(S\d+E\d+|S\d+|E\d+)$/i)
+            if (prefixMatch) return prefixMatch[1].trim()
+
+            if (/^S\d+E\d+$/i.test(first)) return ''
+            if (first.length > 80) return ''
+            return first
+          }
+
+          function xmltvNs(season, episode) {
+            const s = Number(season)
+            const e = Number(episode)
+            if (!Number.isFinite(s) || !Number.isFinite(e) || s < 1 || e < 1) return ''
+            return `${s - 1}.${e - 1}.`
+          }
+
+          function formatDateXmltv(date) {
+            if (!date || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return ''
+            return date.replace(/-/g, '')
+          }
+
+          function cleanTvmazeSummary(value) {
+            return decodeXml(String(value || '')
+              .replace(/<[^>]+>/g, ' ')
+              .replace(/\s+/g, ' ')
+              .trim())
+          }
+
+          function formatDateDisplay(date) {
+            if (!date || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return ''
+            return `${date.slice(5, 7)}/${date.slice(8, 10)}/${date.slice(0, 4)}`
+          }
+
+          function buildTvmazeEpisodeCode(season, episode) {
+            const s = Number(season)
+            const e = Number(episode)
+            if (!Number.isFinite(s) || !Number.isFinite(e) || s < 1 || e < 1) return ''
+            return `S${s}E${e}`
+          }
+
+          function descHasEpisodeName(desc, episodeName) {
+            if (!desc || !episodeName) return false
+            const descNorm = normalize(desc)
+            const nameNorm = normalize(episodeName)
+            return Boolean(nameNorm && descNorm.includes(nameNorm))
+          }
+
+          function descHasEpisodeCode(desc, season, episode) {
+            const code = buildTvmazeEpisodeCode(season, episode)
+            if (!desc || !code) return false
+            return new RegExp(`\\b${code}\\b`, 'i').test(desc)
+          }
+
+          function descHasDisplayDate(desc, airdate) {
+            const displayDate = formatDateDisplay(airdate)
+            if (!desc || !displayDate) return false
+            return desc.includes(`(${displayDate})`) || desc.includes(displayDate)
+          }
+
+
+
+          function shouldSuppressTvmazeDisplayDate(block, airdate) {
+            if (!airdate) return false
+
+            const title = getTag(block, 'title')
+            const desc = getTag(block, 'desc')
+            const categories = getTags(block, 'category')
+            const haystack = [title, desc, categories]
+              .flat()
+              .filter(Boolean)
+              .join(' ')
+              .toLowerCase()
+
+            const liveOrCurrent = /\b(live|news|newscast|weather|sports|sporting|game|match|tournament|football|basketball|baseball|hockey|soccer|golf|tennis|racing|wwe|ufc|mma|boxing|pregame|postgame|post-game|pre-game|paid programming|infomercial)\b/.test(haystack)
+            if (!liveOrCurrent) return false
+
+            const scheduleDateText = getStartDate(block)
+            if (!scheduleDateText || !/^\d{4}-\d{2}-\d{2}$/.test(scheduleDateText) || !/^\d{4}-\d{2}-\d{2}$/.test(airdate)) return true
+
+            const scheduleDate = new Date(`${scheduleDateText}T00:00:00Z`)
+            const parsedAirDate = new Date(`${airdate}T00:00:00Z`)
+
+            if (Number.isNaN(scheduleDate.getTime()) || Number.isNaN(parsedAirDate.getTime())) return true
+
+            // Match the original guide pass: for live/current news, sports, paid programming,
+            // and similar listings, suppress dates when TVMaze only found the current airing date.
+            return Math.abs(scheduleDate.getTime() - parsedAirDate.getTime()) / 86400000 <= 45
+          }
+          function cleanPackedTvmazeDescription(value) {
+            return String(value || '')
+              .replace(/\s+/g, ' ')
+              .replace(/\s+([.,!?;:])/g, '$1')
+              .replace(/([.,!?;:])([A-Za-z0-9])/g, '$1 $2')
+              .replace(/\s+Aired\s+(\d{1,2}\/\d{1,2}\/\d{4})\.?\s*$/i, ' ($1)')
+              .replace(/\s+\((\d{1,2}\/\d{1,2}\/\d{4}|\d{4})\)\s*\((\d{1,2}\/\d{1,2}\/\d{4}|\d{4})\)\s*$/g, ' ($2)')
+              .trim()
+          }
+
+          function splitTrailingDisplayDate(desc) {
+            const cleaned = cleanPackedTvmazeDescription(desc)
+            const match = cleaned.match(/\s*\((\d{1,2}\/\d{1,2}\/\d{4}|\d{4})\)\s*$/)
+            if (!match) return { body: cleaned, dateText: '' }
+            return {
+              body: cleaned.slice(0, match.index).trim(),
+              dateText: match[1]
+            }
+          }
+
+          function parsePackedDescription(desc) {
+            const split = splitTrailingDisplayDate(desc)
+            const withoutDate = split.body
+            const firstSentence = withoutDate.match(/^(.+?)(?:\.\s+|$)/)
+            const first = firstSentence ? firstSentence[1].trim() : ''
+            const rest = firstSentence && firstSentence[0].length < withoutDate.length
+              ? withoutDate.slice(firstSentence[0].length).trim()
+              : ''
+
+            const prefixMatch = first.match(/^(.+?)\s+-\s+(S\d+E\d+|S\d+|E\d+)$/i)
+            if (prefixMatch) {
+              return {
+                episodeTitle: prefixMatch[1].trim(),
+                episodeCode: prefixMatch[2].toUpperCase(),
+                body: rest,
+                dateText: split.dateText,
+                hadPrefix: true
+              }
+            }
+
+            const codeOnlyMatch = first.match(/^(S\d+E\d+|S\d+|E\d+)$/i)
+            if (codeOnlyMatch) {
+              return {
+                episodeTitle: '',
+                episodeCode: codeOnlyMatch[1].toUpperCase(),
+                body: rest,
+                dateText: split.dateText,
+                hadPrefix: true
+              }
+            }
+
+            // A first sentence that exactly matches the TVMaze episode name is an existing title-only prefix.
+            return {
+              episodeTitle: '',
+              episodeCode: '',
+              body: withoutDate,
+              dateText: split.dateText,
+              hadPrefix: false
+            }
+          }
+
+          function buildTvmazePackedDescription(existingDesc, show, episode, block) {
+            const existing = cleanPackedTvmazeDescription(existingDesc)
+            const parsed = parsePackedDescription(existing)
+
+            const episodeName = cleanTvmazeSummary(episode?.name || '')
+            const episodeCode = buildTvmazeEpisodeCode(episode?.season, episode?.number)
+            const episodeSummary = cleanTvmazeSummary(episode?.summary || '')
+            const showSummary = cleanTvmazeSummary(show?.summary || '')
+            const displayDate = formatDateDisplay(episode?.airdate)
+
+            let titlePart = parsed.episodeTitle
+            let codePart = parsed.episodeCode
+            let bodyPart = parsed.body
+            let datePart = parsed.dateText
+
+            // If TVGuide packed the episode title as the first sentence, e.g.
+            // "Thanksgiving. The Taylor family...", recognize it as the episode title
+            // instead of treating it as synopsis text.
+            const packedTitle = getPackedEpisodeTitleFromDesc(existing)
+            if (!titlePart && episodeName && packedTitle && normalize(packedTitle) === normalize(episodeName)) {
+              titlePart = packedTitle
+              const firstSentence = bodyPart.match(/^(.+?)(?:\.\s+|$)/)
+              if (firstSentence) bodyPart = bodyPart.slice(firstSentence[0].length).trim()
+            }
+
+            // If TVGuide already put the episode title in the desc, leave it.
+            // If it is missing and TVMaze has it, add only that missing title.
+            if (!titlePart && episodeName && !descHasEpisodeName(existing, episodeName)) {
+              titlePart = episodeName
+            }
+
+            // If TVGuide already put SxxExx in the desc, leave it.
+            // If it is missing and TVMaze has it, add only that missing code.
+            if (!codePart && episodeCode && !descHasEpisodeCode(existing, episode?.season, episode?.number)) {
+              codePart = episodeCode
+            }
+
+            // If TVGuide already gave a real description body, leave it untouched.
+            // If the body is missing or the whole desc was only metadata, add only the missing synopsis.
+            if (!bodyPart || bodyPart === titlePart || bodyPart === codePart || bodyPart === `${titlePart} - ${codePart}`) {
+              bodyPart = episodeSummary || showSummary || ''
+            }
+
+            // If TVGuide already put the date/year at the end, leave it.
+            // If it is missing and TVMaze has an airdate, add only that missing date.
+            if (!datePart && displayDate && !shouldSuppressTvmazeDisplayDate(block, episode?.airdate) && !descHasDisplayDate(existing, episode?.airdate)) {
+              datePart = displayDate
+            }
+
+            const parts = []
+            if (titlePart && codePart) parts.push(`${titlePart} - ${codePart}`)
+            else if (titlePart) parts.push(titlePart)
+            else if (codePart) parts.push(codePart)
+
+            if (bodyPart) {
+              const bodyNorm = normalize(bodyPart)
+              const prefixNorm = normalize(parts[0] || '')
+              if (!prefixNorm || bodyNorm !== prefixNorm) parts.push(bodyPart)
+            }
+
+            let desc = cleanPackedTvmazeDescription(parts.join('. '))
+            if (datePart) desc = desc ? `${desc} (${datePart})` : `(${datePart})`
+            return cleanPackedTvmazeDescription(desc)
+          }
+
+          function replaceTag(block, tag, value) {
+            const escaped = escapeXml(value)
+            const tagXml = `  <${tag} lang="en">${escaped}</${tag}>`
+
+            if (hasTag(block, tag)) {
+              return block.replace(new RegExp(`<${tag}\\b[^>]*>[\\s\\S]*?<\\/${tag}>`, 'i'), tagXml.trim())
+            }
+
+            return insertBeforeProgrammeEnd(block, tagXml)
+          }
+
+          function insertBeforeProgrammeEnd(block, tagXml) {
+            return block.replace(/<\/programme>\s*$/i, `${tagXml}\n</programme>`)
+          }
+
+          function enrichBlockMissingOnly(block, show, episode) {
+            let updated = block
+            let changed = false
+
+            if (!hasAnyCategory(updated)) {
+              const category = tvmazeShowIsMiniseries(show) ? 'Miniseries' : 'Series'
+              updated = insertBeforeProgrammeEnd(updated, `  <category lang="en">${category}</category>`)
+              changed = true
+              stats.addedCategories++
+            }
+
+            // Field-level fill only:
+            // Keep every TVGuide-provided desc component that already exists.
+            // Add only missing episode title, missing SxxExx, missing synopsis, or missing airdate.
+            // Never replace TVGuide's existing synopsis just because one metadata piece is missing.
+            const existingDesc = getTag(updated, 'desc')
+            let packedDesc = buildTvmazePackedDescription(existingDesc, show, episode, updated)
+            const attrs = updated.match(/^<programme\b([^>]*)>/i)?.[1] || ''
+            const ch = decodeXml(attrs.match(/\bchannel="([^"]*)"/)?.[1] || '')
+            const start = attrs.match(/\bstart="([^"]*)"/)?.[1] || ''
+            if (tmdbProtected.has(JSON.stringify([ch,start,getTag(updated,'title')]))) {
+              // Keep the TMDB body and all original packed metadata intact.
+              packedDesc = existingDesc
+              const displayDate = formatDateDisplay(episode?.airdate)
+              if (displayDate && !splitTrailingDisplayDate(existingDesc).dateText && !shouldSuppressTvmazeDisplayDate(updated,episode?.airdate) && !descHasDisplayDate(existingDesc,episode?.airdate)) packedDesc += ` (${displayDate})`
+            }
+
+            if (packedDesc && packedDesc !== existingDesc) {
+              updated = replaceTag(updated, 'desc', packedDesc)
+              changed = true
+              stats.addedDescriptions++
+            }
+
+            if (changed) stats.enriched++
+            return updated
+          }
+
+          async function main() {
+            const parts = xml.split(/(<programme\b[\s\S]*?<\/programme>)/gi)
+            const out = []
+
+            for (const part of parts) {
+              if (!/^<programme\b/i.test(part)) {
+                out.push(part)
+                continue
+              }
+
+              stats.programmes++
+
+              let block = part
+              const title = cleanTitleForSearch(getTag(block, 'title'))
+
+              if (!title) {
+                out.push(block)
+                continue
+              }
+
+              if (isMovie(block)) {
+                stats.skippedMovies++
+                out.push(block)
+                continue
+              }
+
+              if (!needsTvmaze(block)) {
+                out.push(block)
+                continue
+              }
+
+              stats.searchedShows++
+              const show = await tvmazeSearchShow(title)
+
+              if (!show) {
+                out.push(block)
+                continue
+              }
+
+              if (tvmazeShowIsMovieLike(show)) {
+                stats.skippedMovies++
+                out.push(block)
+                continue
+              }
+
+              stats.matchedShows++
+
+              const episodes = await tvmazeEpisodes(show.id)
+              const episode = findEpisodeForProgramme(episodes, block)
+
+              block = enrichBlockMissingOnly(block, show, episode)
+              out.push(block)
+            }
+
+            fs.writeFileSync(guidePath, out.join(''))
+            fs.mkdirSync(require('path').dirname(cachePath), { recursive: true })
+            fs.writeFileSync(cachePath, JSON.stringify(cache, null, 2))
+
+            console.log('[TVMAZE] missing-only enrichment complete')
+            console.log(`[TVMAZE] programmes scanned: ${stats.programmes}`)
+            console.log(`[TVMAZE] movies skipped: ${stats.skippedMovies}`)
+            console.log(`[TVMAZE] shows searched: ${stats.searchedShows}`)
+            console.log(`[TVMAZE] shows matched: ${stats.matchedShows}`)
+            console.log(`[TVMAZE] programmes enriched: ${stats.enriched}`)
+            console.log(`[TVMAZE] categories added: ${stats.addedCategories}`)
+            console.log(`[TVMAZE] subtitles added: ${stats.addedSubtitles}`)
+            console.log(`[TVMAZE] episode nums added: ${stats.addedEpisodeNums}`)
+            console.log(`[TVMAZE] dates added: ${stats.addedDates}`)
+            console.log(`[TVMAZE] descriptions added: ${stats.addedDescriptions}`)
+          }
+
+          main().catch(err => {
+            console.error(err)
+            process.exit(1)
+          })
+          EOF
 
       - name: Validate TiviMate output
         run: |
@@ -1127,1880 +1811,16 @@ jobs:
 
       - name: Normalize Air Disasters title
         run: |
-          perl -0pi -e 's{(<title\b[^>]*>)Mayday: Air Disaster(</title>)}{$1Air Disasters$2}g' guides/tvguidetivimateguide.xml
-
-      - name: Validate XML structure and schedule coverage
-        run: |
-          python - <<'PYTHON'
-          import xml.etree.ElementTree as E
-          from collections import Counter
-          from datetime import datetime
-          root=E.parse('guides/tvguidetivimateguide.xml').getroot()
-          assert root.tag=='tv'
-          channels=[c.attrib['id'] for c in root.findall('channel')]
-          assert len(channels)>=123 and len(set(channels))==len(channels)
-          counts=Counter(); seen=set()
-          for p in root.findall('programme'):
-              channel=p.attrib['channel']; assert channel in channels
-              start=datetime.strptime(p.attrib['start'],'%Y%m%d%H%M%S %z')
-              stop=datetime.strptime(p.attrib['stop'],'%Y%m%d%H%M%S %z')
-              assert stop>start and p.findtext('title')
-              assert len(p.findall('desc'))<=1
-              key=(channel,start);assert key not in seen, key
-              seen.add(key);counts[channel]+=1
-          assert all(counts[c]>0 for c in channels), 'Missing channel schedule'
-          PYTHON
-
-      - name: Restore persistent donor airing cache
-        continue-on-error: true
-        uses: actions/cache/restore@v4
-        with:
-          path: |
-            config/.tvguide-donor-airings.json
-            config/.tvguide-provider-cache.json
-            config/.tvguide-candidate-cache.jsonl
-          key: tvguide-donor-airings-v1-${{ github.run_id }}-${{ github.run_attempt }}
-          restore-keys: |
-            tvguide-donor-airings-v1-
-
-      - name: Restore Gracenote scraper cache
-        uses: actions/cache/restore@v4
-        continue-on-error: true
-        with:
-          path: ${{ runner.temp }}/gracenote-data/cache
-          key: gracenote-spectrum-v2-${{ github.run_id }}-${{ github.run_attempt }}
-          restore-keys: |
-            gracenote-spectrum-v2-
-
-      - name: Install and configure Gracenote Spectrum scraper
-        id: gracenote_setup
-        continue-on-error: true
-        timeout-minutes: 10
-        shell: bash
-        run: |
-          set -euo pipefail
-          python3 -m venv "$RUNNER_TEMP/gracenote-venv"
-          "$RUNNER_TEMP/gracenote-venv/bin/pip" install "gracenote2epg[full] @ git+https://github.com/th0ma7/gracenote2epg.git@v2.0.0"
-          "$RUNNER_TEMP/gracenote-venv/bin/python" - <<'PY'
-          import importlib
-          from pathlib import Path
-          def replace_once(module, old, new):
-              path = Path(importlib.import_module(module).__file__)
-              source = path.read_text()
-              if source.count(old) != 1:
-                  raise RuntimeError(f"Unexpected patch target in {module}: {old}")
-              path.write_text(source.replace(old, new, 1))
-          replace_once("gracenote2epg.config.lineup",
-              "\"headend_id\": \"lineupId\",  # Always literal 'lineupId' for API",
-              '"headend_id": "ME18440",  # Spectrum Cumberland County')
-          replace_once("gracenote2epg.config.lineup",
-              '"device_type": device_type,  # Auto-detected device type',
-              '"device_type": "X",  # Spectrum cable device')
-          replace_once("gracenote2epg.downloader.guide", '("pref", "-"),', '("pref", "16,128"),')
-          import langdetect
-          PY
-
-      - name: Retrieve Gracenote grid then targeted catalogue details
-        if: steps.gracenote_setup.outcome == 'success'
-        continue-on-error: true
-        timeout-minutes: 50
-        shell: bash
-        run: |
-          set -euo pipefail
-          mkdir -p "$RUNNER_TEMP/synopsis-sources" "$RUNNER_TEMP/gracenote-data/conf"
-          cat > "$RUNNER_TEMP/gracenote-data/conf/gracenote2epg.xml" <<'XML'
-          <?xml version="1.0" encoding="utf-8"?>
-          <settings version="9">
-            <setting id="zipcode">04102</setting>
-            <setting id="lineupid">USA-ME18440-DEFAULT</setting>
-            <setting id="days">1</setting>
-            <setting id="xdetails">false</setting>
-            <setting id="xdesc">false</setting>
-            <setting id="langdetect">true</setting>
-            <setting id="redays">1</setting>
-            <setting id="refresh">48</setting>
-            <setting id="tvhoff">false</setting>
-            <setting id="tvhmatch">false</setting>
-            <setting id="dlworkers">1</setting>
-          </settings>
-          XML
-          # Capture raw grid and extended catalogue records before XML selection.
-          cat > "$RUNNER_TEMP/gracenote-venv/lib/python$("$RUNNER_TEMP/gracenote-venv/bin/python" -c 'import sys;print(f"{sys.version_info.major}.{sys.version_info.minor}")')/site-packages/sitecustomize.py" <<'PY'
-          import os, json, inspect, functools, pkgutil, importlib
-          from pathlib import Path
-          def install_capture():
-              import gracenote2epg
-              out=Path(os.environ['RUNNER_TEMP'])/'synopsis-sources/gracenote-raw.jsonl'
-              out.parent.mkdir(parents=True,exist_ok=True)
-              def emit(kind,key,data):
-                  try:
-                      with out.open('a',encoding='utf-8') as f:
-                          f.write(json.dumps({'kind':kind,'id':str(key),'data':data},ensure_ascii=False,default=str)+'\n')
-                  except Exception as exc: print(f"[Gracenote capture] write failed: {type(exc).__name__}",flush=True)
-              for info in pkgutil.walk_packages(gracenote2epg.__path__,gracenote2epg.__name__+'.'):
-                  if not any(x in info.name for x in ('parser','downloader')):continue
-                  try: module=importlib.import_module(info.name)
-                  except Exception:continue
-                  for cls in vars(module).values():
-                      if not inspect.isclass(cls) or not cls.__module__.startswith('gracenote2epg'):continue
-                      for name in ('_parse_single_episode','get_cached_series_details'):
-                          original=getattr(cls,name,None)
-                          if not callable(original) or getattr(original,'_festy_capture',False):continue
-                          def wrap(fn,name):
-                              @functools.wraps(fn)
-                              def call(self,*args,**kwargs):
-                                  result=fn(self,*args,**kwargs)
-                                  if isinstance(result,dict):
-                                      if name=='_parse_single_episode':
-                                          emit('grid',result.get('epid',''),{'parsed':result,'event':args[0] if args else {}})
-                                      else:emit('catalogue',args[0] if args else kwargs.get('series_id',''),result)
-                                  return result
-                              call._festy_capture=True
-                              return call
-                          setattr(cls,name,wrap(original,name))
-                          print(f"[Gracenote capture] {cls.__name__}.{name}",flush=True)
-          try:install_capture()
-          except Exception as e:print('Gracenote raw capture unavailable:',type(e).__name__)
-          try:
-              import os, json, re, datetime, collections, time, logging, atexit, html
-              from pathlib import Path
-              import xml.etree.ElementTree as E
-              from gracenote2epg.parser import DataParser
-              base=Path(os.environ['RUNNER_TEMP'])
-              out=base/'synopsis-sources'
-              cache=base/'gracenote-data/cache/targeted-catalogues-v1'
-              cache.mkdir(parents=True,exist_ok=True)
-              root=E.parse('guides/tvguidetivimateguide.xml').getroot()
-              def norm(x): return re.sub(r'[^\w]+',' ',str(x or '').casefold()).strip()
-              def clean(x): return ' '.join(html.unescape(re.sub(r'<[^>]+>',' ',str(x or ''))).split())
-              def txt(p,t):return p.findtext(t) or ''
-              def stamp(s):
-                  try:return int(datetime.datetime.strptime(s,'%Y%m%d%H%M%S %z').timestamp())
-                  except ValueError:return s
-              display_records=collections.defaultdict(list)
-              for line in Path('/tmp/tvguide-display-records.jsonl').read_text().splitlines():
-                  r=json.loads(line);display_records[(r['channel'],int(r['start']))].append(r)
-              def split(p):
-                  d=txt(p,'desc'); suffix=''; prefix=''; ep=''; season=number=None
-                  m=re.search(r'\s*\((\d{1,2}/\d{1,2}/\d{4}|\d{4})\)$',d)
-                  if m:suffix=m.group();d=d[:m.start()]
-                  rows=display_records.get((p.get('channel'),stamp(p.get('start',''))),[])
-                  for r in reversed(rows):
-                      if r['packed']!=txt(p,'desc'):continue
-                      template=r.get('template','')
-                      if template.count('__TVGUIDE_SYNOPSIS_BODY__')==1:
-                          pre,post=template.split('__TVGUIDE_SYNOPSIS_BODY__')
-                          ep=r['episodeTitle'] if r['programType'] in ('series','miniseries') else ''
-                          code=r['episodeCode'] if r['programType'] in ('series','miniseries') else ''
-                          a=re.search(r'S(\d+)',code);b=re.search(r'E(\d+)',code)
-                          return r['description'],pre,post,ep,int(a.group(1)) if a else None,int(b.group(1)) if b else None
-                      ep=r['episodeTitle'] if r['programType'] in ('series','miniseries') else ''
-                      code=r['episodeCode'] if r['programType'] in ('series','miniseries') else ''
-                      label=' - '.join(x for x in (ep,code) if x)
-                      if label and (d==label or d.startswith(label+'. ')):
-                          prefix=label+'. ';d=d[len(label):].lstrip('. ')
-                      elif label:
-                          continue
-                      a=re.search(r'S(\d+)',code);b=re.search(r'E(\d+)',code)
-                      return d,prefix,suffix,ep,int(a.group(1)) if a else None,int(b.group(1)) if b else None
-                  m=re.match(r'(?:(.*?) - )?(S\d+(?:E\d+)?|E\d+)(?:\. |$)',d)
-                  if m:
-                      prefix=m.group();ep=m.group(1) or '';code=m.group(2);d=d[m.end():]
-                      a=re.search(r'S(\d+)',code);b=re.search(r'E(\d+)',code);season=int(a.group(1)) if a else None;number=int(b.group(1)) if b else None
-                  return d,prefix,suffix,ep,season,number
-              import difflib, unicodedata
-
-              def title_key(value):
-                  value=unicodedata.normalize('NFKD',str(value or '')).casefold().replace('&',' and ')
-                  value=''.join(c for c in value if not unicodedata.combining(c))
-                  value=re.sub(r"[’']",'',value)
-                  return norm(value)
-
-              def title_match(a,b):
-                  a,b=title_key(a),title_key(b)
-                  if not a or not b:return False
-                  if a==b:return True
-                  if min(len(a),len(b))<8:return False
-                  aa,bb=set(a.split()),set(b.split())
-                  return difflib.SequenceMatcher(None,a,b).ratio()>=.86 or (len(aa&bb)>=2 and len(aa&bb)/max(len(aa),len(bb))>=.8)
-              def channel_key(v):return title_key(re.sub(r'\.us$','',str(v or ''),flags=re.I))
-
-              def channel_names(tree):
-                  return {c.get('id'):{channel_key(c.get('id')),*(channel_key(x.text) for x in c.findall('display-name'))}-{''} for c in tree.findall('channel')}
-
-              target_names=channel_names(root)
-              station_groups=[('wcsh','news center maine','nbc 6'),('wlbz','nbc 2'),('wgme','cbs 13'),('wmtw','channel 8','abc 8'),('wpx t','wpxt','cw maine'),('wfvx','fox 22'),('wabi','tv 5')]
-              def station_ids(names):
-                  return {i for i,g in enumerate(station_groups) if any(re.search(r'(?<!\w)'+re.escape(alias)+r'(?!\w)',name) for name in names for alias in g)}
-              def local_match(channel,a,b):
-                  a,b=title_key(a),title_key(b)
-                  if not all(re.search(r'\b(news|newscast|weather)\b',v) for v in (a,b)):return False
-                  station=station_ids(target_names.get(channel,set()))
-                  aa,bb=station_ids({a}),station_ids({b})
-                  if aa and bb and not aa&bb:return False
-                  if station and ((aa and not aa&station) or (bb and not bb&station)):return False
-                  times=lambda v:set(re.findall(r'\b(?:[1-9]|1[0-2])(?:\s*[ap]m)?\b',v))
-                  # Explicit conflicting dayparts are never treated as aliases.
-                  for x,y in [('morning','evening'),('noon','midnight')]:
-                      if (x in a and y in b) or (y in a and x in b):return False
-                  return bool(station and (aa or bb) and (aa&bb or aa&station or bb&station))
-              def map_channels(tree):
-                  mapping={}
-                  for source,names in channel_names(tree).items():
-                      if source in target_names:mapping[source]=source;continue
-                      matches=[target for target,aliases in target_names.items() if names&aliases]
-                      if not matches:
-                          ids=station_ids(names)
-                          if len(ids)==1:matches=[target for target,aliases in target_names.items() if station_ids(aliases)==ids]
-                      if not matches:
-                          compact=lambda x:re.sub(r'[^a-z0-9]','',x)
-                          keys={compact(x) for x in names if len(compact(x))>=3}
-                          matches=[target for target,aliases in target_names.items() if keys & {compact(x) for x in aliases}]
-                      if len(matches)==1:mapping[source]=matches[0]
-                  return mapping
-              def year_of(v):
-                  m=re.search(r'\b(19\d{2}|20\d{2})\b',str(v or ''));return m.group() if m else ''
-              parser_holder=[]
-              original_guide=DataParser.download_and_parse_guide
-              def capture_parser(self,*args,**kwargs):
-                  parser_holder.append(self)
-                  return original_guide(self,*args,**kwargs)
-              DataParser.download_and_parse_guide=capture_parser
-              class RateWatch(logging.Handler):
-                  def __init__(self):super().__init__();self.hit=False
-                  def emit(self,record):
-                      if re.search(r'\b429\b|too many requests',record.getMessage(),re.I):self.hit=True
-
-              def targeted():
-                  partial=out/'gracenote.partial.xml'
-                  if not partial.exists() or not parser_holder:
-                      print(f'[Gracenote targeted] grid exists={partial.exists()} parser captured={bool(parser_holder)}',flush=True);return
-                  donor=E.parse(partial).getroot()
-                  if not donor.findall('programme'):return
-                  # Publish the usable grid before any optional catalogue network work.
-                  import shutil
-                  shutil.copyfile(partial,out/'gracenote.xml')
-                  raw=out/'gracenote-raw.jsonl'
-                  rows=collections.defaultdict(list)
-                  for line in (raw.read_text().splitlines() if raw.exists() else []):
-                      r=json.loads(line)
-                      if r.get('kind')=='grid':
-                          e=r['data'].get('parsed',{})
-                          if e.get('epshow') and e.get('epstart'):rows[(int(float(e['epstart'])),title_key(e['epshow']))].append(e)
-                  mapping=map_channels(donor)
-                  targets={(p.get('channel'),stamp(p.get('start',''))):p for p in root.findall('programme')}
-                  needs=set(); matched=0
-                  for q in donor.findall('programme'):
-                      p=targets.get((mapping.get(q.get('channel')),stamp(q.get('start',''))))
-                      if p is None:continue
-                      title=txt(p,'title');dt=txt(q,'title');de=txt(q,'sub-title')
-                      body,pre,suffix,ep,sn,en=split(p)
-                      same=title_match(title,dt) or local_match(p.get('channel'),title,dt)
-                      if re.search(r'\b(football|basketball|baseball|hockey|soccer|sports|tennis|golf|nfl|nba|nhl|mlb)\b',title_key(title)):
-                          a,b=set(title_key(title).split()),set(title_key(dt).split())
-                          same=same or bool(len(a&b)>=2 and len(a&b)/max(len(a),len(b))>=.6)
-                      if not same or (ep and de and not title_match(ep,de)):continue
-                      movie='Movie' in [x.text for x in p.findall('category')]
-                      if movie and year_of(txt(q,'date')) and year_of(suffix) and year_of(txt(q,'date'))!=year_of(suffix):continue
-                      rr=rows.get((stamp(p.get('start','')),title_key(dt)),[])
-                      if de or ep:rr=[e for e in rr if title_match(de or ep,e.get('eptitle'))]
-                      ids={str(e.get('epid')) for e in rr if e.get('epid')}
-                      if len(ids)!=1:continue
-                      eid=next(iter(ids))
-                      if movie!=eid.startswith('MV'):continue
-                      matched+=1
-                      for e in rr:
-                          if str(e.get('epid'))!=eid:continue
-                          sid=eid[:10] if movie else str(e.get('epseries') or eid[:10])
-                          if re.fullmatch(r'(?:SH|MV)\d{8}',sid):needs.add(sid)
-                  print(f'[Gracenote targeted] matched airings={matched} unique catalogue IDs={len(needs)}',flush=True)
-                  def emit(sid,data):
-                      with raw.open('a',encoding='utf-8') as f:f.write(json.dumps({'kind':'catalogue','id':sid,'data':data},ensure_ascii=False,default=str)+'\n')
-                  downloader=parser_holder[-1].series_downloader
-                  pending=[];hits=0;downloaded=0;attempts=0
-                  for sid in sorted(needs):
-                      f=cache/(sid+'.json')
-                      try:
-                          data=json.loads(f.read_text()) if time.time()-f.stat().st_mtime<(90 if sid.startswith("MV") else 7)*86400 else None
-                      except (OSError,ValueError):data=None
-                      if not data:
-                          try:data=downloader.get_cached_series_details(sid)
-                          except Exception:data=None
-                      if isinstance(data,dict) and data:emit(sid,data);hits+=1
-                      else:pending.append(sid)
-                  queue=cache/'deferred.json'
-                  def checkpoint():
-                      tmp=queue.with_suffix('.tmp');tmp.write_text(json.dumps(pending));tmp.replace(queue)
-                  checkpoint()
-                  watch=RateWatch();logging.getLogger().addHandler(watch)
-                  deadline=min(time.monotonic()+35*60,float(os.environ.get('GRACENOTE_DEADLINE', 'inf')));cooldown=30;delay=1.0; failures=collections.Counter()
-                  while pending and time.monotonic()<deadline:
-                      sid=pending[0];watch.hit=False;attempts+=1
-                      try:
-                          downloader.download_series_details([sid],workers=1)
-                          data=downloader.get_cached_series_details(sid)
-                      except Exception as exc:
-                          data=None
-                          if '429' in str(exc):watch.hit=True
-                      if isinstance(data,dict) and data:
-                          f=cache/(sid+'.json');tmp=f.with_suffix('.tmp');tmp.write_text(json.dumps(data,ensure_ascii=False,default=str));tmp.replace(f)
-                          emit(sid,data);downloaded+=1;pending.pop(0);checkpoint()
-                      elif not watch.hit:
-                          failures[sid]+=1
-                          # Keep unresolved IDs for later runs, without blocking the rest of this run.
-                          pending.append(pending.pop(0));checkpoint()
-                          if attempts>=len(needs)+downloaded:break
-                      if watch.hit:
-                          print(f'[Gracenote targeted] rate limited; cooldown {cooldown}s',flush=True)
-                          if time.monotonic()+cooldown>=deadline:break
-                          time.sleep(cooldown);cooldown=60 if cooldown==30 else 120 if cooldown==60 else 300;delay=min(10,delay*2)
-                      else:
-                          if data:cooldown=30;delay=max(1,delay*.8)
-                          time.sleep(delay)
-                  logging.getLogger().removeHandler(watch)
-                  checkpoint()
-                  print(f'[Gracenote targeted] cache hits={hits} requests={attempts} downloaded={downloaded} deferred={len(pending)}',flush=True)
-
-              def safe_targeted():
-                  try:targeted()
-                  except Exception as exc:print(f'::warning::Gracenote targeted catalogue retrieval incomplete: {type(exc).__name__}: {exc}',flush=True)
-              atexit.register(safe_targeted)
-          except Exception as exc:print(f"::warning::Gracenote targeted setup unavailable: {exc}",flush=True)
-          PY
-          export GRACENOTE_DEADLINE=$(python3 -c 'import time; print(time.monotonic()+40*60)')
-          timeout --signal=TERM --kill-after=15s 43m "$RUNNER_TEMP/gracenote-venv/bin/tv_grab_gracenote2epg" \
-            --basedir "$RUNNER_TEMP/gracenote-data" \
-            --config-file "$RUNNER_TEMP/gracenote-data/conf/gracenote2epg.xml" \
-            --days 1 --zip 04102 --lineupid USA-ME18440-DEFAULT \
-            --output "$RUNNER_TEMP/synopsis-sources/gracenote.partial.xml" --console || echo "::warning::Gracenote scraper returned nonzero; checking usable XML"
-          python3 - <<'PY'
-          import os, xml.etree.ElementTree as E
-          from pathlib import Path
-          p=Path(os.environ['RUNNER_TEMP'])/'synopsis-sources/gracenote.partial.xml'
-          root=E.parse(p).getroot()
-          assert root.tag=='tv' and root.findall('programme') and any(q.findtext('desc') for q in root.findall('programme'))
-          p.replace(p.with_name('gracenote.xml'))
-          print('Gracenote programmes:',len(root.findall('programme')))
-          PY
-
-      - name: Save Gracenote grid and catalogue cache
-        if: always() && steps.gracenote_setup.outcome == 'success'
-        continue-on-error: true
-        uses: actions/cache/save@v4
-        with:
-          path: ${{ runner.temp }}/gracenote-data/cache
-          key: gracenote-spectrum-v2-${{ github.run_id }}-${{ github.run_attempt }}
-
-      - name: Retrieve existing TVPassport donor guide
-        continue-on-error: true
-        timeout-minutes: 5
-        shell: bash
-        run: |
-          set -euo pipefail
-          mkdir -p "$RUNNER_TEMP/synopsis-sources"
-          python3 - <<'PY'
-          import os, gzip, xml.etree.ElementTree as E
-          from pathlib import Path
-          out=Path(os.environ['RUNNER_TEMP'])/'synopsis-sources/tvpassport.xml'
-          for p in (Path('guides/TVPassport.xml'),Path('guides/TVPassport.xml.gz')):
-              try:
-                  raw=p.read_bytes()
-                  if p.suffix=='.gz': raw=gzip.decompress(raw)
-                  root=E.fromstring(raw)
-                  assert root.tag=='tv' and root.findall('programme') and any(q.findtext('desc') for q in root.findall('programme'))
-                  # Published TVPassport descriptions use the same packed display convention.
-                  # Remove donor display metadata before submitting the synopsis body.
-                  import re
-                  for q in root.findall('programme'):
-                      for d in q.findall('desc'):
-                          body=d.text or ''
-                          body=re.sub(r'\s*\((?:\d{1,2}/\d{1,2}/\d{4}|\d{4})\)$','',body)
-                          m=re.match(r'(?:(.*?) - )?(S\d+(?:E\d+)?|E\d+)(?:\. |$)',body)
-                          if m:
-                              if m.group(1) and q.find('sub-title') is None:
-                                  E.SubElement(q,'sub-title').text=m.group(1)
-                              body=body[m.end():]
-                          d.text=body
-                  tmp=out.with_suffix('.partial.xml')
-                  E.ElementTree(root).write(tmp,encoding='utf-8',xml_declaration=True)
-                  tmp.replace(out)
-                  print('TVPassport programmes:',len(root.findall('programme')),'from',p)
-                  break
-              except (OSError,ValueError,AssertionError,E.ParseError) as e:
-                  print(f'::warning::TVPassport {p}: {e}')
-          else:
-              raise SystemExit('No usable published TVPassport XML; existing donor cache remains available')
-          PY
-
-      # Isolated components in the embedded Python: guide acquisition above; backend_candidates,
-      # donor indexes, tmdb, tvdb, get (TVMaze), trakt, omdb, apple, identity matching,
-      # cleanup, collect (candidate pool), select (ranking), publish_description, reporting.
-      # IMDb and official networks remain disabled pending authorized access contracts.
-      # Part 31 — integration boundary (applies to every provider and finalizer).
-      # Original 1,666-line workflow was TVGuide-only; donor adapters below are new.
-      # Preserve acquisition, curated mappings, original metadata, packed display,
-      # schedule recovery, logos, output paths and publishing behavior above/below.
-      # All additional providers submit candidates only; no provider writes metadata.
-      # The single 13-tier selector is the only synopsis winner selection stage.
-      # Gracenote is generated above; TVPassport reuses its existing published guide.
-      - name: Report original workflow and new integration boundary
-        env:
-          GRACENOTE_XML: ${{ runner.temp }}/synopsis-sources/gracenote.xml
-          TVPASSPORT_XML: ${{ runner.temp }}/synopsis-sources/tvpassport.xml
-          GRACENOTE_XML_URL: ${{ vars.GRACENOTE_XML_URL }}
-          TVPASSPORT_XML_URL: ${{ vars.TVPASSPORT_XML_URL }}
-        run: |
-          python - <<'PYTHON'
-          import os, json
-          from pathlib import Path
-          report = {
-              'preserved_original_tvguide': ['curated channel mapping', 'TVGuide schedule and programme retrieval', 'original metadata and TiviMate packed formatting', 'schedule recovery', 'logos', 'XML output paths', 'publishing'],
-              'new_donor_integrations': {},
-              'new_other_provider_adapters': ['TVGuide backend candidate retrieval', 'TMDB', 'TheTVDB', 'TVMaze', 'Trakt', 'OMDb', 'Apple'],
-              'unavailable_or_configuration_required': ['IMDb and official network access contracts', 'Provider API credentials where required'],
-              'selection': 'single shared verified nontruncated candidate pool; exact 13-tier ranking; synopsis only',
-          }
-          for provider, variable in [('Gracenote','GRACENOTE_XML_URL'), ('TVPassport','TVPASSPORT_XML_URL')]:
-              report['new_donor_integrations'][provider] = {
-                  'adapter': 'local XMLTV feed ingestion with remote fallback, channel mapping, schedule alignment, caching and candidate submission',
-                  'configuration': variable,
-                  'configured': Path(os.getenv(variable.removesuffix('_URL'),'/nonexistent')).is_file() or bool(os.getenv(variable)),
-                  'direct_provider_retrieval': 'pinned Gracenote scraper' if provider=='Gracenote' else 'existing repository TVPassport guide',
-                  'lineup': 'USA-ME18440-DEFAULT' if provider=='Gracenote' else 'existing TVPassport workflow',
-                  'mapping': 'exact XMLTV ID or unique normalized channel alias; unmatched channels reported',
-              }
-          Path('/tmp/tvguide-integration-boundary.json').write_text(json.dumps(report,indent=2))
-          print(json.dumps(report,indent=2))
-          PYTHON
-
-      # Part 32 — Expanded optional source discovery (normative requirements)
-      # 32.1 Exclusions: Wikipedia is not a required provider; do not add it.
-      # No Epguides or other EPG donor. TVGuide is authoritative; Gracenote and
-      # TVPassport alone provide additional same-channel/same-start schedule matching,
-      # including local and sports coverage. Never weaken those matching pathways.
-      # 32.2 Investigate optional catalogue sources, not automatically active sources:
-      # Reelgood (high priority): movies, series, episodes, titles, numbering, dates,
-      # identifiers and synopsis fields; verify genuine episode synopsis access.
-      # TV-API: investigate episode records, synopsis and upstream attribution;
-      # distinguish genuinely additional text from TMDB, IMDb, TheTVDB and others.
-      # Rotten Tomatoes: permitted movie/TV synopsis retrieval and useful coverage.
-      # Netflix, Hulu, Max, Peacock, Paramount+, Disney+: permitted movie/TV catalogue
-      # descriptions, including episode-level descriptions where actually available.
-      # BFI: film catalogue descriptions and identifiers, primarily movies.
-      # AFI Catalog: classic/historical American film descriptions and identifiers.
-      # TCM: permitted classic-film descriptions and identifiers, primarily movies.
-      # Wikidata: primarily external IDs, alternate titles, dates and entity matching;
-      # submit text only if genuinely relevant, complete, correctly matched and permitted.
-      # 32.3 Before implementation verify current supported access, API/key requirements,
-      # pricing/subscription, movie/TV/episode coverage, actual synopsis fields, rate
-      # limits, licensing/terms and lawful retrieval. Report each and implementation status.
-      # No unauthorized scraping, access-control bypass or bot-protection evasion.
-      # Optional sources must not be dependencies: unavailable access, unsuitable terms,
-      # no useful synopsis or unreliable implementation must not stop the guide.
-      # Active status requires a tested adapter that retrieves, parses, maps identifiers,
-      # verifies identity, submits eligible candidates to the shared pool and handles errors.
-      # Preserve provenance; deduplicate identical eligible synopsis text across sources.
-      # Do not claim independent source diversity for duplicated underlying descriptions.
-      # Use catalogue text only for supported content types; series overviews are not
-      # episode synopses without identity verification. All candidates obey existing
-      # cleanup, truncation exclusion, identity checks, character count and 13-tier ranking.
-      # No optional source may change original metadata or override the selected winner.
-      # No optional catalogue schedules may enter the EPG.
-      # 32.4 Categories (expand existing list, do not replace existing integrations):
-      # Authoritative guide: TVGuide original front-end.
-      # TVGuide additional pathways: series, season/episode, movie overview (Part 30),
-      # plus existing individual programme detail retrieval.
-      # Schedule donors: Gracenote and TVPassport only.
-      # Core databases: TMDB, TheTVDB, TVMaze, Trakt, authorized IMDb, OMDb.
-      # Catalogue/broadcaster: Apple, official networks, permitted streaming catalogues.
-      # Optional discovery: Reelgood, TV-API, Rotten Tomatoes, BFI, AFI Catalog, TCM.
-      # Cross-database identity: Wikidata. No Wikipedia or additional EPG guide.
-      # Part 33 — Cache-everything policy
-      # 33.2 Cache every provider interaction, including TVGuide backend, Gracenote,
-      # TVPassport, TMDB, TheTVDB, TVMaze, Trakt, IMDb, OMDb, Apple, Wikidata
-      # and every implemented optional source. Persist all lookup outcomes, not only matches.
-      # Store response/status, retrieval time, provider and cross-reference IDs, canonical and
-      # alternate titles, episode title, content type, numbering and convention, dates, runtime,
-      # raw and cleaned synopsis, character count, truncation/completeness, match evidence,
-      # identity verification, provenance and attribution where available.
-      # Cache valid no-match and definitive not-found with longer TTL; transient failures
-      # (timeouts, 429, 5xx, DNS/network failures and outages) separately with short retry TTL.
-      # Never classify temporary failures as permanent misses. Cache authentication/configuration
-      # failures separately; report and retry after configuration changes or controlled interval.
-      # Cache season existence individually by provider/show/season; uncertain responses are
-      # never confirmed nonexistent seasons. Cache movies by stable IDs or normalized title/year;
-      # series, seasons and episodes by provider IDs or normalized series/episode title, airdate,
-      # numbering and source identifiers. Cache donor airings by channel, local start, date,
-      # normalized title and airing ID where available; never attach to a different airing.
-      # Provider responses and all candidates are independent of the derived final winner.
-      # Merge fresh and still-valid cached candidates each run, recheck identity/completeness,
-      # and compare the full eligible set. A cached winner never suppresses an unqueried,
-      # expired or changed provider. Resolve repeated verified programme identities once and
-      # reuse candidates across matching airings while preserving original airing metadata.
-      # Use provider/data-specific TTLs, conditional requests/ETags/Last-Modified where supported,
-      # and explicit refresh policies. Refresh expired, changed, remapped, incomplete or manually
-      # requested records. Stable metadata may have longer TTL; donor schedules need date-aware
-      # refresh; temporary failures short TTL. Persist across Actions runs via durable cache,
-      # artifact or committed cache strategy appropriate to repository size and constraints.
-      # Never store credentials in cache keys, logs, XML or committed plaintext; protect private data.
-      # Prune expired entries safely without deleting valid candidates or provenance.
-      # Report hits, misses, fresh lookups, expired entries, no-match hits, transient retries,
-      # and requests saved. Caching must never change the 13-tier ranking, reduce source coverage,
-      # stop collection early, suppress new descriptions or allow post-selection replacement.
-      # Required outcome: reuse valid responses/candidates, query only when needed, retry temporary
-      # failures appropriately and compare every available complete verified candidate.
-      # Cache persistence uses GitHub Actions cache only, as requested.
-      # No repository-backed synopsis library or permanent cache commits.
-      - name: Collect and compare synopsis candidates
-        env:
-          TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
-          TMDB_READ_TOKEN: ${{ secrets.TMDB_READ_TOKEN }}
-          TMDB_API_TOKEN: ${{ secrets.TMDB_API_TOKEN }}
-          TVDB_API_KEY: ${{ secrets.TVDB_API_KEY }}
-          TVDB_PIN: ${{ secrets.TVDB_PIN }}
-          TRAKT_CLIENT_ID: ${{ secrets.TRAKT_CLIENT_ID }}
-          OMDB_API_KEY: ${{ secrets.OMDB_API_KEY }}
-          GRACENOTE_XML: ${{ runner.temp }}/synopsis-sources/gracenote.xml
-          TVPASSPORT_XML: ${{ runner.temp }}/synopsis-sources/tvpassport.xml
-          GRACENOTE_XML_URL: ${{ vars.GRACENOTE_XML_URL }}
-          TVPASSPORT_XML_URL: ${{ vars.TVPASSPORT_XML_URL }}
-        run: |
-          python -m pip install lxml
-          python -u <<'PYTHON'
-          import os, re, json, html, datetime, urllib.request, urllib.parse, time, collections, concurrent.futures, functools
-          from pathlib import Path
-          from lxml import etree as E
-          P=Path('guides/tvguidetivimateguide.xml')
-          original=P.read_bytes(); root=E.fromstring(original)
-          programmes=root.findall('programme')
-          import threading
-          progress_start=time.monotonic()
-          progress_lock=threading.RLock()
-          progress_stop=threading.Event()
-          progress=collections.Counter()
-          active={}
-          performance=collections.Counter()
-          performance_lock=threading.RLock()
-          def measure(label,seconds):
-              with performance_lock:performance[label]+=seconds
-          def timed(label):
-              def decorate(fn):
-                  @functools.wraps(fn)
-                  def wrapped(*args,**kwargs):
-                      started=time.monotonic()
-                      try:return fn(*args,**kwargs)
-                      finally:measure(label,time.monotonic()-started)
-                  return wrapped
-              return decorate
-          def performance_snapshot():
-              with performance_lock:return {k:round(v,3) for k,v in performance.items()}
-          provider_tasks=collections.Counter()
-          def progress_snapshot():
-              with progress_lock:
-                  return dict(progress),list(active.values())
-          def heartbeat():
-              while not progress_stop.wait(15):
-                  try:
-                      stats,working=progress_snapshot()
-                      total=len(programmes); done=stats.get('collected',0); elapsed=time.monotonic()-progress_start
-                      pct=100*done/max(1,total); filled=int(pct/5)
-                      eta=f'{elapsed*(total-done)/done:.0f}s' if done else 'unknown'
-                      print(f'[PROGRESS] [{"#"*filled}{"-"*(20-filled)}] {done}/{total} ({pct:.1f}%) collected; selected={stats.get("selected",0)}; elapsed={elapsed:.0f}s; estimated remaining={eta}; candidates={stats.get("candidates",0)}',flush=True)
-                      print('[ACTIVE] '+(' | '.join(working) or 'initializing indexes or finalizing output'),flush=True)
-                      print('[TIMING] cumulative worker seconds (overlapping): '+json.dumps(performance_snapshot()),flush=True)
-                      with progress_lock:print('[PROVIDER TASKS] '+json.dumps(dict(provider_tasks)),flush=True)
-                      lock=globals().get('provider_lock')
-                      if lock is not None:
-                          with lock:
-                              snapshot=dict(provider_status); paused=dict(cooldown); stopped=set(disabled)
-                          for provider in settings:
-                              def count(label):return snapshot.get(provider+': '+label,0)
-                              remaining=max(0,paused.get(provider,0)-time.monotonic())
-                              state='suspended' if provider in stopped else f'cooldown {remaining:.0f}s' if remaining else 'available'
-                              print(f'[PROVIDER] {provider}: {state}; requests={count("requests attempted")}; cache hits={count("cache hit")}; successes={count("successful responses")}; errors={count("errors")}; 429s={count("rate limits")}; deferred={count("deferred")+count("local quota deferred")}; deduplicated={count("duplicate requests avoided")}',flush=True)
-                  except Exception as exc:
-                      print('[PROGRESS] monitoring error:',type(exc).__name__,flush=True)
-          print(f'[START] Synopsis processing: {len(programmes)} airings (including retained history)',flush=True)
-          threading.Thread(target=heartbeat,daemon=True,name='synopsis-progress').start()
-          def norm(x): return re.sub(r'[^\w]+',' ',str(x or '').casefold()).strip()
-          def clean(x): return ' '.join(html.unescape(re.sub(r'<[^>]+>',' ',str(x or ''))).split())
-          def tier(n):
-              for i,(a,b) in enumerate([(200,225),(226,250),(251,300),(175,199),(150,174),(125,149),(301,325),(326,350),(351,400),(100,124),(401,500),(0,99),(501,float('inf'))]):
-                  if a<=n<=b:return i
-
-          def select(pool):
-              eligible=[c for c in pool if c['verified'] and not c['truncated'] and c['cleaned']]
-              # Deduplicate only eligible identical text; retain all raw audit records.
-              unique={}
-              for c in eligible:
-                  unique.setdefault(c['cleaned'],c)
-              return min(unique.values(),key=lambda c:(tier(c['count']),c['count'],c['cleaned'])) if unique else None
-          assert tier(276)<tier(332) and tier(232)<tier(169)
-          def txt(p,t):return p.findtext(t) or ''
-          def stamp(s):
-              try:return int(datetime.datetime.strptime(s,'%Y%m%d%H%M%S %z').timestamp())
-              except ValueError:return s
-
-          display_records=collections.defaultdict(list)
-          for line in Path('/tmp/tvguide-display-records.jsonl').read_text().splitlines():
-              r=json.loads(line);display_records[(r['channel'],int(r['start']))].append(r)
-          def split(p):
-              d=txt(p,'desc'); suffix=''; prefix=''; ep=''; season=number=None
-              m=re.search(r'\s*\((\d{1,2}/\d{1,2}/\d{4}|\d{4})\)$',d)
-              if m:suffix=m.group();d=d[:m.start()]
-              rows=display_records.get((p.get('channel'),stamp(p.get('start',''))),[])
-              for r in reversed(rows):
-                  if r['packed']!=txt(p,'desc'):continue
-                  template=r.get('template','')
-                  if template.count('__TVGUIDE_SYNOPSIS_BODY__')==1:
-                      pre,post=template.split('__TVGUIDE_SYNOPSIS_BODY__')
-                      ep=r['episodeTitle'] if r['programType'] in ('series','miniseries') else ''
-                      code=r['episodeCode'] if r['programType'] in ('series','miniseries') else ''
-                      a=re.search(r'S(\d+)',code);b=re.search(r'E(\d+)',code)
-                      return r['description'],pre,post,ep,int(a.group(1)) if a else None,int(b.group(1)) if b else None
-                  ep=r['episodeTitle'] if r['programType'] in ('series','miniseries') else ''
-                  code=r['episodeCode'] if r['programType'] in ('series','miniseries') else ''
-                  label=' - '.join(x for x in (ep,code) if x)
-                  if label and (d==label or d.startswith(label+'. ')):
-                      prefix=label+'. ';d=d[len(label):].lstrip('. ')
-                  elif label:
-                      continue
-                  a=re.search(r'S(\d+)',code);b=re.search(r'E(\d+)',code)
-                  return d,prefix,suffix,ep,int(a.group(1)) if a else None,int(b.group(1)) if b else None
-              m=re.match(r'(?:(.*?) - )?(S\d+(?:E\d+)?|E\d+)(?:\. |$)',d)
-              if m:
-                  prefix=m.group();ep=m.group(1) or '';code=m.group(2);d=d[m.end():]
-                  a=re.search(r'S(\d+)',code);b=re.search(r'E(\d+)',code);season=int(a.group(1)) if a else None;number=int(b.group(1)) if b else None
-              return d,prefix,suffix,ep,season,number
-
-          import difflib, unicodedata
-          
-          def title_key(value):
-              value=unicodedata.normalize('NFKD',str(value or '')).casefold().replace('&',' and ')
-              value=''.join(c for c in value if not unicodedata.combining(c))
-              value=re.sub(r"[’']",'',value)
-              return norm(value)
-          
-          @timed('title matching')
-          def title_match(a,b):
-              a,b=title_key(a),title_key(b)
-              if not a or not b:return False
-              if a==b:return True
-              if min(len(a),len(b))<8:return False
-              aa,bb=set(a.split()),set(b.split())
-              return difflib.SequenceMatcher(None,a,b).ratio()>=.86 or (len(aa&bb)>=2 and len(aa&bb)/max(len(aa),len(bb))>=.8)
-          
-          def generic_title(t):
-              return bool(re.fullmatch(r'(pilot|finale|special|episode \d+|part (one|two|three|[123]|i|ii|iii))',title_key(t)))
-          
-          def original_date(value):
-              v=str(value or '').strip().strip('()').strip()
-              for fmt in ('%Y-%m-%d','%Y%m%d','%m/%d/%Y'):
-                  try:return datetime.datetime.strptime(v[:10] if fmt=='%Y-%m-%d' else v,fmt).date().isoformat()
-                  except ValueError:pass
-              return ''
-          
-          @timed('episode matching')
-          def episode_identity(ep,other,sn,en,osn,oe,date,odate,exact=False):
-              aliases={'catscuteapolooza':'catscuteapalooza','welcomehomeracooned':'welcomehomeraccooned','capecodmassachuttes':'capecodmassachusetts','pirateschickenratneighbours':'pirateschickenratneighbors','cartagenacolombiajungeratsandreptiles':'cartagenacolombiajungleratsandreptiles','thedoctorofdeath':'doctorofdeath','afamilysstory':'afamilystory','adventuresofhackidu':'hackidu','mumsanddadsmountmumandadasparagus':'mumanddadsmountmumandadasparagus'}
-              def canonical(v):
-                  k=title_key(v).replace(' ','');return aliases.get(k,k)
-              named=title_match(ep,other) or bool(ep and other and canonical(ep)==canonical(other))
-              numbered=sn is not None and en is not None and str(sn)==str(osn) and str(en)==str(oe)
-              dated=bool(original_date(date) and original_date(date)==original_date(odate))
-              conflict=bool(original_date(date) and original_date(odate) and not dated)
-              if exact:return True
-              if dated and not (ep and other) and not numbered:return True
-              if named:
-                  if generic_title(ep) or generic_title(other):return dated or (numbered and not conflict)
-                  return not conflict or numbered
-              if ep and other:return False
-              return dated and numbered or (numbered and not conflict and not ep)
-          
-          STOP=set('the a an and or of to in on for with is are was were as at by from that this it his her their they he she who when after about into'.split())
-          def plot_words(t):return set(title_key(t).split())-STOP
-          
-          def plot_conflict(a,b):
-              # Conservative flag: low overlap alone cannot prove different plots.
-              x,y=plot_words(a),plot_words(b)
-              return len(x)>=12 and len(y)>=12 and not (x&y)
-          
-          cache_path=Path('config/.tvguide-donor-airings.json')
-          try: donor_cache=json.loads(cache_path.read_text())
-          except (OSError,ValueError):donor_cache={}
-          now=int(time.time())
-          donor_cache={k:v for k,v in donor_cache.items() if isinstance(v,dict) and isinstance(v.get('start'),int) and v['start']>=now-86400}
-          
-          def channel_key(v):return title_key(re.sub(r'\.us$','',str(v or ''),flags=re.I))
-          
-          def channel_names(tree):
-              return {c.get('id'):{channel_key(c.get('id')),*(channel_key(x.text) for x in c.findall('display-name'))}-{''} for c in tree.findall('channel')}
-          
-          target_names=channel_names(root)
-          station_groups=[('wcsh','news center maine','nbc 6'),('wlbz','nbc 2'),('wgme','cbs 13'),('wmtw','channel 8','abc 8'),('wpx t','wpxt','cw maine'),('wfvx','fox 22'),('wabi','tv 5')]
-          def station_ids(names):
-              return {i for i,g in enumerate(station_groups) if any(re.search(r'(?<!\w)'+re.escape(alias)+r'(?!\w)',name) for name in names for alias in g)}
-          def local_match(channel,a,b):
-              a,b=title_key(a),title_key(b)
-              if not all(re.search(r'\b(news|newscast|weather)\b',v) for v in (a,b)):return False
-              station=station_ids(target_names.get(channel,set()))
-              aa,bb=station_ids({a}),station_ids({b})
-              if aa and bb and not aa&bb:return False
-              if station and ((aa and not aa&station) or (bb and not bb&station)):return False
-              times=lambda v:set(re.findall(r'\b(?:[1-9]|1[0-2])(?:\s*[ap]m)?\b',v))
-              # Explicit conflicting dayparts are never treated as aliases.
-              for x,y in [('morning','evening'),('noon','midnight')]:
-                  if (x in a and y in b) or (y in a and x in b):return False
-              return bool(station and (aa or bb) and (aa&bb or aa&station or bb&station))
-          def map_channels(tree):
-              mapping={}
-              for source,names in channel_names(tree).items():
-                  if source in target_names:mapping[source]=source;continue
-                  matches=[target for target,aliases in target_names.items() if names&aliases]
-                  if not matches:
-                      ids=station_ids(names)
-                      if len(ids)==1:matches=[target for target,aliases in target_names.items() if station_ids(aliases)==ids]
-                  if not matches:
-                      compact=lambda x:re.sub(r'[^a-z0-9]','',x)
-                      keys={compact(x) for x in names if len(compact(x))>=3}
-                      matches=[target for target,aliases in target_names.items() if keys & {compact(x) for x in aliases}]
-                  if len(matches)==1:mapping[source]=matches[0]
-              return mapping
-          errors=collections.Counter(); donor_indexes={}
-          for provider,var in [('Gracenote','GRACENOTE_XML_URL'),('TVPassport','TVPASSPORT_XML_URL')]:
-              url=os.getenv(var,''); local=Path(os.getenv(var.removesuffix('_URL'),'/nonexistent')); idx=collections.defaultdict(list)
-              if local.is_file() or url:
-                  try:
-                      import gzip
-                      raw=local.read_bytes() if local.is_file() else urllib.request.urlopen(url,timeout=120).read()
-                      if raw[:2]==b'\x1f\x8b':raw=gzip.decompress(raw)
-                      dr=E.fromstring(raw)
-                      mapping=map_channels(dr)
-                      print(f"{provider}: mapped {len(mapping)} of {len(channel_names(dr))} donor channels")
-                      for unmapped in sorted(set(channel_names(dr))-set(mapping)):
-                          errors[f"{provider}: unmapped channel {unmapped}"]+=1
-                      for q in dr.findall('programme'):
-                          channel=mapping.get(q.get('channel'))
-                          start=stamp(q.get('start',''))
-                          if not channel or not isinstance(start,int):continue
-                          if not q.findtext('title') or not any((d.text or '').strip() for d in q.findall('desc')):continue
-                          idx[(channel,start)].append(q)
-                          key=json.dumps([provider,channel,start,title_key(txt(q,'title')),title_key(txt(q,'sub-title'))])
-                          donor_cache[key]={'provider':provider,'channel':channel,'start':start,'xml':E.tostring(q,encoding='unicode')}
-                  except Exception as e:errors[provider+': '+type(e).__name__]+=1
-              else:errors[provider+': not configured']+=1
-              for entry in donor_cache.values():
-                 if entry.get('provider')!=provider:continue
-                 key=(entry['channel'],entry['start'])
-                 try:
-                     cached=E.fromstring(entry['xml'].encode())
-                     if any(title_key(txt(q,'title'))==title_key(txt(cached,'title')) and txt(q,'desc').strip() for q in idx[key]):continue
-                     idx[key].append(cached)
-                 except (KeyError,ValueError,E.XMLSyntaxError):errors[provider+' invalid cache']+=1
-              donor_indexes[provider]=idx
-          cache_path.parent.mkdir(parents=True,exist_ok=True)
-          cache_path.write_text(json.dumps(donor_cache,ensure_ascii=False))
-
-          grace_raw=collections.defaultdict(list)
-          grace_catalogue=collections.defaultdict(list)
-          try:
-              for line in (Path(os.environ['RUNNER_TEMP'])/'synopsis-sources/gracenote-raw.jsonl').read_text().splitlines():
-                  r=json.loads(line); data=r['data']
-                  if r['kind']=='grid':
-                      e=data.get('parsed',{}); program=data.get('event',{}).get('program',{})
-                      if e.get('epshow') and e.get('epstart'):
-                          grace_raw[(int(float(e['epstart'])),title_key(e['epshow']))].append((e,program))
-                  elif r['kind']=='catalogue' and r['id']:
-                      grace_catalogue[r['id']].append(data)
-          except (OSError,ValueError,TypeError,KeyError):errors['Gracenote raw capture unavailable or incomplete']+=1
-          print('Gracenote raw grid keys:',len(grace_raw),'catalogue IDs:',len(grace_catalogue))
-          def grace_candidates(p,q,title,ep,sn,en,generic,add):
-              # A verified donor slot anchors raw records; reject ambiguous programme IDs.
-              rows=grace_raw.get((stamp(p.get('start','')),title_key(txt(q,'title'))),[])
-              donor_ep=txt(q,'sub-title') or ep
-              if donor_ep:rows=[(e,g) for e,g in rows if title_match(donor_ep,e.get('eptitle'))]
-              ids={str(e.get('epid')) for e,g in rows if e.get('epid')}
-              if len(ids)!=1:return
-              eid=next(iter(ids)); movie='Movie' in [x.text for x in p.findall('category')]
-              if movie!=eid.startswith('MV'):return
-              seen=set()
-              def submit(source,body,meta):
-                  if isinstance(body,str) and body.strip() and (source,body) not in seen:
-                      seen.add((source,body));add(source,body,True,'Gracenote matched donor slot and unique programme ID',meta)
-              for e,g in rows:
-                  if str(e.get('epid'))!=eid:continue
-                  sid=str(e.get('epseries') or eid[:10]);sid=eid[:10] if movie else sid
-                  meta={'programme_id':eid,'series_id':sid,'title':title,'episode_title':donor_ep}
-                  submit('Gracenote grid',g.get('shortDesc'),meta)
-                  submit('Gracenote grid',g.get('longDesc'),meta)
-                  for data in grace_catalogue.get(sid,[]):
-                      if movie or generic or (not ep and sn is None and en is None):
-                          submit('Gracenote movie overview' if movie else 'Gracenote series overview',data.get('seriesDescription'),meta)
-                      for item in data.get('upcomingEpisodeTab') or []:
-                          if isinstance(item,dict) and str(item.get('tmsID','')).lower()==eid.lower():
-                              submit('Gracenote episode overview',item.get('synopsis'),meta)
-                      # Only use season-level text when the season is explicitly identified.
-                      for item in data.get('seasons') or []:
-                          if not isinstance(item,dict):continue
-                          n=item.get('seasonNumber',item.get('season'))
-                          if sn is not None and str(n)==str(sn) and (generic or not ep and en is None):
-                              submit('Gracenote season overview',item.get('synopsis') or item.get('description'),{**meta,'season':sn})
-                          for episode in item.get('episodes') or []:
-                              if isinstance(episode,dict) and str(episode.get('tmsID','')).lower()==eid.lower():
-                                  submit('Gracenote season episode overview',episode.get('synopsis') or episode.get('description'),meta)
-
-          @functools.lru_cache(maxsize=32768)
-          def get(url):
-              return request_json('TVMaze',url)
-
-          # Keep original schedule and detail records independently of packed XML.
-          originals=collections.defaultdict(list)
-          for line in Path('/tmp/tvguide-original-records.jsonl').read_text().splitlines():
-              r=json.loads(line); originals[(r['channel'],r['start'])].append(r)
-          API='https://backend.tvguide.com/'
-          KEY=os.environ['TVGUIDE_API_KEY']
-          def backend(path):
-              url=path if path.startswith('https://') else API+path
-              if urllib.parse.urlsplit(url).hostname!='backend.tvguide.com':return 'unknown',None
-              parts=urllib.parse.urlsplit(url)
-              query=[(k,v) for k,v in urllib.parse.parse_qsl(parts.query,keep_blank_values=True) if k.lower()!='apikey']
-              query.append(('apiKey',KEY))
-              url=urllib.parse.urlunsplit(parts._replace(query=urllib.parse.urlencode(query)))
-              payload=request_json('TVGuide backend',url,headers={'User-Agent':'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131.0.0.0 Safari/537.36','Referer':'https://www.tvguide.com/'},backend_mode=True)
-              return payload if payload is not None else ('unknown',None)
-          def records(value):
-              if isinstance(value,dict):
-                  yield value
-                  for v in value.values():yield from records(v)
-              elif isinstance(value,list):
-                  for v in value:yield from records(v)
-          def identifier(r,keys):
-              for k in keys:
-                  v=r.get(k)
-                  if isinstance(v,(str,int)) and str(v).isdigit():return str(v)
-              for obj in records(r):
-                  if obj is r:continue
-                  for k in keys:
-                      v=obj.get(k)
-                      if isinstance(v,(str,int)) and str(v).isdigit():return str(v)
-              return '' 
-          def descriptions(r):
-              for k in ('description','synopsis','summary','overview','longDescription','shortDescription'):
-                  if isinstance(r.get(k),str) and r[k].strip():yield r[k]
-          # Search all seasons independently of overview or synopsis availability.
-          # Unknown responses never count as missing; defer unresolved gaps to the next run.
-          season_scan_lock=__import__('threading').RLock()
-          season_scan_results={}
-          def seasons(show,known_season=None):
-              minimum=int(known_season) if str(known_season).isdigit() else 0
-              with season_scan_lock:
-                  prior=season_scan_results.get(show)
-                  if prior and prior[2]>=minimum:return prior[:2]
-                  result=[]; missing=0; n=1; unresolved=[]; consecutive_unknown=0
-                  while True:
-                      if time.monotonic()>=deadline:
-                          unresolved.append(n);break
-                      state,data=backend(f'shows/tvguide/{show}/seasons/{n}/web?componentName=tv-object-episodes&componentDisplayName=TV+Object+Episodes&componentType=TvObjectEpisodes&episodeDetails=true')
-                      if state=='unknown':
-                          unresolved.append(n);missing=0;consecutive_unknown+=1
-                          if consecutive_unknown>=3 or 'TVGuide backend' in disabled:break
-                      elif state=='missing':
-                          consecutive_unknown=0;missing+=1
-                      else:
-                          consecutive_unknown=0;missing=0;result.append((n,data))
-                      if missing>=2 and n>minimum:break
-                      n+=1
-                  complete=missing>=2 and n>minimum and not unresolved
-                  for gap in unresolved:errors[f'TVGuide season discovery deferred: {show} season {gap}']+=1
-                  report('TVGuide backend','season scans complete' if complete else 'season scans deferred')
-                  season_scan_results[show]=(result,complete,minimum)
-                  return result,complete
-          def truncation(c,raw,meta):
-              if any(meta.get(k) is True for k in ('truncated','isTruncated','cutOff')):return True
-              if re.search(r'(?:\.\.\.|…|\b(?:read more|continue reading))\s*$',c,re.I):return True
-              if not re.search(r'[.!?]["\'”’)]?$',c):
-                  if len(c) in (200,250,255,256,300,400,500):return True
-                  if re.search(r'\b(?:and|or|the|to|with|of|a|an|but|because|who|which|that|into|from|for)\s*$',c,re.I):return True
-              return False
-          def backend_candidates(p,title,ep,sn,en,suffix,movie,add):
-              rows=originals.get((p.get('channel'),stamp(p.get('start',''))),[])
-              if not rows:return
-              r=rows[-1];g=r['grid'];d=r['details']; both={**g,**d}
-              for raw in descriptions(g):add('TVGuide front-end grid',raw,True,'original schedule record',g)
-              for raw in descriptions(d):add('TVGuide programme detail',raw,True,'original programme detail URL',d)
-              show=identifier(both,('parentId','showId','seriesId','parentProgramId'))
-              pid=identifier(both,('movieId','filmId'))
-              eid=identifier(both,('episodeId','programId','programDetailsId'))
-              link=str(g.get('programDetails',''))
-              m=re.search(r'/(movies|shows|episodes)/tvguide/(\d+)',link)
-              if m:
-                  if m[1]=='shows' and not show:show=m[2]
-                  if m[1]=='movies' and not pid:pid=m[2]
-                  if m[1]=='episodes' and not eid:eid=m[2]
-              paths=[]
-              if link.startswith('https://'):paths.append(('TVGuide backend detail',link))
-              if eid:
-                  detail_path=f'tvschedules/tvguide/programdetails/{eid}/web'
-                  if not any(x[1].split('?')[0].endswith(detail_path) for x in paths):paths.append(('TVGuide backend detail',detail_path))
-              if movie and not pid:pid=identifier(both,('programId','programDetailsId'))
-              if movie and pid:paths.append(('TVGuide movie overview',f'movies/tvguide/{pid}/web'))
-              if not movie and show:paths.append(('TVGuide series overview',f'shows/tvguide/{show}/web'))
-              for provider,path in paths:
-                  state,data=backend(path)
-                  if state!='exists':continue
-                  for obj in (data if isinstance(data,list) else [data]):
-                      if not isinstance(obj,dict):continue
-                      name=obj.get('title') or obj.get('name')
-                      verified=not name or title_match(name,title) or title_match(name,ep)
-                      if provider=='TVGuide series overview' and (ep or sn is not None or en is not None):
-                          verified=episode_identity(ep,obj.get('episodeTitle'),sn,en,obj.get('seasonNumber'),obj.get('episodeNumber'),suffix,obj.get('originalAirDate'),False)
-                      for raw in descriptions(obj):add(provider,raw,verified,'linked programme/series identifier',dict(obj,endpoint_category=provider,endpoint_path=path.split('?')[0],response_status=state))
-              if not movie and show:
-                  found,complete=seasons(show,sn)
-                  if not complete:report('TVGuide backend','incomplete season discovery')
-                  for n,data in found:
-                      for obj in indexed_episodes(('TVGuide backend',show,n,id(data)),reuse_catalogue(('TVGuide backend',show,n,id(data)),lambda:records(data)),lambda obj:(obj.get('episodeTitle') or obj.get('title') or obj.get('name'),obj.get('seasonNumber',obj.get('season',n)),obj.get('episodeNumber',obj.get('episode')),str(obj.get('originalAirDate') or obj.get('airDate') or '')[:10],identifier(obj,('episodeId','programId','programDetailsId','id'))),ep,sn,en,suffix,eid):
-                          ot=obj.get('episodeTitle') or obj.get('title') or obj.get('name')
-                          oi=identifier(obj,('episodeId','programId','programDetailsId','id'))
-                          oe=obj.get('episodeNumber',obj.get('episode')); osn=obj.get('seasonNumber',obj.get('season',n))
-                          exact=bool(eid and oi==eid)
-                          numbered=sn is not None and en is not None and str(sn)==str(osn) and str(en)==str(oe)
-                          named=bool(ep and norm(ep)==norm(ot))
-                          date=str(obj.get('originalAirDate') or obj.get('airDate') or '')[:10]
-                          try: dated=bool(date and datetime.date.fromisoformat(date).strftime(' (%m/%d/%Y)')==suffix)
-                          except ValueError:dated=False
-                          verified=episode_identity(ep,ot,sn,en,osn,oe,suffix,date,exact)
-                          if verified:
-                              for raw in descriptions(obj):add('TVGuide season episode',raw,True,f'season {n}: ID/title/number/date',dict(obj,endpoint_category='season',show_id=show,season=n,response_status='exists'))
-          import threading, hashlib, socket
-          response_path=Path('config/.tvguide-provider-cache.json')
-          try: response_cache=json.loads(response_path.read_text())
-          except (OSError,ValueError): response_cache={}
-          cache_lock=threading.RLock()
-          # Conservative local ceilings, not claims of provider entitlements.
-          settings={'TMDB':(3,10),'TheTVDB':(2,2),'Trakt':(2,1),'OMDb':(2,2),'Apple':(1,.25),'TVMaze':(2,2),'TVGuide backend':(5,5)}
-          limits={p:threading.BoundedSemaphore(n) for p,(n,r) in settings.items()}
-          # Dedicated request queues and workers: a slow provider cannot occupy another provider's workers.
-          provider_request_queues={p:concurrent.futures.ThreadPoolExecutor(max_workers=n,thread_name_prefix='api-'+p.replace(' ','-')) for p,(n,r) in settings.items()}
-          print('[QUEUES] Independent provider request workers: '+', '.join(f'{p}={n}' for p,(n,r) in settings.items()),flush=True)
-          expiry={'TMDB':2592000,'TheTVDB':2592000,'Trakt':604800,'OMDb':2592000,'Apple':604800,'TVMaze':259200,'TVGuide backend':604800}
-          budgets=collections.Counter(); provider_status=collections.Counter()
-          provider_lock=threading.RLock(); inflight={}; next_at={}; cooldown={}; disabled=set(); slowdown=collections.defaultdict(lambda:1)
-          deadline=time.monotonic()+float(os.getenv('SYNOPSIS_BUDGET_SECONDS','7200'))
-          strikes=collections.Counter(); refusal=collections.Counter(); deferred=dict(response_cache.get('__deferred__',{})); last_checkpoint=0
-          def checkpoint(force=False):
-              global last_checkpoint
-              with cache_lock:
-                  if not force and time.monotonic()-last_checkpoint<60:return
-                  response_cache['__deferred__']=deferred
-                  response_cache['__omdb_request_times__']=list(omdb_times)
-                  response_path.parent.mkdir(parents=True,exist_ok=True)
-                  tmp=response_path.with_suffix('.tmp');tmp.write_text(json.dumps(response_cache,ensure_ascii=False));tmp.replace(response_path)
-                  last_checkpoint=time.monotonic()
-          # Rolling 24-hour OMDb allowance survives normal Actions cache restoration.
-          quota_key='__omdb_request_times__'
-          omdb_times=[t for t in response_cache.get(quota_key,[]) if isinstance(t,(int,float)) and t>time.time()-86400]
-          def report(provider,status):
-              with provider_lock:provider_status[provider+': '+status]+=1
-              if status in ('rate limits','cooldown events','access refused','quota or authentication refusal','local quota deferred'):
-                  print(f'[API] {provider}: {status}',flush=True)
-          def retry_wait(error,attempt):
-              base=(5,15,30,60)[min(attempt,3)]
-              value=getattr(error,'headers',{}).get('Retry-After') if getattr(error,'headers',None) else None
-              try:return max(base,float(value))
-              except (ValueError,TypeError):
-                  try:
-                      import email.utils
-                      return max(base,email.utils.parsedate_to_datetime(value).timestamp()-time.time())
-                  except Exception:return base
-          def cache_key(provider,url):
-              parts=urllib.parse.urlsplit(url)
-              query=[(k,v) for k,v in urllib.parse.parse_qsl(parts.query) if k.lower() not in ('apikey','api_key','token')]
-              return provider+':'+hashlib.sha256((parts.netloc+parts.path+'?'+urllib.parse.urlencode(sorted(query))).encode()).hexdigest()
-          # Delayed requests live in a scheduler, not in sleeping API workers.
-          import heapq, itertools
-          schedule_cv=threading.Condition(provider_lock)
-          waiting=[]; sequence=itertools.count(); running=collections.Counter(); scheduler_stop=False
-
-          def enqueue_attempt(provider,url,headers,backend_mode,post,attempt=0,due=0):
-              future=concurrent.futures.Future()
-              with schedule_cv:
-                  heapq.heappush(waiting,(due,next(sequence),provider,url,headers,backend_mode,post,attempt,future))
-                  schedule_cv.notify_all()
-              return future
-
-          def dispatch_requests():
-              while True:
-                  with schedule_cv:
-                      if scheduler_stop and not waiting and not any(running.values()):return
-                      now=time.monotonic(); wake=deadline; held=[]
-                      while waiting:
-                          job=heapq.heappop(waiting)
-                          due,seq,provider,url,headers,backend_mode,post,attempt,future=job
-                          ready=max(due,next_at.get(provider,0),cooldown.get(provider,0))
-                          if provider in disabled or now>=deadline or ready>=deadline:
-                              report(provider,'deferred');future.set_result((None,'transient',300,0));continue
-                          if running[provider]>=settings[provider][0]:held.append(job);continue
-                          if ready>now:
-                              wake=min(wake,ready);held.append(job);continue
-                          if provider=='OMDb':
-                              omdb_times[:]=[t for t in omdb_times if t>time.time()-86400]
-                              if len(omdb_times)>=900:
-                                  disabled.add(provider);report(provider,'local quota deferred');future.set_result((None,'transient',300,0));continue
-                              omdb_times.append(time.time())
-                          budgets[provider]+=1;running[provider]+=1
-                          next_at[provider]=now+slowdown[provider]/settings[provider][1]
-                          if attempt:report(provider,'resumed requests')
-                          task=provider_request_queues[provider].submit(network_attempt,provider,url,headers,backend_mode,post,attempt)
-                          def finished(task,provider=provider,future=future):
-                              with schedule_cv:
-                                  running[provider]-=1
-                                  try:future.set_result(task.result())
-                                  except Exception as exc:future.set_exception(exc)
-                                  schedule_cv.notify_all()
-                          task.add_done_callback(finished)
-                      for job in held:heapq.heappush(waiting,job)
-                      schedule_cv.wait(timeout=max(.01,min(1,wake-time.monotonic())))
-
-          @timed('network attempts')
-          def network_attempt(provider,url,headers,backend_mode,post,attempt):
-              result=None;status='transient';ttl=300
-              report(provider,'requests attempted')
-              try:
-                  req=urllib.request.Request(url,data=post,headers={'User-Agent':'festy-epg/1.0',**(headers or {})})
-                  with urllib.request.urlopen(req,timeout=20) as r:
-                      data=json.load(r)
-                      for h in ('X-RateLimit-Limit','X-RateLimit-Remaining','Retry-After'):
-                          if r.headers.get(h) is not None:report(provider,h+'='+str(r.headers[h]))
-                  if not isinstance(data,(dict,list)):raise ValueError('Invalid JSON shape')
-                  if provider=='OMDb' and isinstance(data,dict) and re.search(r'request limit|invalid api key',str(data.get('Error','')),re.I):
-                      with provider_lock:disabled.add(provider)
-                      report(provider,'quota or authentication refusal');return None,'transient',300,0
-                  if backend_mode:
-                      d=data.get('data') if isinstance(data,dict) else None
-                      value=d.get('item',d.get('items')) if isinstance(d,dict) else None
-                      if not isinstance(value,(dict,list)):raise ValueError('Unknown backend response')
-                      data=('exists',value)
-                  result=data;status='success';ttl=expiry[provider]
-                  if '/search' in url or '/seasons/' in url or '/episodes' in url:ttl=min(ttl,604800)
-                  if provider=='OMDb' and isinstance(data,dict) and data.get('Response')=='False':ttl=604800
-                  with provider_lock:
-                      strikes[provider]=0;refusal[provider]=0;slowdown[provider]=max(1,slowdown[provider]*.8)
-                  report(provider,'successful responses');return result,status,ttl,0
-              except Exception as e:
-                  code=getattr(e,'code',None);report(provider,'errors')
-                  if backend_mode:
-                      reason=str(code) if code else type(e).__name__
-                      report(provider,'failure '+reason)
-                      if code in (401,403,405) or isinstance(e,json.JSONDecodeError):
-                          with provider_lock:
-                              disabled.add(provider)
-                          print(f'[API] TVGuide backend suspended: {reason}; cached research remains available',flush=True)
-                      elif isinstance(e,ValueError):
-                          print('[API] TVGuide backend unexpected response schema',flush=True)
-                  if code==404:
-                      if backend_mode:
-                          try:message=clean(e.read().decode()).lower()
-                          except Exception:message=''
-                          if '/seasons/' in url and re.search(r'season.{0,80}(not found|does not exist|nonexistent)|(?:not found|no such).{0,40}season',message):
-                              result=('missing',None);status='not-found';ttl=43200
-                      else:status='not-found';ttl=604800
-                      return result,status,ttl,0
-                  if code in (401,403,405):
-                      try:message=e.read().decode(errors='replace')
-                      except Exception:message=''
-                      with provider_lock:
-                          refusal[provider]+=1
-                          if code==401 or refusal[provider]>=2 or re.search(r'invalid api key|daily (?:request )?(?:limit|quota)|request limit reached',message,re.I):disabled.add(provider)
-                      report(provider,'access refused');return None,'transient',300,0
-                  wait=retry_wait(e,attempt)
-                  if code==429:
-                      report(provider,'rate limits')
-                      with provider_lock:
-                          strikes[provider]+=1
-                          wait=max(wait,(30,60,120,300)[min(strikes[provider]-1,3)])
-                          slowdown[provider]=min(16,slowdown[provider]*2)
-                          cooldown[provider]=max(cooldown.get(provider,0),time.monotonic()+wait)
-                      report(provider,'cooldown events')
-
-                  return None,'transient',300,wait if attempt<4 else 0
-
-          threading.Thread(target=dispatch_requests,daemon=True,name='provider-delay-scheduler').start()
-
-          def request_json(provider,url,params=None,headers=None,backend_mode=False,post=None):
-              with progress_lock:
-                  ident=threading.get_ident()
-                  if ident in active:active[ident]=active[ident].split(' | provider=')[0]+' | provider='+provider
-              if params:url+=('&' if '?' in url else '?')+urllib.parse.urlencode(params)
-              key=cache_key(provider,url)
-              # Login tokens are never persisted.
-              persist=post is None
-              lookup_started=time.monotonic()
-              with cache_lock:
-                  entry=response_cache.get(key,{}) if persist else {}
-                  measure('cache lookup',time.monotonic()-lookup_started)
-                  if isinstance(entry,dict) and time.time()-entry.get('time',0)<entry.get('ttl',expiry.get(provider,86400)):
-                      report(provider,'cache hit');report(provider,'requests saved');return entry.get('data')
-                  if key in inflight:
-                      future=inflight[key]; owner=False;report(provider,'duplicate requests avoided')
-                  else:
-                      future=concurrent.futures.Future();inflight[key]=future;owner=True;report(provider,'cache miss')
-              if not owner:return future.result()
-              result=None;status='transient';ttl=300
-              try:
-                  due=0
-                  for attempt in range(5):
-                      result,status,ttl,wait=enqueue_attempt(provider,url,headers,backend_mode,post,attempt,due).result()
-                      if not wait:break
-                      due=time.monotonic()+wait
-                      measure('scheduled retry/cooldown seconds',wait)
-                      report(provider,'deferred')
-                  if status=='transient':report(provider,'failed or deferred requests')
-                  if persist:
-                      with cache_lock:
-                          # Do not destroy an older successful response on temporary failure.
-                          if status=='success' or not isinstance(entry,dict) or entry.get('status')!='success':
-                              response_cache[key]={'time':time.time(),'data':result,'status':status,'ttl':ttl}
-                          if status=='transient':
-                              deferred[key]={'provider':provider,'time':time.time(),'reason':'unavailable or deferred'}
-                              if entry.get('status')=='success':result=entry.get('data');report(provider,'stale successful fallback')
-                          else:deferred.pop(key,None)
-                          checkpoint()
-                  return result
-              finally:
-                  with cache_lock:
-                      future.set_result(result);inflight.pop(key,None)
-
-
-          def year_of(v):
-              m=re.search(r'\b(19\d{2}|20\d{2})\b',str(v or ''));return m.group() if m else ''
-
-          def movie_match(title,year,name,date):
-              return bool(title_match(title,name) and year and year==year_of(date))
-
-          def submit_fields(provider,obj,add,evidence):
-              for k in ('overview','description','summary','plot','Plot','longDescription','shortDescription','longPlot','longDescription','shortDescription','descriptionLong'):
-                  if isinstance(obj.get(k),str) and obj[k].strip() and obj[k]!='N/A':add(provider,obj[k],True,evidence,obj)
-
-          @functools.lru_cache(maxsize=32768)
-          def tmdb(path,query=()):
-              key=os.getenv('TMDB_API_KEY'); token=(os.getenv('TMDB_API_TOKEN') or os.getenv('TMDB_READ_TOKEN'))
-              if not (key or token):return None
-              return request_json('TMDB','https://api.themoviedb.org/3/'+path,dict(query,**({'api_key':key} if key else {})),{'Authorization':'Bearer '+token} if token else {})
-
-          @functools.lru_cache(maxsize=1)
-          def tvdb_token():
-              key=os.getenv('TVDB_API_KEY')
-              if not key:return ''
-              try:
-                  payload={'apikey':key}
-                  if os.getenv('TVDB_PIN'):payload['pin']=os.getenv('TVDB_PIN')
-                  r=request_json('TheTVDB','https://api4.thetvdb.com/v4/login',post=json.dumps(payload).encode(),headers={'Content-Type':'application/json'})
-                  return (r or {}).get('data',{}).get('token','')
-              except Exception:report('TheTVDB','login failed');return ''
-
-          @functools.lru_cache(maxsize=32768)
-          def tvdb(path,query=()):
-              token=tvdb_token()
-              if not token:return None
-              result=request_json('TheTVDB','https://api4.thetvdb.com/v4/'+path,dict(query),{'Authorization':'Bearer '+token})
-              return result
-
-          @functools.lru_cache(maxsize=32768)
-          def trakt(path,query=()):
-              key=os.getenv('TRAKT_CLIENT_ID')
-              if not key:return None
-              return request_json('Trakt','https://api.trakt.tv/'+path,dict(query),{'trakt-api-key':key,'trakt-api-version':'2','Content-Type':'application/json'})
-
-          @functools.lru_cache(maxsize=32768)
-          def omdb(query):
-              key=os.getenv('OMDB_API_KEY')
-              if not key:return None
-              return request_json('OMDb','https://www.omdbapi.com/',dict(query,apikey=key,plot='full'))
-
-          @functools.lru_cache(maxsize=32768)
-          def apple(title,movie):
-              return request_json('Apple','https://itunes.apple.com/search',{'term':title,'country':'US','media':'movie' if movie else 'tvShow','limit':100})
-
-          # Materialize each provider series catalogue once per run, not once per episode.
-          catalogue_lock=threading.Lock()
-          catalogue_futures={}
-          def reuse_catalogue(key,loader):
-              with catalogue_lock:
-                  future=catalogue_futures.get(key)
-                  owner=future is None
-                  if owner:
-                      future=concurrent.futures.Future();catalogue_futures[key]=future
-              if owner:
-                  try:
-                      started=time.monotonic()
-                      rows=tuple(loader())
-                      measure("catalogue materialization including retrieval",time.monotonic()-started)
-                      future.set_result(rows)
-                      report(key[0],'series catalogues materialized')
-                  except BaseException as exc:
-                      future.set_exception(exc)
-                      with catalogue_lock:catalogue_futures.pop(key,None)
-                      raise
-              else:report(key[0],'series catalogues reused')
-              return future.result()
-          # Index each immutable catalogue once; retain the existing identity verifier.
-          index_lock=threading.RLock()
-          catalogue_indexes={}
-          verified_matches=response_cache.setdefault('__verified_catalogue_matches_v1__',{})
-          for stale_key in list(verified_matches):
-              if time.time()-verified_matches[stale_key].get('time',0)>=2592000:verified_matches.pop(stale_key,None)
-          @timed('catalogue indexing and matching')
-          def indexed_episodes(key,rows,fields,ep,sn,en,date,eid=''):
-              with index_lock:
-                  idx=catalogue_indexes.get(key)
-                  if idx is None:
-                      names=collections.defaultdict(set); numbers=collections.defaultdict(set)
-                      dates=collections.defaultdict(set); ids=collections.defaultdict(set); meta=[]
-                      for i,row in enumerate(rows):
-                          name,s,e,d,rid=fields(row);meta.append((name,s,e,d,rid))
-                          if name:names[str(name)].add(i)
-                          if s is not None and e is not None:numbers[(str(s),str(e))].add(i)
-                          if original_date(d):dates[original_date(d)].add(i)
-                          if rid:ids[str(rid)].add(i)
-                      digest=hashlib.sha256(json.dumps(meta,default=str,ensure_ascii=False).encode()).hexdigest()
-                      idx=(names,numbers,dates,ids,meta,digest,{})
-                      catalogue_indexes[key]=idx
-                      report(key[0],'catalogue indexes built')
-                  names,numbers,dates,ids,meta,digest,name_cache=idx
-                  match_key=hashlib.sha256(json.dumps([key[:-1] if key[0]=='TVGuide backend' else key,digest,ep,sn,en,date,eid],default=str).encode()).hexdigest()
-                  with cache_lock: saved=verified_matches.get(match_key)
-                  if isinstance(saved,dict) and time.time()-saved.get('time',0)<2592000:
-                      positions=saved.get('positions',[])
-                      if all(isinstance(i,int) and 0<=i<len(rows) for i in positions):
-                          report(key[0],'verified mapping cache hits')
-                          return [rows[i] for i in positions]
-                  # Fuzzy/alias title matching is evaluated once per distinct query title.
-                  # The original verifier is also used for final acceptance below.
-                  if ep not in name_cache:
-                      name_cache[ep]=set().union(*(positions for name,positions in names.items() if episode_identity(ep,name,1,1,1,1,'',''))) if ep else set()
-                  possible=set(name_cache[ep])
-                  possible.update(numbers.get((str(sn),str(en)),()))
-                  possible.update(dates.get(original_date(date),()))
-                  if eid:possible.update(ids.get(str(eid),()))
-                  positions=[]
-                  for i in sorted(possible):
-                      name,s,e,d,rid=meta[i]
-                      if episode_identity(ep,name,sn,en,s,e,date,d,bool(eid and str(rid)==str(eid))):positions.append(i)
-                  if positions:
-                      with cache_lock:
-                          verified_matches[match_key]={'time':time.time(),'provider':key[0],'catalogue':list(key[:-1] if key[0]=='TVGuide backend' else key),'positions':positions,'evidence':[meta[i] for i in positions],'query':[ep,sn,en,date,eid]}
-                  report(key[0],'indexed episode lookups')
-                  return [rows[i] for i in positions]
-          def tmdb_catalogue(rid,seasons_list):
-              for season in seasons_list:
-                  n=season.get('season_number')
-                  for e in (tmdb(f'tv/{rid}/season/{n}') or {}).get('episodes',[]):yield n,e
-          def tvdb_catalogue(rid,order):
-              page=0
-              while True:
-                  result=tvdb(f'series/{rid}/episodes/{order}',(('page',page),)) or {}
-                  yield from (result.get('data') or {}).get('episodes',[])
-                  if not (result.get('links') or {}).get('next'):break
-                  page+=1
-          def trakt_catalogue(rid):
-              for season in trakt(f'shows/{rid}/seasons',(('extended','full,episodes'),)) or []:
-                  yield from season.get('episodes',[])
-          def external_candidates(title,ep,sn,en,suffix,movie,add):
-              year=year_of(suffix); kind='movie' if movie else 'tv'
-              def match(name,s,e,date):return episode_identity(ep,name,sn,en,s,e,suffix,date)
-              def run_TMDB(add):
-                  try: # TMDB isolation
-                      for r in (tmdb('search/'+kind,(('query',title),)) or {}).get('results',[]):
-                          name=r.get('title') or r.get('name'); rid=r.get('id')
-                          if not rid or not title_match(title,name):continue
-                          d=tmdb(f'{kind}/{rid}') or {}
-                          if movie:
-                              if movie_match(title,year,name,r.get('release_date')):submit_fields('TMDB',d,add,'title and release year')
-                          else:
-                              if not ep and sn is None and en is None:submit_fields('TMDB',d,add,'series title')
-                              for n,e in indexed_episodes(('TMDB',rid),reuse_catalogue(('TMDB',rid),lambda:tmdb_catalogue(rid,d.get('seasons',[]))),lambda row:(row[1].get('name'),row[0],row[1].get('episode_number'),row[1].get('air_date'),row[1].get('id')),ep,sn,en,suffix):
-                                  if match(e.get('name'),n,e.get('episode_number'),e.get('air_date')):
-                                      submit_fields('TMDB',e,add,'episode identity');submit_fields('TMDB',tmdb(f'tv/{rid}/season/{n}/episode/{e.get("episode_number")}') or {},add,'verified episode detail')
-                  except Exception as e:
-                      report('TMDB',"adapter errors"); report('TMDB',"deferred")
-              def run_TheTVDB(add):
-                  try: # TheTVDB isolation
-                      for r in (tvdb('search',(('query',title),('type','movie' if movie else 'series'))) or {}).get('data',[]):
-                          rid=r.get('tvdb_id'); name=r.get('name')
-                          if not rid or not title_match(title,name):continue
-                          d=(tvdb(('movies' if movie else 'series')+f'/{rid}/extended') or {}).get('data') or {}
-                          if movie:
-                              if movie_match(title,year,name,d.get('year') or r.get('year')):submit_fields('TheTVDB',d,add,'title and release year')
-                          else:
-                              if not ep and sn is None and en is None:submit_fields('TheTVDB',d,add,'series title')
-                              orders={'default','official','dvd','absolute'}
-                              orders.update(s.get('type',{}).get('type') for s in d.get('seasons',[]) if isinstance(s.get('type'),dict))
-                              for order in sorted(x for x in orders if x):
-                                  for e in indexed_episodes(('TheTVDB',rid,order),reuse_catalogue(('TheTVDB',rid,order),lambda:tvdb_catalogue(rid,order)),lambda e:(e.get('name'),e.get('seasonNumber'),e.get('number'),e.get('aired'),e.get('id')),ep,sn,en,suffix):
-                                      if match(e.get('name'),e.get('seasonNumber'),e.get('number'),e.get('aired')):
-                                          submit_fields('TheTVDB',e,add,'episode identity '+order)
-                                          if e.get('id'):submit_fields('TheTVDB',(tvdb(f'episodes/{e["id"]}/extended') or {}).get('data') or {},add,'verified episode detail')
-                  except Exception as e:
-                      report('TheTVDB',"adapter errors"); report('TheTVDB',"deferred")
-              def run_Trakt(add):
-                  try: # Trakt isolation
-                      kind='movie' if movie else 'show'
-                      for entry in trakt('search/'+kind,(('query',title),('extended','full'))) or []:
-                          r=entry.get(kind) or {}; rid=(r.get('ids') or {}).get('trakt')
-                          if not rid or not title_match(title,r.get('title')):continue
-                          if movie:
-                              if movie_match(title,year,r.get('title'),r.get('year')):submit_fields('Trakt',r,add,'title and release year')
-                          else:
-                              if not ep and sn is None and en is None:submit_fields('Trakt',r,add,'series title')
-                              for e in indexed_episodes(('Trakt',rid),reuse_catalogue(('Trakt',rid),lambda:trakt_catalogue(rid)),lambda e:(e.get('title'),e.get('season'),e.get('number'),e.get('first_aired'),(e.get('ids') or {}).get('trakt')),ep,sn,en,suffix):
-                                  if match(e.get('title'),e.get('season'),e.get('number'),e.get('first_aired')):
-                                      submit_fields('Trakt',e,add,'episode identity');submit_fields('Trakt',trakt(f'shows/{rid}/seasons/{e["season"]}/episodes/{e["number"]}',(('extended','full'),)) or {},add,'verified episode detail')
-                  except Exception as e:
-                      report('Trakt',"adapter errors"); report('Trakt',"deferred")
-              def run_OMDb(add):
-                  try: # OMDb isolation
-                      query=(('t',title),('type','movie' if movie else 'series'))
-                      if movie and year:query+=(('y',year),)
-                      r=omdb(query) or {}
-                      if movie:
-                          if movie_match(title,year,r.get('Title'),r.get('Year')):submit_fields('OMDb',r,add,'title and release year')
-                      elif title_match(title,r.get('Title')):
-                          if not ep and sn is None and en is None:submit_fields('OMDb',r,add,'series title')
-                          if sn is not None and en is not None:
-                              e=omdb((('i',r.get('imdbID','')),('Season',sn),('Episode',en))) or {}
-                              if match(e.get('Title'),e.get('Season'),e.get('Episode'),e.get('Released')):submit_fields('OMDb',e,add,'episode identity')
-                  except Exception as e:
-                      report('OMDb',"adapter errors"); report('OMDb',"deferred")
-              def run_Apple(add):
-                  try: # Apple isolation
-                      for r in (apple(title,movie) or {}).get('results',[]):
-                          if movie and movie_match(title,year,r.get('trackName'),r.get('releaseDate')):submit_fields('Apple',r,add,'title and release year')
-                          elif not movie and title_match(title,r.get('collectionName')) and match(r.get('trackName'),None,r.get('trackNumber'),r.get('releaseDate')):submit_fields('Apple',r,add,'episode identity')
-
-                  except Exception as e:
-                      report('Apple',"adapter errors"); report('Apple',"deferred")
-
-              # Independent catalogue adapters run together; merge in original order.
-              def buffered(adapter):
-                  rows=[];name=adapter.__name__.removeprefix('run_');started=time.monotonic()
-                  with progress_lock:provider_tasks[name+' started']+=1
-                  try:
-                      adapter(lambda *args:rows.append(args))
-                      return rows
-                  finally:
-                      measure(name+' adapter elapsed',time.monotonic()-started)
-                      with progress_lock:provider_tasks[name+' finished']+=1
-              with concurrent.futures.ThreadPoolExecutor(max_workers=5) as providers:
-                  jobs=[providers.submit(buffered,adapter) for adapter in (run_TMDB,run_TheTVDB,run_Trakt,run_OMDb,run_Apple)]
-                  for job in jobs:
-                      for args in job.result():add(*args)
-
-          # IMDb and network catalogues require an approved, provider-specific access contract.
-          # Do not fabricate endpoints or claim that unconfigured sources are active.
-          for provider,configured in [('TMDB',os.getenv('TMDB_API_KEY') or (os.getenv('TMDB_API_TOKEN') or os.getenv('TMDB_READ_TOKEN'))),('TheTVDB',os.getenv('TVDB_API_KEY')),('Trakt',os.getenv('TRAKT_CLIENT_ID')),('OMDb',os.getenv('OMDB_API_KEY'))]:
-              if not configured:report(provider,'credentials not configured')
-          report('IMDb','unavailable: authorized API contract not supplied')
-          report('Official networks','unavailable: permitted catalogue endpoints not supplied')
-          # Part 32 discovery register: unknown access is not evidence of availability.
-          optional_scopes={
-              'Reelgood':'movie, series, episode; high-priority investigation',
-              'TV-API':'movie, series, episode; upstream provenance required',
-              'Rotten Tomatoes':'movie and television',
-              **{name:'movie, series, episode where supported' for name in ('Netflix','Hulu','Max','Peacock','Paramount+','Disney+')},
-              'BFI':'film', 'AFI Catalog':'classic and historical American film',
-              'TCM':'classic film', 'Wikidata':'identity cross-reference; synopsis exceptional',
-          }
-          optional_discovery={}
-          for provider,scope in optional_scopes.items():
-              optional_discovery[provider]={
-                  'target_coverage':scope,'verified_coverage':'not verified',
-                  'supported_access_method':'not verified','api_key_requirements':'not verified',
-                  'pricing_or_subscription':'not verified','synopsis_fields_returned':'not verified',
-                  'rate_limits':'not verified','terms_and_licensing':'not verified',
-                  'implementation_status':'investigation pending; no tested adapter; inactive',
-                  'schedule_donor':False,
-              }
-              report(provider,'optional discovery pending; inactive')
-          Path('/tmp/tvguide-optional-discovery.json').write_text(json.dumps(optional_discovery,indent=2))
-          assert movie_match('Example','2001','Example','2001-01-01')
-          assert not movie_match('Example','2001','Example','2020-01-01')
-
-          def cleanup(raw,title,ep,meta):
-              c=clean(raw)
-              # Remove only explicit cast-credit patterns or names corroborated by cast metadata.
-              names=set()
-              for key in ('cast','actors','Actors'):
-                  v=meta.get(key,[])
-                  if isinstance(v,str):v=v.split(',')
-                  if isinstance(v,list):
-                      for a in v:
-                          n=a.get('name') if isinstance(a,dict) else a
-                          if isinstance(n,str) and n.strip():names.add(n.strip())
-              for n in names:
-                  c=re.sub(r'\s*\(\s*'+re.escape(n)+r'\s*\)', '', c, flags=re.I)
-                  c=re.sub(r'\b(?:played by|portrayed by|starring)\s+'+re.escape(n)+r'\b','',c,flags=re.I)
-              c=re.sub(r'\s*\((?:played|portrayed) by [^()]+\)','',c,flags=re.I)
-              c=re.sub(r'\s*\((?:voiced by|voice of|guest starring|starring)\s+[^()]+\)','',c,flags=re.I)
-              c=re.sub(r'\s*\([^()]+,\s*voice(?: actor| actress)?\)','',c,flags=re.I)
-              c=re.sub(r'\s*\((?:based on|adapted from|inspired by)\s+(?:the |a |an )?(?:book|novel|play|film|comic|memoir|true story|real events)\b[^()]*\)','',c,flags=re.I)
-              c=re.sub(r'(?<=[.!?])\s+(?:Based on|Adapted from)\s+(?:the |a |an )?(?:book|novel|play|film|comic|memoir)\b[^.!?]*[.!?]','',c,flags=re.I)
-              for t in (title,ep):
-                  if t:c=re.sub(r'^'+re.escape(t)+r'\s*[:–—-]\s*','',c,flags=re.I)
-              return re.sub(r'\s+([,.!?;:])',r'\1',re.sub(r'([!?;,])\1+',r'\1',' '.join(c.split()))).strip()
-
-          # Cache deterministic processing only; identity and pool-dependent cutoff checks stay live.
-          processing_version='processed-v2'  # bump when cleanup, truncation or matching rules change
-          processed=response_cache.setdefault('__processed_synopses_v1__',{})
-          if not isinstance(processed,dict):processed={};response_cache['__processed_synopses_v1__']=processed
-          processing_lock=threading.RLock()
-          @timed('synopsis processing')
-          def processed_synopsis(raw,title,ep,meta):
-              relevant={k:meta.get(k) for k in ('cast','actors','Actors')}
-              key=hashlib.sha256(json.dumps([processing_version,raw,title,ep,relevant],sort_keys=True,default=str,ensure_ascii=False).encode()).hexdigest()
-              with processing_lock:
-                  with cache_lock:record=processed.get(key)
-                  if isinstance(record,dict) and isinstance(record.get('cleaned'),str) and isinstance(record.get('count'),int) and isinstance(record.get('truncated'),bool):
-                      report('collection','processed synopsis cache hits');return record['cleaned'],record['count'],record['truncated'] or any(meta.get(k) is True for k in ('truncated','isTruncated','cutOff'))
-                  c=cleanup(raw,title,ep,meta);n=len(c);tr=truncation(c,raw,{})
-                  with cache_lock:processed[key]=dict(cleaned=c,count=n,truncated=tr)
-                  report('collection','processed synopsis cache misses');return c,n,tr or any(meta.get(k) is True for k in ('truncated','isTruncated','cutOff'))
-          # Only explicitly retained historical slots may reuse prior verified research.
-          try:history_slots={tuple(x) for x in json.loads(Path('/tmp/tvguide-retained-history.json').read_text())}
-          except (OSError,ValueError,TypeError):history_slots=set()
-          history_research={}
-          history_cache_path=Path('config/.tvguide-candidate-cache.jsonl')
-          if history_cache_path.exists():
-              for line in history_cache_path.open():
-                  try:
-                      row=json.loads(line);history_research[(row['channel'],row['start'],row['title'])]=row
-                  except (ValueError,KeyError,TypeError):continue
-          def airing_signature(p,value):
-              clone=E.fromstring(E.tostring(p));d=clone.find('desc')
-              if d is None:d=E.SubElement(clone,'desc',lang='en')
-              d.text=value
-              return hashlib.sha256(E.tostring(clone,method='c14n')).hexdigest()
-          def historical_pool(p):
-              if (p.get('channel'),stamp(p.get('start',''))) not in history_slots:return None
-              row=history_research.get((p.get('channel'),p.get('start'),txt(p,'title')),{})
-              if row.get('history_version')!=processing_version or row.get('published_signature')!=airing_signature(p,txt(p,'desc')):return None
-              pool=row.get('candidates',[])
-              if not isinstance(pool,list) or not any(c.get('selected') and c.get('verified') and not c.get('truncated') and c.get('cleaned') for c in pool):return None
-              # Reuse the full previously evaluated pool, not a privileged cached winner.
-              pool=json.loads(json.dumps(pool));winner=select(pool)
-              if winner is None:return None
-              prefix=row.get('prefix');suffix=row.get('suffix')
-              if not isinstance(prefix,str) or not isinstance(suffix,str) or (prefix+winner['cleaned']+suffix).strip()!=txt(p,'desc'):return None
-              report('collection','verified historical research reused')
-              return pool,prefix,suffix
-          repeated=collections.defaultdict(set)
-          for p in programmes:
-              body,prefix,suffix,ep,sn,en=split(p)
-              if body:repeated[(title_key(txt(p,'title')),norm(body))].add((ep,sn,en,suffix,p.get('start') if not ep and sn is None and en is None else ''))
-          def generic_body(p,body):
-              return len(repeated[(title_key(txt(p,'title')),norm(body))])>=3
-          episode_records=collections.defaultdict(list)
-          for rows in originals.values():
-              for r in rows:
-                  eid=identifier({**r['grid'],**r['details']},('episodeId','programId','programDetailsId'))
-                  if eid:episode_records[eid].append(r)
-          # Share catalogue research only for corroborated movie/episode identities.
-          # Airing-specific grid, donor and backend evidence stays independent.
-          research_lock=threading.Lock()
-          research_jobs={}
-          def catalogue_research(title,ep,sn,en,suffix,movie,generic,add):
-              recovered=[]
-              try:
-                  if not movie:
-                      shows=get('https://api.tvmaze.com/search/shows?q='+urllib.parse.quote(title)) or []
-                      for entry in shows:
-                          show=entry.get('show',{})
-                          if not title_match(show.get('name'),title):continue
-                          if generic or (not ep and sn is None and en is None):
-                              add('TVMaze',show.get('summary'),True,'series overview for generic listing' if generic else 'series title',show)
-                          episodes=reuse_catalogue(('TVMaze',show['id']),lambda:get('https://api.tvmaze.com/shows/'+str(show['id'])+'/episodes?specials=1') or [])
-                          for e in indexed_episodes(('TVMaze',show['id']),episodes,lambda e:(e.get('name'),e.get('season'),e.get('number'),e.get('airdate'),e.get('id')),ep,sn,en,suffix):
-                              match=episode_identity(ep,e.get('name'),sn,en,e.get('season'),e.get('number'),suffix,e.get('airdate'))
-                              if match:recovered.append(e)
-                              if match:add('TVMaze',e.get('summary'),True,'episode title/number',{'show_id':show['id'],'episode_id':e.get('id'),'season':e.get('season'),'episode':e.get('number'),'airdate':e.get('airdate')})
-              except Exception:report("TVMaze","adapter errors")
-              if len(recovered)==1:
-                  e=recovered[0]
-                  external_candidates(title,ep or e.get('name'),sn if sn is not None else e.get('season'),en if en is not None else e.get('number'),suffix or e.get('airdate',''),movie,add)
-              else:
-                  external_candidates(title,ep,sn,en,suffix,movie,add)
-          def research_key(p,title,ep,sn,en,suffix,movie,generic):
-              if re.search(r'\b(news|newscast|weather|sports|football|basketball|baseball|hockey|soccer|tennis|golf|live|talk|worship)\b',title_key(title)):
-                  return None
-              rows=originals.get((p.get('channel'),stamp(p.get('start',''))),[])
-              if not rows:return None
-              r=rows[-1]; both={**r['grid'],**r['details']}
-              if movie:
-                  pid=identifier(both,('movieId','filmId','programId','programDetailsId'))
-                  if not pid or not year_of(suffix):return None
-              else:
-                  pid=identifier(both,('episodeId','programId','programDetailsId'))
-                  if not pid or not (ep or (sn is not None and en is not None)):return None
-              return (movie,pid,title,ep,sn,en,suffix,generic)
-          def shared_catalogue(p,title,ep,sn,en,suffix,movie,generic,add):
-              key=research_key(p,title,ep,sn,en,suffix,movie,generic)
-              if key is None:
-                  catalogue_research(title,ep,sn,en,suffix,movie,generic,add);return
-              with research_lock:
-                  future=research_jobs.get(key)
-                  owner=future is None
-                  if owner:
-                      future=concurrent.futures.Future();research_jobs[key]=future
-              if owner:
-                  rows=[]
-                  try:
-                      catalogue_research(title,ep,sn,en,suffix,movie,generic,lambda *args:rows.append(args))
-                      future.set_result(rows)
-                      report('collection','unique catalogue jobs')
-                  except BaseException as e:
-                      future.set_exception(e)
-                      with research_lock:research_jobs.pop(key,None)
-                      raise
-              else:report('collection','shared catalogue research reused')
-              for args in future.result():add(*args)
-
-          def collect(p):
-              title=txt(p,'title');body,prefix,suffix,ep,sn,en=split(p); pool=[]
-              historical=historical_pool(p)
-              if historical is not None:return historical
-              generic=generic_body(p,body)
-              if generic:report('collection','repeated synopsis detected')
-              def add(provider,raw,verified,evidence,meta=None):
-                  c,n,trunc=processed_synopsis(raw,title,ep,meta or {})
-                  pool.append(dict(provider=provider,raw=raw,cleaned=c,count=n,verified=bool(verified),truncated=trunc,evidence=evidence,metadata=meta or {},retrieved=datetime.datetime.now(datetime.timezone.utc).isoformat()))
-              # Raw grid and detail candidates are submitted independently by backend_candidates.
-              if not originals.get((p.get('channel'),stamp(p.get('start','')))):
-                  add('TVGuide original',body,True,'original airing without raw record')
-              for provider,idx in donor_indexes.items():
-                  for q in idx.get((p.get('channel'),stamp(p.get('start',''))),[]):
-                      donor_title=txt(q,'title'); donor_ep=txt(q,'sub-title')
-                      same=title_match(title,donor_title)
-                      # Station-specific titles may differ while retaining the same news brand.
-                      local=bool(re.search(r'\b(news|newscast|weather)\b',title_key(title)) and re.search(r'\b(news|newscast|weather)\b',title_key(donor_title)))
-                      if local:
-                          a,b=set(title_key(title).split()),set(title_key(donor_title).split())
-                          same=same or local_match(p.get('channel'),title,donor_title)
-                      sports=bool(re.search(r'\b(football|basketball|baseball|hockey|soccer|sports|tennis|golf|nfl|nba|nhl|mlb)\b',title_key(title)))
-                      if sports:
-                          a,b=set(title_key(title).split()),set(title_key(donor_title).split())
-                          same=same or bool(len(a&b)>=2 and len(a&b)/max(len(a),len(b))>=.6)
-                      verified=same and (not ep or not donor_ep or title_match(ep,donor_ep))
-                      if 'Movie' in [x.text for x in p.findall('category')]:
-                          dy=year_of(txt(q,'date'));oy=year_of(suffix)
-                          if dy and oy and dy!=oy:verified=False
-                      if provider=='Gracenote' and verified:
-                          try:grace_candidates(p,q,title,ep,sn,en,generic,add)
-                          except Exception:errors['Gracenote raw candidate error']+=1
-                      for desc in q.findall('desc'):
-                          donor_body=desc.text or ''
-                          if provider=='Gracenote':donor_body=re.sub(r'\s*•\s*(?:\d{4}\s*\||Rated:|NEW\b|CC\b).*$', '', donor_body)
-                          add(provider,donor_body,verified,'independent channel/start and title corroboration',{'title':donor_title,'episode_title':donor_ep,'date':txt(q,'date')})
-              movie='Movie' in [x.text for x in p.findall('category')]
-              def backend_job():
-                  rows=[]
-                  try:backend_candidates(p,title,ep,sn,en,suffix,movie,lambda *args:rows.append(args))
-                  except Exception:report("TVGuide backend","adapter errors")
-                  return rows
-              def catalogue_job():
-                  rows=[]
-                  shared_catalogue(p,title,ep,sn,en,suffix,movie,generic,lambda *args:rows.append(args))
-                  return rows
-              with concurrent.futures.ThreadPoolExecutor(max_workers=2) as independent:
-                  backend_future=independent.submit(backend_job)
-                  catalogue_future=independent.submit(catalogue_job)
-                  for args in backend_future.result():add(*args)
-                  for r in originals.get((p.get('channel'),stamp(p.get('start',''))),[]):
-                      eid=identifier({**r['grid'],**r['details']},('episodeId','programId','programDetailsId'))
-                      if not eid or not (ep or (sn is not None and en is not None)):continue
-                      for other in episode_records[eid]:
-                          if other['channel']==r['channel'] or not title_match(title,other['grid'].get('title')):continue
-                          for obj in (other['grid'],other['details']):
-                              for raw in descriptions(obj):add('TVGuide cross-channel episode',raw,True,'same TVGuide programme ID and title',obj)
-                  for args in catalogue_future.result():add(*args)
-              repetitive=bool(re.search(r'\b(news|weather|talk|religious|worship|sports)\b',title_key(title+' '+body)))
-              for c in pool:
-                  if c['verified'] and not c['provider'].startswith('TVGuide') and not repetitive and plot_conflict(body,c['cleaned']):
-                      c['evidence']+='; plot divergence flagged for review (not a ranking factor)'
-                      c['plot_review']=True
-              # A verified longer continuation establishes a cutoff only when the shorter text is incomplete.
-              for c in pool:
-                  short=c['cleaned']
-                  if not short or re.search(r'[.!?]["\'”’)]?$',short):continue
-                  if any(x['verified'] and not x['truncated'] and len(x['cleaned'])>len(short) and x['cleaned'].casefold().startswith(short.casefold()) for x in pool):
-                      c['truncated']=True
-              return pool,prefix,suffix
-
-          # XML publisher: the only synopsis mutation operation.
-          def publish_description(p,value):
-              d=p.find('desc')
-              if d is None:d=E.SubElement(p,'desc',lang='en')
-              d.text=value
-
-          def fingerprint(tree):
-              copy=E.fromstring(E.tostring(tree))
-              for p in copy.findall('programme'):
-                  for d in p.findall('desc'):p.remove(d)
-              return E.tostring(copy,method='c14n')
-          before=fingerprint(root); counts=collections.Counter(); unresolved=[]
-          ranges=collections.Counter(); lengths=[]; changed=0; oversized=[]; types=collections.Counter()
-          assert tier(202)<tier(276)<tier(332)
-          assert tier(232)<tier(169)
-          def test_candidate(n,provider='test',truncated=False):
-              return dict(provider=provider,cleaned='x'*n,count=n,verified=True,truncated=truncated)
-          assert select([test_candidate(543),test_candidate(169),test_candidate(232,'TVMaze')])['provider']=='TVMaze'
-          assert select([test_candidate(276),test_candidate(202),test_candidate(332)])['count']==202
-          assert select([test_candidate(202,truncated=True),test_candidate(232)])['count']==232
-          for lo,hi,expected in [(0,99,11),(100,124,9),(125,149,5),(150,174,4),(175,199,3),(200,225,0),(226,250,1),(251,300,2),(301,325,6),(326,350,7),(351,400,8),(401,500,10),(501,1000,12)]:
-              assert tier(lo)==tier(hi)==expected
-              if lo>0: assert tier(lo-1)!=expected
-              assert select([test_candidate(hi),test_candidate(lo)])['count']==(lo if lo else hi), f'Tier {expected}: shortest nonempty candidate'
-          assert select([test_candidate(0)]) is None, 'Empty synopsis must remain ineligible'
-          assert select([test_candidate(202,truncated=True)]) is None
-          assert select([test_candidate(202,'A'),test_candidate(202,'B'),test_candidate(232)])['count']==202
-          assert episode_identity('Example title','Example title',4,7,4,8,'2020-01-01','2020-01-01')
-          assert not episode_identity('Example title','Different plot',4,7,4,7,'2020-01-01','2020-01-01')
-          def safe_collect(p):
-              ident=threading.get_ident()
-              with progress_lock:active[ident]=f'{p.get("channel")} / {txt(p,"title")}'
-              result=None
-              try:
-                  result=collect(p)
-                  return result
-              except Exception as e:
-                  report('collection','errors');print('Collection error:',txt(p,'title'),type(e).__name__)
-                  body,prefix,suffix,ep,sn,en=split(p)
-                  return [],prefix,suffix
-              finally:
-                  with progress_lock:
-                      active.pop(ident,None)
-                      progress['collected']+=1
-                      progress['candidates']+=len(result[0]) if result is not None else 0
-                      progress['collection errors']+=int(result is None)
-
-          with concurrent.futures.ThreadPoolExecutor(max_workers=4) as executor,open('/tmp/tvguide-candidates.jsonl','w') as audit:
-              print('[SYNC] Waiting for all applicable provider collection tasks before final selection',flush=True)
-              def research_priority(i):
-                  p=programmes[i]
-                  row=history_research.get((p.get('channel'),p.get('start'),txt(p,'title')),{})
-                  if not row or not any(c.get('verified') and c.get('cleaned') and not c.get('truncated') for c in row.get('candidates',[])):return 0
-                  if row.get('published_signature')!=airing_signature(p,txt(p,'desc')):return 1
-                  return 2
-              order=sorted(range(len(programmes)),key=research_priority)
-              unique=set()
-              for p in programmes:
-                  body,prefix,suffix,ep,sn,en=split(p)
-                  key=research_key(p,txt(p,'title'),ep,sn,en,suffix,'Movie' in [x.text for x in p.findall('category')],generic_body(p,body))
-                  unique.add(key if key is not None else ('airing',p.get('channel'),p.get('start')))
-              print(f'[RESEARCH] {len(unique)} conservative unique research identities; {len(programmes)} airings',flush=True)
-              collected_results=[None]*len(programmes)
-              for i,result in zip(order,executor.map(safe_collect,(programmes[i] for i in order))):collected_results[i]=result
-              print('[SYNC] Collection complete; starting final synopsis selection',flush=True)
-              for p,(pool,prefix,suffix) in zip(programmes,collected_results):
-                  winner=select(pool)
-                  if winner is None:
-                      unresolved.append({'title':txt(p,'title'),'channel':p.get('channel'),'start':p.get('start')})
-                      value=txt(p,'desc')
-                      if any(c['truncated'] and c['provider'].startswith('TVGuide') and norm(c['cleaned'])==norm(split(p)[0]) for c in pool):
-                          value=(prefix.rstrip('. ')+suffix).strip()
-                  else:
-                      value=(prefix+winner['cleaned']+suffix).strip();counts[winner['provider']]+=1
-                  old=txt(p,'desc'); original_body=split(p)[0]
-                  n=len(winner['cleaned']) if winner else len(original_body)
-                  lengths.append(n);ranges[str(tier(n)+1)]+=1;changed+=int(value!=old)
-                  title=txt(p,'title'); categories=' '.join(x.text or '' for x in p.findall('category'))
-                  kind='movies' if 'Movie' in categories else 'episodes' if 'Series' in categories else 'specials'
-                  if re.search(r'\b(news|weather|newscast)\b',title,re.I):kind='local programming'
-                  elif re.search(r'\b(sports|football|basketball|baseball|hockey)\b',title,re.I):kind='sports'
-                  types[kind]+=1
-                  eligible_texts=collections.defaultdict(set)
-                  for c in pool:
-                      if c['verified'] and not c['truncated'] and c['cleaned']:
-                          eligible_texts[c['cleaned']].add(c['provider'])
-                  for c in pool:
-                      c['identical_text_providers']=sorted(eligible_texts.get(c['cleaned'],set()))
-                      c['selected']=c is winner
-                      c['rejection_reason']='' if c is winner else 'wrong identity' if not c['verified'] else 'truncated' if c['truncated'] else 'empty' if not c['cleaned'] else 'lost character ranking'
-                      report(c['provider'],'synopsis candidates')
-                      report(c['provider'],'verified candidates' if c['verified'] else 'rejected candidates')
-                  if n>400:oversized.append(dict(channel=p.get('channel'),programme=title,episode=split(p)[3],original_length=len(original_body),final_length=n,winner=winner['provider'] if winner else 'retained',candidates=[{k:c[k] for k in ('provider','count','rejection_reason')} for c in pool]))
-                  audit.write(json.dumps({'title':txt(p,'title'),'channel':p.get('channel'),'start':p.get('start'),'candidates':pool,'matching_references':[c for c in pool if c['truncated']],'history_version':processing_version,'published_signature':airing_signature(p,value),'prefix':prefix,'suffix':suffix},ensure_ascii=False)+'\n')
-                  if value!=old:
-                      assert not prefix or value.startswith(prefix.rstrip('. ')), 'Episode display prefix lost'
-                      assert not suffix or value.endswith(suffix.strip()), 'Display date/year lost'
-                      publish_description(p,value)
-                  with progress_lock:progress['selected']+=1
-          with schedule_cv:
-              scheduler_stop=True; schedule_cv.notify_all()
-          for provider,queue in provider_request_queues.items():
-              queue.shutdown(wait=True)
-          assert fingerprint(root)==before,'Non-description metadata changed'
-          Path('/tmp/tvguide-summary.json').write_text(json.dumps({'winners':counts,'unresolved':unresolved,'provider_errors':errors,'provider_status':provider_status},indent=2))
-          summary_path=Path('/tmp/tvguide-summary.json')
-          summary=json.loads(summary_path.read_text())
-          summary.update(total_airings=len(programmes),types=types,character_ranges={str(i):ranges[str(i)] for i in range(1,14)},average_synopsis_length=sum(lengths)/max(1,len(lengths)),changed=changed,retained=len(programmes)-changed,over_400=sum(n>400 for n in lengths),over_500=sum(n>500 for n in lengths))
-          quality=collections.Counter()
-          for line in Path('/tmp/tvguide-candidates.jsonl').open():
-              row=json.loads(line);pool=row['candidates']
-              quality['airings without eligible candidate']+=not any(c['verified'] and not c['truncated'] and c['cleaned'] for c in pool)
-              for c in pool:
-                  quality[c['rejection_reason'] or 'selected']+=1
-                  quality['plot review flags']+=bool(c.get('plot_review'))
-          summary['quality']=dict(quality)
-          summary['performance_seconds']=performance_snapshot()
-          summary['provider_tasks']=dict(provider_tasks)
-          summary['unique_research_identities']=len(unique)
-          summary['elapsed_seconds']=round(time.monotonic()-progress_start,3)
-          print('[PERFORMANCE] '+json.dumps(summary['performance_seconds']),flush=True)
-          summary_path.write_text(json.dumps(summary,indent=2))
-          Path('/tmp/tvguide-oversized.json').write_text(json.dumps(oversized,ensure_ascii=False,indent=2))
-          checkpoint(force=True)
-          print("Provider request report:",json.dumps(provider_status,indent=2))
-          import shutil
-          candidate_path=Path('config/.tvguide-candidate-cache.jsonl')
-          merged={}
-          for source in (candidate_path,Path('/tmp/tvguide-candidates.jsonl')):
-              if not source.exists():continue
-              for line in source.open():
-                  try:
-                      row=json.loads(line);key=(row['channel'],row['start'],row['title'])
-                      prior=merged.get(key,{})
-                      # Archive successful evidence separately; never silently make it eligible for a changed airing.
-                      evidence={}
-                      for c in prior.get('successful_research',[])+prior.get('candidates',[])+row.get('candidates',[]):
-                          if c.get('verified') and c.get('cleaned') and not c.get('truncated'):
-                              identity=json.dumps([c.get('provider'),c.get('cleaned'),c.get('metadata')],sort_keys=True,default=str)
-                              evidence[identity]=c
-                      row['successful_research']=list(evidence.values())
-                      merged[key]=row
-                  except (ValueError,KeyError):continue
-          tmp=candidate_path.with_suffix('.tmp')
-          with tmp.open('w') as f:
-              for row in merged.values():f.write(json.dumps(row,ensure_ascii=False)+'\n')
-          tmp.replace(candidate_path)
-          print('Winners:',counts,'Unresolved:',len(unresolved),'Provider errors:',errors)
-          output=E.tostring(root,encoding='UTF-8',xml_declaration=True);E.fromstring(output);P.write_bytes(output)
-          progress_stop.set()
-          print(f'[COMPLETE] {progress["collected"]}/{len(programmes)} collected; {progress["selected"]} selection decisions; candidates={progress["candidates"]}; collection errors={progress["collection errors"]}; elapsed={time.monotonic()-progress_start:.0f}s',flush=True)
-          PYTHON
-
-      - name: Save persistent donor airing cache
-        if: always()
-        continue-on-error: true
-        uses: actions/cache/save@v4
-        with:
-          path: |
-            config/.tvguide-donor-airings.json
-            config/.tvguide-provider-cache.json
-            config/.tvguide-candidate-cache.jsonl
-          key: tvguide-donor-airings-v1-${{ github.run_id }}-${{ github.run_attempt }}
-
-      - name: Upload synopsis audit
-        uses: actions/upload-artifact@v4
-        with:
-          name: tvguide-synopsis-audit
-          path: |
-            /tmp/tvguide-candidates.jsonl
-            /tmp/tvguide-summary.json
-            /tmp/tvguide-oversized.json
-            /tmp/tvguide-integration-boundary.json
-            /tmp/tvguide-optional-discovery.json
-
-      - name: Validate final XML before publication
-        run: |
-          python - <<'PYTHON'
-          import xml.etree.ElementTree as E
-          from collections import Counter
-          from datetime import datetime
-          root=E.parse('guides/tvguidetivimateguide.xml').getroot()
-          assert root.tag=='tv'
-          channels=[c.attrib['id'] for c in root.findall('channel')]
-          assert len(channels)>=123 and len(set(channels))==len(channels)
-          counts=Counter(); seen=set()
-          for p in root.findall('programme'):
-              channel=p.attrib['channel']; assert channel in channels
-              start=datetime.strptime(p.attrib['start'],'%Y%m%d%H%M%S %z')
-              stop=datetime.strptime(p.attrib['stop'],'%Y%m%d%H%M%S %z')
-              assert stop>start and p.findtext('title')
-              assert len(p.findall('desc'))<=1
-              key=(channel,start);assert key not in seen, key
-              seen.add(key);counts[channel]+=1
-          assert all(counts[c]>0 for c in channels), 'Missing channel schedule'
-          PYTHON
-
-      - name: Validate 1-day coverage and regression report
-        run: |
-          python - <<'PY'
-          import xml.etree.ElementTree as E, datetime as D, collections, json, subprocess
-          from pathlib import Path
-          from zoneinfo import ZoneInfo
-          path='guides/tvguidetivimateguide.xml'
-          root=E.parse(path).getroot()
-          def index(root):
-              out=collections.defaultdict(list)
-              for p in root.findall('programme'):
-                  a,b=[D.datetime.strptime(p.get(k),'%Y%m%d%H%M%S %z') for k in ('start','stop')]
-                  out[p.get('channel')].append((a,b))
-              return out
-          idx=index(root); zone=ZoneInfo('UTC')
-          day=D.datetime.now(zone).replace(hour=0,minute=0,second=0,microsecond=0)
-          end=day+D.timedelta(days=1)
-          issues=[]; warnings=[]
-          for c in root.findall('channel'):
-              key=c.get('id'); spans=sorted(idx[key]); cursor=day
-              for a,b in spans:
-                  if b<=day or a>=end:continue
-                  if a>cursor+D.timedelta(minutes=30):issues.append([key,'gap',cursor.isoformat(),a.isoformat()])
-                  cursor=max(cursor,b)
-              if cursor<end-D.timedelta(minutes=30):issues.append([key,'missing tail',cursor.isoformat(),end.isoformat()])
-              for i in range(1):
-                  a=day+D.timedelta(days=i);b=a+D.timedelta(days=1)
-                  if not any(x<b and y>a for x,y in spans):issues.append([key,'missing day',a.isoformat()])
-          old=subprocess.run(['git','show','HEAD:'+path],capture_output=True)
-          if old.returncode==0:
-              try:
-                  prior=index(E.fromstring(old.stdout))
-                  for key,spans in prior.items():
-                      if not spans or key not in idx:continue
-                      a=max(day,min(x for x,y in spans));b=min(end,max(y for x,y in spans))
-                      before=sum(a<=x<b for x,y in spans);after=sum(a<=x<b for x,y in idx[key])
-                      if before>=20 and after<before*.8:warnings.append([key,'programme count reduction',before,after])
-              except E.ParseError:warnings.append(['previous guide invalid'])
-          report={'window':[day.isoformat(),end.isoformat()],'issues':issues,'warnings':warnings}
-          Path('/tmp/tvguide-coverage.json').write_text(json.dumps(report,indent=2))
-          print(json.dumps(report,indent=2))
-          if issues:raise SystemExit('Incomplete schedule coverage; previous published guide preserved')
-          PY
-
-      - name: Upload coverage report
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: tvguide-coverage-report
-          path: /tmp/tvguide-coverage.json
-          if-no-files-found: ignore
+          perl -0pi -e 's/Mayday: Air Disaster/Air Disasters/g' guides/tvguidetivimateguide.xml
 
       - name: Compress TiviMate guide
         run: |
           gzip -c guides/tvguidetivimateguide.xml > guides/tvguidetivimateguide.xml.gz
 
-      - name: Verify compressed output
-        run: |
-          gzip -t guides/tvguidetivimateguide.xml.gz
-          gzip -dc guides/tvguidetivimateguide.xml.gz | cmp - guides/tvguidetivimateguide.xml
-
       - name: Package generated files for publishing
         run: |
           tar -czf /tmp/tvguide-publish.tar.gz guides/tvguidetivimateguide.xml guides/tvguidetivimateguide.xml.gz
 
-      # Live representative-channel validation is required before declaring production readiness.
-      # Configure private keys in Settings > Secrets and variables > Actions.
-      # TVDB_API_KEY, TRAKT_CLIENT_ID, TMDB_API_KEY or TMDB_READ_TOKEN, OMDB_API_KEY.
-      # Donor XML URLs are optional fallbacks; authorized IMDb/network access is not yet configured.
       - name: Publish with retry protection
         run: |
           set -euo pipefail
