@@ -33,11 +33,11 @@ jobs:
           def save(p,obj):
            p.parent.mkdir(parents=True,exist_ok=True); t=p.with_suffix('.tmp'); t.write_text(json.dumps(obj,ensure_ascii=False,indent=2)+'\n'); t.replace(p)
           def git(*a): return sp.check_output(['git',*a])
-          def norm(s): return ' '.join(unicodedata.normalize('NFKC',str(s)).casefold().split())
+          def norm(s): return ' '.join(re.findall(r'[^\W_]+',unicodedata.normalize('NFKC',str(s)).casefold().replace('&',' and '),re.UNICODE))
           def slug(s): return re.sub(r'[^a-z0-9]+','-',norm(s)).strip('-')[:100] or 'unknown'
           state=load(STATE,{'processed':[],'failed':{}}); done=set(state['processed']); records=load(INDEX,{})
           changed=set(); start=time.monotonic(); last=start
-          
+
           def add(title,kind='other',year=None,season=None,episode=None,epname=None,date=None,channel=None,source=None,ids=None,categories=None):
            title=str(title or '').strip()
            if not title: return
@@ -99,10 +99,43 @@ jobs:
             elif parent and typ=='episode': add(parent,'shows',None,s if isinstance(s,int) else None,n if isinstance(n,int) else None,title,obj.get('originalAirDate'),source=source)
             for k,v in obj.items():
              if isinstance(v,(dict,list)): cache(v,source,parent)
+          def folder_name(r):
+           name=re.sub(r'[\\/:*?"<>|\x00-\x1f]', ' ', r['name']).strip(' .')[:120] or 'Unknown'
+           return name+(' ('+r['year']+')' if r.get('year') else ' (year unknown)' if r['type'] in ('movies','shows') else '')+(' ['+slug(r['channels'][0])+']' if r['type']=='local-news' and r['channels'] else '')
+          def reconcile():
+           global records,changed
+           groups={}
+           for k,r in records.items():
+            group=(norm(r['name']),r['type'],tuple(r['channels']) if r['type']=='local-news' else ())
+            groups.setdefault(group,[]).append((k,r))
+           merged={}
+           for group,items in groups.items():
+            years={r['year'] for k,r in items if r.get('year')}
+            for old,r in items:
+             year=r.get('year')
+             # Unknown-year records remain separate: title alone cannot establish identity.
+             k=hashlib.sha256(json.dumps([*group,year],ensure_ascii=False).encode()).hexdigest()[:20]
+             if k not in merged: merged[k]=r
+             else:
+              a=merged[k]
+              for f in ('channels','sources','categories'): a[f]=sorted(set(a[f]+r[f]))
+              for f,vals in r['providerIds'].items(): a['providerIds'][f]=sorted(set(a['providerIds'].get(f,[])+vals))
+              a['observedEpisodes'].update(r['observedEpisodes'])
+              for n,eps in r['seasons'].items(): a['seasons'].setdefault(n,{}).update(eps)
+           for k,r in merged.items():
+            r['folder']=str(pathlib.Path(r['type'])/slug(r['name'])[0].upper()/folder_name(r))
+           # Guard against case-insensitive and sanitized path collisions.
+           paths={}
+           for k,r in merged.items(): paths.setdefault(r['folder'].casefold(),[]).append(k)
+           for keys in paths.values():
+            if len(keys)>1:
+             for k in keys: merged[k]['folder']+=' ['+k[:8]+']'
+           records=merged; changed=set(records)
           def checkpoint():
            global last
+           reconcile()
            for key in changed:
-            r=records[key]; name=r['name']; folder=ROOT/r['type']/(slug(name)[0].upper())/(slug(name)+'-'+key); overview={k:v for k,v in r.items() if k not in ('seasons','observedEpisodes')}; overview['catalogueComplete']=False; overview['observedSeasonNumbers']=sorted(map(int,r['seasons'])); save(folder/'discovery.json',{'data':{'item':overview}})
+            r=records[key]; name=r['name']; folder=ROOT/r['folder']; overview={k:v for k,v in r.items() if k not in ('seasons','observedEpisodes')}; overview['catalogueComplete']=False; overview['observedSeasonNumbers']=sorted(map(int,r['seasons'])); save(folder/'discovery.json',{'data':{'item':overview}})
             for s,eps in r['seasons'].items():
              entries=sorted(eps.values(),key=lambda e:(e['episode'] if e['episode'] is not None else 999999,e['name'] or '',e['originalAirDate'] or ''))
              save(folder/f'Season-{int(s):02d}'/'discovery.json',{'data':{'item':{'type':'season','name':f'Season {s}','season':int(s),'numberOfEpisodes':None,'observedEpisodeCount':len(entries),'catalogueComplete':False,'episodes':[{'description':None,'entertainmentProduct':{'name':e['name'],'type':'episode','season':e['season'],'episode':e['episode'],'originalAirDate':e['originalAirDate']}} for e in entries]}}})
@@ -111,6 +144,17 @@ jobs:
            for kind in sorted(set(r['type'] for r in records.values())):
             save(ROOT/'inventory'/f'{kind}.json',[{'key':k,**{a:b for a,b in r.items() if a not in ('seasons','observedEpisodes')}} for k,r in sorted(records.items(),key=lambda kv:(norm(kv[1]['name']),kv[0])) if r['type']==kind])
            save(ROOT/'discovery-report.json',{'uniqueRecords':len(records),'processedBlobs':len(done),'failedBlobs':len(state['failed']),'categories':{k:sum(r['type']==k for r in records.values()) for k in sorted(set(r['type'] for r in records.values()))}})
+           # Remove obsolete generated discovery files only; preserve any provider files.
+           active={str(ROOT/r['folder']) for r in records.values()}
+           for f in ROOT.glob('*/*/*/discovery.json'):
+            if str(f.parent) in active: continue
+            if not re.search(r'-[0-9a-f]{20}$',f.parent.name): continue
+            old=f.parent
+            for x in [f,old/'observed-episodes.json',*old.glob('Season-*/discovery.json')]:
+             if x.exists(): x.unlink()
+            for x in old.glob('Season-*'):
+             if x.is_dir() and not any(x.iterdir()): x.rmdir()
+            if not any(old.iterdir()): old.rmdir()
            git('add',str(ROOT));
            if sp.run(['git','diff','--cached','--quiet']).returncode:
             git('commit','-m','Checkpoint programme discovery [skip ci]')
