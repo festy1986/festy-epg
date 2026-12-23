@@ -39,7 +39,7 @@ jobs:
            text=re.sub(r'<[^>]+>',' ',text)
            return ' '.join(text.split())
           def complete(text):
-           return bool(re.search(r'[.!?][\"”’\')\]]*$',text)) and not bool(re.search(r'\.{2,}|…|\bread more\b|\bcontinue reading\b|\[truncated\]',text,re.I))
+           return bool(re.search(r'[.!?…][\"”’\')\]]*$',text)) and not bool(re.search(r'\bread more\b|\bcontinue reading\b|\[truncated\]',text,re.I))
           def clean_candidate(desc,source,typ,ep=None,title=None):
            text=synopsis_body(desc)
            if not text:return None
@@ -188,7 +188,7 @@ jobs:
             if row.get('kind')=='tv-episode':continue
             emit(folder if movie else folder/'Overview','movie' if movie else 'series',row)
           def work(pair):
-           key,r=pair; folder=ROOT/r['folder']; status=folder/'progress'/(P+'-strict-v2.json'); movie=r['type']=='movies'
+           key,r=pair; folder=ROOT/r['folder']; status=folder/'progress'/(P+'-strict-v3.json'); movie=r['type']=='movies'
            if status.exists():
             old=json.loads(status.read_text()); age=time.time()-old.get('time',0)
             if (old.get('status')=='complete' and age<86400*(90 if movie else 7)) or (old.get('status') in ('unmatched','ambiguous','unsupported','available-catalogue') and age<86400*7):return 'cached'
