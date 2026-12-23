@@ -1,0 +1,146 @@
+name: Programme Library Discovery
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 */6 * * *'
+permissions:
+  contents: write
+concurrency:
+  group: programme-library-discovery
+  cancel-in-progress: false
+jobs:
+  discover:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          ref: ${{ github.event.repository.default_branch }}
+      - name: Scan historical guides and caches
+        env:
+          TARGET_BRANCH: ${{ github.event.repository.default_branch }}
+          SCAN_SECONDS: '19500'
+        shell: bash
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          cat > /tmp/programme-discovery.py <<'PYTHON'
+          import os, re, json, gzip, hashlib, subprocess as sp, time, pathlib, xml.etree.ElementTree as ET, unicodedata
+          ROOT=pathlib.Path('config/programme-library'); ROOT.mkdir(parents=True,exist_ok=True)
+          STATE=ROOT/'discovery-progress.json'; INDEX=ROOT/'inventory.json'
+          def load(p,default): return json.loads(p.read_text()) if p.exists() else default
+          def save(p,obj):
+           p.parent.mkdir(parents=True,exist_ok=True); t=p.with_suffix('.tmp'); t.write_text(json.dumps(obj,ensure_ascii=False,indent=2)+'\n'); t.replace(p)
+          def git(*a): return sp.check_output(['git',*a])
+          def norm(s): return ' '.join(unicodedata.normalize('NFKC',str(s)).casefold().split())
+          def slug(s): return re.sub(r'[^a-z0-9]+','-',norm(s)).strip('-')[:100] or 'unknown'
+          state=load(STATE,{'processed':[],'failed':{}}); done=set(state['processed']); records=load(INDEX,{})
+          changed=set(); start=time.monotonic(); last=start
+          
+          def add(title,kind='other',year=None,season=None,episode=None,epname=None,date=None,channel=None,source=None,ids=None,categories=None):
+           title=str(title or '').strip()
+           if not title: return
+           year=str(year) if year and re.fullmatch(r'\d{4}',str(year)) else None
+           key=hashlib.sha256(json.dumps([norm(title),kind,year,channel if kind=='local-news' else None]).encode()).hexdigest()[:20]
+           r=records.setdefault(key,{'name':title,'type':kind,'year':year,'channels':[],'sources':[],'categories':[],'providerIds':{},'seasons':{},'observedEpisodes':{}})
+           for field,values in [('channels',[channel]),('sources',[source]),('categories',categories or [])]:
+            r[field]=sorted(set(r[field]+[str(v) for v in values if v]))
+           for k,v in (ids or {}).items():
+            if v: r['providerIds'][k]=sorted(set(r['providerIds'].get(k,[])+[str(v)]))
+           if season is not None or episode is not None or epname or date:
+            e={'name':epname,'season':season,'episode':episode,'originalAirDate':date}
+            ek=hashlib.sha256(json.dumps(e,sort_keys=True).encode()).hexdigest()[:20]
+            r['observedEpisodes'][ek]=e
+            if season is not None: r['seasons'].setdefault(str(season),{})[ek]=e
+           changed.add(key)
+          def classify(title,cats,episode,year):
+           c=' '.join(cats).lower(); t=title.lower()
+           if re.search(r'\b(local news|news center maine|maine.s total coverage|good day maine|(?:wgme|wmtw|wpfo|wcs h|wcsh|cbs 13) news)\b',t+' '+c): return 'local-news'
+           if re.search(r'\b(movie|film)\b',c): return 'movies'
+           if re.search(r'\b(news|newscast)\b',c): return 'news'
+           if re.search(r'\b(sport|sports)\b',c): return 'sports'
+           if re.search(r'\b(special)\b',c): return 'specials'
+           if episode or re.search(r'\b(series|show|sitcom|miniseries|drama|comedy|reality)\b',c): return 'shows'
+           return 'other'
+          def xml(raw,source):
+           root=ET.fromstring(raw)
+           if root.tag!='tv': return False
+           for p in root.findall('programme'):
+            title=p.findtext('title'); cats=[x.text or '' for x in p.findall('category')]; desc=p.findtext('desc') or ''; ep=p.findtext('sub-title'); s=n=None
+            for x in p.findall('episode-num'):
+             v=x.text or ''
+             if x.get('system')=='xmltv_ns':
+              m=re.match(r'\s*(\d+)\s*\.\s*(\d+)',v)
+              if m:s,n=[int(z)+1 for z in m.groups()]
+             else:
+              m=re.search(r'\bS(\d+)\s*E(\d+)\b',v,re.I)
+              if m:s,n=map(int,m.groups())
+            m=re.match(r'(?:(.*?)\s*[-–]\s*)?S(\d+)\s*E(\d+)(?:\.|\s|$)',desc,re.I)
+            if m:
+             ep=ep or m[1]; s=s if s is not None else int(m[2]); n=n if n is not None else int(m[3])
+            date=p.findtext('date'); year=None
+            kind=classify(title or '',cats,ep or n,None)
+            if kind=='movies':
+             m=re.search(r'\((\d{4})\)\s*$',desc); year=(date or '')[:4] or (m[1] if m else None); date=None
+            elif not date:
+             m=re.search(r'\((\d{2}/\d{2}/\d{4})\)\s*$',desc); date=m[1] if m else None
+            add(title,kind,year,s,n,ep,date,p.get('channel'),source,categories=cats)
+           return True
+          def cache(obj,source,parent=None):
+           if isinstance(obj,list):
+            for x in obj: cache(x,source,parent)
+           elif isinstance(obj,dict):
+            typ=str(obj.get('type') or obj.get('programType') or '').lower(); title=obj.get('showTitle') or obj.get('seriesTitle') or obj.get('programmeTitle') or obj.get('title') or obj.get('name'); ep=obj.get('episodeTitle') or obj.get('subtitle'); s=obj.get('seasonNumber',obj.get('season')); n=obj.get('episodeNumber',obj.get('episode')); cats=obj.get('categories',[]); cats=cats if isinstance(cats,list) else [cats]; cats=[str(x) for x in cats]
+            if typ in ('series','show','tv','movie','film','miniseries','special') and isinstance(title,str):
+             kind=classify(title,cats+[typ],ep or n,None); kind='shows' if typ=='tv' else kind; add(title,kind,obj.get('releaseYear') or obj.get('year'),source=source,ids={'cached':obj.get('id')},categories=cats); parent=title if kind=='shows' else parent
+            elif isinstance(title,str) and (ep or isinstance(n,int) or obj.get('originalAirDate')) and typ not in ('season','episode'):
+             add(title,classify(title,cats,ep or n,None),None,s if isinstance(s,int) else None,n if isinstance(n,int) else None,ep,obj.get('originalAirDate'),source=source,categories=cats)
+            elif parent and typ=='episode': add(parent,'shows',None,s if isinstance(s,int) else None,n if isinstance(n,int) else None,title,obj.get('originalAirDate'),source=source)
+            for k,v in obj.items():
+             if isinstance(v,(dict,list)): cache(v,source,parent)
+          def checkpoint():
+           global last
+           for key in changed:
+            r=records[key]; name=r['name']; folder=ROOT/r['type']/(slug(name)[0].upper())/(slug(name)+'-'+key); overview={k:v for k,v in r.items() if k not in ('seasons','observedEpisodes')}; overview['catalogueComplete']=False; overview['observedSeasonNumbers']=sorted(map(int,r['seasons'])); save(folder/'discovery.json',{'data':{'item':overview}})
+            for s,eps in r['seasons'].items():
+             entries=sorted(eps.values(),key=lambda e:(e['episode'] if e['episode'] is not None else 999999,e['name'] or '',e['originalAirDate'] or ''))
+             save(folder/f'Season-{int(s):02d}'/'discovery.json',{'data':{'item':{'type':'season','name':f'Season {s}','season':int(s),'numberOfEpisodes':None,'observedEpisodeCount':len(entries),'catalogueComplete':False,'episodes':[{'description':None,'entertainmentProduct':{'name':e['name'],'type':'episode','season':e['season'],'episode':e['episode'],'originalAirDate':e['originalAirDate']}} for e in entries]}}})
+            save(folder/'observed-episodes.json',list(r['observedEpisodes'].values()))
+           save(INDEX,dict(sorted(records.items(),key=lambda kv:(norm(kv[1]['name']),kv[0])))); state['processed']=sorted(done); save(STATE,state)
+           for kind in sorted(set(r['type'] for r in records.values())):
+            save(ROOT/'inventory'/f'{kind}.json',[{'key':k,**{a:b for a,b in r.items() if a not in ('seasons','observedEpisodes')}} for k,r in sorted(records.items(),key=lambda kv:(norm(kv[1]['name']),kv[0])) if r['type']==kind])
+           save(ROOT/'discovery-report.json',{'uniqueRecords':len(records),'processedBlobs':len(done),'failedBlobs':len(state['failed']),'categories':{k:sum(r['type']==k for r in records.values()) for k in sorted(set(r['type'] for r in records.values()))}})
+           git('add',str(ROOT));
+           if sp.run(['git','diff','--cached','--quiet']).returncode:
+            git('commit','-m','Checkpoint programme discovery [skip ci]')
+            for i in range(5):
+             if sp.run(['git','push','origin','HEAD:'+os.environ['TARGET_BRANCH']]).returncode==0: break
+             git('pull','--rebase','origin',os.environ['TARGET_BRANCH'])
+            else: raise RuntimeError('Checkpoint push failed')
+           changed.clear(); last=time.monotonic(); print('Checkpoint:',len(records),'records,',len(done),'blobs',flush=True)
+          # enumerate historical paths including renamed/deleted versions; no date cutoff
+          paths={}
+          for line in git('rev-list','--objects','--all').decode(errors='replace').splitlines():
+           sha,sep,path=line.partition(' '); low=path.lower()
+           if not sep or low.startswith(str(ROOT).lower()+'/'): continue
+           if low.endswith(('.xml','.xml.gz')) or (low.endswith('.json') and re.search(r'cache|tvguide|tvpassport|gracenote|programme|program',low)):
+            paths[sha]=path
+          print('Historical candidate blobs:',len(paths),flush=True)
+          for sha,path in paths.items():
+           if sha in done: continue
+           if time.monotonic()-start>int(os.getenv('SCAN_SECONDS','19500')): break
+           try:
+            if git('cat-file','-t',sha).strip()!=b'blob': continue
+            raw=git('cat-file','blob',sha)
+            if raw.startswith(b'\x1f\x8b'): raw=gzip.decompress(raw)
+            if path.lower().endswith('.json'): cache(json.loads(raw),path)
+            else: xml(raw,path)
+            done.add(sha); state['failed'].pop(sha,None)
+           except Exception as e:
+            state['failed'][sha]={'path':path,'error':str(e)[:200]}; print('Failed',path,str(e)[:200],flush=True)
+           if time.monotonic()-last>=300: checkpoint()
+          checkpoint()
+          print('Remaining:',len(set(paths)-done-set(state['failed'])),flush=True)
+          PYTHON
+          python -u /tmp/programme-discovery.py
