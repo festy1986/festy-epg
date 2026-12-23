@@ -5,14 +5,21 @@
       "type": "shows",
       "year": null,
       "channels": [
-        "TVOntario-CICA.ca"
+        "TVOntario-CICA.ca",
+        "UandYesterday+1.uk",
+        "UandYesterday.uk",
+        "uk.UandYesterday+1.uk",
+        "uk.UandYesterday.uk"
       ],
       "sources": [
-        "guides/canada.xml"
+        "guides/Master.xml.gz",
+        "guides/canada.xml",
+        "guides/uk.xml.gz"
       ],
       "categories": [
         "Art",
         "Documentary",
+        "Fine Arts",
         "Series"
       ],
       "providerIds": {},

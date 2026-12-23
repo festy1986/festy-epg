@@ -6,12 +6,15 @@
       "year": null,
       "channels": [
         "BBCEarth.ca",
-        "canada.BBCEarth.ca"
+        "BBCTwo.uk",
+        "canada.BBCEarth.ca",
+        "uk.BBCTwo.uk"
       ],
       "sources": [
         "guides/Master.xml.gz",
         "guides/canada.xml",
-        "guides/canada.xml.gz"
+        "guides/canada.xml.gz",
+        "guides/uk.xml.gz"
       ],
       "categories": [
         "Consumer",
@@ -23,7 +26,8 @@
       "catalogueComplete": false,
       "observedSeasonNumbers": [
         9,
-        10
+        10,
+        11
       ]
     }
   }

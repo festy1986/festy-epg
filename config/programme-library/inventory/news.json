@@ -31859,11 +31859,14 @@
     "year": null,
     "channels": [
       "70130",
-      "fast.70130"
+      "France24.uk",
+      "fast.70130",
+      "uk.France24.uk"
     ],
     "sources": [
       "guides/FAST.xml.gz",
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [
       "News",
@@ -41842,11 +41845,14 @@
     "year": null,
     "channels": [
       "70130",
-      "fast.70130"
+      "France24.uk",
+      "fast.70130",
+      "uk.France24.uk"
     ],
     "sources": [
       "guides/FAST.xml.gz",
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [
       "News",
@@ -91281,7 +91287,9 @@
     "year": null,
     "channels": [
       "RTEOne+1.ie",
-      "uk.RTEOne+1.ie"
+      "RTEOne.ie",
+      "uk.RTEOne+1.ie",
+      "uk.RTEOne.ie"
     ],
     "sources": [
       "guides/Master.xml.gz",
@@ -118800,6 +118808,7 @@
       "64329",
       "89542",
       "89690",
+      "BBCNewsChannel.uk",
       "BBCWorldNews.ca",
       "fast.101443",
       "fast.101449",
@@ -118808,12 +118817,14 @@
       "fast.36844",
       "fast.64329",
       "fast.89542",
-      "fast.89690"
+      "fast.89690",
+      "uk.BBCNewsChannel.uk"
     ],
     "sources": [
       "guides/FAST.xml.gz",
       "guides/Master.xml.gz",
-      "guides/canada.xml"
+      "guides/canada.xml",
+      "guides/uk.xml.gz"
     ],
     "categories": [
       "Episode",
@@ -118831,11 +118842,14 @@
     "year": null,
     "channels": [
       "70130",
-      "fast.70130"
+      "France24.uk",
+      "fast.70130",
+      "uk.France24.uk"
     ],
     "sources": [
       "guides/FAST.xml.gz",
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [
       "News",
@@ -130896,11 +130910,14 @@
     "year": null,
     "channels": [
       "70130",
-      "fast.70130"
+      "France24.uk",
+      "fast.70130",
+      "uk.France24.uk"
     ],
     "sources": [
       "guides/FAST.xml.gz",
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [
       "News",
@@ -137588,11 +137605,14 @@
     "year": null,
     "channels": [
       "70130",
-      "fast.70130"
+      "France24.uk",
+      "fast.70130",
+      "uk.France24.uk"
     ],
     "sources": [
       "guides/FAST.xml.gz",
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [
       "News",
@@ -176714,6 +176734,27 @@
     "folder": "news/L/Los observadores"
   },
   {
+    "key": "303683614d34210565b5",
+    "name": "Lost Cities of Rome",
+    "type": "news",
+    "year": null,
+    "channels": [
+      "PBSAmerica+1.uk",
+      "PBSAmerica.uk",
+      "uk.PBSAmerica+1.uk",
+      "uk.PBSAmerica.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "News"
+    ],
+    "providerIds": {},
+    "folder": "news/L/Lost Cities of Rome"
+  },
+  {
     "key": "3b032358686d11303d8d",
     "name": "Lost Then Found: Tales of a Kidnapping",
     "type": "news",
@@ -177721,6 +177762,25 @@
     ],
     "providerIds": {},
     "folder": "news/M/Making Cents"
+  },
+  {
+    "key": "27fef6caa690de73b8a6",
+    "name": "Making Peace",
+    "type": "news",
+    "year": null,
+    "channels": [
+      "AlJazeeraEnglish.uk",
+      "uk.AlJazeeraEnglish.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "News"
+    ],
+    "providerIds": {},
+    "folder": "news/M/Making Peace"
   },
   {
     "key": "275fc3dcad3fe0efc420",
@@ -184181,6 +184241,26 @@
     ],
     "providerIds": {},
     "folder": "news/N/National Update"
+  },
+  {
+    "key": "bc466210a77e72be878d",
+    "name": "Nationwide",
+    "type": "news",
+    "year": null,
+    "channels": [
+      "RTEOne+1.ie",
+      "uk.RTEOne+1.ie"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "News",
+      "News Magazine"
+    ],
+    "providerIds": {},
+    "folder": "news/N/Nationwide"
   },
   {
     "key": "9a97477df43035fc8b01",
@@ -207062,6 +207142,28 @@
     ],
     "providerIds": {},
     "folder": "news/N/News19 This Morning at 8AM"
+  },
+  {
+    "key": "29955d5af835af4e54d6",
+    "name": "News2Day Weekly",
+    "type": "news",
+    "year": null,
+    "channels": [
+      "RTE2+1.ie",
+      "RTE2.ie",
+      "uk.RTE2+1.ie",
+      "uk.RTE2.ie"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Children's",
+      "News"
+    ],
+    "providerIds": {},
+    "folder": "news/N/News2Day Weekly"
   },
   {
     "key": "3553f17a0112273fe444",
@@ -236272,6 +236374,26 @@
     "folder": "news/S/Scripps News Weekend"
   },
   {
+    "key": "296e69367dd2c7328050",
+    "name": "Seachd Là",
+    "type": "news",
+    "year": null,
+    "channels": [
+      "BBCAlba.uk",
+      "uk.BBCAlba.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Education",
+      "News"
+    ],
+    "providerIds": {},
+    "folder": "news/S/Seachd Là"
+  },
+  {
     "key": "da66834beb4b037dc843",
     "name": "Seattle FOX LOCAL LIVE DESK",
     "type": "news",
@@ -237196,11 +237318,14 @@
     "year": null,
     "channels": [
       "114448",
-      "fast.114448"
+      "SkyNews.uk",
+      "fast.114448",
+      "uk.SkyNews.uk"
     ],
     "sources": [
       "guides/FAST.xml.gz",
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [
       "News",
@@ -239358,6 +239483,7 @@
       "21250",
       "32736",
       "70130",
+      "France24.uk",
       "SkySportsNews.uk",
       "SkySportsPlus.uk",
       "fast.10647",
@@ -239367,6 +239493,7 @@
       "fast.21250",
       "fast.32736",
       "fast.70130",
+      "uk.France24.uk",
       "uk.SkySportsNews.uk",
       "uk.SkySportsPlus.uk"
     ],
@@ -239786,11 +239913,14 @@
     "year": null,
     "channels": [
       "70130",
-      "fast.70130"
+      "France24.uk",
+      "fast.70130",
+      "uk.France24.uk"
     ],
     "sources": [
       "guides/FAST.xml.gz",
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [
       "News",
@@ -240340,6 +240470,26 @@
     ],
     "providerIds": {},
     "folder": "news/S/State of Play with Peter Alexander"
+  },
+  {
+    "key": "e30517de9a1cd1cd0a61",
+    "name": "State of the European Union",
+    "type": "news",
+    "year": null,
+    "channels": [
+      "OireachtasTV.ie",
+      "uk.OireachtasTV.ie"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "News",
+      "Politics"
+    ],
+    "providerIds": {},
+    "folder": "news/S/State of the European Union"
   },
   {
     "key": "13ee486d3581ba2f3446",
@@ -241337,6 +241487,25 @@
     "folder": "news/S/Sunday Night in America With Trey Gowdy"
   },
   {
+    "key": "e12f229021da09b77fb2",
+    "name": "Sunday Politics Northern Ireland",
+    "type": "news",
+    "year": null,
+    "channels": [
+      "BBCOneNorthernIreland.uk",
+      "uk.BBCOneNorthernIreland.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "News"
+    ],
+    "providerIds": {},
+    "folder": "news/S/Sunday Politics Northern Ireland"
+  },
+  {
     "key": "481e298c81390c55ce56",
     "name": "Sunday Report",
     "type": "news",
@@ -241448,6 +241617,26 @@
     ],
     "providerIds": {},
     "folder": "news/S/Sunday Wake Up"
+  },
+  {
+    "key": "5058b9179d488a2d35cc",
+    "name": "Sunday with Michael Portillo",
+    "type": "news",
+    "year": null,
+    "channels": [
+      "GBNews.uk",
+      "uk.GBNews.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "News",
+      "Politics"
+    ],
+    "providerIds": {},
+    "folder": "news/S/Sunday with Michael Portillo"
   },
   {
     "key": "5700f15d7ac0c8f39fbe",
@@ -243475,14 +243664,18 @@
     "year": null,
     "channels": [
       "70130",
-      "fast.70130"
+      "France24.uk",
+      "fast.70130",
+      "uk.France24.uk"
     ],
     "sources": [
       "guides/FAST.xml.gz",
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [
       "News",
+      "News Magazine",
       "Newsmagazine",
       "Series",
       "Show"
@@ -244797,6 +244990,26 @@
     ],
     "providerIds": {},
     "folder": "news/T/Temps présent"
+  },
+  {
+    "key": "d7358647123ca3326cfe",
+    "name": "Ten Minute Rule Bill",
+    "type": "news",
+    "year": null,
+    "channels": [
+      "BBCParliament.uk",
+      "uk.BBCParliament.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "News",
+      "Politics"
+    ],
+    "providerIds": {},
+    "folder": "news/T/Ten Minute Rule Bill"
   },
   {
     "key": "bed8cfadce6d152b03a9",
@@ -247144,6 +247357,46 @@
     "folder": "news/T/The Buck Stops Here  Weekend Edition"
   },
   {
+    "key": "12cece19daf6802c8bec",
+    "name": "The Camilla Tominey Show",
+    "type": "news",
+    "year": null,
+    "channels": [
+      "GBNews.uk",
+      "uk.GBNews.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "News",
+      "Politics"
+    ],
+    "providerIds": {},
+    "folder": "news/T/The Camilla Tominey Show"
+  },
+  {
+    "key": "ae9db1aa8486c989b812",
+    "name": "The Camilla Tominey Show Highlights",
+    "type": "news",
+    "year": null,
+    "channels": [
+      "GBNews.uk",
+      "uk.GBNews.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Chat Shows",
+      "News"
+    ],
+    "providerIds": {},
+    "folder": "news/T/The Camilla Tominey Show Highlights"
+  },
+  {
     "key": "dc691866196a7c255322",
     "name": "The Capitol Rundown",
     "type": "news",
@@ -249085,12 +249338,15 @@
     "type": "news",
     "year": null,
     "channels": [
+      "FOX.NEWS.CHANNEL.us",
       "FoxNewsChannel.ca",
       "canada.FoxNewsChannel.ca",
       "tvpassport.FOX.NEWS.CHANNEL.us"
     ],
     "sources": [
       "guides/Master.xml.gz",
+      "guides/TVPassport.xml",
+      "guides/TVPassport.xml.gz",
       "guides/canada.xml.gz"
     ],
     "categories": [
@@ -250205,11 +250461,14 @@
     "year": null,
     "channels": [
       "MSNBC.ca",
+      "MSNBC.us@SD",
       "canada.MSNBC.ca",
       "tvpassport.MSNBC.us@SD"
     ],
     "sources": [
       "guides/Master.xml.gz",
+      "guides/TVPassport.xml",
+      "guides/TVPassport.xml.gz",
       "guides/canada.xml.gz"
     ],
     "categories": [
@@ -251938,11 +252197,14 @@
     "year": null,
     "channels": [
       "114448",
-      "fast.114448"
+      "SkyNews.uk",
+      "fast.114448",
+      "uk.SkyNews.uk"
     ],
     "sources": [
       "guides/FAST.xml.gz",
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [
       "News",
@@ -253349,11 +253611,14 @@
     "year": null,
     "channels": [
       "70130",
-      "fast.70130"
+      "France24.uk",
+      "fast.70130",
+      "uk.France24.uk"
     ],
     "sources": [
       "guides/FAST.xml.gz",
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [
       "News",
@@ -253951,12 +254216,14 @@
       "101449",
       "89542",
       "89690",
+      "CNBC.uk",
       "TNTSports2.uk",
       "TNTSports4.uk",
       "fast.101443",
       "fast.101449",
       "fast.89542",
       "fast.89690",
+      "uk.CNBC.uk",
       "uk.TNTSports2.uk",
       "uk.TNTSports4.uk"
     ],
@@ -255464,11 +255731,14 @@
     "year": null,
     "channels": [
       "114448",
-      "fast.114448"
+      "SkyNews.uk",
+      "fast.114448",
+      "uk.SkyNews.uk"
     ],
     "sources": [
       "guides/FAST.xml.gz",
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [
       "News",
@@ -255525,11 +255795,14 @@
     "year": null,
     "channels": [
       "114448",
-      "fast.114448"
+      "SkyNews.uk",
+      "fast.114448",
+      "uk.SkyNews.uk"
     ],
     "sources": [
       "guides/FAST.xml.gz",
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [
       "News",
@@ -255736,16 +256009,19 @@
       "131578",
       "131580",
       "131581",
+      "RTENews.ie",
       "fast.131575",
       "fast.131576",
       "fast.131577",
       "fast.131578",
       "fast.131580",
-      "fast.131581"
+      "fast.131581",
+      "uk.RTENews.ie"
     ],
     "sources": [
       "guides/FAST.xml.gz",
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [
       "News",
@@ -263327,6 +263603,25 @@
     ],
     "providerIds": {},
     "folder": "news/U/UK Bulletin"
+  },
+  {
+    "key": "789c59f746a3c917037f",
+    "name": "UK Tonight Highlights",
+    "type": "news",
+    "year": null,
+    "channels": [
+      "SkyNews.uk",
+      "uk.SkyNews.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "News"
+    ],
+    "providerIds": {},
+    "folder": "news/U/UK Tonight Highlights"
   },
   {
     "key": "d68403ec7262c05c3848",
@@ -275982,6 +276277,27 @@
     "folder": "news/W/We the People  America 250"
   },
   {
+    "key": "36104f22c89a88ea47ed",
+    "name": "We Won A House",
+    "type": "news",
+    "year": null,
+    "channels": [
+      "RTEOne+1.ie",
+      "RTEOne.ie",
+      "uk.RTEOne+1.ie",
+      "uk.RTEOne.ie"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "News"
+    ],
+    "providerIds": {},
+    "folder": "news/W/We Won A House"
+  },
+  {
     "key": "c34a86693e11a1c43f80",
     "name": "WEAR News - The Current",
     "type": "news",
@@ -276904,11 +277220,14 @@
     "year": null,
     "channels": [
       "87649",
-      "fast.87649"
+      "Arirang.uk",
+      "fast.87649",
+      "uk.Arirang.uk"
     ],
     "sources": [
       "guides/FAST.xml.gz",
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [
       "News",

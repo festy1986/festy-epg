@@ -6,19 +6,23 @@
       "year": "2026",
       "channels": [
         "HALLMARK.CHANNEL.us",
+        "Movies24.uk",
         "WNetwork.ca",
         "WNetworkPacific.ca",
         "canada.WNetwork.ca",
         "canada.WNetworkPacific.ca",
-        "tvpassport.HALLMARK.CHANNEL.us"
+        "tvpassport.HALLMARK.CHANNEL.us",
+        "uk.Movies24.uk"
       ],
       "sources": [
         "guides/Master.xml.gz",
         "guides/TVPassport.xml",
         "guides/TVPassport.xml.gz",
-        "guides/canada.xml.gz"
+        "guides/canada.xml.gz",
+        "guides/uk.xml.gz"
       ],
       "categories": [
+        "Film",
         "Holiday",
         "Holidays",
         "Movie",

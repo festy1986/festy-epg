@@ -5,9 +5,19 @@
       "name": "Season 2",
       "season": 2,
       "numberOfEpisodes": null,
-      "observedEpisodeCount": 10,
+      "observedEpisodeCount": 12,
       "catalogueComplete": false,
       "episodes": [
+        {
+          "description": null,
+          "entertainmentProduct": {
+            "name": "Episode 2",
+            "type": "episode",
+            "season": 2,
+            "episode": 2,
+            "originalAirDate": "2024"
+          }
+        },
         {
           "description": null,
           "entertainmentProduct": {
@@ -75,6 +85,16 @@
             "type": "episode",
             "season": 2,
             "episode": 9,
+            "originalAirDate": "2024"
+          }
+        },
+        {
+          "description": null,
+          "entertainmentProduct": {
+            "name": "Episode 13",
+            "type": "episode",
+            "season": 2,
+            "episode": 13,
             "originalAirDate": "2024"
           }
         },

@@ -6,14 +6,19 @@
       "year": null,
       "channels": [
         "121102",
-        "fast.121102"
+        "ITV2+1.uk",
+        "fast.121102",
+        "uk.ITV2+1.uk"
       ],
       "sources": [
         "guides/FAST.xml.gz",
-        "guides/Master.xml.gz"
+        "guides/Master.xml.gz",
+        "guides/uk.xml.gz"
       ],
       "categories": [
         "Episode",
+        "Home & Garden",
+        "Home Improvement",
         "Home improvement",
         "House/garden",
         "Series"
@@ -22,7 +27,8 @@
       "folder": "shows/6/60 Minute Makeover (year unknown)",
       "catalogueComplete": false,
       "observedSeasonNumbers": [
-        2
+        2,
+        12
       ]
     }
   }

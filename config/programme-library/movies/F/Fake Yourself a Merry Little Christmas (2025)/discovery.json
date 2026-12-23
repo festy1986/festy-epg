@@ -5,10 +5,13 @@
       "type": "movies",
       "year": "2025",
       "channels": [
+        "OWN.us",
         "tvpassport.OWN.us"
       ],
       "sources": [
-        "guides/Master.xml.gz"
+        "guides/Master.xml.gz",
+        "guides/TVPassport.xml",
+        "guides/TVPassport.xml.gz"
       ],
       "categories": [
         "Movie",

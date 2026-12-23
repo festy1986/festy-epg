@@ -5,17 +5,24 @@
       "type": "movies",
       "year": "2006",
       "channels": [
+        "BBCThree.uk",
+        "BBCThree_CBBC.uk",
         "MTV2.us",
         "PARAMOUNT.NETWORK.us",
         "tvpassport.MTV2.us",
-        "tvpassport.PARAMOUNT.NETWORK.us"
+        "tvpassport.PARAMOUNT.NETWORK.us",
+        "uk.BBCThree.uk",
+        "uk.BBCThree_CBBC.uk"
       ],
       "sources": [
         "guides/Master.xml.gz",
         "guides/TVPassport.xml",
-        "guides/TVPassport.xml.gz"
+        "guides/TVPassport.xml.gz",
+        "guides/uk.xml.gz"
       ],
       "categories": [
+        "Crime Drama",
+        "Film",
         "Movie",
         "Movies",
         "Thriller"

@@ -5,19 +5,26 @@
       "type": "shows",
       "year": null,
       "channels": [
+        "Channel5+1.uk",
+        "Channel5.uk",
         "KnowledgeNetwork.ca",
-        "canada.KnowledgeNetwork.ca"
+        "canada.KnowledgeNetwork.ca",
+        "uk.Channel5+1.uk",
+        "uk.Channel5.uk"
       ],
       "sources": [
         "guides/Master.xml.gz",
         "guides/canada.xml",
-        "guides/canada.xml.gz"
+        "guides/canada.xml.gz",
+        "guides/uk.xml.gz"
       ],
       "categories": [
         "Action",
         "Adventure",
         "Animated",
+        "Animation",
         "Children",
+        "Children's",
         "Educational",
         "Family",
         "Science",
@@ -27,6 +34,7 @@
       "folder": "shows/T/The Creature Cases (year unknown)",
       "catalogueComplete": false,
       "observedSeasonNumbers": [
+        1,
         2,
         4
       ]

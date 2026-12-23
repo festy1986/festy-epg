@@ -5,6 +5,7 @@
       "type": "movies",
       "year": "2015",
       "channels": [
+        "DisneyPlusCinema.uk",
         "STARZ.CANADA.ca",
         "STARZ.EDGE.us",
         "STARZ.ENCORE.FAMILY.us",
@@ -12,17 +13,22 @@
         "tvpassport.STARZ.CANADA.ca",
         "tvpassport.STARZ.EDGE.us",
         "tvpassport.STARZ.ENCORE.FAMILY.us",
-        "tvpassport.STARZ.US.us"
+        "tvpassport.STARZ.US.us",
+        "uk.DisneyPlusCinema.uk"
       ],
       "sources": [
         "guides/Master.xml.gz",
         "guides/TVPassport.xml",
-        "guides/TVPassport.xml.gz"
+        "guides/TVPassport.xml.gz",
+        "guides/uk.xml.gz"
       ],
       "categories": [
         "Action",
+        "Adventure",
         "Movie",
-        "Movies"
+        "Movie/Drama",
+        "Movies",
+        "Science Fiction"
       ],
       "providerIds": {},
       "folder": "movies/A/Ant-Man (2015)",

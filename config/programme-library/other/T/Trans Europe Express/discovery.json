@@ -6,13 +6,18 @@
       "year": null,
       "channels": [
         "talkSPORT.uk",
-        "uk.talkSPORT.uk"
+        "talkSPORT_TV.uk",
+        "uk.talkSPORT.uk",
+        "uk.talkSPORT_TV.uk"
       ],
       "sources": [
         "guides/Master.xml.gz",
         "guides/uk.xml.gz"
       ],
-      "categories": [],
+      "categories": [
+        "Documentary",
+        "Travel"
+      ],
       "providerIds": {},
       "folder": "other/T/Trans Europe Express",
       "catalogueComplete": false,

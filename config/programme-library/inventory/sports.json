@@ -506,6 +506,7 @@
       "96248",
       "98242",
       "NESN.PLUS.us",
+      "NESN.us",
       "fast.100571",
       "fast.102053",
       "fast.102054",
@@ -3982,10 +3983,13 @@
     "type": "sports",
     "year": null,
     "channels": [
+      "FOX.SPORTS.2.us",
       "tvpassport.FOX.SPORTS.2.us"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/TVPassport.xml",
+      "guides/TVPassport.xml.gz"
     ],
     "categories": [
       "Series",
@@ -6352,6 +6356,27 @@
     ],
     "providerIds": {},
     "folder": "sports/2/250 for 250"
+  },
+  {
+    "key": "c875eda5b93b8426c0e9",
+    "name": "288: Nemkov vs. Anderson 2",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "canada.fuboSportsNetwork.ca",
+      "fuboSportsNetwork.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Classic Sports",
+      "Mixed martial arts",
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/2/288  Nemkov vs. Anderson 2"
   },
   {
     "key": "67facdf86effa60be72f",
@@ -9005,6 +9030,25 @@
     "folder": "sports/A/Addicted to the Outdoors"
   },
   {
+    "key": "44202acc15094b0a10a2",
+    "name": "Adelaide Equestrian Festival",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "HorseAndCountry.uk",
+      "uk.HorseAndCountry.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/A/Adelaide Equestrian Festival"
+  },
+  {
     "key": "a7a653204c80008f7a6d",
     "name": "ADIDAS Outdoor Sports Team",
     "type": "sports",
@@ -9698,6 +9742,26 @@
     "folder": "sports/A/AFL Women's Premiership Football"
   },
   {
+    "key": "bb8c9c794b63696e7616",
+    "name": "AfrAsia Bank Mauritius Open, DP World Tour Golf",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "SkySportsGolf.uk",
+      "uk.SkySportsGolf.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Golf",
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/A/AfrAsia Bank Mauritius Open, DP World Tour Golf"
+  },
+  {
     "key": "95a53320d96e0b74462d",
     "name": "Africa Eco Race",
     "type": "sports",
@@ -10269,6 +10333,26 @@
     ],
     "providerIds": {},
     "folder": "sports/A/Alaskan Bush People  Bushcraft Chronicles"
+  },
+  {
+    "key": "44c7478bdfad2c8d9d40",
+    "name": "Aldershot Town vs t68",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "AldershotTown.NationalLeague",
+      "uk.AldershotTown.NationalLeague"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Football",
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/A/Aldershot Town vs t68"
   },
   {
     "key": "0cecd3353e1ed096fa0e",
@@ -13404,6 +13488,46 @@
     "folder": "sports/A/An American Rugby Odyssey"
   },
   {
+    "key": "52dcd13afe50ad49f60b",
+    "name": "An Audience with Phil Taylor",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "ModusSuperSeriesDarts.uk",
+      "uk.ModusSuperSeriesDarts.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Darts",
+      "Special",
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/A/An Audience with Phil Taylor"
+  },
+  {
+    "key": "068cec7077e2ee72ac77",
+    "name": "An Evening with Tim and Jonelle Price",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "HorseAndCountry.uk",
+      "uk.HorseAndCountry.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/A/An Evening with Tim and Jonelle Price"
+  },
+  {
     "key": "0c2ae577f05621f8f8c2",
     "name": "An Interview with Eric Seidel",
     "type": "sports",
@@ -13852,6 +13976,27 @@
     "folder": "sports/A/Angler West"
   },
   {
+    "key": "0a4a0439378be64ce28c",
+    "name": "Angry Ginge Vs The Bullseye Challenge",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "ModusSuperSeriesDarts.uk",
+      "uk.ModusSuperSeriesDarts.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Darts",
+      "Special",
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/A/Angry Ginge Vs The Bullseye Challenge"
+  },
+  {
     "key": "ba3ce1edcbb63e055736",
     "name": "Ant Anstead: Born Mechanic",
     "type": "sports",
@@ -14193,6 +14338,25 @@
     "folder": "sports/A/Arena Football One"
   },
   {
+    "key": "8f94e48f47519d47383a",
+    "name": "Arm Wrestling Reborn",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "TSNTheOcho.ca",
+      "canada.TSNTheOcho.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/A/Arm Wrestling Reborn"
+  },
+  {
     "key": "4da24be3f96cb41f01f8",
     "name": "Armored MMA",
     "type": "sports",
@@ -14414,6 +14578,28 @@
     ],
     "providerIds": {},
     "folder": "sports/A/Arsenal @ Crystal Palace"
+  },
+  {
+    "key": "9d8b532c212be16f19b7",
+    "name": "Arsenal FC vs Manchester United",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "canada.fuboSportsNetwork.ca",
+      "canada.fuboSportsNetwork4K.ca",
+      "fuboSportsNetwork.ca",
+      "fuboSportsNetwork4K.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Soccer",
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/A/Arsenal FC vs Manchester United"
   },
   {
     "key": "6ab58d78ea8519fbcf00",
@@ -14778,6 +14964,26 @@
     ],
     "providerIds": {},
     "folder": "sports/A/AT&T Pebble Beach National Pro-AM, PGA Tour Golf"
+  },
+  {
+    "key": "6ffee8d933c82f40b94c",
+    "name": "Atalanta BC vs Napoli",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "canada.fuboSportsNetwork8.ca",
+      "fuboSportsNetwork8.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Soccer",
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/A/Atalanta BC vs Napoli"
   },
   {
     "key": "50207b8a4acffb9fe2f0",
@@ -17652,6 +17858,26 @@
     "folder": "sports/B/Barrow AFC @ Forest Green Rovers FC"
   },
   {
+    "key": "ee3fab825cf0d65863c9",
+    "name": "Barrow AFC @ Wealdstone FC",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "BarrowAFC.efl",
+      "uk.BarrowAFC.efl"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Football",
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/B/Barrow AFC @ Wealdstone FC"
+  },
+  {
     "key": "556184c34b151eae8c22",
     "name": "Barry Bonds: History Re-Written",
     "type": "sports",
@@ -19259,6 +19485,27 @@
     "folder": "sports/B/Best of The Dan Le Batard Show With Stugotz"
   },
   {
+    "key": "92c5e1a876439b9fa047",
+    "name": "Best of the Influencer Darts Showdown V: Jayden Walker vs. Adrian Lewis",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "ModusSuperSeriesDarts.uk",
+      "uk.ModusSuperSeriesDarts.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Darts",
+      "Special",
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/B/Best of the Influencer Darts Showdown V  Jayden Walker vs. Adrian Lewis"
+  },
+  {
     "key": "afef9aa3c1b0bb7f29ac",
     "name": "Best of the Knicks",
     "type": "sports",
@@ -19301,6 +19548,27 @@
     ],
     "providerIds": {},
     "folder": "sports/B/Best of the Knicks"
+  },
+  {
+    "key": "345745da13acf0f69c73",
+    "name": "Best of the MODUS Super Series",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "ModusSuperSeriesDarts.uk",
+      "uk.ModusSuperSeriesDarts.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Darts",
+      "Series",
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/B/Best of the MODUS Super Series"
   },
   {
     "key": "81bb844ead84502ad804",
@@ -23298,6 +23566,26 @@
     "folder": "sports/B/Boarding Pass"
   },
   {
+    "key": "2abedf353f99f4df67c5",
+    "name": "Bobby",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "LFCTV.uk",
+      "uk.LFCTV.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Football",
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/B/Bobby"
+  },
+  {
     "key": "2b776b17c17750f285df",
     "name": "Bobby Orr and the Big, Bad Bruins",
     "type": "sports",
@@ -24892,6 +25180,90 @@
     "folder": "sports/B/Brazil vs. Hussain  ONE Friday Fights 138-Bangkok"
   },
   {
+    "key": "07d50f729a4c8331538a",
+    "name": "Break of Throw: Asian Players",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "ModusSuperSeriesDarts.uk",
+      "uk.ModusSuperSeriesDarts.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Darts",
+      "Special",
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/B/Break of Throw  Asian Players"
+  },
+  {
+    "key": "06112629761dd025d5ee",
+    "name": "Break of Throw: Rising Dutch Duo",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "ModusSuperSeriesDarts.uk",
+      "uk.ModusSuperSeriesDarts.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Darts",
+      "Special",
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/B/Break of Throw  Rising Dutch Duo"
+  },
+  {
+    "key": "3a9b8184e0a036b833a5",
+    "name": "Break of Throw: Rising Stars III",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "ModusSuperSeriesDarts.uk",
+      "uk.ModusSuperSeriesDarts.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Darts",
+      "Special",
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/B/Break of Throw  Rising Stars III"
+  },
+  {
+    "key": "a5a787d171a52561c563",
+    "name": "Break of Throw: Team America",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "ModusSuperSeriesDarts.uk",
+      "uk.ModusSuperSeriesDarts.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Darts",
+      "Special",
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/B/Break of Throw  Team America"
+  },
+  {
     "key": "cc27f03030583732e68d",
     "name": "Breaking Down Barriers",
     "type": "sports",
@@ -25700,6 +26072,46 @@
     "folder": "sports/B/Brighter Pickleball  On Tour"
   },
   {
+    "key": "486b196ae4f306b7281b",
+    "name": "Brighton & Hove Albion v Ipswich Town Goal Rush / Arsenal v Manchester United",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "PremierLeagueTV.ca",
+      "canada.PremierLeagueTV.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Soccer",
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/B/Brighton & Hove Albion v Ipswich Town Goal Rush   Arsenal v Manchester United"
+  },
+  {
+    "key": "6cf8f16b9d575b0da1fb",
+    "name": "Brighton & Hove Albion vs Ipswich Town",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "canada.fuboSportsNetwork3.ca",
+      "fuboSportsNetwork3.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Soccer",
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/B/Brighton & Hove Albion vs Ipswich Town"
+  },
+  {
     "key": "8445ad3dd4ab39cf9229",
     "name": "Brighton \\u0026 Hove Albion FC @ Brentford FC",
     "type": "sports",
@@ -26025,6 +26437,28 @@
     ],
     "providerIds": {},
     "folder": "sports/B/British Seniors Open"
+  },
+  {
+    "key": "470cb10400a4f13aa8ea",
+    "name": "British Speedway Championship",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "ITV4+1.uk",
+      "ITV4.uk",
+      "uk.ITV4+1.uk",
+      "uk.ITV4.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Motorcycle Racing",
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/B/British Speedway Championship"
   },
   {
     "key": "bf079fbb42a56790ae10",
@@ -29941,6 +30375,28 @@
     "folder": "sports/C/Celta de Vigo II - Eldense"
   },
   {
+    "key": "e9d9964c50150aa02a53",
+    "name": "Celtic @ Aberdeen",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "Aberdeen.spfl",
+      "Celtic.spfl",
+      "uk.Aberdeen.spfl",
+      "uk.Celtic.spfl"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Football",
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/C/Celtic @ Aberdeen"
+  },
+  {
     "key": "a862238e3b43ce308816",
     "name": "Celtic @ Dundee United",
     "type": "sports",
@@ -30169,10 +30625,13 @@
     "type": "sports",
     "year": null,
     "channels": [
+      "NESN.PLUS.us",
       "tvpassport.NESN.PLUS.us"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/TVPassport.xml",
+      "guides/TVPassport.xml.gz"
     ],
     "categories": [
       "Boxing",
@@ -31555,6 +32014,25 @@
     "folder": "sports/C/Cheyenne Frontier Days"
   },
   {
+    "key": "8a1d32fc690462e51648",
+    "name": "CHI Geneva",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "HorseAndCountry.uk",
+      "uk.HorseAndCountry.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/C/CHI Geneva"
+  },
+  {
     "key": "a40c07dbfc8034bddbb8",
     "name": "Chicago Sports Tonight: The Offseason",
     "type": "sports",
@@ -32642,6 +33120,26 @@
     "folder": "sports/C/CNBC Sports"
   },
   {
+    "key": "e62cd7b022a98340bb3a",
+    "name": "CNBC Sports PGA Tour",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "CNBC.uk",
+      "uk.CNBC.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Golf",
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/C/CNBC Sports PGA Tour"
+  },
+  {
     "key": "be18847c5434efd0a611",
     "name": "Coaches Corner",
     "type": "sports",
@@ -33508,6 +34006,9 @@
       "FOX.SPORTS.1.us",
       "FOX.SPORTS.2.us",
       "NCAACollegeSportsPackage1.ca",
+      "TBS.us",
+      "TNT.us",
+      "TRUTV.us",
       "TSN1.ca",
       "TSN2.ca",
       "TSN3.ca",
@@ -33646,6 +34147,9 @@
       "ESPN.NEWS.us",
       "ESPN.us@SD",
       "ESPN2.us",
+      "TBS.us",
+      "TNT.us",
+      "TRUTV.us",
       "tvpassport.ABC.BOSTON.us",
       "tvpassport.ABC.PORTLAND.us",
       "tvpassport.ESPN.NEWS.us",
@@ -35714,6 +36218,30 @@
     "folder": "sports/C/Coppa Italia"
   },
   {
+    "key": "0a5a1456b8cee08abfc9",
+    "name": "Coppa Italia Show",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "PremierSports1.ie",
+      "PremierSports1.uk",
+      "uk.PremierSports1.ie",
+      "uk.PremierSports1.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Football",
+      "Soccer",
+      "Sport",
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/C/Coppa Italia Show"
+  },
+  {
     "key": "9e4fcea0cfb462cc5bb9",
     "name": "Cornerstones: A Century of Boston Bruins Hockey",
     "type": "sports",
@@ -36942,6 +37470,28 @@
     "folder": "sports/C/Crystal Palace @ Liverpool"
   },
   {
+    "key": "b3dff78647686214e3d6",
+    "name": "Crystal Palace @ Sunderland",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "CrystalPalace.epl",
+      "Sunderland.epl",
+      "uk.CrystalPalace.epl",
+      "uk.Sunderland.epl"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Football",
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/C/Crystal Palace @ Sunderland"
+  },
+  {
     "key": "b2b9a57ff46d612334d8",
     "name": "Crystal Palace U21 @ Luton Town",
     "type": "sports",
@@ -37222,6 +37772,25 @@
     ],
     "providerIds": {},
     "folder": "sports/C/Cycling"
+  },
+  {
+    "key": "3345937e31721b8e5411",
+    "name": "Cyclocross",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "TNTSports7.uk",
+      "uk.TNTSports7.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/C/Cyclocross"
   },
   {
     "key": "86754d4d206adb356f95",
@@ -39456,6 +40025,25 @@
     ],
     "providerIds": {},
     "folder": "sports/D/Dirty Driving  Thundercars of Indiana"
+  },
+  {
+    "key": "8039cff28a263d298120",
+    "name": "Dirçəliş FK vs. Araz-Naxçıvan PFK",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "DAZN1.uk",
+      "uk.DAZN1.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/D/Dirçəliş FK vs. Araz-Naxçıvan PFK"
   },
   {
     "key": "aab21ae1e8d5f5702642",
@@ -42497,6 +43085,29 @@
     "folder": "sports/E/Equestrian"
   },
   {
+    "key": "145d8fb17d2587304ffc",
+    "name": "Equestrian: The London Horse Show 2026",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "BBCTwoEngland.uk",
+      "BBCTwoNorthernIreland.uk",
+      "BBCTwoWales.uk",
+      "uk.BBCTwoEngland.uk",
+      "uk.BBCTwoNorthernIreland.uk",
+      "uk.BBCTwoWales.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/E/Equestrian  The London Horse Show 2026"
+  },
+  {
     "key": "70e5719836519bc73ac1",
     "name": "Equipo F",
     "type": "sports",
@@ -42543,6 +43154,25 @@
     ],
     "providerIds": {},
     "folder": "sports/E/Equipo Scrum"
+  },
+  {
+    "key": "42c7d0a9c1aab4927ad4",
+    "name": "Equus Worldwide",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "HorseAndCountry.uk",
+      "uk.HorseAndCountry.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/E/Equus Worldwide"
   },
   {
     "key": "5c0f9adbafd8c2482eab",
@@ -43176,10 +43806,12 @@
       "PremierSports1.uk",
       "PremierSports2.ie",
       "PremierSports2.uk",
+      "PremierSportsRugby.uk",
       "uk.PremierSports1.ie",
       "uk.PremierSports1.uk",
       "uk.PremierSports2.ie",
-      "uk.PremierSports2.uk"
+      "uk.PremierSports2.uk",
+      "uk.PremierSportsRugby.uk"
     ],
     "sources": [
       "guides/Master.xml.gz",
@@ -43336,6 +43968,28 @@
     ],
     "providerIds": {},
     "folder": "sports/E/Everton @ Leeds United"
+  },
+  {
+    "key": "87a311fb005ef39b9370",
+    "name": "Everton @ Nottingham Forest",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "Everton.epl",
+      "NottinghamForest.epl",
+      "uk.Everton.epl",
+      "uk.NottinghamForest.epl"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Football",
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/E/Everton @ Nottingham Forest"
   },
   {
     "key": "76331ca012db4dec6d2a",
@@ -52831,6 +53485,26 @@
     "folder": "sports/F/Fightland"
   },
   {
+    "key": "0ac74428d060343b68e2",
+    "name": "FIL Luge World Cup",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "TNTSports3.uk",
+      "uk.TNTSports3.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Luge",
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/F/FIL Luge World Cup"
+  },
+  {
     "key": "09da88587a2dc13dd80a",
     "name": "Filipino Trail Bikers",
     "type": "sports",
@@ -52945,7 +53619,11 @@
     "type": "sports",
     "year": null,
     "channels": [
+      "ITV4+1.uk",
+      "ITV4.uk",
       "TNTSports4.uk",
+      "uk.ITV4+1.uk",
+      "uk.ITV4.uk",
       "uk.TNTSports4.uk"
     ],
     "sources": [
@@ -53167,6 +53845,26 @@
     ],
     "providerIds": {},
     "folder": "sports/F/Fins n' Skins Classic Adventures"
+  },
+  {
+    "key": "5e7387c726d9dd90197e",
+    "name": "Fiorentina vs Bologna",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "canada.fuboSportsNetwork.ca",
+      "fuboSportsNetwork.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Soccer",
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/F/Fiorentina vs Bologna"
   },
   {
     "key": "10c2fca04da8f549f043",
@@ -54087,7 +54785,9 @@
     "year": null,
     "channels": [
       "TNTSports2.uk",
-      "uk.TNTSports2.uk"
+      "TNTSports3.uk",
+      "uk.TNTSports2.uk",
+      "uk.TNTSports3.uk"
     ],
     "sources": [
       "guides/Master.xml.gz",
@@ -54106,9 +54806,13 @@
     "type": "sports",
     "year": null,
     "channels": [
+      "TNTSports1.uk",
       "TNTSports2.uk",
+      "TNTSports3.uk",
       "TNTSports4.uk",
+      "uk.TNTSports1.uk",
       "uk.TNTSports2.uk",
+      "uk.TNTSports3.uk",
       "uk.TNTSports4.uk"
     ],
     "sources": [
@@ -54796,6 +55500,28 @@
     ],
     "providerIds": {},
     "folder": "sports/F/Flats Class"
+  },
+  {
+    "key": "e5fc24c21e25442b44f2",
+    "name": "Fleetwood Town FC @ Colchester United FC",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "ColchesterUnitedFC.efl",
+      "FleetwoodTownFC.efl",
+      "uk.ColchesterUnitedFC.efl",
+      "uk.FleetwoodTownFC.efl"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Football",
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/F/Fleetwood Town FC @ Colchester United FC"
   },
   {
     "key": "0f22190f376d0210a318",
@@ -55517,6 +56243,7 @@
       "SkySportsAction.uk",
       "SkySportsMainEvent.uk",
       "SkySportsMainEventUHD.uk",
+      "TSN1.ca",
       "TSN3.ca",
       "canada.CTVCalgary-CFCN.ca",
       "canada.CTVEdmonton-CFRN.ca",
@@ -55541,6 +56268,7 @@
       "canada.CTVWinnipeg-CKY.ca",
       "canada.CTVYorkton-CICC.ca",
       "canada.NBCWBTS-East.ca",
+      "canada.TSN1.ca",
       "canada.TSN3.ca",
       "tvpassport.NBC.BOSTON.us",
       "tvpassport.NBC.PORTLAND.us",
@@ -58761,6 +59489,27 @@
     "folder": "sports/G/GAA 70's  Réabhlóid Sóisialta"
   },
   {
+    "key": "0840e0eb54b76e541315",
+    "name": "GAA Beo",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "TG4.ie",
+      "uk.TG4.ie"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Gaelic Football",
+      "Sport",
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/G/GAA Beo"
+  },
+  {
     "key": "39cc20565b34240c2317",
     "name": "Gadzhiev vs. Rungruanglek: ONE Friday Fights 140-Bangkok",
     "type": "sports",
@@ -60512,6 +61261,26 @@
     ],
     "providerIds": {},
     "folder": "sports/G/Genesis Scottish Open"
+  },
+  {
+    "key": "4dca8f77d1ff3b5e51b8",
+    "name": "Genoa vs Udinese",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "canada.fuboSportsNetwork7.ca",
+      "fuboSportsNetwork7.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Soccer",
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/G/Genoa vs Udinese"
   },
   {
     "key": "e2ce3d1567f88bb625ba",
@@ -64726,6 +65495,90 @@
     "folder": "sports/G/Greater Ontario Junior Hockey League"
   },
   {
+    "key": "32ee0d8a502e08115d5f",
+    "name": "Greatest Comebacks: Darren Beveridge vs Dean Gallagher",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "ModusSuperSeriesDarts.uk",
+      "uk.ModusSuperSeriesDarts.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Darts",
+      "Special",
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/G/Greatest Comebacks  Darren Beveridge vs Dean Gallagher"
+  },
+  {
+    "key": "52c8724e5424625dc40e",
+    "name": "Greatest Comebacks: Derek Coulson vs Scott Taylor",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "ModusSuperSeriesDarts.uk",
+      "uk.ModusSuperSeriesDarts.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Darts",
+      "Special",
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/G/Greatest Comebacks  Derek Coulson vs Scott Taylor"
+  },
+  {
+    "key": "fba4249cd2c3eb045003",
+    "name": "Greatest Comebacks: Llew Bevan vs Dom Taylor",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "ModusSuperSeriesDarts.uk",
+      "uk.ModusSuperSeriesDarts.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Darts",
+      "Special",
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/G/Greatest Comebacks  Llew Bevan vs Dom Taylor"
+  },
+  {
+    "key": "0ee6c10b9deb2b02061d",
+    "name": "Greatest Comebacks: Luke Littler vs Alexander Merkx",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "ModusSuperSeriesDarts.uk",
+      "uk.ModusSuperSeriesDarts.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Darts",
+      "Special",
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/G/Greatest Comebacks  Luke Littler vs Alexander Merkx"
+  },
+  {
     "key": "251e61510631647bda06",
     "name": "Greatest Games: College Football",
     "type": "sports",
@@ -67367,6 +68220,28 @@
     ],
     "providerIds": {},
     "folder": "sports/H/Heart of Midlothian @ Dundee United"
+  },
+  {
+    "key": "b4468d8d79f18f756037",
+    "name": "Heart of Midlothian @ Rangers",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "HeartofMidlothian.spfl",
+      "Rangers.spfl",
+      "uk.HeartofMidlothian.spfl",
+      "uk.Rangers.spfl"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Football",
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/H/Heart of Midlothian @ Rangers"
   },
   {
     "key": "7967afe5a1533a9e2d33",
@@ -71605,6 +72480,30 @@
     "channels": [
       "TNTSports3.uk",
       "TNTSports4.uk",
+      "TNTSports5.uk",
+      "uk.TNTSports3.uk",
+      "uk.TNTSports4.uk",
+      "uk.TNTSports5.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Bobsleigh",
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/I/IBSF World Cup"
+  },
+  {
+    "key": "be21b19c1fbb15c5178c",
+    "name": "IBSF World Cup Bobsleigh",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "TNTSports3.uk",
+      "TNTSports4.uk",
       "uk.TNTSports3.uk",
       "uk.TNTSports4.uk"
     ],
@@ -71617,7 +72516,7 @@
       "Sports"
     ],
     "providerIds": {},
-    "folder": "sports/I/IBSF World Cup"
+    "folder": "sports/I/IBSF World Cup Bobsleigh"
   },
   {
     "key": "554553186430011faaa9",
@@ -75550,8 +76449,10 @@
     "channels": [
       "TNTSports1.uk",
       "TNTSports2.uk",
+      "TNTSports4.uk",
       "uk.TNTSports1.uk",
-      "uk.TNTSports2.uk"
+      "uk.TNTSports2.uk",
+      "uk.TNTSports4.uk"
     ],
     "sources": [
       "guides/Master.xml.gz",
@@ -76039,6 +76940,26 @@
     ],
     "providerIds": {},
     "folder": "sports/I/Ipswich Town @ Arsenal"
+  },
+  {
+    "key": "764d55212854aa4b22bc",
+    "name": "Ipswich Town @ Brighton \\u0026 Hove Albion FC",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "BrightonAndHoveAlbionFC.epl",
+      "uk.BrightonAndHoveAlbionFC.epl"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Football",
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/I/Ipswich Town @ Brighton  u0026 Hove Albion FC"
   },
   {
     "key": "cf9401142941e2f4fe3b",
@@ -77415,6 +78336,26 @@
     ],
     "providerIds": {},
     "folder": "sports/J/Just Killn' Time"
+  },
+  {
+    "key": "c66dec1d95efe66ffc21",
+    "name": "Justin Rose Junior Championship Golf",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "SkySportsGolf.uk",
+      "uk.SkySportsGolf.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Golf",
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/J/Justin Rose Junior Championship Golf"
   },
   {
     "key": "e2ccb85f9f5f4b07c1e4",
@@ -82152,6 +83093,26 @@
     "folder": "sports/L/Live on the Line"
   },
   {
+    "key": "0cbe5017ea978ffdf20f",
+    "name": "Live PNC Championship Golf",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "SkySportsGolf.uk",
+      "uk.SkySportsGolf.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Golf",
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/L/Live PNC Championship Golf"
+  },
+  {
     "key": "e52947fdc34ca2747a4d",
     "name": "Live Premiership Women's Rugby",
     "type": "sports",
@@ -83151,6 +84112,26 @@
     ],
     "providerIds": {},
     "folder": "sports/L/Locked on Women's Basketball"
+  },
+  {
+    "key": "6259db85ae0a4bff775b",
+    "name": "London International Horse Show",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "BBCTwo.uk",
+      "uk.BBCTwo.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Equestrian",
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/L/London International Horse Show"
   },
   {
     "key": "d782afc0deb678f26fa1",
@@ -84371,8 +85352,10 @@
     "channels": [
       "TNTSports2.uk",
       "TNTSports3.uk",
+      "TNTSports4.uk",
       "uk.TNTSports2.uk",
-      "uk.TNTSports3.uk"
+      "uk.TNTSports3.uk",
+      "uk.TNTSports4.uk"
     ],
     "sources": [
       "guides/Master.xml.gz",
@@ -84822,6 +85805,28 @@
     ],
     "providerIds": {},
     "folder": "sports/M/Manchester City @ Newcastle United"
+  },
+  {
+    "key": "fb8964681a3bf59f207f",
+    "name": "Manchester United @ Arsenal",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "Arsenal.epl",
+      "ManchesterUnited.epl",
+      "uk.Arsenal.epl",
+      "uk.ManchesterUnited.epl"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Football",
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/M/Manchester United @ Arsenal"
   },
   {
     "key": "614771f979f7c90a722b",
@@ -86074,6 +87079,25 @@
     "folder": "sports/M/Meeting and Sailing At Les Voiles St Tropez 2019"
   },
   {
+    "key": "16285640b95d681325c2",
+    "name": "Meg, Simon and Kate's Safari Adventure",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "HorseAndCountry.uk",
+      "uk.HorseAndCountry.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/M/Meg, Simon and Kate's Safari Adventure"
+  },
+  {
     "key": "d36dd300cb9a9421c0b4",
     "name": "Megan's Ride to Win",
     "type": "sports",
@@ -86735,9 +87759,11 @@
       "TNTSports1.uk",
       "TNTSports2.uk",
       "TNTSports3.uk",
+      "TNTSports4.uk",
       "uk.TNTSports1.uk",
       "uk.TNTSports2.uk",
-      "uk.TNTSports3.uk"
+      "uk.TNTSports3.uk",
+      "uk.TNTSports4.uk"
     ],
     "sources": [
       "guides/Master.xml.gz",
@@ -92663,6 +93689,27 @@
     "folder": "sports/M/Munich Ravens at Paris Musketeers"
   },
   {
+    "key": "aa7878e0b51d2a5d2fba",
+    "name": "Murph Meets",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "ModusSuperSeriesDarts.uk",
+      "uk.ModusSuperSeriesDarts.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Darts",
+      "Series",
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/M/Murph Meets"
+  },
+  {
     "key": "77f7d16f3dd930f10d2d",
     "name": "Murray's Moments",
     "type": "sports",
@@ -93908,6 +94955,25 @@
     ],
     "providerIds": {},
     "folder": "sports/N/National Icons"
+  },
+  {
+    "key": "54c035e5e913e2ac11f8",
+    "name": "National Racehorse Week",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "HorseAndCountry.uk",
+      "uk.HorseAndCountry.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/N/National Racehorse Week"
   },
   {
     "key": "6cfe55eb52c55213c487",
@@ -96095,6 +97161,26 @@
     ],
     "providerIds": {},
     "folder": "sports/N/Newswire with Craig Mish"
+  },
+  {
+    "key": "2f91c07bb860017a7d5e",
+    "name": "Next Event: Arsenal FC vs Manchester United on 2026-12-20 at 11:15AM EST",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "canada.fuboSportsNetwork4K.ca",
+      "fuboSportsNetwork4K.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Soccer",
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/N/Next Event  Arsenal FC vs Manchester United on 2026-12-20 at 11 15AM EST"
   },
   {
     "key": "7867fa233565b4c49b7b",
@@ -98622,6 +99708,27 @@
     "folder": "sports/N/Next Event  NHL  Columbus Blue Jackets at Washington Capitals on 2026-12-26 at 08 00PM EST"
   },
   {
+    "key": "555e992c4bbe8c0bf361",
+    "name": "Next Event: NHL: Dallas Stars at Winnipeg Jets on 2026-12-20 at 05:00PM EST",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "canada.rogerssupersports454.ca",
+      "rogerssupersports454.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Hockey",
+      "NHL",
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/N/Next Event  NHL  Dallas Stars at Winnipeg Jets on 2026-12-20 at 05 00PM EST"
+  },
+  {
     "key": "8770ef9298e85a9a05e1",
     "name": "Next Event: NHL: Detroit Red Wings at Buffalo Sabres on 2026-12-28 at 07:00PM EST",
     "type": "sports",
@@ -98727,6 +99834,27 @@
     "folder": "sports/N/Next Event  NHL  Nashville Predators at Florida Panthers on 2026-12-28 at 07 00PM EST"
   },
   {
+    "key": "8d5655ffdd427bbbe3c2",
+    "name": "Next Event: NHL: Nashville Predators at New Jersey Devils on 2026-12-20 at 07:00PM EST",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "canada.rogerssupersports455.ca",
+      "rogerssupersports455.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Hockey",
+      "NHL",
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/N/Next Event  NHL  Nashville Predators at New Jersey Devils on 2026-12-20 at 07 00PM EST"
+  },
+  {
     "key": "03793d11cf3e8594d66d",
     "name": "Next Event: NHL: New Jersey Devils at Buffalo Sabres on 2026-12-26 at 07:00PM EST",
     "type": "sports",
@@ -98811,6 +99939,27 @@
     "folder": "sports/N/Next Event  NHL  New York Islanders at Boston Bruins on 2026-12-26 at 07 00PM EST"
   },
   {
+    "key": "4209bffdee3c24d8d8d8",
+    "name": "Next Event: NHL: New York Rangers at New York Islanders on 2026-12-20 at 07:00PM EST",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "canada.rogerssupersports456.ca",
+      "rogerssupersports456.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Hockey",
+      "NHL",
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/N/Next Event  NHL  New York Rangers at New York Islanders on 2026-12-20 at 07 00PM EST"
+  },
+  {
     "key": "8da0292d5adb6d67f5c1",
     "name": "Next Event: NHL: Philadelphia Flyers at Seattle Kraken on 2026-12-29 at 09:30PM EST",
     "type": "sports",
@@ -98851,6 +100000,27 @@
     ],
     "providerIds": {},
     "folder": "sports/N/Next Event  NHL  Pittsburgh Penguins at Carolina Hurricanes on 2026-12-26 at 07 00PM EST"
+  },
+  {
+    "key": "0f9303e26a4ec66673e7",
+    "name": "Next Event: NHL: Seattle Kraken at Colorado Avalanche on 2026-12-20 at 08:00PM EST",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "canada.rogerssupersports457.ca",
+      "rogerssupersports457.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Hockey",
+      "NHL",
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/N/Next Event  NHL  Seattle Kraken at Colorado Avalanche on 2026-12-20 at 08 00PM EST"
   },
   {
     "key": "48efe542e47960197bf4",
@@ -99422,6 +100592,27 @@
     "folder": "sports/N/Next Event  OHL  Owen Sound Attack at Barrie Colts on 2026-12-31 at 07 30PM EST"
   },
   {
+    "key": "7d47ed685b0ac9e77e9f",
+    "name": "Next Event: OHL: Peterborough Petes at Oshawa Generals on 2026-12-20 at 06:00PM EST",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "canada.rogerssupersports466.ca",
+      "rogerssupersports466.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Hockey",
+      "OHL",
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/N/Next Event  OHL  Peterborough Petes at Oshawa Generals on 2026-12-20 at 06 00PM EST"
+  },
+  {
     "key": "b3b29b611af97eb845da",
     "name": "Next Event: OHL: Saginaw Spirit at Flint Firebirds on 2026-12-28 at 07:00PM EST",
     "type": "sports",
@@ -99606,6 +100797,26 @@
     "folder": "sports/N/Next Event  USCBM  Gardner-Webb at Kentucky on 2026-12-28 at 07 00PM EST"
   },
   {
+    "key": "b41d8685c32100d50d75",
+    "name": "Next Event: USCBM: Houston at Florida State on 2026-12-20 at 01:00PM EST",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "canada.rogerssupersports446.ca",
+      "rogerssupersports446.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Sports",
+      "USCBM"
+    ],
+    "providerIds": {},
+    "folder": "sports/N/Next Event  USCBM  Houston at Florida State on 2026-12-20 at 01 00PM EST"
+  },
+  {
     "key": "c8a2d14d7cc7fa76dff6",
     "name": "Next Event: USCBM: Indiana State at Kansas on 2026-12-22 at 06:00PM EST",
     "type": "sports",
@@ -99664,6 +100875,26 @@
     ],
     "providerIds": {},
     "folder": "sports/N/Next Event  USCBM  Louisiana at LSU on 2026-12-22 at 06 00PM EST"
+  },
+  {
+    "key": "e6915ad2f8c4c3bcd105",
+    "name": "Next Event: USCBM: Northwestern at Oklahoma State on 2026-12-20 at 01:00PM EST",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "canada.rogerssupersports447.ca",
+      "rogerssupersports447.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Sports",
+      "USCBM"
+    ],
+    "providerIds": {},
+    "folder": "sports/N/Next Event  USCBM  Northwestern at Oklahoma State on 2026-12-20 at 01 00PM EST"
   },
   {
     "key": "bc87941595df4f9b1297",
@@ -99766,6 +100997,26 @@
     "folder": "sports/N/Next Event  USCBM  Syracuse at Florida State on 2026-12-29 at 06 00PM EST"
   },
   {
+    "key": "81b6c159d1c60ef109be",
+    "name": "Next Event: USCBM: UConn at Virginia on 2026-12-20 at 03:00PM EST",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "canada.rogerssupersports448.ca",
+      "rogerssupersports448.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Sports",
+      "USCBM"
+    ],
+    "providerIds": {},
+    "folder": "sports/N/Next Event  USCBM  UConn at Virginia on 2026-12-20 at 03 00PM EST"
+  },
+  {
     "key": "3ad8bc19a3f7f8719c88",
     "name": "Next Event: USCBM: Virginia at Clemson on 2026-12-29 at 06:00PM EST",
     "type": "sports",
@@ -99824,6 +101075,46 @@
     ],
     "providerIds": {},
     "folder": "sports/N/Next Event  USCBW  Alabama at South Carolina on 2026-12-31 at 07 00PM EST"
+  },
+  {
+    "key": "9592ee1ae28c7aa599d8",
+    "name": "Next Event: USCBW: Charleston Southern at Florida on 2026-12-20 at 12:00PM EST",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "canada.rogerssupersports445.ca",
+      "rogerssupersports445.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Sports",
+      "USCBW"
+    ],
+    "providerIds": {},
+    "folder": "sports/N/Next Event  USCBW  Charleston Southern at Florida on 2026-12-20 at 12 00PM EST"
+  },
+  {
+    "key": "2b28668cddf7e2f24830",
+    "name": "Next Event: USCBW: Navy at NC State on 2026-12-20 at 12:00PM EST",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "canada.rogerssupersports444.ca",
+      "rogerssupersports444.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Sports",
+      "USCBW"
+    ],
+    "providerIds": {},
+    "folder": "sports/N/Next Event  USCBW  Navy at NC State on 2026-12-20 at 12 00PM EST"
   },
   {
     "key": "0f8b8ad1bc479c5e7b94",
@@ -100996,6 +102287,26 @@
     ],
     "providerIds": {},
     "folder": "sports/N/Next Game  AFC Wimbledon @ Oxford United on 2027-01-09 at 07 30AM EST"
+  },
+  {
+    "key": "b1da7df3f31d12835045",
+    "name": "Next Game: Aldershot Town vs t68 on 2026-12-20 at 11:00AM EST",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "AldershotTown.NationalLeague",
+      "uk.AldershotTown.NationalLeague"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Football",
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/N/Next Game  Aldershot Town vs t68 on 2026-12-20 at 11 00AM EST"
   },
   {
     "key": "88aea2d05ed7ab947bd5",
@@ -103071,6 +104382,25 @@
     "folder": "sports/N/Next Game  Buffalo @ Pittsburgh on 2026-12-22 at 07 00PM EST"
   },
   {
+    "key": "6b84292f37e5fa81ffe6",
+    "name": "Next Game: Buongiorno Serie A on 2026-12-21 at 02:00AM EST",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "DAZN1.uk",
+      "uk.DAZN1.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/N/Next Game  Buongiorno Serie A on 2026-12-21 at 02 00AM EST"
+  },
+  {
     "key": "afccb35342e09666fd79",
     "name": "Next Game: Buongiorno Serie A on 2026-12-22 at 02:00AM EST",
     "type": "sports",
@@ -104781,6 +106111,25 @@
     "folder": "sports/N/Next Game  Detroit @ Nashville on 2026-12-26 at 07 00PM EST"
   },
   {
+    "key": "88403889b4e75d19ac75",
+    "name": "Next Game: Dirçəliş FK vs. Araz-Naxçıvan PFK on 2026-12-21 at 06:00AM EST",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "DAZN1.uk",
+      "uk.DAZN1.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/N/Next Game  Dirçəliş FK vs. Araz-Naxçıvan PFK on 2026-12-21 at 06 00AM EST"
+  },
+  {
     "key": "9467ad25e03fb6976db2",
     "name": "Next Game: Doncaster Rovers FC @ Blackpool FC on 2027-01-01 at 10:00AM EST",
     "type": "sports",
@@ -105757,6 +107106,25 @@
     "folder": "sports/N/Next Game  Flint Firebirds @ Soo Greyhounds on 2026-12-30 at 06 07PM EST"
   },
   {
+    "key": "3d0b70779a1ed7d25cc0",
+    "name": "Next Game: Focus Serie A on 2026-12-21 at 03:00AM EST",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "DAZN2.uk",
+      "uk.DAZN2.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/N/Next Game  Focus Serie A on 2026-12-21 at 03 00AM EST"
+  },
+  {
     "key": "26b526d6e4564eb13504",
     "name": "Next Game: Focus Serie A on 2026-12-22 at 03:00AM EST",
     "type": "sports",
@@ -106428,6 +107796,28 @@
     ],
     "providerIds": {},
     "folder": "sports/N/Next Game  Heart of Midlothian @ Dundee United on 2027-01-12 at 02 45PM EST"
+  },
+  {
+    "key": "1c8c430f22c873d6f112",
+    "name": "Next Game: Heart of Midlothian @ Rangers on 2026-12-20 at 09:30AM EST",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "HeartofMidlothian.spfl",
+      "Rangers.spfl",
+      "uk.HeartofMidlothian.spfl",
+      "uk.Rangers.spfl"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Football",
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/N/Next Game  Heart of Midlothian @ Rangers on 2026-12-20 at 09 30AM EST"
   },
   {
     "key": "4bb0f22b581817dd3d09",
@@ -107898,6 +109288,28 @@
     "folder": "sports/N/Next Game  Manchester City @ Newcastle United on 2026-12-26 at 03 00PM EST"
   },
   {
+    "key": "ba5b74deb47d9a161c72",
+    "name": "Next Game: Manchester United @ Arsenal on 2026-12-20 at 11:30AM EST",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "Arsenal.epl",
+      "ManchesterUnited.epl",
+      "uk.Arsenal.epl",
+      "uk.ManchesterUnited.epl"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Football",
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/N/Next Game  Manchester United @ Arsenal on 2026-12-20 at 11 30AM EST"
+  },
+  {
     "key": "1fffd9d35a5db775c46d",
     "name": "Next Game: Manchester United @ Aston Villa on 2027-01-16 at 12:30PM EST",
     "type": "sports",
@@ -109358,6 +110770,25 @@
     ],
     "providerIds": {},
     "folder": "sports/N/Next Game  NSL on TSN  Halifax vs. Ottawa on 2026-08-03 at 02 00PM EDT"
+  },
+  {
+    "key": "f669c1275dc54fc4389e",
+    "name": "Next Game: Obiettivo sulla Serie A on 2026-12-21 at 07:00AM EST",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "DAZN2.uk",
+      "uk.DAZN2.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/N/Next Game  Obiettivo sulla Serie A on 2026-12-21 at 07 00AM EST"
   },
   {
     "key": "0bb9acbc612f17512ab2",
@@ -111773,6 +113204,25 @@
     ],
     "providerIds": {},
     "folder": "sports/N/Next Game  Shrewsbury Town FC @ Newport County AFC on 2026-12-29 at 02 45PM EST"
+  },
+  {
+    "key": "f1b071241aa22d234ad6",
+    "name": "Next Game: Social Corner on 2026-12-21 at 09:00AM EST",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "DAZN4.uk",
+      "uk.DAZN4.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/N/Next Game  Social Corner on 2026-12-21 at 09 00AM EST"
   },
   {
     "key": "9b21fdc3a3a0bd8d19df",
@@ -114445,6 +115895,25 @@
     "folder": "sports/N/Next Game  Wolverhampton Wanderers @ Watford FC on 2026-12-29 at 02 45PM EST"
   },
   {
+    "key": "016963d7e13b9701481e",
+    "name": "Next Game: World Darts Championship - Day 11 Session 1 on 2026-12-21 at 07:30AM EST",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "DAZN3.uk",
+      "uk.DAZN3.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/N/Next Game  World Darts Championship - Day 11 Session 1 on 2026-12-21 at 07 30AM EST"
+  },
+  {
     "key": "5bb82c4b00051c33bdda",
     "name": "Next Game: World Darts Championship - Day 11 Session 2 on 2026-12-21 at 02:00PM EST",
     "type": "sports",
@@ -116296,6 +117765,27 @@
     "folder": "sports/N/NHL  Columbus Blue Jackets at Washington Capitals"
   },
   {
+    "key": "98a57c5d269d5ef891ca",
+    "name": "NHL: Dallas Stars at Winnipeg Jets",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "canada.rogerssupersports454.ca",
+      "rogerssupersports454.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Hockey",
+      "NHL",
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/N/NHL  Dallas Stars at Winnipeg Jets"
+  },
+  {
     "key": "2890b62ac373c77881da",
     "name": "NHL: Detroit Red Wings at Buffalo Sabres",
     "type": "sports",
@@ -116566,6 +118056,27 @@
     "folder": "sports/N/NHL  Nashville Predators at Florida Panthers"
   },
   {
+    "key": "589a36f23da0a9a2993e",
+    "name": "NHL: Nashville Predators at New Jersey Devils",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "canada.rogerssupersports455.ca",
+      "rogerssupersports455.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Hockey",
+      "NHL",
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/N/NHL  Nashville Predators at New Jersey Devils"
+  },
+  {
     "key": "b4bdeff00849be34c4ec",
     "name": "NHL Network Countdown",
     "type": "sports",
@@ -116698,6 +118209,27 @@
     ],
     "providerIds": {},
     "folder": "sports/N/NHL  New York Islanders at Boston Bruins"
+  },
+  {
+    "key": "4c6ffb53eaa352086404",
+    "name": "NHL: New York Rangers at New York Islanders",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "canada.rogerssupersports456.ca",
+      "rogerssupersports456.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Hockey",
+      "NHL",
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/N/NHL  New York Rangers at New York Islanders"
   },
   {
     "key": "75bf1e89108416fa5330",
@@ -116926,6 +118458,27 @@
     ],
     "providerIds": {},
     "folder": "sports/N/NHL's Best of 2026"
+  },
+  {
+    "key": "50f5ddb653ecf9b49edb",
+    "name": "NHL: Seattle Kraken at Colorado Avalanche",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "canada.rogerssupersports457.ca",
+      "rogerssupersports457.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Hockey",
+      "NHL",
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/N/NHL  Seattle Kraken at Colorado Avalanche"
   },
   {
     "key": "0f31f7a4c22eaca5ca0f",
@@ -117337,6 +118890,7 @@
       "211991",
       "33178",
       "59305",
+      "FOX.SPORTS.2.us",
       "fast.211991",
       "fast.33178",
       "fast.59305",
@@ -117344,7 +118898,9 @@
     ],
     "sources": [
       "guides/FAST.xml.gz",
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/TVPassport.xml",
+      "guides/TVPassport.xml.gz"
     ],
     "categories": [
       "Auto Racing",
@@ -118733,6 +120289,26 @@
     ],
     "providerIds": {},
     "folder": "sports/N/Nottingham Forest @ Newcastle United"
+  },
+  {
+    "key": "1b50a7fff0732e0aece7",
+    "name": "Nottingham Forest vs Everton FC",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "canada.fuboSportsNetwork2.ca",
+      "fuboSportsNetwork2.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Soccer",
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/N/Nottingham Forest vs Everton FC"
   },
   {
     "key": "3241e766d91ebe62ea92",
@@ -120353,7 +121929,9 @@
     "year": null,
     "channels": [
       "DAZN1.uk",
-      "uk.DAZN1.uk"
+      "DAZN2.uk",
+      "uk.DAZN1.uk",
+      "uk.DAZN2.uk"
     ],
     "sources": [
       "guides/Master.xml.gz",
@@ -120912,6 +122490,8 @@
     "year": null,
     "channels": [
       "RogersTVBarrie.ca",
+      "RogersTVOshawa_Whitby.ca",
+      "canada.RogersTVOshawa_Whitby.ca",
       "canada.sportspkg466.ca",
       "sportspkg466.ca"
     ],
@@ -121053,6 +122633,27 @@
     ],
     "providerIds": {},
     "folder": "sports/O/OHL  Owen Sound Attack at Barrie Colts"
+  },
+  {
+    "key": "0318a4a43fb7b7bef64a",
+    "name": "OHL: Peterborough Petes at Oshawa Generals",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "canada.rogerssupersports466.ca",
+      "rogerssupersports466.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Hockey",
+      "OHL",
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/O/OHL  Peterborough Petes at Oshawa Generals"
   },
   {
     "key": "1bce7866174025c05635",
@@ -121482,6 +123083,46 @@
     ],
     "providerIds": {},
     "folder": "sports/O/On the Fly"
+  },
+  {
+    "key": "03dbfe96f08e2384f9e8",
+    "name": "On The Fringe",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "HorseAndCountry.uk",
+      "uk.HorseAndCountry.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/O/On The Fringe"
+  },
+  {
+    "key": "7006a1bca97e581a6480",
+    "name": "On the Oche",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "ModusSuperSeriesDarts.uk",
+      "uk.ModusSuperSeriesDarts.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Darts",
+      "Series",
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/O/On the Oche"
   },
   {
     "key": "e3172c007c82eedaea99",
@@ -122531,6 +124172,26 @@
     ],
     "providerIds": {},
     "folder": "sports/O/Onx Hunt Gameday"
+  },
+  {
+    "key": "4c40ba1b14f077389b1a",
+    "name": "Open Championship Official Film 2026",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "SkySportsGolf.uk",
+      "uk.SkySportsGolf.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Golf",
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/O/Open Championship Official Film 2026"
   },
   {
     "key": "aeb18904560ce4eb45e5",
@@ -125550,6 +127211,26 @@
     "folder": "sports/P/PGA TOUR -- The Drop"
   },
   {
+    "key": "79bed0ee6f404f2df969",
+    "name": "PGA TOUR: Year in Review",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "SkySportsGolf.uk",
+      "uk.SkySportsGolf.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Golf",
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/P/PGA TOUR  Year in Review"
+  },
+  {
     "key": "60b50a9a0c014bf7e699",
     "name": "PGF Documentaries",
     "type": "sports",
@@ -128103,6 +129784,27 @@
     "folder": "sports/P/Prairie Sportsman"
   },
   {
+    "key": "4f1d6132e58f85f6b42c",
+    "name": "Pranking Darts Players",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "ModusSuperSeriesDarts.uk",
+      "uk.ModusSuperSeriesDarts.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Darts",
+      "Special",
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/P/Pranking Darts Players"
+  },
+  {
     "key": "d14dc4b2d9844e35b23e",
     "name": "Pre-Boxing Day Fashion Sale - Save up to 40%",
     "type": "sports",
@@ -129177,6 +130879,7 @@
       "SkySportsMainEvent.uk",
       "SkySportsMainEventUHD.uk",
       "SkySportsMix.uk",
+      "SkySportsPlus.uk",
       "SkySportsPremierLeague.uk",
       "SkySportsPremierLeagueROI.uk",
       "SkySportsUltraHD.uk",
@@ -129192,6 +130895,7 @@
       "uk.SkySportsMainEvent.uk",
       "uk.SkySportsMainEventUHD.uk",
       "uk.SkySportsMix.uk",
+      "uk.SkySportsPlus.uk",
       "uk.SkySportsPremierLeague.uk",
       "uk.SkySportsPremierLeagueROI.uk",
       "uk.SkySportsUltraHD.uk",
@@ -132037,6 +133741,25 @@
     ],
     "providerIds": {},
     "folder": "sports/Q/Qatar T10 League"
+  },
+  {
+    "key": "5e29a570ea545e1d38b2",
+    "name": "Quadball",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "TSNTheOcho.ca",
+      "canada.TSNTheOcho.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/Q/Quadball"
   },
   {
     "key": "b106ca189b7a270a0fd4",
@@ -135168,10 +136891,14 @@
     "type": "sports",
     "year": null,
     "channels": [
+      "DMAX+1.uk",
+      "DMAX.uk",
       "DiscoveryTurbo+1.uk",
       "DiscoveryTurbo.uk",
       "Quest+1.uk",
       "Quest.uk",
+      "uk.DMAX+1.uk",
+      "uk.DMAX.uk",
       "uk.DiscoveryTurbo+1.uk",
       "uk.DiscoveryTurbo.uk",
       "uk.Quest+1.uk",
@@ -137802,16 +139529,21 @@
     "year": null,
     "channels": [
       "103108",
-      "fast.103108"
+      "LFCTV.uk",
+      "fast.103108",
+      "uk.LFCTV.uk"
     ],
     "sources": [
       "guides/FAST.xml.gz",
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [
+      "Football",
       "Show",
       "Soccer",
       "Special",
+      "Sports",
       "Sports non-event",
       "Sports talk"
     ],
@@ -139069,6 +140801,26 @@
     "folder": "sports/S/Scottish Premiership Football"
   },
   {
+    "key": "56c2602eeab6e6360f5e",
+    "name": "Scottish Women's Premier League",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "BBCAlba.uk",
+      "uk.BBCAlba.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Football",
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/S/Scottish Women's Premier League"
+  },
+  {
     "key": "580606a6cae3bd7dba6d",
     "name": "Scrum",
     "type": "sports",
@@ -139152,6 +140904,27 @@
     ],
     "providerIds": {},
     "folder": "sports/S/Scunthorpe United vs Woking"
+  },
+  {
+    "key": "b67d3e22700cb6ae66ad",
+    "name": "Scéalta Na Gcorn",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "TG4.ie",
+      "uk.TG4.ie"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Hurling",
+      "Sport",
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/S/Scéalta Na Gcorn"
   },
   {
     "key": "aa4f99dbf04593509f7e",
@@ -140383,6 +142156,26 @@
     ],
     "providerIds": {},
     "folder": "sports/S/Shamrock FC 375  Blow vs. Williams"
+  },
+  {
+    "key": "ba3d4e3fd9f85cb3324e",
+    "name": "Shankly's Second Coming",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "LFCTV.uk",
+      "uk.LFCTV.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Football",
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/S/Shankly's Second Coming"
   },
   {
     "key": "c0e62a3bb517f6317969",
@@ -143150,6 +144943,25 @@
     "folder": "sports/S/Skateboarding"
   },
   {
+    "key": "939dbf23465a29c7668d",
+    "name": "Ski Jumping World Cup",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "TNTSports6.uk",
+      "uk.TNTSports6.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/S/Ski Jumping World Cup"
+  },
+  {
     "key": "ad3027856d5ae434e826",
     "name": "Sky Golf Solheim Cup Captain's Picks",
     "type": "sports",
@@ -143865,8 +145677,10 @@
     "channels": [
       "DAZN10.uk",
       "DAZN3.uk",
+      "DAZN4.uk",
       "uk.DAZN10.uk",
-      "uk.DAZN3.uk"
+      "uk.DAZN3.uk",
+      "uk.DAZN4.uk"
     ],
     "sources": [
       "guides/Master.xml.gz",
@@ -143920,6 +145734,28 @@
     ],
     "providerIds": {},
     "folder": "sports/S/Solheim Cup Women's Golf"
+  },
+  {
+    "key": "5547fdd32a2a9377154d",
+    "name": "Solihull Moors vs FC Halifax Town",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "FCHalifaxTown.NationalLeague",
+      "SolihullMoors.NationalLeague",
+      "uk.FCHalifaxTown.NationalLeague",
+      "uk.SolihullMoors.NationalLeague"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Football",
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/S/Solihull Moors vs FC Halifax Town"
   },
   {
     "key": "7750fa324289c2548bf9",
@@ -146751,7 +148587,9 @@
     "year": null,
     "channels": [
       "VirginMediaFour.ie",
-      "uk.VirginMediaFour.ie"
+      "VirginOne+1.ie",
+      "uk.VirginMediaFour.ie",
+      "uk.VirginOne+1.ie"
     ],
     "sources": [
       "guides/Master.xml.gz",
@@ -149256,6 +151094,26 @@
     "folder": "sports/S/Sunderland @ RSC Anderlecht"
   },
   {
+    "key": "c738b4802658f363d1dd",
+    "name": "Sunderland vs Crystal Palace",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "canada.fuboSportsNetwork4.ca",
+      "fuboSportsNetwork4.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Soccer",
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/S/Sunderland vs Crystal Palace"
+  },
+  {
     "key": "a14450b796af7b2e1c7f",
     "name": "Super Bowl Classic Games",
     "type": "sports",
@@ -150396,9 +152254,11 @@
     "channels": [
       "TNTSports1.uk",
       "TNTSports2.uk",
+      "TNTSports3.uk",
       "TNTSports4.uk",
       "uk.TNTSports1.uk",
       "uk.TNTSports2.uk",
+      "uk.TNTSports3.uk",
       "uk.TNTSports4.uk"
     ],
     "sources": [
@@ -150497,6 +152357,26 @@
     ],
     "providerIds": {},
     "folder": "sports/T/t573 vs Forest Green Rovers"
+  },
+  {
+    "key": "1aef923f6d9d6b67515f",
+    "name": "t573 vs Wealdstone",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "Wealdstone.NationalLeague",
+      "uk.Wealdstone.NationalLeague"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Football",
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/T/t573 vs Wealdstone"
   },
   {
     "key": "0c53f3744e632ff5cb19",
@@ -150722,6 +152602,27 @@
     ],
     "providerIds": {},
     "folder": "sports/T/Talkin' Sports With My Dad"
+  },
+  {
+    "key": "ca7f88104cfd6ae9b0da",
+    "name": "talkSPORT GOALS",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "talkSPORT_TV.uk",
+      "uk.talkSPORT_TV.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Soccer",
+      "Sports",
+      "Talk"
+    ],
+    "providerIds": {},
+    "folder": "sports/T/talkSPORT GOALS"
   },
   {
     "key": "2b203a1b4c55662ba117",
@@ -152082,6 +153983,7 @@
       "TNTSports1.uk",
       "TNTSports2.uk",
       "TNTSports3.uk",
+      "TNTSports4.uk",
       "WILLOW.ca",
       "canada.WILLOW.ca",
       "uk.SkySportsCricket.uk",
@@ -152089,7 +153991,8 @@
       "uk.SkySportsMainEventUHD.uk",
       "uk.TNTSports1.uk",
       "uk.TNTSports2.uk",
-      "uk.TNTSports3.uk"
+      "uk.TNTSports3.uk",
+      "uk.TNTSports4.uk"
     ],
     "sources": [
       "guides/Master.xml.gz",
@@ -154524,6 +156427,27 @@
     "folder": "sports/T/The Brad Cesmat Show"
   },
   {
+    "key": "01581af6055ca353f71e",
+    "name": "The Brass Darts Challenge: With the Rising Stars",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "ModusSuperSeriesDarts.uk",
+      "uk.ModusSuperSeriesDarts.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Darts",
+      "Special",
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/T/The Brass Darts Challenge  With the Rising Stars"
+  },
+  {
     "key": "f726759980d15103751b",
     "name": "The Breakdown",
     "type": "sports",
@@ -156763,6 +158687,26 @@
     ],
     "providerIds": {},
     "folder": "sports/T/The Final Word"
+  },
+  {
+    "key": "669b02740a5a3f698287",
+    "name": "The Final Word with Majestic and Alan Pardew",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "talkSPORT_TV.uk",
+      "uk.talkSPORT_TV.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Sports",
+      "Sports talk"
+    ],
+    "providerIds": {},
+    "folder": "sports/T/The Final Word with Majestic and Alan Pardew"
   },
   {
     "key": "582e916c95fff2912c5a",
@@ -159535,9 +161479,11 @@
     "channels": [
       "TNTSports1.uk",
       "TNTSports2.uk",
+      "TNTSports3.uk",
       "TNTSports4.uk",
       "uk.TNTSports1.uk",
       "uk.TNTSports2.uk",
+      "uk.TNTSports3.uk",
       "uk.TNTSports4.uk"
     ],
     "sources": [
@@ -159952,6 +161898,26 @@
     ],
     "providerIds": {},
     "folder": "sports/T/The Ocean Race"
+  },
+  {
+    "key": "ff287ab049ca0e7b3676",
+    "name": "The Ocean Race Atlantic",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "CNBC.uk",
+      "uk.CNBC.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Sports",
+      "Sports Talk"
+    ],
+    "providerIds": {},
+    "folder": "sports/T/The Ocean Race Atlantic"
   },
   {
     "key": "02b0ff6632dc43029bc3",
@@ -164265,6 +166231,7 @@
     "channels": [
       "ABC.BOSTON.us",
       "ABC.PORTLAND.us",
+      "CBS.BOSTON.us",
       "CBS.PORTLAND.us",
       "CW..us",
       "DiscoveryChannel.us@East",
@@ -165217,6 +167184,26 @@
     ],
     "providerIds": {},
     "folder": "sports/T/Toque"
+  },
+  {
+    "key": "22928e1cdb167f8b1060",
+    "name": "Torino vs Cagliari",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "canada.fuboSportsNetwork5.ca",
+      "fuboSportsNetwork5.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Soccer",
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/T/Torino vs Cagliari"
   },
   {
     "key": "f3cb094f65ae8c7cf3b5",
@@ -166479,6 +168466,25 @@
     "folder": "sports/T/Trophée des Champions"
   },
   {
+    "key": "043b33ac64fb20d8cc62",
+    "name": "Truck and Tractor Pulling",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "TSNTheOcho.ca",
+      "canada.TSNTheOcho.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/T/Truck and Tractor Pulling"
+  },
+  {
     "key": "42e45270b771f248808d",
     "name": "Truck Night in America",
     "type": "sports",
@@ -166887,10 +168893,13 @@
     "type": "sports",
     "year": null,
     "channels": [
+      "ESPN.NEWS.us",
       "tvpassport.ESPN.NEWS.us"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/TVPassport.xml",
+      "guides/TVPassport.xml.gz"
     ],
     "categories": [
       "Outdoors",
@@ -166988,8 +168997,10 @@
     "type": "sports",
     "year": null,
     "channels": [
+      "TNTSports2.uk",
       "TNTSports3.uk",
       "TNTSports4.uk",
+      "uk.TNTSports2.uk",
       "uk.TNTSports3.uk",
       "uk.TNTSports4.uk"
     ],
@@ -167106,9 +169117,11 @@
     "year": null,
     "channels": [
       "179944",
+      "TNTSports2.uk",
       "TNTSports3.uk",
       "TNTSports4.uk",
       "fast.179944",
+      "uk.TNTSports2.uk",
       "uk.TNTSports3.uk",
       "uk.TNTSports4.uk"
     ],
@@ -168162,6 +170175,25 @@
     "folder": "sports/U/UIM E1 World Championship"
   },
   {
+    "key": "ca4d4467241ccf6556bb",
+    "name": "UIM F1H2O World Championship",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "TNTSports8.uk",
+      "uk.TNTSports8.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/U/UIM F1H2O World Championship"
+  },
+  {
     "key": "6960d7cee21b01d3fa57",
     "name": "UIM F1H2O World Championship Powerboat Racing",
     "type": "sports",
@@ -168169,17 +170201,22 @@
     "channels": [
       "104635",
       "76418",
+      "TNTSports1.uk",
       "fast.104635",
-      "fast.76418"
+      "fast.76418",
+      "uk.TNTSports1.uk"
     ],
     "sources": [
       "guides/FAST.xml.gz",
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [
       "Boat racing",
       "Episode",
       "Motorsports",
+      "Powerboat Racing",
+      "Sports",
       "Sports non-event"
     ],
     "providerIds": {},
@@ -169655,6 +171692,26 @@
     "folder": "sports/U/United Rugby Championship"
   },
   {
+    "key": "22901c4a5cbe0c353e98",
+    "name": "United Rugby Championship Highlights",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "PremierSportsRugby.uk",
+      "uk.PremierSportsRugby.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Rugby",
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/U/United Rugby Championship Highlights"
+  },
+  {
     "key": "3f33f025dfb1c07e7de2",
     "name": "University Hockey",
     "type": "sports",
@@ -170509,6 +172566,26 @@
     "folder": "sports/U/USCBM  Florida A&M at Florida"
   },
   {
+    "key": "58f7e7c317a6b135b2b6",
+    "name": "USCBM: Gardner-Webb at Georgia",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "canada.rogerssupersports445.ca",
+      "rogerssupersports445.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Sports",
+      "USCBM"
+    ],
+    "providerIds": {},
+    "folder": "sports/U/USCBM  Gardner-Webb at Georgia"
+  },
+  {
     "key": "3becc419f7b04db44e96",
     "name": "USCBM: Gardner-Webb at Kentucky",
     "type": "sports",
@@ -170527,6 +172604,46 @@
     ],
     "providerIds": {},
     "folder": "sports/U/USCBM  Gardner-Webb at Kentucky"
+  },
+  {
+    "key": "d005b44b2da15e30e7b2",
+    "name": "USCBM: Houston at Florida State",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "canada.rogerssupersports446.ca",
+      "rogerssupersports446.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Sports",
+      "USCBM"
+    ],
+    "providerIds": {},
+    "folder": "sports/U/USCBM  Houston at Florida State"
+  },
+  {
+    "key": "2bc0d7229cee8646daf6",
+    "name": "USCBM: Illinois at Missouri",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "canada.rogerssupersports446.ca",
+      "rogerssupersports446.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Sports",
+      "USCBM"
+    ],
+    "providerIds": {},
+    "folder": "sports/U/USCBM  Illinois at Missouri"
   },
   {
     "key": "76d706917c91c7dca147",
@@ -170609,6 +172726,26 @@
     "folder": "sports/U/USCBM  LSU New Orleans at Kansas"
   },
   {
+    "key": "6ff89f4009cbae47365c",
+    "name": "USCBM: Marist at Tennessee",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "canada.rogerssupersports445.ca",
+      "rogerssupersports445.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Sports",
+      "USCBM"
+    ],
+    "providerIds": {},
+    "folder": "sports/U/USCBM  Marist at Tennessee"
+  },
+  {
     "key": "d4150a0ec23ddc94dd42",
     "name": "USCBM: NC State at Miami",
     "type": "sports",
@@ -170647,6 +172784,26 @@
     ],
     "providerIds": {},
     "folder": "sports/U/USCBM  North Texas at Wichita State"
+  },
+  {
+    "key": "7c66bfcca67f89fc8f23",
+    "name": "USCBM: Northwestern at Oklahoma State",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "canada.rogerssupersports447.ca",
+      "rogerssupersports447.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Sports",
+      "USCBM"
+    ],
+    "providerIds": {},
+    "folder": "sports/U/USCBM  Northwestern at Oklahoma State"
   },
   {
     "key": "b40522b499b7fbae35ea",
@@ -170769,6 +172926,26 @@
     "folder": "sports/U/USCBM  Syracuse at Florida State"
   },
   {
+    "key": "885d21a74c69adcb9b25",
+    "name": "USCBM: UConn at Virginia",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "canada.rogerssupersports448.ca",
+      "rogerssupersports448.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Sports",
+      "USCBM"
+    ],
+    "providerIds": {},
+    "folder": "sports/U/USCBM  UConn at Virginia"
+  },
+  {
     "key": "4ff01af26a894e278a2f",
     "name": "USCBM: Virginia at Clemson",
     "type": "sports",
@@ -170849,6 +173026,66 @@
     "folder": "sports/U/USCBW  Arkansas at Vanderbilt"
   },
   {
+    "key": "53d7a7be2aac0820d842",
+    "name": "USCBW: Austin Peay at Missouri",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "canada.rogerssupersports445.ca",
+      "rogerssupersports445.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Sports",
+      "USCBW"
+    ],
+    "providerIds": {},
+    "folder": "sports/U/USCBW  Austin Peay at Missouri"
+  },
+  {
+    "key": "7179d5bbc23cd6180e24",
+    "name": "USCBW: Charleston Southern at Florida",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "canada.rogerssupersports445.ca",
+      "rogerssupersports445.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Sports",
+      "USCBW"
+    ],
+    "providerIds": {},
+    "folder": "sports/U/USCBW  Charleston Southern at Florida"
+  },
+  {
+    "key": "411704e6ffacceabfe9b",
+    "name": "USCBW: Clemson at Louisville",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "canada.rogerssupersports446.ca",
+      "rogerssupersports446.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Sports",
+      "USCBW"
+    ],
+    "providerIds": {},
+    "folder": "sports/U/USCBW  Clemson at Louisville"
+  },
+  {
     "key": "efeacf50fe7fd9938626",
     "name": "USCBW: Duke at Virginia",
     "type": "sports",
@@ -170867,6 +173104,66 @@
     ],
     "providerIds": {},
     "folder": "sports/U/USCBW  Duke at Virginia"
+  },
+  {
+    "key": "cb42010c72860c4fd65f",
+    "name": "USCBW: Kentucky at Virginia",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "canada.rogerssupersports446.ca",
+      "rogerssupersports446.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Sports",
+      "USCBW"
+    ],
+    "providerIds": {},
+    "folder": "sports/U/USCBW  Kentucky at Virginia"
+  },
+  {
+    "key": "6b65624e6b63de9c0c48",
+    "name": "USCBW: Morgan State at Miami",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "canada.rogerssupersports444.ca",
+      "rogerssupersports444.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Sports",
+      "USCBW"
+    ],
+    "providerIds": {},
+    "folder": "sports/U/USCBW  Morgan State at Miami"
+  },
+  {
+    "key": "bc3b983b6f3955ae967d",
+    "name": "USCBW: Navy at NC State",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "canada.rogerssupersports444.ca",
+      "rogerssupersports444.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Sports",
+      "USCBW"
+    ],
+    "providerIds": {},
+    "folder": "sports/U/USCBW  Navy at NC State"
   },
   {
     "key": "f51a27d12e23a24c4b0a",
@@ -170967,6 +173264,26 @@
     ],
     "providerIds": {},
     "folder": "sports/U/USCBW  UNC Wilmington at North Carolina"
+  },
+  {
+    "key": "db5044bfc70cbe112ecd",
+    "name": "USCBW: UTSA at SMU",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "canada.rogerssupersports444.ca",
+      "rogerssupersports444.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Sports",
+      "USCBW"
+    ],
+    "providerIds": {},
+    "folder": "sports/U/USCBW  UTSA at SMU"
   },
   {
     "key": "b70a07a04266955ab062",
@@ -171668,6 +173985,26 @@
     ],
     "providerIds": {},
     "folder": "sports/V/Vendée Globe"
+  },
+  {
+    "key": "67684e35d448209b40b8",
+    "name": "Venezia vs Monza",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "canada.fuboSportsNetwork6.ca",
+      "fuboSportsNetwork6.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Soccer",
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/V/Venezia vs Monza"
   },
   {
     "key": "e815a4ce563a87c74d77",
@@ -176162,6 +178499,26 @@
     "folder": "sports/W/Windsor Spitfires @ Saginaw Spirit"
   },
   {
+    "key": "7c07c5fb295f6b4c49c9",
+    "name": "Windsurfing",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "CNBC.uk",
+      "uk.CNBC.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Sports",
+      "Watersports"
+    ],
+    "providerIds": {},
+    "folder": "sports/W/Windsurfing"
+  },
+  {
     "key": "768987ffb9ed8539012a",
     "name": "Winning Golf",
     "type": "sports",
@@ -176259,6 +178616,27 @@
     ],
     "providerIds": {},
     "folder": "sports/W/Winnipeg @ Nashville"
+  },
+  {
+    "key": "b317b0010cbd7da1f2e9",
+    "name": "Winter Road Rescue",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "5Action.uk",
+      "uk.5Action.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Motoring",
+      "Reality",
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/W/Winter Road Rescue"
   },
   {
     "key": "a6885e3f24e7ade10116",
@@ -179773,6 +182151,25 @@
     "folder": "sports/W/Women of the W"
   },
   {
+    "key": "98d24021fc26ce576374",
+    "name": "Women's Alpine Skiing World Cup",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "TNTSports9.uk",
+      "uk.TNTSports9.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/W/Women's Alpine Skiing World Cup"
+  },
+  {
     "key": "f72a97667733915f86fd",
     "name": "Women's Big Bash",
     "type": "sports",
@@ -179828,6 +182225,8 @@
       "canada.NCAACollegeSportsPackage2.ca",
       "canada.TSN2.ca",
       "canada.sportspkg444.ca",
+      "canada.sportspkg445.ca",
+      "canada.sportspkg446.ca",
       "fast.10977",
       "fast.128535",
       "fast.132272",
@@ -179838,6 +182237,8 @@
       "fast.89535",
       "fast.89714",
       "sportspkg444.ca",
+      "sportspkg445.ca",
+      "sportspkg446.ca",
       "tvpassport.ABC.BOSTON.us",
       "tvpassport.ABC.PORTLAND.us",
       "tvpassport.CBSSportsNetworkUSA.us@SD",
@@ -180002,11 +182403,14 @@
     "year": null,
     "channels": [
       "129048",
-      "fast.129048"
+      "BBCRedButton.uk",
+      "fast.129048",
+      "uk.BBCRedButton.uk"
     ],
     "sources": [
       "guides/FAST.xml.gz",
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [
       "Football",
@@ -180151,6 +182555,7 @@
     "type": "sports",
     "year": null,
     "channels": [
+      "CommonwealthBroadcastingNetwork.ca",
       "SkySportsCricket.uk",
       "SkySportsMainEvent.uk",
       "SkySportsMainEventUHD.uk",
@@ -180160,6 +182565,7 @@
       "TNTSports3.uk",
       "TNTSports4.uk",
       "WILLOW.ca",
+      "canada.CommonwealthBroadcastingNetwork.ca",
       "canada.WILLOW.ca",
       "uk.SkySportsCricket.uk",
       "uk.SkySportsMainEvent.uk",
@@ -180202,6 +182608,26 @@
     ],
     "providerIds": {},
     "folder": "sports/W/Women's One-Day International Cricket  RSA vs. IND"
+  },
+  {
+    "key": "b6c03c963d3469e34860",
+    "name": "Women's Open Official Film 2026",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "SkySportsGolf.uk",
+      "uk.SkySportsGolf.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Golf",
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/W/Women's Open Official Film 2026"
   },
   {
     "key": "29d90c66de26e1966069",
@@ -180337,7 +182763,9 @@
     "year": null,
     "channels": [
       "SkySportsCricket.uk",
-      "uk.SkySportsCricket.uk"
+      "SkySportsMix.uk",
+      "uk.SkySportsCricket.uk",
+      "uk.SkySportsMix.uk"
     ],
     "sources": [
       "guides/Master.xml.gz",
@@ -180838,6 +183266,7 @@
       "96147",
       "98367",
       "GAMEPLUS.ca",
+      "NBC.SPORTS.BOSTON.us",
       "fast.100523",
       "fast.100671",
       "fast.102067",
@@ -180991,6 +183420,8 @@
     "sources": [
       "guides/FAST.xml.gz",
       "guides/Master.xml.gz",
+      "guides/TVPassport.xml",
+      "guides/TVPassport.xml.gz",
       "guides/canada.xml"
     ],
     "categories": [
@@ -181245,6 +183676,25 @@
     ],
     "providerIds": {},
     "folder": "sports/W/World Cup Warm-Up"
+  },
+  {
+    "key": "7bb9d1d314bcdfcd4b34",
+    "name": "World Darts Championship - Day 11 Session 1",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "DAZN3.uk",
+      "uk.DAZN3.uk"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
+    ],
+    "categories": [
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/W/World Darts Championship - Day 11 Session 1"
   },
   {
     "key": "31f0d3162af26d489d6c",
@@ -183253,10 +185703,16 @@
     "type": "sports",
     "year": null,
     "channels": [
+      "SkyMix.uk",
       "SkySportsFootball.uk",
       "SkySportsMix.uk",
+      "SkySportsPremierLeague.uk",
+      "SkySportsPremierLeagueROI.uk",
+      "uk.SkyMix.uk",
       "uk.SkySportsFootball.uk",
-      "uk.SkySportsMix.uk"
+      "uk.SkySportsMix.uk",
+      "uk.SkySportsPremierLeague.uk",
+      "uk.SkySportsPremierLeagueROI.uk"
     ],
     "sources": [
       "guides/Master.xml.gz",
@@ -183264,6 +185720,8 @@
     ],
     "categories": [
       "Football",
+      "Soccer",
+      "Sport",
       "Sports"
     ],
     "providerIds": {},

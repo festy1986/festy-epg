@@ -5,14 +5,21 @@
       "type": "shows",
       "year": null,
       "channels": [
-        "NBCWBTS-East.ca"
+        "NBCWBTS-East.ca",
+        "RTE2+1.ie",
+        "RTE2.ie",
+        "uk.RTE2+1.ie",
+        "uk.RTE2.ie"
       ],
       "sources": [
-        "guides/canada.xml"
+        "guides/Master.xml.gz",
+        "guides/canada.xml",
+        "guides/uk.xml.gz"
       ],
       "categories": [
         "Animals",
         "Documentary",
+        "Natural World",
         "Nature",
         "Series"
       ],

@@ -5,13 +5,15 @@
       "type": "shows",
       "year": null,
       "channels": [
+        "Blaze(Freeview).uk",
         "HIST.us",
         "HISTORY.CHANNEL.us",
         "HISTORY2.ca",
         "History.ca",
         "canada.History.ca",
         "tivimate.HIST.us",
-        "tvpassport.HISTORY.CHANNEL.us"
+        "tvpassport.HISTORY.CHANNEL.us",
+        "uk.Blaze(Freeview).uk"
       ],
       "sources": [
         "guides/Master.xml.gz",
@@ -20,9 +22,11 @@
         "guides/canada.xml",
         "guides/canada.xml.gz",
         "guides/tvguidetivimateguide.xml",
-        "guides/tvguidetivimateguide.xml.gz"
+        "guides/tvguidetivimateguide.xml.gz",
+        "guides/uk.xml.gz"
       ],
       "categories": [
+        "Documentary",
         "History",
         "Reality",
         "Reality TV",
@@ -32,6 +36,7 @@
       "folder": "shows/T/The Curse of Oak Island (year unknown)",
       "catalogueComplete": false,
       "observedSeasonNumbers": [
+        12,
         13,
         14
       ]

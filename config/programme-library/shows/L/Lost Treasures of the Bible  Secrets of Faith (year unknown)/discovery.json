@@ -7,15 +7,20 @@
       "channels": [
         "NAT.GEO.us",
         "NATIONAL.GEOGRAPHIC.us",
+        "NationalGeographicChannel+1.uk",
+        "NationalGeographicChannel.uk",
         "tivimate.NATIONAL.GEOGRAPHIC.us",
-        "tvpassport.NAT.GEO.us"
+        "tvpassport.NAT.GEO.us",
+        "uk.NationalGeographicChannel+1.uk",
+        "uk.NationalGeographicChannel.uk"
       ],
       "sources": [
         "guides/Master.xml.gz",
         "guides/TVPassport.xml",
         "guides/TVPassport.xml.gz",
         "guides/tvguidetivimateguide.xml",
-        "guides/tvguidetivimateguide.xml.gz"
+        "guides/tvguidetivimateguide.xml.gz",
+        "guides/uk.xml.gz"
       ],
       "categories": [
         "History",
@@ -24,7 +29,9 @@
       "providerIds": {},
       "folder": "shows/L/Lost Treasures of the Bible  Secrets of Faith (year unknown)",
       "catalogueComplete": false,
-      "observedSeasonNumbers": []
+      "observedSeasonNumbers": [
+        1
+      ]
     }
   }
 }
