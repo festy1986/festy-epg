@@ -1,0 +1,607 @@
+
+name: Test Metadata Providers
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test-providers:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    env:
+      REELDB_API_KEY: ${{ secrets.REELDB_API_KEY }}
+      TVDB_API_KEY: ${{ secrets.TVDB_API_KEY }}
+      TVDB_PIN: ${{ secrets.TVDB_PIN }}
+      TRAKT_CLIENT_ID: ${{ secrets.TRAKT_CLIENT_ID }}
+      TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
+      OMDB_API_KEY: ${{ secrets.OMDB_API_KEY }}
+      TVGUIDE_API_KEY: ${{ secrets.TVGUIDE_DIAG_API_KEY }}
+
+    steps:
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install dependencies
+        run: pip install requests
+
+      - name: Test all metadata providers
+        shell: bash
+        run: |
+          python - <<'PY'
+          import os
+          import re
+          import html
+          import requests
+
+          results = []
+          session = requests.Session()
+          session.headers.update({
+              "User-Agent": "FestyEPG-Metadata-Test/1.0",
+              "Accept": "application/json"
+          })
+
+          def record(label, status, detail=""):
+              results.append((label, status, detail))
+              print(f"[{status}] {label}: {detail}")
+
+          def secret(name):
+              value = os.environ.get(name, "").strip()
+              if not value:
+                  record(name, "SKIP", "Secret missing")
+              return value
+
+          def request(label, url, params=None,
+                      headers=None, method="GET", body=None):
+              try:
+                  r = session.request(
+                      method,
+                      url,
+                      params=params,
+                      headers=headers,
+                      json=body,
+                      timeout=30
+                  )
+                  print(f"{label}: HTTP {r.status_code}")
+
+                  if not r.ok:
+                      record(label, "FAIL",
+                             f"HTTP {r.status_code}")
+                      return None
+
+                  try:
+                      return r.json()
+                  except ValueError:
+                      record(label, "FAIL",
+                             "Response is not JSON")
+                      return None
+
+              except requests.RequestException as e:
+                  record(label, "FAIL", type(e).__name__)
+                  return None
+
+          def clean(value):
+              if not isinstance(value, str):
+                  return ""
+              value = re.sub(r"<[^>]+>", " ", value)
+              return " ".join(html.unescape(value).split())
+
+          def synopsis(label, value):
+              text = clean(value)
+
+              if not text or text.lower() in (
+                  "n/a", "null", "none", "unknown"
+              ):
+                  record(label, "EMPTY", "No synopsis")
+                  return
+
+              record(label, "PASS",
+                     f"{len(text)} characters")
+              print(text)
+              print()
+
+          def scan(label, data):
+              found = set()
+
+              def walk(obj):
+                  if isinstance(obj, dict):
+                      for key, value in obj.items():
+                          if key.lower() in (
+                              "plot", "overview",
+                              "description", "synopsis",
+                              "summary", "longdescription",
+                              "shortdescription",
+                              "longsynopsis", "shortsynopsis"
+                          ):
+                              text = clean(value)
+                              if text:
+                                  found.add(text)
+
+                          if isinstance(value, (dict, list)):
+                              walk(value)
+
+                  elif isinstance(obj, list):
+                      for item in obj:
+                          walk(item)
+
+              walk(data)
+
+              if not found:
+                  record(label, "EMPTY",
+                         "No recognized synopsis fields")
+                  return
+
+              for i, text in enumerate(
+                  sorted(found, key=lambda x: (len(x), x)), 1
+              ):
+                  synopsis(f"{label} candidate {i}", text)
+
+          # ==========================================
+          # REELDB
+          # ==========================================
+
+          print("\n========== REELDB ==========")
+
+          key = secret("REELDB_API_KEY")
+
+          if key:
+              for label, params in [
+                  ("ReelDB movie", {
+                      "i": "tt0133093",
+                      "plot": "full"
+                  }),
+                  ("ReelDB series", {
+                      "i": "tt0903747",
+                      "plot": "full"
+                  }),
+                  ("ReelDB episode", {
+                      "i": "tt0903747",
+                      "Season": 1,
+                      "Episode": 1,
+                      "plot": "full"
+                  })
+              ]:
+                  data = request(
+                      label,
+                      "https://api.reeldb.io/omdb",
+                      params={**params, "apikey": key}
+                  )
+
+                  if isinstance(data, dict):
+                      if str(data.get("Response", "")).lower() == "false":
+                          record(label, "FAIL",
+                                 "Provider rejected lookup")
+                      else:
+                          scan(label, data)
+
+              data = request(
+                  "ReelDB native title",
+                  "https://api.reeldb.io/v1/title",
+                  params={
+                      "imdb": "tt0133093",
+                      "apikey": key
+                  }
+              )
+
+              if data is not None:
+                  scan("ReelDB native title", data)
+
+          # ==========================================
+          # TMDB
+          # ==========================================
+
+          print("\n========== TMDB ==========")
+
+          key = secret("TMDB_API_KEY")
+
+          if key:
+              base = "https://api.themoviedb.org/3"
+
+              if len(key) > 40:
+                  headers = {
+                      "Authorization": f"Bearer {key}"
+                  }
+                  params = {"language": "en-US"}
+              else:
+                  headers = {}
+                  params = {
+                      "api_key": key,
+                      "language": "en-US"
+                  }
+
+              for label, path in [
+                  ("TMDB movie", "/movie/603"),
+                  ("TMDB series", "/tv/1396"),
+                  ("TMDB episode",
+                   "/tv/1396/season/1/episode/1")
+              ]:
+                  data = request(
+                      label, base + path,
+                      params=params,
+                      headers=headers
+                  )
+
+                  if isinstance(data, dict):
+                      synopsis(label, data.get("overview"))
+
+          # ==========================================
+          # OMDB
+          # ==========================================
+
+          print("\n========== OMDB ==========")
+
+          key = secret("OMDB_API_KEY")
+
+          if key:
+              for label, params in [
+                  ("OMDb movie", {
+                      "i": "tt0133093"
+                  }),
+                  ("OMDb series", {
+                      "i": "tt0903747"
+                  }),
+                  ("OMDb episode", {
+                      "i": "tt0903747",
+                      "Season": 1,
+                      "Episode": 1
+                  })
+              ]:
+                  data = request(
+                      label,
+                      "https://www.omdbapi.com/",
+                      params={
+                          **params,
+                          "apikey": key,
+                          "plot": "full"
+                      }
+                  )
+
+                  if isinstance(data, dict):
+                      if data.get("Response") == "False":
+                          record(label, "FAIL",
+                                 "Provider rejected lookup")
+                      else:
+                          synopsis(label, data.get("Plot"))
+
+          # ==========================================
+          # THETVDB
+          # ==========================================
+
+          print("\n========== THETVDB ==========")
+
+          key = secret("TVDB_API_KEY")
+
+          if key:
+              body = {"apikey": key}
+              pin = os.environ.get("TVDB_PIN", "").strip()
+
+              if pin:
+                  body["pin"] = pin
+
+              login = request(
+                  "TheTVDB login",
+                  "https://api4.thetvdb.com/v4/login",
+                  method="POST",
+                  body=body
+              )
+
+              token = ""
+
+              if isinstance(login, dict):
+                  token = (login.get("data") or {}).get(
+                      "token", ""
+                  )
+
+              if token:
+                  print(f"::add-mask::{token}")
+                  record("TheTVDB authentication",
+                         "PASS", "Token received")
+
+                  headers = {
+                      "Authorization": f"Bearer {token}"
+                  }
+
+                  base = "https://api4.thetvdb.com/v4"
+
+                  data = request(
+                      "TheTVDB series",
+                      base + "/series/81189/extended",
+                      headers=headers
+                  )
+
+                  if isinstance(data, dict):
+                      synopsis(
+                          "TheTVDB series",
+                          (data.get("data") or {}).get(
+                              "overview"
+                          )
+                      )
+
+                  data = request(
+                      "TheTVDB episode list",
+                      base + "/series/81189/episodes/default",
+                      headers=headers,
+                      params={"season": 1, "episodeNumber": 1}
+                  )
+
+                  if isinstance(data, dict):
+                      episodes = (
+                          data.get("data") or {}
+                      ).get("episodes", [])
+
+                      episode = next((
+                          ep for ep in episodes
+                          if ep.get("seasonNumber") == 1
+                          and ep.get("number") == 1
+                      ), None)
+
+                      if episode:
+                          synopsis(
+                              "TheTVDB episode",
+                              episode.get("overview")
+                          )
+
+                          if episode.get("id"):
+                              detail = request(
+                                  "TheTVDB episode extended",
+                                  base + "/episodes/"
+                                  + str(episode["id"])
+                                  + "/extended",
+                                  headers=headers
+                              )
+
+                              if isinstance(detail, dict):
+                                  scan(
+                                      "TheTVDB episode extended",
+                                      detail.get("data")
+                                  )
+                      else:
+                          record("TheTVDB episode", "EMPTY",
+                                 "Requested episode not found")
+
+                  data = request(
+                      "TheTVDB movie search",
+                      base + "/search",
+                      headers=headers,
+                      params={
+                          "query": "tt0133093",
+                          "type": "movie"
+                      }
+                  )
+
+                  if isinstance(data, dict):
+                      matches = data.get("data") or []
+
+                      if matches:
+                          movie = matches[0]
+                          scan("TheTVDB movie search", movie)
+                          movie_id = movie.get("tvdb_id")
+
+                          if movie_id:
+                              detail = request(
+                                  "TheTVDB movie extended",
+                                  base + "/movies/"
+                                  + str(movie_id)
+                                  + "/extended",
+                                  headers=headers
+                              )
+
+                              if isinstance(detail, dict):
+                                  scan(
+                                      "TheTVDB movie extended",
+                                      detail.get("data")
+                                  )
+                      else:
+                          record("TheTVDB movie", "EMPTY",
+                                 "No movie matches")
+
+              else:
+                  record("TheTVDB authentication",
+                         "FAIL", "No token received")
+
+          # ==========================================
+          # TRAKT
+          # ==========================================
+
+          print("\n========== TRAKT ==========")
+
+          key = secret("TRAKT_CLIENT_ID")
+
+          if key:
+              headers = {
+                  "trakt-api-version": "2",
+                  "trakt-api-key": key,
+                  "Content-Type": "application/json"
+              }
+
+              for label, path in [
+                  ("Trakt movie", "/movies/tt0133093"),
+                  ("Trakt series", "/shows/tt0903747"),
+                  ("Trakt episode",
+                   "/shows/tt0903747/seasons/1/episodes/1")
+              ]:
+                  data = request(
+                      label,
+                      "https://api.trakt.tv" + path,
+                      headers=headers,
+                      params={"extended": "full"}
+                  )
+
+                  if isinstance(data, dict):
+                      synopsis(label, data.get("overview"))
+
+          # ==========================================
+          # TVGUIDE BACKEND
+          # ==========================================
+
+          print("\n========== TVGUIDE ==========")
+
+          key = secret("TVGUIDE_API_KEY")
+
+          if key:
+              base = "https://backend.tvguide.com"
+
+              for movie_id, title in [
+                  ("2000037758", "How the Grinch Stole Christmas"),
+                  ("2000111943", "Elf")
+              ]:
+                  label = f"TVGuide movie: {title}"
+
+                  data = request(
+                      label,
+                      base + "/movies/tvguide/"
+                      + movie_id + "/web",
+                      params={"apiKey": key}
+                  )
+
+                  if data is not None:
+                      scan(label, data)
+
+              record(
+                  "TVGuide series and season",
+                  "SKIP",
+                  "Requires a verified TVGuide series ID"
+              )
+
+          # ==========================================
+          # TVMAZE
+          # ==========================================
+
+          print("\n========== TVMAZE ==========")
+
+          data = request(
+              "TVMaze series",
+              "https://api.tvmaze.com/singlesearch/shows",
+              params={"q": "Breaking Bad"}
+          )
+
+          if isinstance(data, dict):
+              synopsis("TVMaze series", data.get("summary"))
+              show_id = data.get("id")
+
+              if show_id:
+                  episode = request(
+                      "TVMaze episode",
+                      f"https://api.tvmaze.com/shows/{show_id}"
+                      "/episodebynumber",
+                      params={"season": 1, "number": 1}
+                  )
+
+                  if isinstance(episode, dict):
+                      synopsis(
+                          "TVMaze episode",
+                          episode.get("summary")
+                      )
+
+          # ==========================================
+          # APPLE ITUNES
+          # ==========================================
+
+          print("\n========== APPLE ==========")
+
+          for label, params in [
+              ("Apple movie", {
+                  "term": "The Matrix",
+                  "media": "movie",
+                  "entity": "movie"
+              }),
+              ("Apple television", {
+                  "term": "Breaking Bad",
+                  "media": "tvShow",
+                  "entity": "tvSeason"
+              })
+          ]:
+              data = request(
+                  label,
+                  "https://itunes.apple.com/search",
+                  params={
+                      **params,
+                      "country": "US",
+                      "limit": 3
+                  }
+              )
+
+              if isinstance(data, dict):
+                  scan(label, data.get("results", []))
+
+          # ==========================================
+          # WIKIDATA
+          # ==========================================
+
+          print("\n========== WIKIDATA ==========")
+
+          data = request(
+              "Wikidata identity search",
+              "https://www.wikidata.org/w/api.php",
+              params={
+                  "action": "wbsearchentities",
+                  "search": "Breaking Bad",
+                  "language": "en",
+                  "format": "json",
+                  "limit": 3
+              }
+          )
+
+          if isinstance(data, dict):
+              matches = data.get("search", [])
+
+              if matches:
+                  record(
+                      "Wikidata identity search",
+                      "PASS",
+                      f"{len(matches)} matches"
+                  )
+
+                  for match in matches:
+                      print(
+                          match.get("id"),
+                          match.get("label"),
+                          match.get("description")
+                      )
+              else:
+                  record("Wikidata identity search",
+                         "EMPTY", "No matches")
+
+          # ==========================================
+          # FINAL REPORT
+          # ==========================================
+
+          print("\n========== FINAL REPORT ==========")
+
+          for label, status, detail in results:
+              print(f"{status:6} | {label} | {detail}")
+
+          counts = {
+              status: sum(
+                  1 for _, s, _ in results if s == status
+              )
+              for status in ("PASS", "FAIL", "EMPTY", "SKIP")
+          }
+
+          print("\nTOTALS:", counts)
+
+          summary = os.environ.get("GITHUB_STEP_SUMMARY")
+
+          if summary:
+              with open(summary, "a", encoding="utf-8") as f:
+                  f.write("# Metadata Provider Test\n\n")
+
+                  for status, count in counts.items():
+                      f.write(f"- {status}: {count}\n")
+
+                  f.write(
+                      "\n| Test | Status | Result |\n"
+                      "|---|---|---|\n"
+                  )
+
+                  for label, status, detail in results:
+                      f.write(
+                          f"| {label} | {status} | {detail} |\n"
+                      )
+
+          PY
