@@ -5,13 +5,17 @@
       "type": "shows",
       "year": null,
       "channels": [
+        "CBS.SPORTS.NETWORK.us",
         "CBSSportsNetworkUSA.us@SD",
+        "tivimate.CBS.SPORTS.NETWORK.us",
         "tvpassport.CBSSportsNetworkUSA.us@SD"
       ],
       "sources": [
         "guides/Master.xml.gz",
         "guides/TVPassport.xml",
-        "guides/TVPassport.xml.gz"
+        "guides/TVPassport.xml.gz",
+        "guides/tvguidetivimateguide.xml",
+        "guides/tvguidetivimateguide.xml.gz"
       ],
       "categories": [
         "Regular",

@@ -6,15 +6,19 @@
       "year": null,
       "channels": [
         "99076",
+        "FOOD.NETWORK.us",
         "FoodNetwork+1.uk",
         "FoodNetwork.uk",
         "fast.99076",
+        "tivimate.FOOD.NETWORK.us",
         "uk.FoodNetwork+1.uk",
         "uk.FoodNetwork.uk"
       ],
       "sources": [
         "guides/FAST.xml.gz",
         "guides/Master.xml.gz",
+        "guides/tvguidetivimateguide.xml",
+        "guides/tvguidetivimateguide.xml.gz",
         "guides/uk.xml.gz"
       ],
       "categories": [
@@ -29,7 +33,11 @@
       "catalogueComplete": false,
       "observedSeasonNumbers": [
         2,
-        11
+        10,
+        11,
+        12,
+        13,
+        14
       ]
     }
   }

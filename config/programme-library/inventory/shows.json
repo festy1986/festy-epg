@@ -1678,9 +1678,11 @@
     "type": "shows",
     "year": null,
     "channels": [
+      "STARZ.ENCORE.BLACK.us",
       "STARZ.ENCORE.us",
       "STARZ.INBLACK.us",
       "STARZ.us",
+      "tivimate.STARZ.ENCORE.BLACK.us",
       "tivimate.STARZ.ENCORE.us",
       "tivimate.STARZ.INBLACK.us",
       "tivimate.STARZ.us"
@@ -3999,6 +4001,26 @@
     "folder": "shows/2/2010s Latin Essentials (year unknown)"
   },
   {
+    "key": "80801c372bfa6e3b6952",
+    "name": "2019 ITSF Foosball World Cup",
+    "type": "shows",
+    "year": null,
+    "channels": [
+      "ESPN.NEWS.us",
+      "tivimate.ESPN.NEWS.us"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/tvguidetivimateguide.xml",
+      "guides/tvguidetivimateguide.xml.gz"
+    ],
+    "categories": [
+      "Series"
+    ],
+    "providerIds": {},
+    "folder": "shows/2/2019 ITSF Foosball World Cup (year unknown)"
+  },
+  {
     "key": "e42435e4c2f1ec876a67",
     "name": "2019 Jelle's Marble Runs",
     "type": "shows",
@@ -5162,6 +5184,26 @@
     ],
     "providerIds": {},
     "folder": "shows/2/24 Gaon 24 Batmya (year unknown)"
+  },
+  {
+    "key": "14a2ae9b70e65b84784c",
+    "name": "24-Hour Love",
+    "type": "shows",
+    "year": null,
+    "channels": [
+      "ASPIRE.us",
+      "tivimate.ASPIRE.us"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/tvguidetivimateguide.xml",
+      "guides/tvguidetivimateguide.xml.gz"
+    ],
+    "categories": [
+      "Series"
+    ],
+    "providerIds": {},
+    "folder": "shows/2/24-Hour Love (year unknown)"
   },
   {
     "key": "7de343d4dc877ee5363b",
@@ -12537,7 +12579,9 @@
       "36130",
       "fast.10481",
       "fast.20377",
-      "fast.36130"
+      "fast.36130",
+      "tvpassport.ABC.BOSTON.us",
+      "tvpassport.ABC.PORTLAND.us"
     ],
     "sources": [
       "guides/FAST.xml.gz",
@@ -13436,6 +13480,7 @@
       "WGME-DT2.us",
       "ota-locals.FOX.PORTLAND.us",
       "tivimate.WGME-DT2.us",
+      "tvpassport.FOX..us",
       "tvpassport.FOX.PORTLAND.us"
     ],
     "sources": [
@@ -13879,6 +13924,26 @@
     ],
     "providerIds": {},
     "folder": "shows/A/A Bible Answer (year unknown)"
+  },
+  {
+    "key": "0985c13814eaeb23de4f",
+    "name": "A Binding Truth",
+    "type": "shows",
+    "year": null,
+    "channels": [
+      "WCBB-DT3.us",
+      "tivimate.WCBB-DT3.us"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/tvguidetivimateguide.xml",
+      "guides/tvguidetivimateguide.xml.gz"
+    ],
+    "categories": [
+      "Series"
+    ],
+    "providerIds": {},
+    "folder": "shows/A/A Binding Truth (year unknown)"
   },
   {
     "key": "f35d53adfccdf660da35",
@@ -14460,7 +14525,9 @@
     "type": "shows",
     "year": null,
     "channels": [
+      "OVATION.us",
       "UPTV.us",
+      "tivimate.OVATION.us",
       "tivimate.UPTV.us"
     ],
     "sources": [
@@ -14604,7 +14671,9 @@
     "type": "shows",
     "year": null,
     "channels": [
+      "OVATION.us",
       "UPTV.us",
+      "tivimate.OVATION.us",
       "tivimate.UPTV.us"
     ],
     "sources": [
@@ -17592,10 +17661,12 @@
     "channels": [
       "STARZ.EDGE.us",
       "STARZ.ENCORE.FAMILY.us",
+      "STARZ.ENCORE.us",
       "STARZ.KIDS.And.FAMILY.us",
       "STARZ.us",
       "tivimate.STARZ.EDGE.us",
       "tivimate.STARZ.ENCORE.FAMILY.us",
+      "tivimate.STARZ.ENCORE.us",
       "tivimate.STARZ.KIDS.And.FAMILY.us",
       "tivimate.STARZ.us"
     ],
@@ -17719,6 +17790,26 @@
     ],
     "providerIds": {},
     "folder": "shows/A/A Rugby Story (year unknown)"
+  },
+  {
+    "key": "a2e12871d628d51b2ab9",
+    "name": "A Runaway Bride for Christmas",
+    "type": "shows",
+    "year": null,
+    "channels": [
+      "LMN.us",
+      "tivimate.LMN.us"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/tvguidetivimateguide.xml",
+      "guides/tvguidetivimateguide.xml.gz"
+    ],
+    "categories": [
+      "Series"
+    ],
+    "providerIds": {},
+    "folder": "shows/A/A Runaway Bride for Christmas (year unknown)"
   },
   {
     "key": "cd4d92c21e3e733135cb",
@@ -18221,12 +18312,15 @@
     "year": null,
     "channels": [
       "AWE.us",
+      "tivimate.AWE.us",
       "tvpassport.AWE.us"
     ],
     "sources": [
       "guides/Master.xml.gz",
       "guides/TVPassport.xml",
-      "guides/TVPassport.xml.gz"
+      "guides/TVPassport.xml.gz",
+      "guides/tvguidetivimateguide.xml",
+      "guides/tvguidetivimateguide.xml.gz"
     ],
     "categories": [
       "Documentary",
@@ -37364,6 +37458,26 @@
     "folder": "shows/A/Allen Jackson Ministries (year unknown)"
   },
   {
+    "key": "e1028ffbff9f8e1ac5e7",
+    "name": "Allergic to Failure: The Robert Covington Story",
+    "type": "shows",
+    "year": null,
+    "channels": [
+      "BET.us",
+      "tivimate.BET.us"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/tvguidetivimateguide.xml",
+      "guides/tvguidetivimateguide.xml.gz"
+    ],
+    "categories": [
+      "Series"
+    ],
+    "providerIds": {},
+    "folder": "shows/A/Allergic to Failure  The Robert Covington Story (year unknown)"
+  },
+  {
     "key": "000dd623d958957b3144",
     "name": "Alliant Energy's Power House",
     "type": "shows",
@@ -44896,6 +45010,26 @@
     ],
     "providerIds": {},
     "folder": "shows/A/American Forest Fires  The Untold Story (year unknown)"
+  },
+  {
+    "key": "8eeede4d151140ef2d59",
+    "name": "American Gangster: The Real Story",
+    "type": "shows",
+    "year": null,
+    "channels": [
+      "REELZ.us",
+      "tivimate.REELZ.us"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/tvguidetivimateguide.xml",
+      "guides/tvguidetivimateguide.xml.gz"
+    ],
+    "categories": [
+      "Series"
+    ],
+    "providerIds": {},
+    "folder": "shows/A/American Gangster  The Real Story (year unknown)"
   },
   {
     "key": "39417ece2f4a27fabd06",
@@ -69788,6 +69922,7 @@
       "ION.us",
       "NATIONAL.GEOGRAPHIC.us",
       "REELZ.us",
+      "SyFy.us",
       "WE.us",
       "WGME-DT2.us",
       "ota-locals.FOX.PORTLAND.us",
@@ -69801,6 +69936,7 @@
       "tivimate.ION.us",
       "tivimate.NATIONAL.GEOGRAPHIC.us",
       "tivimate.REELZ.us",
+      "tivimate.SyFy.us",
       "tivimate.WE.us",
       "tivimate.WGME-DT2.us"
     ],
@@ -72049,13 +72185,17 @@
     "type": "shows",
     "year": null,
     "channels": [
+      "DISCOVERY.FAMILY.us",
       "DISCOVERY.us",
+      "tivimate.DISCOVERY.FAMILY.us",
       "tvpassport.DISCOVERY.us"
     ],
     "sources": [
       "guides/Master.xml.gz",
       "guides/TVPassport.xml",
-      "guides/TVPassport.xml.gz"
+      "guides/TVPassport.xml.gz",
+      "guides/tvguidetivimateguide.xml",
+      "guides/tvguidetivimateguide.xml.gz"
     ],
     "categories": [
       "Food",
@@ -72669,6 +72809,7 @@
       "STARZ.EDGE.us",
       "STARZ.ENCORE.ACTION.us",
       "STARZ.ENCORE.CLASSIC.us",
+      "STARZ.ENCORE.SUSPENSE.us",
       "STARZ.ENCORE.us",
       "STARZ.us",
       "tivimate.INDIEPLEX.us",
@@ -72676,6 +72817,7 @@
       "tivimate.STARZ.EDGE.us",
       "tivimate.STARZ.ENCORE.ACTION.us",
       "tivimate.STARZ.ENCORE.CLASSIC.us",
+      "tivimate.STARZ.ENCORE.SUSPENSE.us",
       "tivimate.STARZ.ENCORE.us",
       "tivimate.STARZ.us",
       "tvpassport.INDIEPLEX.us",
@@ -86405,8 +86547,10 @@
     "year": null,
     "channels": [
       "INDIEPLEX.us",
+      "RETRPLEXHD.us",
       "STARZ.ENCORE.BLACK.us",
       "tivimate.INDIEPLEX.us",
+      "tivimate.RETRPLEXHD.us",
       "tivimate.STARZ.ENCORE.BLACK.us"
     ],
     "sources": [
@@ -93761,7 +93905,8 @@
       "ota-locals.CBS.PORTLAND.us",
       "tivimate.CBS.us",
       "tvpassport.CBS.BOSTON.us",
-      "tvpassport.CBS.PORTLAND.us"
+      "tvpassport.CBS.PORTLAND.us",
+      "tvpassport.HALLMARK.DRAMA.us"
     ],
     "sources": [
       "guides/FAST.xml.gz",
@@ -108537,6 +108682,24 @@
     "folder": "shows/C/Carreras clásicas (year unknown)"
   },
   {
+    "key": "1f9663aeec1436de5f0a",
+    "name": "Carriers at War",
+    "type": "shows",
+    "year": null,
+    "channels": [
+      "tvpassport.SMITHSONIAN.CHANNEL.us"
+    ],
+    "sources": [
+      "guides/Master.xml.gz"
+    ],
+    "categories": [
+      "History",
+      "Series"
+    ],
+    "providerIds": {},
+    "folder": "shows/C/Carriers at War (year unknown)"
+  },
+  {
     "key": "0412d59d298c1ce62a4d",
     "name": "Carrusel de las artes",
     "type": "shows",
@@ -117863,6 +118026,7 @@
       "fast.63516",
       "fast.72761",
       "fast.87000",
+      "tivimate.NESN.PLUS.us",
       "tivimate.NESN.us",
       "tvpassport.NESN.PLUS.us",
       "tvpassport.NESN.us"
@@ -118157,12 +118321,15 @@
     "year": null,
     "channels": [
       "OXYGEN.us",
+      "tivimate.OXYGEN.us",
       "tvpassport.OXYGEN.us"
     ],
     "sources": [
       "guides/Master.xml.gz",
       "guides/TVPassport.xml",
-      "guides/TVPassport.xml.gz"
+      "guides/TVPassport.xml.gz",
+      "guides/tvguidetivimateguide.xml",
+      "guides/tvguidetivimateguide.xml.gz"
     ],
     "categories": [
       "Documentary",
@@ -119918,6 +120085,26 @@
     ],
     "providerIds": {},
     "folder": "shows/C/Cherished Memories  A Gift to Remember 2 (year unknown)"
+  },
+  {
+    "key": "b2d9d33b0226978ad984",
+    "name": "Chernobyl: Secrets, Lies and the Untold Stories",
+    "type": "shows",
+    "year": null,
+    "channels": [
+      "DISCOVERY.SCIENCE.us",
+      "tivimate.DISCOVERY.SCIENCE.us"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/tvguidetivimateguide.xml",
+      "guides/tvguidetivimateguide.xml.gz"
+    ],
+    "categories": [
+      "Series"
+    ],
+    "providerIds": {},
+    "folder": "shows/C/Chernobyl  Secrets, Lies and the Untold Stories (year unknown)"
   },
   {
     "key": "a1d89ab32401b07a5b90",
@@ -125241,6 +125428,26 @@
     ],
     "providerIds": {},
     "folder": "shows/C/Christmas Meditations (year unknown)"
+  },
+  {
+    "key": "35c28f9ec0da6480f687",
+    "name": "Christmas North of Nashville",
+    "type": "shows",
+    "year": null,
+    "channels": [
+      "GREAT.AMERICAN.FAMILY.us",
+      "tivimate.GREAT.AMERICAN.FAMILY.us"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/tvguidetivimateguide.xml",
+      "guides/tvguidetivimateguide.xml.gz"
+    ],
+    "categories": [
+      "Series"
+    ],
+    "providerIds": {},
+    "folder": "shows/C/Christmas North of Nashville (year unknown)"
   },
   {
     "key": "b06b25dc1d49a7b6b437",
@@ -133179,8 +133386,10 @@
     "channels": [
       "INDIEPLEX.us",
       "STARZ.CINEMA.us",
+      "STARZ.ENCORE.CLASSIC.us",
       "tivimate.INDIEPLEX.us",
-      "tivimate.STARZ.CINEMA.us"
+      "tivimate.STARZ.CINEMA.us",
+      "tivimate.STARZ.ENCORE.CLASSIC.us"
     ],
     "sources": [
       "guides/Master.xml.gz",
@@ -135380,8 +135589,10 @@
     "channels": [
       "STARZ.CINEMA.us",
       "STARZ.ENCORE.BLACK.us",
+      "STARZ.INBLACK.us",
       "tivimate.STARZ.CINEMA.us",
-      "tivimate.STARZ.ENCORE.BLACK.us"
+      "tivimate.STARZ.ENCORE.BLACK.us",
+      "tivimate.STARZ.INBLACK.us"
     ],
     "sources": [
       "guides/Master.xml.gz",
@@ -146615,6 +146826,7 @@
       "fast.42622",
       "fast.63194",
       "ota-locals.PBS.us",
+      "tivimate.PBS.us",
       "tivimate.WCBB-DT3.us",
       "tvpassport.PBS.us"
     ],
@@ -147573,8 +147785,10 @@
     "type": "shows",
     "year": null,
     "channels": [
+      "MOVIEPLEX.us",
       "STARZ.ENCORE.FAMILY.us",
       "STARZ.KIDS.And.FAMILY.us",
+      "tivimate.MOVIEPLEX.us",
       "tivimate.STARZ.ENCORE.FAMILY.us",
       "tivimate.STARZ.KIDS.And.FAMILY.us"
     ],
@@ -147670,6 +147884,26 @@
     ],
     "providerIds": {},
     "folder": "shows/C/Crime & Punishment by Sohaib Ilyasi (year unknown)"
+  },
+  {
+    "key": "2f2a44d6090822c0c20f",
+    "name": "Crime and Punishment in America",
+    "type": "shows",
+    "year": null,
+    "channels": [
+      "WCBB-DT3.us",
+      "tivimate.WCBB-DT3.us"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/tvguidetivimateguide.xml",
+      "guides/tvguidetivimateguide.xml.gz"
+    ],
+    "categories": [
+      "Series"
+    ],
+    "providerIds": {},
+    "folder": "shows/C/Crime and Punishment in America (year unknown)"
   },
   {
     "key": "85da2deb1b402e3e9f62",
@@ -161145,6 +161379,26 @@
     "folder": "shows/D/Date With the Angels (year unknown)"
   },
   {
+    "key": "9ee89ce2213b32f13192",
+    "name": "Dateless to Dangerous: My Son's Secret Life",
+    "type": "shows",
+    "year": null,
+    "channels": [
+      "LMN.us",
+      "tivimate.LMN.us"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/tvguidetivimateguide.xml",
+      "guides/tvguidetivimateguide.xml.gz"
+    ],
+    "categories": [
+      "Series"
+    ],
+    "providerIds": {},
+    "folder": "shows/D/Dateless to Dangerous  My Son's Secret Life (year unknown)"
+  },
+  {
     "key": "87c5a5d5c26289b43785",
     "name": "Dateline",
     "type": "shows",
@@ -173974,6 +174228,26 @@
     "folder": "shows/D/Digbi Draig (year unknown)"
   },
   {
+    "key": "061c17a1eec80257c3ac",
+    "name": "Diggin' Deep",
+    "type": "shows",
+    "year": null,
+    "channels": [
+      "NESN.PLUS.us",
+      "tivimate.NESN.PLUS.us"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/tvguidetivimateguide.xml",
+      "guides/tvguidetivimateguide.xml.gz"
+    ],
+    "categories": [
+      "Series"
+    ],
+    "providerIds": {},
+    "folder": "shows/D/Diggin' Deep (year unknown)"
+  },
+  {
     "key": "5f1b6393e483a5b8ea40",
     "name": "Diggin' in the Crates",
     "type": "shows",
@@ -174728,7 +175002,9 @@
     "year": null,
     "channels": [
       "NESN.PLUS.us",
-      "tivimate.NESN.PLUS.us"
+      "NESN.us",
+      "tivimate.NESN.PLUS.us",
+      "tivimate.NESN.us"
     ],
     "sources": [
       "guides/Master.xml.gz",
@@ -176295,6 +176571,7 @@
       "fast.206930",
       "fast.35038",
       "tivimate.NESN.PLUS.us",
+      "tivimate.NESN.us",
       "tvpassport.NESN.us"
     ],
     "sources": [
@@ -187415,12 +187692,15 @@
     "year": null,
     "channels": [
       "AWE.us",
+      "tivimate.AWE.us",
       "tvpassport.AWE.us"
     ],
     "sources": [
       "guides/Master.xml.gz",
       "guides/TVPassport.xml",
-      "guides/TVPassport.xml.gz"
+      "guides/TVPassport.xml.gz",
+      "guides/tvguidetivimateguide.xml",
+      "guides/tvguidetivimateguide.xml.gz"
     ],
     "categories": [
       "Performing Arts",
@@ -192984,6 +193264,26 @@
     ],
     "providerIds": {},
     "folder": "shows/E/Echo And Friends (year unknown)"
+  },
+  {
+    "key": "365b1943c68bd95cd011",
+    "name": "Eclipsing Power: Musk, Bezos and the New Space Race",
+    "type": "shows",
+    "year": null,
+    "channels": [
+      "CNN.us",
+      "tivimate.CNN.us"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/tvguidetivimateguide.xml",
+      "guides/tvguidetivimateguide.xml.gz"
+    ],
+    "categories": [
+      "Series"
+    ],
+    "providerIds": {},
+    "folder": "shows/E/Eclipsing Power  Musk, Bezos and the New Space Race (year unknown)"
   },
   {
     "key": "933873423e6660ade7ce",
@@ -211701,7 +212001,8 @@
       "UPTV.us",
       "fast.44940",
       "fast.66143",
-      "tivimate.UPTV.us"
+      "tivimate.UPTV.us",
+      "tvpassport.UP.TV.us"
     ],
     "sources": [
       "guides/FAST.xml.gz",
@@ -211711,6 +212012,7 @@
     ],
     "categories": [
       "Episode",
+      "Music",
       "Musical",
       "Series"
     ],
@@ -218090,7 +218392,9 @@
     "type": "shows",
     "year": null,
     "channels": [
+      "HBO.COMEDY.us",
       "HBO.MOVIES.us",
+      "tivimate.HBO.COMEDY.us",
       "tivimate.HBO.MOVIES.us"
     ],
     "sources": [
@@ -222953,6 +223257,7 @@
     ],
     "categories": [
       "Fashion",
+      "Regular",
       "Series"
     ],
     "providerIds": {},
@@ -224651,11 +224956,15 @@
     "year": null,
     "channels": [
       "ABC.PORTLAND.us",
-      "ota-locals.ABC.PORTLAND.us"
+      "ABC.us",
+      "ota-locals.ABC.PORTLAND.us",
+      "tivimate.ABC.us"
     ],
     "sources": [
       "guides/Master.xml.gz",
-      "guides/OTALocalsguide.xml.gz"
+      "guides/OTALocalsguide.xml.gz",
+      "guides/tvguidetivimateguide.xml",
+      "guides/tvguidetivimateguide.xml.gz"
     ],
     "categories": [
       "Series"
@@ -227760,6 +228069,8 @@
       "75548",
       "CBS.PORTLAND.us",
       "CBS.us",
+      "NESN.PLUS.us",
+      "NESN.us",
       "fast.10603",
       "fast.10744",
       "fast.11449",
@@ -227778,7 +228089,9 @@
       "fast.60899",
       "fast.75548",
       "ota-locals.CBS.PORTLAND.us",
-      "tivimate.CBS.us"
+      "tivimate.CBS.us",
+      "tivimate.NESN.PLUS.us",
+      "tivimate.NESN.us"
     ],
     "sources": [
       "guides/FAST.xml.gz",
@@ -242700,6 +243013,26 @@
     "folder": "shows/F/Free to Speak (year unknown)"
   },
   {
+    "key": "6d6db38aadaf4b04b646",
+    "name": "Freediver",
+    "type": "shows",
+    "year": null,
+    "channels": [
+      "SHOWTIME.NEXT.us",
+      "tivimate.SHOWTIME.NEXT.us"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/tvguidetivimateguide.xml",
+      "guides/tvguidetivimateguide.xml.gz"
+    ],
+    "categories": [
+      "Series"
+    ],
+    "providerIds": {},
+    "folder": "shows/F/Freediver (year unknown)"
+  },
+  {
     "key": "654c491fab992e9d0f6f",
     "name": "Freedom's Path",
     "type": "shows",
@@ -244592,6 +244925,26 @@
     "folder": "shows/F/From That Small Island  The Story Of The Irish (year unknown)"
   },
   {
+    "key": "3a849dce16c7dc1c166c",
+    "name": "From the Earth to the Moon",
+    "type": "shows",
+    "year": null,
+    "channels": [
+      "tvpassport.HBO.2.CANADA.ca",
+      "tvpassport.hbo1-hd/4230"
+    ],
+    "sources": [
+      "guides/Master.xml.gz"
+    ],
+    "categories": [
+      "Docu-Series",
+      "Miniseries",
+      "Series"
+    ],
+    "providerIds": {},
+    "folder": "shows/F/From the Earth to the Moon (year unknown)"
+  },
+  {
     "key": "7b03f221007438a3b0d8",
     "name": "From the Heart, With Mother Angelica",
     "type": "shows",
@@ -244883,6 +245236,26 @@
     ],
     "providerIds": {},
     "folder": "shows/F/Frosty the Snowman (year unknown)"
+  },
+  {
+    "key": "a42adaac5f03592d97b2",
+    "name": "Frozen Fenway Hockey Classics",
+    "type": "shows",
+    "year": null,
+    "channels": [
+      "NESN.PLUS.us",
+      "tivimate.NESN.PLUS.us"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/tvguidetivimateguide.xml",
+      "guides/tvguidetivimateguide.xml.gz"
+    ],
+    "categories": [
+      "Series"
+    ],
+    "providerIds": {},
+    "folder": "shows/F/Frozen Fenway Hockey Classics (year unknown)"
   },
   {
     "key": "6e483261681c49c13e44",
@@ -256295,15 +256668,19 @@
     "year": null,
     "channels": [
       "99076",
+      "FOOD.NETWORK.us",
       "FoodNetwork+1.uk",
       "FoodNetwork.uk",
       "fast.99076",
+      "tivimate.FOOD.NETWORK.us",
       "uk.FoodNetwork+1.uk",
       "uk.FoodNetwork.uk"
     ],
     "sources": [
       "guides/FAST.xml.gz",
       "guides/Master.xml.gz",
+      "guides/tvguidetivimateguide.xml",
+      "guides/tvguidetivimateguide.xml.gz",
       "guides/uk.xml.gz"
     ],
     "categories": [
@@ -275224,6 +275601,26 @@
     "folder": "shows/H/Have Thinning Hair  Keranique Can Help Regrow Beautiful, Thicker Hair! (year unknown)"
   },
   {
+    "key": "9ccb005ecc817633d401",
+    "name": "Have We Met This Christmas?",
+    "type": "shows",
+    "year": null,
+    "channels": [
+      "GREAT.AMERICAN.FAMILY.us",
+      "tivimate.GREAT.AMERICAN.FAMILY.us"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/tvguidetivimateguide.xml",
+      "guides/tvguidetivimateguide.xml.gz"
+    ],
+    "categories": [
+      "Series"
+    ],
+    "providerIds": {},
+    "folder": "shows/H/Have We Met This Christmas (year unknown)"
+  },
+  {
     "key": "d51305280b7f7d5c3054",
     "name": "Haven",
     "type": "shows",
@@ -284761,6 +285158,26 @@
     "folder": "shows/H/Hitler and the Nazis (year unknown)"
   },
   {
+    "key": "34caa86c3a933d750685",
+    "name": "Hitler in America",
+    "type": "shows",
+    "year": null,
+    "channels": [
+      "AMERICAN.HEROES.CHANNEL.us",
+      "tivimate.AMERICAN.HEROES.CHANNEL.us"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/tvguidetivimateguide.xml",
+      "guides/tvguidetivimateguide.xml.gz"
+    ],
+    "categories": [
+      "Series"
+    ],
+    "providerIds": {},
+    "folder": "shows/H/Hitler in America (year unknown)"
+  },
+  {
     "key": "cd11f15364901b712e56",
     "name": "Hitler's British Island",
     "type": "shows",
@@ -287334,6 +287751,7 @@
       "ota-locals.ABC.PORTLAND.us",
       "tivimate.FREEFRM.us",
       "tivimate.FX.us",
+      "tvpassport.INVESTIGATION.DISCOVERY.us",
       "uk.InvestigationDiscovery+1.uk",
       "uk.InvestigationDiscovery.uk"
     ],
@@ -287467,13 +287885,17 @@
     "type": "shows",
     "year": null,
     "channels": [
+      "CBS.SPORTS.NETWORK.us",
       "CBSSportsNetworkUSA.us@SD",
+      "tivimate.CBS.SPORTS.NETWORK.us",
       "tvpassport.CBSSportsNetworkUSA.us@SD"
     ],
     "sources": [
       "guides/Master.xml.gz",
       "guides/TVPassport.xml",
-      "guides/TVPassport.xml.gz"
+      "guides/TVPassport.xml.gz",
+      "guides/tvguidetivimateguide.xml",
+      "guides/tvguidetivimateguide.xml.gz"
     ],
     "categories": [
       "Regular",
@@ -299113,7 +299535,8 @@
     "year": null,
     "channels": [
       "CRIME.AND.INVESTIGATION.us",
-      "tivimate.CRIME.AND.INVESTIGATION.us"
+      "tivimate.CRIME.AND.INVESTIGATION.us",
+      "tvpassport.LIFETIME.REAL.WOMEN.us"
     ],
     "sources": [
       "guides/Master.xml.gz",
@@ -299121,6 +299544,7 @@
       "guides/tvguidetivimateguide.xml.gz"
     ],
     "categories": [
+      "Documentary",
       "Series"
     ],
     "providerIds": {},
@@ -300228,9 +300652,11 @@
     "channels": [
       "HBO.COMEDY.us",
       "HBO.HITS.us",
+      "HBO.MOVIES.us",
       "HBO.us",
       "tivimate.HBO.COMEDY.us",
       "tivimate.HBO.HITS.us",
+      "tivimate.HBO.MOVIES.us",
       "tivimate.HBO.us"
     ],
     "sources": [
@@ -310931,17 +311357,21 @@
       "71595",
       "71601",
       "NAT.GEO.us",
+      "NATIONAL.GEOGRAPHIC.us",
       "fast.24959",
       "fast.49438",
       "fast.71595",
       "fast.71601",
+      "tivimate.NATIONAL.GEOGRAPHIC.us",
       "tvpassport.NAT.GEO.us"
     ],
     "sources": [
       "guides/FAST.xml.gz",
       "guides/Master.xml.gz",
       "guides/TVPassport.xml",
-      "guides/TVPassport.xml.gz"
+      "guides/TVPassport.xml.gz",
+      "guides/tvguidetivimateguide.xml",
+      "guides/tvguidetivimateguide.xml.gz"
     ],
     "categories": [
       "Documentary",
@@ -326966,12 +327396,16 @@
     "channels": [
       "14776",
       "46737",
+      "OUTDOOR.CHANNEL.us",
       "fast.14776",
-      "fast.46737"
+      "fast.46737",
+      "tivimate.OUTDOOR.CHANNEL.us"
     ],
     "sources": [
       "guides/FAST.xml.gz",
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/tvguidetivimateguide.xml",
+      "guides/tvguidetivimateguide.xml.gz"
     ],
     "categories": [
       "Episode",
@@ -326990,12 +327424,16 @@
     "channels": [
       "14776",
       "46737",
+      "OUTDOOR.CHANNEL.us",
       "fast.14776",
-      "fast.46737"
+      "fast.46737",
+      "tivimate.OUTDOOR.CHANNEL.us"
     ],
     "sources": [
       "guides/FAST.xml.gz",
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/tvguidetivimateguide.xml",
+      "guides/tvguidetivimateguide.xml.gz"
     ],
     "categories": [
       "Episode",
@@ -327976,6 +328414,26 @@
     ],
     "providerIds": {},
     "folder": "shows/J/Jingle All the Way 2 (year unknown)"
+  },
+  {
+    "key": "e416e3d3967b52456371",
+    "name": "Jingle All the Way to Love",
+    "type": "shows",
+    "year": null,
+    "channels": [
+      "LMN.us",
+      "tivimate.LMN.us"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/tvguidetivimateguide.xml",
+      "guides/tvguidetivimateguide.xml.gz"
+    ],
+    "categories": [
+      "Series"
+    ],
+    "providerIds": {},
+    "folder": "shows/J/Jingle All the Way to Love (year unknown)"
   },
   {
     "key": "d2623f61f0aa92240c6b",
@@ -334837,12 +335295,15 @@
     "year": null,
     "channels": [
       "HGTV.us",
+      "tivimate.HGTV.us",
       "tvpassport.HGTV.us"
     ],
     "sources": [
       "guides/Master.xml.gz",
       "guides/TVPassport.xml",
-      "guides/TVPassport.xml.gz"
+      "guides/TVPassport.xml.gz",
+      "guides/tvguidetivimateguide.xml",
+      "guides/tvguidetivimateguide.xml.gz"
     ],
     "categories": [
       "Home",
@@ -345877,11 +346338,13 @@
     "channels": [
       "48543",
       "61469",
+      "CRIME.AND.INVESTIGATION.us",
       "HISTORY2.ca",
       "SHOWTIME.EXTREME.us",
       "canada.HISTORY2.ca",
       "fast.48543",
       "fast.61469",
+      "tivimate.CRIME.AND.INVESTIGATION.us",
       "tivimate.SHOWTIME.EXTREME.us"
     ],
     "sources": [
@@ -346677,7 +347140,8 @@
       "AdultSwim.ca",
       "AdultSwimPacific.ca",
       "canada.AdultSwim.ca",
-      "canada.AdultSwimPacific.ca"
+      "canada.AdultSwimPacific.ca",
+      "tvpassport.ADULT.SWIM.us"
     ],
     "sources": [
       "guides/Master.xml.gz",
@@ -364035,6 +364499,7 @@
       "canada.CNBC.ca",
       "fast.163536",
       "fast.26849",
+      "tivimate.CNBC.us",
       "tvpassport.CNBC.us",
       "uk.CNBC.uk"
     ],
@@ -364044,6 +364509,8 @@
       "guides/TVPassport.xml",
       "guides/TVPassport.xml.gz",
       "guides/canada.xml.gz",
+      "guides/tvguidetivimateguide.xml",
+      "guides/tvguidetivimateguide.xml.gz",
       "guides/uk.xml.gz"
     ],
     "categories": [
@@ -364706,8 +365173,10 @@
     "year": null,
     "channels": [
       "HBO.HITS.us",
+      "HBO.MOVIES.us",
       "HBO.us",
       "tivimate.HBO.HITS.us",
+      "tivimate.HBO.MOVIES.us",
       "tivimate.HBO.us"
     ],
     "sources": [
@@ -381652,6 +382121,26 @@
     "folder": "shows/L/Long Vacation (year unknown)"
   },
   {
+    "key": "874febb0e234712b5020",
+    "name": "Long Weekend",
+    "type": "shows",
+    "year": null,
+    "channels": [
+      "FX.MOVIE.CHANNEL.us",
+      "tivimate.FX.MOVIE.CHANNEL.us"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/tvguidetivimateguide.xml",
+      "guides/tvguidetivimateguide.xml.gz"
+    ],
+    "categories": [
+      "Series"
+    ],
+    "providerIds": {},
+    "folder": "shows/L/Long Weekend (year unknown)"
+  },
+  {
     "key": "7428c87cb863506c9e6f",
     "name": "Longevity Road Trip",
     "type": "shows",
@@ -396278,6 +396767,26 @@
     "folder": "shows/M/Mango Masti (year unknown)"
   },
   {
+    "key": "96501d92ae6d2a8f8cca",
+    "name": "Manhattan Project: Mysteries at the Museum",
+    "type": "shows",
+    "year": null,
+    "channels": [
+      "DISCOVERY.SCIENCE.us",
+      "tivimate.DISCOVERY.SCIENCE.us"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/tvguidetivimateguide.xml",
+      "guides/tvguidetivimateguide.xml.gz"
+    ],
+    "categories": [
+      "Series"
+    ],
+    "providerIds": {},
+    "folder": "shows/M/Manhattan Project  Mysteries at the Museum (year unknown)"
+  },
+  {
     "key": "83eb66839ce5673c4821",
     "name": "Manhunters: Fugitive Task Force",
     "type": "shows",
@@ -398958,6 +399467,7 @@
       "fast.16615",
       "fast.65342",
       "fast.80309",
+      "tvpassport.INVESTIGATION.DISCOVERY.us",
       "uk.InvestigationDiscovery+1.uk",
       "uk.InvestigationDiscovery.uk"
     ],
@@ -403183,7 +403693,9 @@
     "year": null,
     "channels": [
       "HBO.DRAMA.us",
-      "tivimate.HBO.DRAMA.us"
+      "HBO.MOVIES.us",
+      "tivimate.HBO.DRAMA.us",
+      "tivimate.HBO.MOVIES.us"
     ],
     "sources": [
       "guides/Master.xml.gz",
@@ -407007,6 +407519,28 @@
     "folder": "shows/M/Meet a Scientologist (year unknown)"
   },
   {
+    "key": "9b8be031edf96b2f740e",
+    "name": "Meet Boston with Billy & Jenny",
+    "type": "shows",
+    "year": null,
+    "channels": [
+      "NESN.PLUS.us",
+      "NESN.us",
+      "tivimate.NESN.PLUS.us",
+      "tivimate.NESN.us"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/tvguidetivimateguide.xml",
+      "guides/tvguidetivimateguide.xml.gz"
+    ],
+    "categories": [
+      "Series"
+    ],
+    "providerIds": {},
+    "folder": "shows/M/Meet Boston with Billy & Jenny (year unknown)"
+  },
+  {
     "key": "062ba5a0f314271ac75b",
     "name": "Meet Corliss Archer",
     "type": "shows",
@@ -409057,7 +409591,8 @@
       "DiscoveryChannel.us@East",
       "canada.DiscoveryChannel.ca",
       "tivimate.DISCOVERY.CHANNEL.us",
-      "tvpassport.DiscoveryChannel.us@East"
+      "tvpassport.DiscoveryChannel.us@East",
+      "tvpassport.TNT.us"
     ],
     "sources": [
       "guides/Master.xml.gz",
@@ -409860,6 +410395,26 @@
     ],
     "providerIds": {},
     "folder": "shows/M/Merry Memories (year unknown)"
+  },
+  {
+    "key": "6a8138a0e1db15a0c9c7",
+    "name": "Merry Missed Connection",
+    "type": "shows",
+    "year": null,
+    "channels": [
+      "LMN.us",
+      "tivimate.LMN.us"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/tvguidetivimateguide.xml",
+      "guides/tvguidetivimateguide.xml.gz"
+    ],
+    "categories": [
+      "Series"
+    ],
+    "providerIds": {},
+    "folder": "shows/M/Merry Missed Connection (year unknown)"
   },
   {
     "key": "c4f33e0caaaad0d554d3",
@@ -414013,13 +414568,16 @@
       "121815",
       "COMEDY.CENTRAL.us",
       "fast.121815",
+      "tivimate.COMEDY.CENTRAL.us",
       "tvpassport.COMEDY.CENTRAL.us"
     ],
     "sources": [
       "guides/FAST.xml.gz",
       "guides/Master.xml.gz",
       "guides/TVPassport.xml",
-      "guides/TVPassport.xml.gz"
+      "guides/TVPassport.xml.gz",
+      "guides/tvguidetivimateguide.xml",
+      "guides/tvguidetivimateguide.xml.gz"
     ],
     "categories": [
       "Animated",
@@ -438362,6 +438920,26 @@
     "folder": "shows/M/My St. Louis Live (year unknown)"
   },
   {
+    "key": "c3003786f2c178ef18be",
+    "name": "My Story",
+    "type": "shows",
+    "year": null,
+    "channels": [
+      "NESN.PLUS.us",
+      "tivimate.NESN.PLUS.us"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/tvguidetivimateguide.xml",
+      "guides/tvguidetivimateguide.xml.gz"
+    ],
+    "categories": [
+      "Series"
+    ],
+    "providerIds": {},
+    "folder": "shows/M/My Story (year unknown)"
+  },
+  {
     "key": "7813771e2ae9a051cd8c",
     "name": "My Strange Addiction",
     "type": "shows",
@@ -444698,12 +445276,15 @@
     "year": null,
     "channels": [
       "NAT.GEO.WILD.us",
+      "tivimate.NAT.GEO.WILD.us",
       "tvpassport.NAT.GEO.WILD.us"
     ],
     "sources": [
       "guides/Master.xml.gz",
       "guides/TVPassport.xml",
-      "guides/TVPassport.xml.gz"
+      "guides/TVPassport.xml.gz",
+      "guides/tvguidetivimateguide.xml",
+      "guides/tvguidetivimateguide.xml.gz"
     ],
     "categories": [
       "Documentary",
@@ -447338,6 +447919,26 @@
     ],
     "providerIds": {},
     "folder": "shows/N/Nazi Megastructures (year unknown)"
+  },
+  {
+    "key": "dbc6a8325f82ce02cad6",
+    "name": "Nazi Secret Gold",
+    "type": "shows",
+    "year": null,
+    "channels": [
+      "AMERICAN.HEROES.CHANNEL.us",
+      "tivimate.AMERICAN.HEROES.CHANNEL.us"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/tvguidetivimateguide.xml",
+      "guides/tvguidetivimateguide.xml.gz"
+    ],
+    "categories": [
+      "Series"
+    ],
+    "providerIds": {},
+    "folder": "shows/N/Nazi Secret Gold (year unknown)"
   },
   {
     "key": "e17be56e209377f2ccc7",
@@ -451177,14 +451778,18 @@
     "type": "shows",
     "year": null,
     "channels": [
-      "HomeNetwork.ca"
+      "HomeNetwork.ca",
+      "tvpassport.HOME.NETWORK.ca"
     ],
     "sources": [
+      "guides/Master.xml.gz",
       "guides/canada.xml"
     ],
     "categories": [
       "Reality",
-      "Series"
+      "Reality TV",
+      "Series",
+      "Specials"
     ],
     "providerIds": {},
     "folder": "shows/N/New House No Debt (year unknown)"
@@ -452016,7 +452621,9 @@
     "channels": [
       "MGMPLUS.HITS.us",
       "tivimate.MGMPLUS.HITS.us",
-      "tvpassport.MGMPLUS.HITS.us"
+      "tvpassport.MGM.HORROR.us",
+      "tvpassport.MGMPLUS.HITS.us",
+      "tvpassport.MGMPLUS.us"
     ],
     "sources": [
       "guides/Master.xml.gz",
@@ -453631,11 +454238,15 @@
     "channels": [
       "GREAT!romance+1.uk",
       "GREAT!romance.uk",
+      "HALLMARK.CHANNEL.us",
+      "tivimate.HALLMARK.CHANNEL.us",
       "uk.GREAT!romance+1.uk",
       "uk.GREAT!romance.uk"
     ],
     "sources": [
       "guides/Master.xml.gz",
+      "guides/tvguidetivimateguide.xml",
+      "guides/tvguidetivimateguide.xml.gz",
       "guides/uk.xml.gz"
     ],
     "categories": [
@@ -453643,7 +454254,8 @@
       "Drama",
       "Family",
       "Fantasy",
-      "Romance"
+      "Romance",
+      "Series"
     ],
     "providerIds": {},
     "folder": "shows/N/Next Stop, Christmas (year unknown)"
@@ -454340,10 +454952,12 @@
     "type": "shows",
     "year": null,
     "channels": [
+      "NESN.PLUS.us",
       "NESN.us",
       "NHL.NETWORK.us",
       "TNT.us",
       "TRUTV.us",
+      "tivimate.NESN.PLUS.us",
       "tivimate.NESN.us",
       "tivimate.NHL.NETWORK.us",
       "tivimate.TNT.us",
@@ -454400,6 +455014,26 @@
     ],
     "providerIds": {},
     "folder": "shows/N/NHL Mic Drop (year unknown)"
+  },
+  {
+    "key": "56daa9f3063bd05201ff",
+    "name": "NHL Monday Night Hockey Pregame Show",
+    "type": "shows",
+    "year": null,
+    "channels": [
+      "NHL.NETWORK.us",
+      "tivimate.NHL.NETWORK.us"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/tvguidetivimateguide.xml",
+      "guides/tvguidetivimateguide.xml.gz"
+    ],
+    "categories": [
+      "Series"
+    ],
+    "providerIds": {},
+    "folder": "shows/N/NHL Monday Night Hockey Pregame Show (year unknown)"
   },
   {
     "key": "43c6ca6b7ec988a93a47",
@@ -475503,6 +476137,26 @@
     "folder": "shows/O/Overreach (year unknown)"
   },
   {
+    "key": "86ef2a58e46bf4a395f9",
+    "name": "Overreaction Monday",
+    "type": "shows",
+    "year": null,
+    "channels": [
+      "ESPN.NEWS.us",
+      "tivimate.ESPN.NEWS.us"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/tvguidetivimateguide.xml",
+      "guides/tvguidetivimateguide.xml.gz"
+    ],
+    "categories": [
+      "Series"
+    ],
+    "providerIds": {},
+    "folder": "shows/O/Overreaction Monday (year unknown)"
+  },
+  {
     "key": "aa9323ce1b13269f300b",
     "name": "Overseas Chinese",
     "type": "shows",
@@ -480725,6 +481379,26 @@
     "folder": "shows/P/Pain Relief Revealed (year unknown)"
   },
   {
+    "key": "b70aafd75717808d183a",
+    "name": "Pain Relief with Dr. Ho: Discover the Power of Passive Motion Exercise",
+    "type": "shows",
+    "year": null,
+    "channels": [
+      "HIST.us",
+      "tivimate.HIST.us"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/tvguidetivimateguide.xml",
+      "guides/tvguidetivimateguide.xml.gz"
+    ],
+    "categories": [
+      "Series"
+    ],
+    "providerIds": {},
+    "folder": "shows/P/Pain Relief with Dr. Ho  Discover the Power of Passive Motion Exercise (year unknown)"
+  },
+  {
     "key": "3b2245e027a1fd5302f0",
     "name": "Paint",
     "type": "shows",
@@ -485129,6 +485803,26 @@
     "folder": "shows/P/Patagonia (year unknown)"
   },
   {
+    "key": "51bf9e9cfcc59295cdfc",
+    "name": "Patagonia: Earth's Secret Paradise",
+    "type": "shows",
+    "year": null,
+    "channels": [
+      "BBC.AMERICA.us",
+      "tivimate.BBC.AMERICA.us"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/tvguidetivimateguide.xml",
+      "guides/tvguidetivimateguide.xml.gz"
+    ],
+    "categories": [
+      "Series"
+    ],
+    "providerIds": {},
+    "folder": "shows/P/Patagonia  Earth's Secret Paradise (year unknown)"
+  },
+  {
     "key": "48dcfc070089d3f64fd5",
     "name": "Patanjali Ka Manavata Evam Vishav Ke Liye Yogdan",
     "type": "shows",
@@ -488569,6 +489263,26 @@
     ],
     "providerIds": {},
     "folder": "shows/P/Peacock (year unknown)"
+  },
+  {
+    "key": "6a18df4f9850218dc33f",
+    "name": "Pearl Harbor: The Heroes Who Fought Back",
+    "type": "shows",
+    "year": null,
+    "channels": [
+      "AMERICAN.HEROES.CHANNEL.us",
+      "tivimate.AMERICAN.HEROES.CHANNEL.us"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/tvguidetivimateguide.xml",
+      "guides/tvguidetivimateguide.xml.gz"
+    ],
+    "categories": [
+      "Series"
+    ],
+    "providerIds": {},
+    "folder": "shows/P/Pearl Harbor  The Heroes Who Fought Back (year unknown)"
   },
   {
     "key": "8fff55dec886853d8029",
@@ -510706,12 +511420,15 @@
     "year": null,
     "channels": [
       "HGTV.us",
+      "tivimate.HGTV.us",
       "tvpassport.HGTV.us"
     ],
     "sources": [
       "guides/Master.xml.gz",
       "guides/TVPassport.xml",
-      "guides/TVPassport.xml.gz"
+      "guides/TVPassport.xml.gz",
+      "guides/tvguidetivimateguide.xml",
+      "guides/tvguidetivimateguide.xml.gz"
     ],
     "categories": [
       "Home",
@@ -517226,8 +517943,10 @@
     "year": null,
     "channels": [
       "MOVIEPLEX.us",
+      "STARZ.ENCORE.FAMILY.us",
       "STARZ.KIDS.And.FAMILY.us",
       "tivimate.MOVIEPLEX.us",
+      "tivimate.STARZ.ENCORE.FAMILY.us",
       "tivimate.STARZ.KIDS.And.FAMILY.us"
     ],
     "sources": [
@@ -522461,6 +523180,26 @@
     "folder": "shows/R/Rawhide (year unknown)"
   },
   {
+    "key": "6bde3071b7c6514618c9",
+    "name": "Ray Bourque: Call to the Hall",
+    "type": "shows",
+    "year": null,
+    "channels": [
+      "NESN.us",
+      "tivimate.NESN.us"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/tvguidetivimateguide.xml",
+      "guides/tvguidetivimateguide.xml.gz"
+    ],
+    "categories": [
+      "Series"
+    ],
+    "providerIds": {},
+    "folder": "shows/R/Ray Bourque  Call to the Hall (year unknown)"
+  },
+  {
     "key": "d170cbf86051d013acf4",
     "name": "Ray Bradshaw: Bald Ginger",
     "type": "shows",
@@ -526305,7 +527044,9 @@
     "type": "shows",
     "year": null,
     "channels": [
+      "NESN.PLUS.us",
       "NESN.us",
+      "tivimate.NESN.PLUS.us",
       "tivimate.NESN.us"
     ],
     "sources": [
@@ -530353,6 +531094,26 @@
     ],
     "providerIds": {},
     "folder": "shows/R/Resurrection Feast Mass (year unknown)"
+  },
+  {
+    "key": "973b6f552fbdfa0f1549",
+    "name": "Resurrection Road",
+    "type": "shows",
+    "year": null,
+    "channels": [
+      "STARZ.EDGE.us",
+      "tivimate.STARZ.EDGE.us"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/tvguidetivimateguide.xml",
+      "guides/tvguidetivimateguide.xml.gz"
+    ],
+    "categories": [
+      "Series"
+    ],
+    "providerIds": {},
+    "folder": "shows/R/Resurrection Road (year unknown)"
   },
   {
     "key": "915e27522e819d780a53",
@@ -537976,6 +538737,7 @@
       "71752",
       "73232",
       "FOX.PORTLAND.us",
+      "WGME-DT2.us",
       "fast.10359",
       "fast.10416",
       "fast.10542",
@@ -538017,12 +538779,15 @@
       "fast.68696",
       "fast.71752",
       "fast.73232",
-      "ota-locals.FOX.PORTLAND.us"
+      "ota-locals.FOX.PORTLAND.us",
+      "tivimate.WGME-DT2.us"
     ],
     "sources": [
       "guides/FAST.xml.gz",
       "guides/Master.xml.gz",
-      "guides/OTALocalsguide.xml.gz"
+      "guides/OTALocalsguide.xml.gz",
+      "guides/tvguidetivimateguide.xml",
+      "guides/tvguidetivimateguide.xml.gz"
     ],
     "categories": [
       "Entertainment",
@@ -564735,7 +565500,8 @@
     "year": null,
     "channels": [
       "119266",
-      "fast.119266"
+      "fast.119266",
+      "tvpassport.METV.PLUS.us"
     ],
     "sources": [
       "guides/FAST.xml.gz",
@@ -572141,6 +572907,24 @@
     "folder": "shows/S/Siwrne Ni (year unknown)"
   },
   {
+    "key": "83516dd9bd694193053f",
+    "name": "Six Degrees of Murder",
+    "type": "shows",
+    "year": null,
+    "channels": [
+      "tvpassport.INVESTIGATION.DISCOVERY.us"
+    ],
+    "sources": [
+      "guides/Master.xml.gz"
+    ],
+    "categories": [
+      "Docu-Series",
+      "Series"
+    ],
+    "providerIds": {},
+    "folder": "shows/S/Six Degrees of Murder (year unknown)"
+  },
+  {
     "key": "85023a4bcbaa221d1a99",
     "name": "Six Degrees of Santa",
     "type": "shows",
@@ -577772,11 +578556,13 @@
       "154621",
       "NICKELODEON.us",
       "SHOWTIME.FAMILY.ZONE.us",
+      "SHOWTIME.NEXT.us",
       "fast.123980",
       "fast.147377",
       "fast.154621",
       "tivimate.NICKELODEON.us",
-      "tivimate.SHOWTIME.FAMILY.ZONE.us"
+      "tivimate.SHOWTIME.FAMILY.ZONE.us",
+      "tivimate.SHOWTIME.NEXT.us"
     ],
     "sources": [
       "guides/FAST.xml.gz",
@@ -583049,6 +583835,26 @@
     ],
     "providerIds": {},
     "folder": "shows/S/Spy Kids 3-D  Game Over (year unknown)"
+  },
+  {
+    "key": "84b721d0c8b557fa8a45",
+    "name": "Spy Next Door: The Anna Chapman Story",
+    "type": "shows",
+    "year": null,
+    "channels": [
+      "STARZ.us",
+      "tivimate.STARZ.us"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/tvguidetivimateguide.xml",
+      "guides/tvguidetivimateguide.xml.gz"
+    ],
+    "categories": [
+      "Series"
+    ],
+    "providerIds": {},
+    "folder": "shows/S/Spy Next Door  The Anna Chapman Story (year unknown)"
   },
   {
     "key": "7e528cbe6c9ca51e6397",
@@ -591820,6 +592626,26 @@
     "folder": "shows/S/Stunt Heroes (year unknown)"
   },
   {
+    "key": "7740635a650e81d58e67",
+    "name": "Stupid Robot Fighting League American Championship",
+    "type": "shows",
+    "year": null,
+    "channels": [
+      "ESPN.NEWS.us",
+      "tivimate.ESPN.NEWS.us"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/tvguidetivimateguide.xml",
+      "guides/tvguidetivimateguide.xml.gz"
+    ],
+    "categories": [
+      "Series"
+    ],
+    "providerIds": {},
+    "folder": "shows/S/Stupid Robot Fighting League American Championship (year unknown)"
+  },
+  {
     "key": "7a4e39ba87229f17f33d",
     "name": "Style Chef",
     "type": "shows",
@@ -596902,8 +597728,10 @@
     "channels": [
       "HBO.DRAMA.us",
       "HBO.MOVIES.us",
+      "HBO.us",
       "tivimate.HBO.DRAMA.us",
-      "tivimate.HBO.MOVIES.us"
+      "tivimate.HBO.MOVIES.us",
+      "tivimate.HBO.us"
     ],
     "sources": [
       "guides/Master.xml.gz",
@@ -600132,10 +600960,12 @@
     "channels": [
       "PARAMOUNTPLUS.WITH.SHOWTIME.us",
       "SHOWTIME.2.us",
+      "SHOWTIME.EXTREME.us",
       "SHOWTIME.WOMEN.us",
       "TMC.XTRA.us",
       "tivimate.PARAMOUNTPLUS.WITH.SHOWTIME.us",
       "tivimate.SHOWTIME.2.us",
+      "tivimate.SHOWTIME.EXTREME.us",
       "tivimate.SHOWTIME.WOMEN.us",
       "tivimate.TMC.XTRA.us"
     ],
@@ -600333,6 +601163,26 @@
     ],
     "providerIds": {},
     "folder": "shows/S/Swords Into Plowshares (year unknown)"
+  },
+  {
+    "key": "66cf03a475825b353b50",
+    "name": "SXY National Beach Tennis Invitational",
+    "type": "shows",
+    "year": null,
+    "channels": [
+      "ESPN.NEWS.us",
+      "tivimate.ESPN.NEWS.us"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/tvguidetivimateguide.xml",
+      "guides/tvguidetivimateguide.xml.gz"
+    ],
+    "categories": [
+      "Series"
+    ],
+    "providerIds": {},
+    "folder": "shows/S/SXY National Beach Tennis Invitational (year unknown)"
   },
   {
     "key": "93c08aed943e587bac5d",
@@ -617261,6 +618111,7 @@
       "30240",
       "35288",
       "FOX.PORTLAND.us",
+      "WGME-DT2.us",
       "fast.10667",
       "fast.10769",
       "fast.10785",
@@ -617269,12 +618120,15 @@
       "fast.24345",
       "fast.30240",
       "fast.35288",
-      "ota-locals.FOX.PORTLAND.us"
+      "ota-locals.FOX.PORTLAND.us",
+      "tivimate.WGME-DT2.us"
     ],
     "sources": [
       "guides/FAST.xml.gz",
       "guides/Master.xml.gz",
-      "guides/OTALocalsguide.xml.gz"
+      "guides/OTALocalsguide.xml.gz",
+      "guides/tvguidetivimateguide.xml",
+      "guides/tvguidetivimateguide.xml.gz"
     ],
     "categories": [
       "Entertainment",
@@ -617859,7 +618713,8 @@
       "fast.42843",
       "fast.52756",
       "fast.55494",
-      "fast.60259"
+      "fast.60259",
+      "tvpassport.antenna-network-hd/17231"
     ],
     "sources": [
       "guides/FAST.xml.gz",
@@ -620450,6 +621305,26 @@
     "folder": "shows/T/The Bo Haarala Show (year unknown)"
   },
   {
+    "key": "278634d36b3c264a243a",
+    "name": "The Boarding School Murders",
+    "type": "shows",
+    "year": null,
+    "channels": [
+      "LMN.us",
+      "tivimate.LMN.us"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/tvguidetivimateguide.xml",
+      "guides/tvguidetivimateguide.xml.gz"
+    ],
+    "categories": [
+      "Series"
+    ],
+    "providerIds": {},
+    "folder": "shows/T/The Boarding School Murders (year unknown)"
+  },
+  {
     "key": "d1ab77dd8070560a13ef",
     "name": "The Boat Show",
     "type": "shows",
@@ -621715,13 +622590,17 @@
     "type": "shows",
     "year": null,
     "channels": [
+      "E!.us",
       "E.us",
+      "tivimate.E!.us",
       "tvpassport.E.us"
     ],
     "sources": [
       "guides/Master.xml.gz",
       "guides/TVPassport.xml",
-      "guides/TVPassport.xml.gz"
+      "guides/TVPassport.xml.gz",
+      "guides/tvguidetivimateguide.xml",
+      "guides/tvguidetivimateguide.xml.gz"
     ],
     "categories": [
       "Reality TV",
@@ -621869,14 +622748,36 @@
     "folder": "shows/T/The Breakdown (year unknown)"
   },
   {
+    "key": "412e260400da03000a46",
+    "name": "The Breakdown with Peyton and Kuechly",
+    "type": "shows",
+    "year": null,
+    "channels": [
+      "ESPN2.us",
+      "tivimate.ESPN2.us"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/tvguidetivimateguide.xml",
+      "guides/tvguidetivimateguide.xml.gz"
+    ],
+    "categories": [
+      "Series"
+    ],
+    "providerIds": {},
+    "folder": "shows/T/The Breakdown with Peyton and Kuechly (year unknown)"
+  },
+  {
     "key": "7ff2f2cac2670e563bf4",
     "name": "The Bride!",
     "type": "shows",
     "year": null,
     "channels": [
       "HBO.DRAMA.us",
+      "HBO.MOVIES.us",
       "HBO.us",
       "tivimate.HBO.DRAMA.us",
+      "tivimate.HBO.MOVIES.us",
       "tivimate.HBO.us"
     ],
     "sources": [
@@ -624467,6 +625368,25 @@
     ],
     "providerIds": {},
     "folder": "shows/T/The Christmas Card (year unknown)"
+  },
+  {
+    "key": "09ae98c81432023b512f",
+    "name": "The Christmas Caroler Challenge",
+    "type": "shows",
+    "year": null,
+    "channels": [
+      "tvpassport.CW..us"
+    ],
+    "sources": [
+      "guides/Master.xml.gz"
+    ],
+    "categories": [
+      "Holidays",
+      "Music",
+      "Series"
+    ],
+    "providerIds": {},
+    "folder": "shows/T/The Christmas Caroler Challenge (year unknown)"
   },
   {
     "key": "dc4109efcdfe39dc615d",
@@ -628398,8 +629318,10 @@
     "channels": [
       "INDIEPLEX.us",
       "STARZ.ENCORE.SUSPENSE.us",
+      "STARZ.ENCORE.us",
       "tivimate.INDIEPLEX.us",
-      "tivimate.STARZ.ENCORE.SUSPENSE.us"
+      "tivimate.STARZ.ENCORE.SUSPENSE.us",
+      "tivimate.STARZ.ENCORE.us"
     ],
     "sources": [
       "guides/Master.xml.gz",
@@ -633211,7 +634133,8 @@
       "tivimate.CINEMAX.ACTION.us",
       "tvpassport.CINEMAX.ACTION.us",
       "tvpassport.CINEMAX.HITS.us",
-      "tvpassport.CINEMAX.us"
+      "tvpassport.CINEMAX.us",
+      "tvpassport.TBS.us"
     ],
     "sources": [
       "guides/Master.xml.gz",
@@ -637442,6 +638365,26 @@
     "folder": "shows/T/The Great Christmas Light Fight (year unknown)"
   },
   {
+    "key": "3bbc1203a25ee014d0e5",
+    "name": "The Great Christmas Snow-In",
+    "type": "shows",
+    "year": null,
+    "channels": [
+      "UPTV.us",
+      "tivimate.UPTV.us"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/tvguidetivimateguide.xml",
+      "guides/tvguidetivimateguide.xml.gz"
+    ],
+    "categories": [
+      "Series"
+    ],
+    "providerIds": {},
+    "folder": "shows/T/The Great Christmas Snow-In (year unknown)"
+  },
+  {
     "key": "aabf47fcbe5b3414b73c",
     "name": "The Great Era",
     "type": "shows",
@@ -638199,6 +639142,26 @@
     "folder": "shows/T/The Gronk & Jules Show (year unknown)"
   },
   {
+    "key": "53e450bb17af8cae9d58",
+    "name": "The Grudge",
+    "type": "shows",
+    "year": null,
+    "channels": [
+      "VICE.us",
+      "tivimate.VICE.us"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/tvguidetivimateguide.xml",
+      "guides/tvguidetivimateguide.xml.gz"
+    ],
+    "categories": [
+      "Series"
+    ],
+    "providerIds": {},
+    "folder": "shows/T/The Grudge (year unknown)"
+  },
+  {
     "key": "264e9be188bef62c707a",
     "name": "The Grudge 2",
     "type": "shows",
@@ -638811,8 +639774,10 @@
     "type": "shows",
     "year": null,
     "channels": [
+      "SHOWTIME.SHOWCASE.us",
       "SHOWTIME.WOMEN.us",
       "SHOXBET.us",
+      "tivimate.SHOWTIME.SHOWCASE.us",
       "tivimate.SHOWTIME.WOMEN.us",
       "tivimate.SHOXBET.us"
     ],
@@ -646253,7 +647218,9 @@
     "year": null,
     "channels": [
       "AMC.us",
-      "tivimate.AMC.us"
+      "BBC.AMERICA.us",
+      "tivimate.AMC.us",
+      "tivimate.BBC.AMERICA.us"
     ],
     "sources": [
       "guides/Master.xml.gz",
@@ -650726,13 +651693,16 @@
       "INVESTIGATION.DISCOVERY.us",
       "InvestigationDiscovery.ca",
       "canada.InvestigationDiscovery.ca",
+      "tivimate.INVESTIGATION.DISCOVERY.us",
       "tvpassport.INVESTIGATION.DISCOVERY.us"
     ],
     "sources": [
       "guides/Master.xml.gz",
       "guides/TVPassport.xml",
       "guides/TVPassport.xml.gz",
-      "guides/canada.xml.gz"
+      "guides/canada.xml.gz",
+      "guides/tvguidetivimateguide.xml",
+      "guides/tvguidetivimateguide.xml.gz"
     ],
     "categories": [
       "Crime",
@@ -652247,7 +653217,9 @@
     "type": "shows",
     "year": null,
     "channels": [
+      "NESN.PLUS.us",
       "NESN.us",
+      "tivimate.NESN.PLUS.us",
       "tivimate.NESN.us"
     ],
     "sources": [
@@ -652927,9 +653899,11 @@
     "type": "shows",
     "year": null,
     "channels": [
-      "CNN.ca"
+      "CNN.ca",
+      "tvpassport.CNN.us"
     ],
     "sources": [
+      "guides/Master.xml.gz",
       "guides/canada.xml"
     ],
     "categories": [
@@ -657078,13 +658052,16 @@
       "fast.65732",
       "fast.92255",
       "fast.92374",
+      "tivimate.VICE.us",
       "tvpassport.VICE.us"
     ],
     "sources": [
       "guides/FAST.xml.gz",
       "guides/Master.xml.gz",
       "guides/TVPassport.xml",
-      "guides/TVPassport.xml.gz"
+      "guides/TVPassport.xml.gz",
+      "guides/tvguidetivimateguide.xml",
+      "guides/tvguidetivimateguide.xml.gz"
     ],
     "categories": [
       "Cooking",
@@ -664061,6 +665038,26 @@
     "folder": "shows/T/The Saint (year unknown)"
   },
   {
+    "key": "1d66b19ee79018d04441",
+    "name": "The Salisbury Poisonings: A Spy Next Door",
+    "type": "shows",
+    "year": null,
+    "channels": [
+      "CNN.us",
+      "tivimate.CNN.us"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/tvguidetivimateguide.xml",
+      "guides/tvguidetivimateguide.xml.gz"
+    ],
+    "categories": [
+      "Series"
+    ],
+    "providerIds": {},
+    "folder": "shows/T/The Salisbury Poisonings  A Spy Next Door (year unknown)"
+  },
+  {
     "key": "4a00bb5e77a22d283f90",
     "name": "The Santa Class",
     "type": "shows",
@@ -666880,8 +667877,10 @@
     "type": "shows",
     "year": null,
     "channels": [
+      "MGM+.us",
       "MGMPLUS.HITS.us",
       "MGMPLUS.MARQUEE.us",
+      "tivimate.MGM+.us",
       "tivimate.MGMPLUS.HITS.us",
       "tivimate.MGMPLUS.MARQUEE.us"
     ],
@@ -668646,7 +669645,8 @@
       "60259",
       "fast.52756",
       "fast.55494",
-      "fast.60259"
+      "fast.60259",
+      "tvpassport.antenna-network-hd/17231"
     ],
     "sources": [
       "guides/FAST.xml.gz",
@@ -670504,7 +671504,9 @@
     "type": "shows",
     "year": null,
     "channels": [
+      "NESN.PLUS.us",
       "NESN.us",
+      "tivimate.NESN.PLUS.us",
       "tivimate.NESN.us"
     ],
     "sources": [
@@ -671380,6 +672382,26 @@
     ],
     "providerIds": {},
     "folder": "shows/T/The Two Ronnies In Australia (year unknown)"
+  },
+  {
+    "key": "962ccd1da180e876de21",
+    "name": "The UFL: 4th and Goal",
+    "type": "shows",
+    "year": null,
+    "channels": [
+      "FS2.us",
+      "tivimate.FS2.us"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/tvguidetivimateguide.xml",
+      "guides/tvguidetivimateguide.xml.gz"
+    ],
+    "categories": [
+      "Series"
+    ],
+    "providerIds": {},
+    "folder": "shows/T/The UFL  4th and Goal (year unknown)"
   },
   {
     "key": "46664d20ee0690bdfcbd",
@@ -687642,6 +688664,7 @@
       "FREEFRM.us",
       "FS1.us",
       "FS2.us",
+      "FUSE.us",
       "HALLMARK.CHANNEL.us",
       "HBO.DRAMA.us",
       "HBO.HITS.us",
@@ -687671,6 +688694,7 @@
       "tivimate.FREEFRM.us",
       "tivimate.FS1.us",
       "tivimate.FS2.us",
+      "tivimate.FUSE.us",
       "tivimate.HALLMARK.CHANNEL.us",
       "tivimate.HBO.DRAMA.us",
       "tivimate.HBO.HITS.us",
@@ -687882,7 +688906,8 @@
     "year": null,
     "channels": [
       "NATIONAL.GEOGRAPHIC.us",
-      "tivimate.NATIONAL.GEOGRAPHIC.us"
+      "tivimate.NATIONAL.GEOGRAPHIC.us",
+      "tvpassport.NAT.GEO.us"
     ],
     "sources": [
       "guides/Master.xml.gz",
@@ -687890,6 +688915,7 @@
       "guides/tvguidetivimateguide.xml.gz"
     ],
     "categories": [
+      "Documentary",
       "Series"
     ],
     "providerIds": {},
@@ -694772,6 +695798,7 @@
       "Drama",
       "Episode",
       "History",
+      "Holidays",
       "Series",
       "War"
     ],
@@ -695682,6 +696709,7 @@
       "99540",
       "CBS.BOSTON.us",
       "CBS.PORTLAND.us",
+      "CBS.us",
       "CBSKIRO-West.ca",
       "CBSWBZ-East.ca",
       "CBSWIVB-EAST.ca",
@@ -696045,6 +697073,7 @@
       "fast.96308",
       "fast.99540",
       "ota-locals.CBS.PORTLAND.us",
+      "tivimate.CBS.us",
       "tvpassport.CBS.BOSTON.us",
       "tvpassport.CBS.PORTLAND.us"
     ],
@@ -696055,7 +697084,9 @@
       "guides/TVPassport.xml",
       "guides/TVPassport.xml.gz",
       "guides/canada.xml",
-      "guides/canada.xml.gz"
+      "guides/canada.xml.gz",
+      "guides/tvguidetivimateguide.xml",
+      "guides/tvguidetivimateguide.xml.gz"
     ],
     "categories": [
       "Crime drama",
@@ -698324,13 +699355,17 @@
     "type": "shows",
     "year": null,
     "channels": [
+      "DISCOVERY.FAMILY.us",
       "DISCOVERY.us",
+      "tivimate.DISCOVERY.FAMILY.us",
       "tvpassport.DISCOVERY.us"
     ],
     "sources": [
       "guides/Master.xml.gz",
       "guides/TVPassport.xml",
-      "guides/TVPassport.xml.gz"
+      "guides/TVPassport.xml.gz",
+      "guides/tvguidetivimateguide.xml",
+      "guides/tvguidetivimateguide.xml.gz"
     ],
     "categories": [
       "Instructional",
@@ -702616,6 +703651,26 @@
     "folder": "shows/T/Tuning (year unknown)"
   },
   {
+    "key": "bf68171a72038ac7623d",
+    "name": "Tupac And Biggie: Worlds Collide",
+    "type": "shows",
+    "year": null,
+    "channels": [
+      "FUSE.us",
+      "tivimate.FUSE.us"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/tvguidetivimateguide.xml",
+      "guides/tvguidetivimateguide.xml.gz"
+    ],
+    "categories": [
+      "Series"
+    ],
+    "providerIds": {},
+    "folder": "shows/T/Tupac And Biggie  Worlds Collide (year unknown)"
+  },
+  {
     "key": "cf71e5d190fcd6dd1b8f",
     "name": "Turas Bóthair",
     "type": "shows",
@@ -704772,6 +705827,7 @@
       "tvpassport.FOX.PORTLAND.us",
       "tvpassport.IFC.us",
       "tvpassport.PARAMOUNT.NETWORK.us",
+      "tvpassport.USA.us",
       "tvpassport.cozi-network/33436"
     ],
     "sources": [
@@ -706100,7 +707156,9 @@
     "year": null,
     "channels": [
       "FS1.us",
-      "tivimate.FS1.us"
+      "FS2.us",
+      "tivimate.FS1.us",
+      "tivimate.FS2.us"
     ],
     "sources": [
       "guides/Master.xml.gz",
@@ -710037,6 +711095,26 @@
     ],
     "providerIds": {},
     "folder": "shows/U/Unique Whips (year unknown)"
+  },
+  {
+    "key": "e981f15533365259885f",
+    "name": "United 93: The Real Story",
+    "type": "shows",
+    "year": null,
+    "channels": [
+      "REELZ.us",
+      "tivimate.REELZ.us"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/tvguidetivimateguide.xml",
+      "guides/tvguidetivimateguide.xml.gz"
+    ],
+    "categories": [
+      "Series"
+    ],
+    "providerIds": {},
+    "folder": "shows/U/United 93  The Real Story (year unknown)"
   },
   {
     "key": "9e0c0da3e98566cba105",
@@ -721380,6 +722458,26 @@
     "folder": "shows/V/VSIN By the Book (year unknown)"
   },
   {
+    "key": "d07152887a370116fe56",
+    "name": "VSiN By the Books",
+    "type": "shows",
+    "year": null,
+    "channels": [
+      "NESN.PLUS.us",
+      "tivimate.NESN.PLUS.us"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/tvguidetivimateguide.xml",
+      "guides/tvguidetivimateguide.xml.gz"
+    ],
+    "categories": [
+      "Series"
+    ],
+    "providerIds": {},
+    "folder": "shows/V/VSiN By the Books (year unknown)"
+  },
+  {
     "key": "e7dcb31dfa380a5f2403",
     "name": "VSiN PrimeTime",
     "type": "shows",
@@ -727898,6 +728996,7 @@
       "InvestigationDiscovery.ca",
       "canada.InvestigationDiscovery.ca",
       "fast.65973",
+      "tivimate.INVESTIGATION.DISCOVERY.us",
       "tvpassport.INVESTIGATION.DISCOVERY.us"
     ],
     "sources": [
@@ -727905,7 +729004,9 @@
       "guides/Master.xml.gz",
       "guides/TVPassport.xml",
       "guides/TVPassport.xml.gz",
-      "guides/canada.xml.gz"
+      "guides/canada.xml.gz",
+      "guides/tvguidetivimateguide.xml",
+      "guides/tvguidetivimateguide.xml.gz"
     ],
     "categories": [
       "Crime",
@@ -734142,6 +735243,26 @@
     ],
     "providerIds": {},
     "folder": "shows/W/Wicked Attraction (year unknown)"
+  },
+  {
+    "key": "85259ddc27ce4b7261e0",
+    "name": "Wicked Bites",
+    "type": "shows",
+    "year": null,
+    "channels": [
+      "NESN.us",
+      "tivimate.NESN.us"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/tvguidetivimateguide.xml",
+      "guides/tvguidetivimateguide.xml.gz"
+    ],
+    "categories": [
+      "Series"
+    ],
+    "providerIds": {},
+    "folder": "shows/W/Wicked Bites (year unknown)"
   },
   {
     "key": "bfad94f06be6cd31d773",
@@ -745313,6 +746434,7 @@
       "fast.34215",
       "fast.49788",
       "fast.87317",
+      "tivimate.HGTV.us",
       "tvpassport.HGTV.us"
     ],
     "sources": [
@@ -745320,7 +746442,9 @@
       "guides/Master.xml.gz",
       "guides/TVPassport.xml",
       "guides/TVPassport.xml.gz",
-      "guides/canada.xml"
+      "guides/canada.xml",
+      "guides/tvguidetivimateguide.xml",
+      "guides/tvguidetivimateguide.xml.gz"
     ],
     "categories": [
       "Episode",
@@ -757217,6 +758341,26 @@
     ],
     "providerIds": {},
     "folder": "shows/Z/Zorro (year unknown)"
+  },
+  {
+    "key": "626a0a0d9733e3106566",
+    "name": "Zuckerberg: Facebook and the Cost of Connection",
+    "type": "shows",
+    "year": null,
+    "channels": [
+      "CNN.us",
+      "tivimate.CNN.us"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/tvguidetivimateguide.xml",
+      "guides/tvguidetivimateguide.xml.gz"
+    ],
+    "categories": [
+      "Series"
+    ],
+    "providerIds": {},
+    "folder": "shows/Z/Zuckerberg  Facebook and the Cost of Connection (year unknown)"
   },
   {
     "key": "a8081768ab89d34d295f",

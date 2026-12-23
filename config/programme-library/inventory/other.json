@@ -44583,10 +44583,13 @@
     "channels": [
       "MGMPresentsHorror.us",
       "combined-fast.MGMPresentsHorror.us",
-      "mgm-presents-horror"
+      "mgm-presents-horror",
+      "plex.mgm-presents-horror"
     ],
     "sources": [
       "guides/Master.xml.gz",
+      "guides/Plex.xml",
+      "guides/Plex.xml.gz",
       "guides/combinedfast.xml.gz",
       "guides/mgm-horror.xml.gz"
     ],
@@ -46587,7 +46590,9 @@
     "channels": [
       "MGMPresentsAction.us",
       "combined-fast.MGMPresentsAction.us",
+      "mgm-presents",
       "mgm-presents-action",
+      "plex.mgm-presents",
       "plex.mgm-presents-action"
     ],
     "sources": [
@@ -54021,6 +54026,24 @@
     "folder": "other/B/Black Sheep"
   },
   {
+    "key": "c7a9bf5c19bac249981b",
+    "name": "Black Sunday",
+    "type": "other",
+    "year": null,
+    "channels": [
+      "plex.scream-factory-tv",
+      "scream-factory-tv"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/Plex.xml",
+      "guides/Plex.xml.gz"
+    ],
+    "categories": [],
+    "providerIds": {},
+    "folder": "other/B/Black Sunday"
+  },
+  {
     "key": "6eea7986930af2809e86",
     "name": "Blacula",
     "type": "other",
@@ -54303,6 +54326,23 @@
     "categories": [],
     "providerIds": {},
     "folder": "other/B/Blissful Break"
+  },
+  {
+    "key": "e805984b6daa6eea0d30",
+    "name": "Blitz: avant-match NFL | all | 21-12-2026 | 01:30 (GMT) | 8K EXCLUSIVE | CA: SOCCER PPV 21",
+    "type": "other",
+    "year": null,
+    "channels": [
+      "1939935",
+      "sports.1939935"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/sports.xml"
+    ],
+    "categories": [],
+    "providerIds": {},
+    "folder": "other/B/Blitz  avant-match NFL   all   21-12-2026   01 30 (GMT)   8K EXCLUSIVE   CA  SOCCER PPV 21"
   },
   {
     "key": "f6a112f0739fa38fb2b1",
@@ -60943,6 +60983,24 @@
     "categories": [],
     "providerIds": {},
     "folder": "other/B/Burhan"
+  },
+  {
+    "key": "cda68f7fdc0c62cf3487",
+    "name": "Burial Ground",
+    "type": "other",
+    "year": null,
+    "channels": [
+      "plex.screambox-tv",
+      "screambox-tv"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/Plex.xml",
+      "guides/Plex.xml.gz"
+    ],
+    "categories": [],
+    "providerIds": {},
+    "folder": "other/B/Burial Ground"
   },
   {
     "key": "bccb3ba5a5fddb7443b1",
@@ -127318,10 +127376,14 @@
     "year": null,
     "channels": [
       "MGMPresentsAction.us",
-      "combined-fast.MGMPresentsAction.us"
+      "combined-fast.MGMPresentsAction.us",
+      "mgm-presents-action",
+      "plex.mgm-presents-action"
     ],
     "sources": [
       "guides/Master.xml.gz",
+      "guides/Plex.xml",
+      "guides/Plex.xml.gz",
       "guides/combinedfast.xml.gz"
     ],
     "categories": [
@@ -148817,6 +148879,24 @@
     "folder": "other/F/Funniest Moments - WRC 2026"
   },
   {
+    "key": "dc124d7a5d56e01b136c",
+    "name": "Funny Games",
+    "type": "other",
+    "year": null,
+    "channels": [
+      "plex.scream-factory-tv",
+      "scream-factory-tv"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/Plex.xml",
+      "guides/Plex.xml.gz"
+    ],
+    "categories": [],
+    "providerIds": {},
+    "folder": "other/F/Funny Games"
+  },
+  {
     "key": "970ff65ba95d853a9c4c",
     "name": "FURMAN vs. EAST TENNESSEE STATE | Tue 22 Dec 19:00 EST | 8K EXCLUSIVE | US: ESPN+ PPV 71",
     "type": "other",
@@ -167467,6 +167547,24 @@
     "folder": "other/I/IFC HD"
   },
   {
+    "key": "5aa5580d68941ffa7c5b",
+    "name": "Igor",
+    "type": "other",
+    "year": null,
+    "channels": [
+      "mgm-presents",
+      "plex.mgm-presents"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/Plex.xml",
+      "guides/Plex.xml.gz"
+    ],
+    "categories": [],
+    "providerIds": {},
+    "folder": "other/I/Igor"
+  },
+  {
     "key": "ab0e3ef1bc1e2d273c73",
     "name": "Ik Khaas Mulakat",
     "type": "other",
@@ -168990,6 +169088,24 @@
     ],
     "providerIds": {},
     "folder": "other/I/Infernal"
+  },
+  {
+    "key": "653ed38491fb33417a8c",
+    "name": "Inferno",
+    "type": "other",
+    "year": null,
+    "channels": [
+      "plex.screambox-tv",
+      "screambox-tv"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/Plex.xml",
+      "guides/Plex.xml.gz"
+    ],
+    "categories": [],
+    "providerIds": {},
+    "folder": "other/I/Inferno"
   },
   {
     "key": "7613ce54974dade8166b",
@@ -202059,6 +202175,7 @@
       "tvpassport.COMET.us",
       "tvpassport.GAME.SHOW.NETWORK.us",
       "tvpassport.LAFF.us",
+      "tvpassport.MILITARY.HISTORY.us",
       "tvpassport.NEW.ENGLAND.CABLE.NEWS.us",
       "tvpassport.REELZ.us"
     ],
@@ -209949,6 +210066,24 @@
     "categories": [],
     "providerIds": {},
     "folder": "other/M/MST3K  The Incredibly Strange Creatures Who Stopped Living And Became Mixed-Up Zombies"
+  },
+  {
+    "key": "7ed00c7185aef3027a4e",
+    "name": "MST3K: The Mask",
+    "type": "other",
+    "year": null,
+    "channels": [
+      "plex.scream-factory-tv",
+      "scream-factory-tv"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/Plex.xml",
+      "guides/Plex.xml.gz"
+    ],
+    "categories": [],
+    "providerIds": {},
+    "folder": "other/M/MST3K  The Mask"
   },
   {
     "key": "d6c71c72fc4ecf916956",
@@ -223568,6 +223703,23 @@
     "folder": "other/N/Nick Abbot"
   },
   {
+    "key": "4de7c0e63bfe3b73a803",
+    "name": "Nick Cannon @ Night",
+    "type": "other",
+    "year": null,
+    "channels": [
+      "tvpassport.BET.us"
+    ],
+    "sources": [
+      "guides/Master.xml.gz"
+    ],
+    "categories": [
+      "Talk Shows"
+    ],
+    "providerIds": {},
+    "folder": "other/N/Nick Cannon @ Night"
+  },
+  {
     "key": "f45fc67b9de6bdcea657",
     "name": "Nick Ferrari",
     "type": "other",
@@ -233927,7 +234079,8 @@
     "year": null,
     "channels": [
       "RETROPLEX.us",
-      "tvpassport.RETROPLEX.us"
+      "tvpassport.RETROPLEX.us",
+      "tvpassport.STARZ.ENCORE.WESTERNS.us"
     ],
     "sources": [
       "guides/Master.xml.gz",
@@ -234130,7 +234283,8 @@
       "tvpassport.FXX.us",
       "tvpassport.NAT.GEO.us",
       "tvpassport.TRAVEL.CHANNEL.us",
-      "tvpassport.TRUTV.us"
+      "tvpassport.TRUTV.us",
+      "tvpassport.WE.TV.us"
     ],
     "sources": [
       "guides/Master.xml.gz",
@@ -247707,10 +247861,14 @@
     "year": null,
     "channels": [
       "MGMPresentsAction.us",
-      "combined-fast.MGMPresentsAction.us"
+      "combined-fast.MGMPresentsAction.us",
+      "mgm-presents-action",
+      "plex.mgm-presents-action"
     ],
     "sources": [
       "guides/Master.xml.gz",
+      "guides/Plex.xml",
+      "guides/Plex.xml.gz",
       "guides/combinedfast.xml.gz"
     ],
     "categories": [
@@ -275409,6 +275567,42 @@
     "folder": "other/R/Rabb Raakha"
   },
   {
+    "key": "d45af577025a3828c8f9",
+    "name": "Race to Victory: WWII Europe",
+    "type": "other",
+    "year": null,
+    "channels": [
+      "tvpassport.SMITHSONIAN.CHANNEL.us"
+    ],
+    "sources": [
+      "guides/Master.xml.gz"
+    ],
+    "categories": [
+      "History",
+      "Specials"
+    ],
+    "providerIds": {},
+    "folder": "other/R/Race to Victory  WWII Europe"
+  },
+  {
+    "key": "4288809ce90a10233f9f",
+    "name": "Race to Victory: WWII Pacific",
+    "type": "other",
+    "year": null,
+    "channels": [
+      "tvpassport.SMITHSONIAN.CHANNEL.us"
+    ],
+    "sources": [
+      "guides/Master.xml.gz"
+    ],
+    "categories": [
+      "Documentary",
+      "Specials"
+    ],
+    "providerIds": {},
+    "folder": "other/R/Race to Victory  WWII Pacific"
+  },
+  {
     "key": "364dddd739558d062969",
     "name": "Race to Winter",
     "type": "other",
@@ -280272,10 +280466,13 @@
     "channels": [
       "MGMPresentsHorror.us",
       "combined-fast.MGMPresentsHorror.us",
-      "mgm-presents-horror"
+      "mgm-presents-horror",
+      "plex.mgm-presents-horror"
     ],
     "sources": [
       "guides/Master.xml.gz",
+      "guides/Plex.xml",
+      "guides/Plex.xml.gz",
       "guides/combinedfast.xml.gz",
       "guides/mgm-horror.xml.gz"
     ],
@@ -280342,6 +280539,24 @@
     "categories": [],
     "providerIds": {},
     "folder": "other/R/Requests"
+  },
+  {
+    "key": "4dce88303a6db7a6a0d5",
+    "name": "Rescue Dawn",
+    "type": "other",
+    "year": null,
+    "channels": [
+      "mgm-presents",
+      "plex.mgm-presents"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/Plex.xml",
+      "guides/Plex.xml.gz"
+    ],
+    "categories": [],
+    "providerIds": {},
+    "folder": "other/R/Rescue Dawn"
   },
   {
     "key": "1beb168edf63fa1bfad3",
@@ -294159,10 +294374,14 @@
     "year": null,
     "channels": [
       "MGMPresentsAction.us",
-      "combined-fast.MGMPresentsAction.us"
+      "combined-fast.MGMPresentsAction.us",
+      "mgm-presents-action",
+      "plex.mgm-presents-action"
     ],
     "sources": [
       "guides/Master.xml.gz",
+      "guides/Plex.xml",
+      "guides/Plex.xml.gz",
       "guides/combinedfast.xml.gz"
     ],
     "categories": [
@@ -295448,10 +295667,14 @@
     "year": null,
     "channels": [
       "MGMPresentsAction.us",
-      "combined-fast.MGMPresentsAction.us"
+      "combined-fast.MGMPresentsAction.us",
+      "mgm-presents-action",
+      "plex.mgm-presents-action"
     ],
     "sources": [
       "guides/Master.xml.gz",
+      "guides/Plex.xml",
+      "guides/Plex.xml.gz",
       "guides/combinedfast.xml.gz"
     ],
     "categories": [
@@ -297083,6 +297306,24 @@
     "categories": [],
     "providerIds": {},
     "folder": "other/S/SAMURAI JACK"
+  },
+  {
+    "key": "a6dd071419cf123eb4e4",
+    "name": "Samurai Wolf",
+    "type": "other",
+    "year": null,
+    "channels": [
+      "plex.screambox-tv",
+      "screambox-tv"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/Plex.xml",
+      "guides/Plex.xml.gz"
+    ],
+    "categories": [],
+    "providerIds": {},
+    "folder": "other/S/Samurai Wolf"
   },
   {
     "key": "4844116ea8db0d84e17b",
@@ -300263,6 +300504,23 @@
     "categories": [],
     "providerIds": {},
     "folder": "other/S/Science Cafe"
+  },
+  {
+    "key": "ee9ef6b4b1018672c56b",
+    "name": "Science Max",
+    "type": "other",
+    "year": null,
+    "channels": [
+      "tvpassport.hi-heroes-icons-network-hd/33483"
+    ],
+    "sources": [
+      "guides/Master.xml.gz"
+    ],
+    "categories": [
+      "Science"
+    ],
+    "providerIds": {},
+    "folder": "other/S/Science Max"
   },
   {
     "key": "31f27f87b5ca4a56e7fe",
@@ -305547,6 +305805,8 @@
       "crave2-east/86",
       "crave3-east/85",
       "tvpassport.CRAVE.4.ca",
+      "tvpassport.NBC.BOSTON.us",
+      "tvpassport.NBC.PORTLAND.us",
       "tvpassport.STARZ.2.CANADA.ca",
       "tvpassport.crave1-east/72",
       "tvpassport.crave2-east/86",
@@ -332051,6 +332311,24 @@
     "folder": "other/T/The 2027 FOX Winter Preview"
   },
   {
+    "key": "998164585baa889075ce",
+    "name": "The 35th Annual Wintrust Magnificent Mile Lights Festival",
+    "type": "other",
+    "year": null,
+    "channels": [
+      "tvpassport.ABC.BOSTON.us"
+    ],
+    "sources": [
+      "guides/Master.xml.gz"
+    ],
+    "categories": [
+      "Holidays",
+      "Specials"
+    ],
+    "providerIds": {},
+    "folder": "other/T/The 35th Annual Wintrust Magnificent Mile Lights Festival"
+  },
+  {
     "key": "4aeb35460db6d15e3070",
     "name": "The 49th Annual Kennedy Center Honors",
     "type": "other",
@@ -332476,6 +332754,7 @@
       "tvpassport.FYI.us",
       "tvpassport.GAME.SHOW.NETWORK.us",
       "tvpassport.HGTV.us",
+      "tvpassport.LAFF.us",
       "tvpassport.LIFETIME.us",
       "tvpassport.NBC.BOSTON.us",
       "tvpassport.NESN.us",
@@ -335281,6 +335560,24 @@
     ],
     "providerIds": {},
     "folder": "other/T/The Broadway Show With Tamsen Fadal"
+  },
+  {
+    "key": "95e1f3ce0fdf26385c19",
+    "name": "The Brood",
+    "type": "other",
+    "year": null,
+    "channels": [
+      "plex.scream-factory-tv",
+      "scream-factory-tv"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/Plex.xml",
+      "guides/Plex.xml.gz"
+    ],
+    "categories": [],
+    "providerIds": {},
+    "folder": "other/T/The Brood"
   },
   {
     "key": "16a1bf1164a810ace701",
@@ -339798,6 +340095,24 @@
     ],
     "providerIds": {},
     "folder": "other/T/The Great American Christmas Showdown 2026"
+  },
+  {
+    "key": "1cd48b1e6bb0c0d508f9",
+    "name": "The Great American Recipe",
+    "type": "other",
+    "year": null,
+    "channels": [
+      "tvpassport.PBS.us"
+    ],
+    "sources": [
+      "guides/Master.xml.gz"
+    ],
+    "categories": [
+      "Food",
+      "Game Shows"
+    ],
+    "providerIds": {},
+    "folder": "other/T/The Great American Recipe"
   },
   {
     "key": "644321127903c2186d35",
@@ -350781,6 +351096,24 @@
     "folder": "other/T/The True Saint Nicholas"
   },
   {
+    "key": "c04f4a00ce9a54dd6fe2",
+    "name": "The Turpin 13: Family Secrets Exposed",
+    "type": "other",
+    "year": null,
+    "channels": [
+      "tvpassport.OXYGEN.us"
+    ],
+    "sources": [
+      "guides/Master.xml.gz"
+    ],
+    "categories": [
+      "Documentary",
+      "Specials"
+    ],
+    "providerIds": {},
+    "folder": "other/T/The Turpin 13  Family Secrets Exposed"
+  },
+  {
     "key": "d1f6e43cc8b897983f4e",
     "name": "The TV Rich List 2026: Who Earns the Most?",
     "type": "other",
@@ -359486,10 +359819,13 @@
     "channels": [
       "MGMPresentsHorror.us",
       "combined-fast.MGMPresentsHorror.us",
-      "mgm-presents-horror"
+      "mgm-presents-horror",
+      "plex.mgm-presents-horror"
     ],
     "sources": [
       "guides/Master.xml.gz",
+      "guides/Plex.xml",
+      "guides/Plex.xml.gz",
       "guides/combinedfast.xml.gz",
       "guides/mgm-horror.xml.gz"
     ],
@@ -376730,6 +377066,24 @@
     "folder": "other/U/Uppu Puli Milaga"
   },
   {
+    "key": "ac695b8164cf3a8ce2c1",
+    "name": "Uptown Girls",
+    "type": "other",
+    "year": null,
+    "channels": [
+      "mgm-presents",
+      "plex.mgm-presents"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/Plex.xml",
+      "guides/Plex.xml.gz"
+    ],
+    "categories": [],
+    "providerIds": {},
+    "folder": "other/U/Uptown Girls"
+  },
+  {
     "key": "b5377bcb20e6c1735727",
     "name": "Uqamajaqatigiit",
     "type": "other",
@@ -387444,7 +387798,8 @@
     "year": null,
     "channels": [
       "INDIEPLEX.us",
-      "tvpassport.INDIEPLEX.us"
+      "tvpassport.INDIEPLEX.us",
+      "tvpassport.STARZ.ENCORE.BLACK.us"
     ],
     "sources": [
       "guides/Master.xml.gz",
@@ -391885,10 +392240,13 @@
     "channels": [
       "MGMPresentsHorror.us",
       "combined-fast.MGMPresentsHorror.us",
-      "mgm-presents-horror"
+      "mgm-presents-horror",
+      "plex.mgm-presents-horror"
     ],
     "sources": [
       "guides/Master.xml.gz",
+      "guides/Plex.xml",
+      "guides/Plex.xml.gz",
       "guides/combinedfast.xml.gz",
       "guides/mgm-horror.xml.gz"
     ],

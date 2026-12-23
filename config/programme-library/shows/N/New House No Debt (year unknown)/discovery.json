@@ -5,14 +5,18 @@
       "type": "shows",
       "year": null,
       "channels": [
-        "HomeNetwork.ca"
+        "HomeNetwork.ca",
+        "tvpassport.HOME.NETWORK.ca"
       ],
       "sources": [
+        "guides/Master.xml.gz",
         "guides/canada.xml"
       ],
       "categories": [
         "Reality",
-        "Series"
+        "Reality TV",
+        "Series",
+        "Specials"
       ],
       "providerIds": {},
       "folder": "shows/N/New House No Debt (year unknown)",

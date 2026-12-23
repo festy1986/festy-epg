@@ -5,9 +5,12 @@
       "type": "movies",
       "year": "2017",
       "channels": [
-        "HollywoodSuite2010s+Movies.ca"
+        "HollywoodSuite2010s+Movies.ca",
+        "tvpassport.HOLLYWOOD.SUITE.2000S.ca",
+        "tvpassport.HOLLYWOOD.SUITE.2010S.ca"
       ],
       "sources": [
+        "guides/Master.xml.gz",
         "guides/canada.xml"
       ],
       "categories": [
@@ -15,7 +18,8 @@
         "Adventure",
         "Biography",
         "Drama",
-        "Movie"
+        "Movie",
+        "Movies"
       ],
       "providerIds": {},
       "folder": "movies/O/Only the Brave (2017)",

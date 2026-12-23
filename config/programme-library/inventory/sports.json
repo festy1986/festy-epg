@@ -773,7 +773,8 @@
       "fast.96018",
       "fast.96248",
       "fast.98242",
-      "tvpassport.NESN.PLUS.us"
+      "tvpassport.NESN.PLUS.us",
+      "tvpassport.NESN.us"
     ],
     "sources": [
       "guides/FAST.xml.gz",
@@ -3974,6 +3975,25 @@
     ],
     "providerIds": {},
     "folder": "sports/2/2026 Millennium Estoril Open Tennis"
+  },
+  {
+    "key": "5f52ddc5cee857fa1dbc",
+    "name": "2026 MLS Cup",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "tvpassport.FOX.SPORTS.2.us"
+    ],
+    "sources": [
+      "guides/Master.xml.gz"
+    ],
+    "categories": [
+      "Series",
+      "Soccer",
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/2/2026 MLS Cup"
   },
   {
     "key": "71198cb4cc81c3bec519",
@@ -30144,6 +30164,25 @@
     "folder": "sports/C/Central da Copa"
   },
   {
+    "key": "9fb2a93da3be5521840f",
+    "name": "CES Fights",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "tvpassport.NESN.PLUS.us"
+    ],
+    "sources": [
+      "guides/Master.xml.gz"
+    ],
+    "categories": [
+      "Boxing",
+      "Series",
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/C/CES Fights"
+  },
+  {
     "key": "5534b224f8152631541b",
     "name": "CES MMA 33 - Soukhamthath vs. Nordby",
     "type": "sports",
@@ -33505,7 +33544,10 @@
       "tvpassport.ESPN.us@SD",
       "tvpassport.ESPN2.us",
       "tvpassport.FOX.SPORTS.1.us",
-      "tvpassport.FOX.SPORTS.2.us"
+      "tvpassport.FOX.SPORTS.2.us",
+      "tvpassport.TBS.us",
+      "tvpassport.TNT.us",
+      "tvpassport.TRUTV.us"
     ],
     "sources": [
       "guides/FAST.xml.gz",
@@ -33608,7 +33650,10 @@
       "tvpassport.ABC.PORTLAND.us",
       "tvpassport.ESPN.NEWS.us",
       "tvpassport.ESPN.us@SD",
-      "tvpassport.ESPN2.us"
+      "tvpassport.ESPN2.us",
+      "tvpassport.TBS.us",
+      "tvpassport.TNT.us",
+      "tvpassport.TRUTV.us"
     ],
     "sources": [
       "guides/Master.xml.gz",
@@ -117294,15 +117339,19 @@
       "59305",
       "fast.211991",
       "fast.33178",
-      "fast.59305"
+      "fast.59305",
+      "tvpassport.FOX.SPORTS.2.us"
     ],
     "sources": [
       "guides/FAST.xml.gz",
       "guides/Master.xml.gz"
     ],
     "categories": [
+      "Auto Racing",
       "Auto racing",
       "Episode",
+      "Series",
+      "Sports",
       "Sports non-event"
     ],
     "providerIds": {},
@@ -164236,6 +164285,7 @@
       "SHOWTIME.2.us",
       "tvpassport.ABC.BOSTON.us",
       "tvpassport.ABC.PORTLAND.us",
+      "tvpassport.CBS.BOSTON.us",
       "tvpassport.CBS.PORTLAND.us",
       "tvpassport.CW..us",
       "tvpassport.DiscoveryChannel.us@East",
@@ -166830,6 +166880,24 @@
     ],
     "providerIds": {},
     "folder": "sports/T/Twins Postgame"
+  },
+  {
+    "key": "8b7899b3d6dbc3e29726",
+    "name": "Two Goalies All Goalie Game",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "tvpassport.ESPN.NEWS.us"
+    ],
+    "sources": [
+      "guides/Master.xml.gz"
+    ],
+    "categories": [
+      "Outdoors",
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/T/Two Goalies All Goalie Game"
   },
   {
     "key": "f9839fe1afb61f6e5fe4",
@@ -180917,7 +180985,8 @@
       "fast.95602",
       "fast.96143",
       "fast.96147",
-      "fast.98367"
+      "fast.98367",
+      "tvpassport.NBC.SPORTS.BOSTON.us"
     ],
     "sources": [
       "guides/FAST.xml.gz",
@@ -180928,6 +180997,7 @@
       "Action sports",
       "Competition Reality",
       "Episode",
+      "Miscellaneous",
       "Outdoors",
       "Series",
       "Show",

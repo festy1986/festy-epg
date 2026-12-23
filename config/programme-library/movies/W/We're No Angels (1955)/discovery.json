@@ -5,15 +5,18 @@
       "type": "movies",
       "year": "1955",
       "channels": [
-        "TCM.ca"
+        "TCM.ca",
+        "tvpassport.TCM.us"
       ],
       "sources": [
+        "guides/Master.xml.gz",
         "guides/canada.xml"
       ],
       "categories": [
         "Comedy",
         "Crime drama",
-        "Movie"
+        "Movie",
+        "Movies"
       ],
       "providerIds": {},
       "folder": "movies/W/We're No Angels (1955)",
