@@ -5,7 +5,7 @@
       "name": "Season 1",
       "season": 1,
       "numberOfEpisodes": null,
-      "observedEpisodeCount": 4,
+      "observedEpisodeCount": 6,
       "catalogueComplete": false,
       "episodes": [
         {
@@ -41,11 +41,31 @@
         {
           "description": null,
           "entertainmentProduct": {
+            "name": "Oliver's Twists",
+            "type": "episode",
+            "season": 1,
+            "episode": 3,
+            "originalAirDate": "20251201"
+          }
+        },
+        {
+          "description": null,
+          "entertainmentProduct": {
             "name": "The Final Chapter",
             "type": "episode",
             "season": 1,
             "episode": 4,
             "originalAirDate": "12/08/2025"
+          }
+        },
+        {
+          "description": null,
+          "entertainmentProduct": {
+            "name": "The Final Chapter",
+            "type": "episode",
+            "season": 1,
+            "episode": 4,
+            "originalAirDate": "20251208"
           }
         }
       ]

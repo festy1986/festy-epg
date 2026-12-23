@@ -6,13 +6,16 @@
       "year": null,
       "channels": [
         "126128",
+        "NationalGeographic.ca",
         "USANetwork.ca",
+        "canada.NationalGeographic.ca",
         "fast.126128"
       ],
       "sources": [
         "guides/FAST.xml.gz",
         "guides/Master.xml.gz",
-        "guides/canada.xml"
+        "guides/canada.xml",
+        "guides/canada.xml.gz"
       ],
       "categories": [
         "Documentary",
@@ -24,7 +27,8 @@
       "folder": "shows/D/Destruction Decoded (year unknown)",
       "catalogueComplete": false,
       "observedSeasonNumbers": [
-        1
+        1,
+        2
       ]
     }
   }

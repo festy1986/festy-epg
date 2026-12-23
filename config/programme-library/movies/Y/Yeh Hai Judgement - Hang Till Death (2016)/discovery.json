@@ -5,14 +5,21 @@
       "type": "movies",
       "year": "2016",
       "channels": [
+        "B4UMovies.ca",
+        "B4UMovies.uk",
+        "canada.B4UMovies.ca",
         "uk.B4UMovies.uk"
       ],
       "sources": [
-        "guides/Master.xml.gz"
+        "guides/Master.xml.gz",
+        "guides/canada.xml.gz",
+        "guides/uk.xml.gz"
       ],
       "categories": [
+        "Biography",
         "Drama",
-        "Film"
+        "Film",
+        "Movie"
       ],
       "providerIds": {},
       "folder": "movies/Y/Yeh Hai Judgement - Hang Till Death (2016)",

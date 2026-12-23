@@ -32,6 +32,10 @@
         "STVNorth+1.uk",
         "STVNorth.uk",
         "UTV.ie",
+        "WNetwork.ca",
+        "WNetworkPacific.ca",
+        "canada.WNetwork.ca",
+        "canada.WNetworkPacific.ca",
         "tivimate.HALLMARK.MYSTERY.us",
         "uk.ITV1Anglia.uk",
         "uk.ITV1Border.uk",
@@ -62,6 +66,7 @@
       ],
       "sources": [
         "guides/Master.xml.gz",
+        "guides/canada.xml.gz",
         "guides/tvguidetivimateguide.xml",
         "guides/tvguidetivimateguide.xml.gz",
         "guides/uk.xml.gz"
@@ -69,6 +74,7 @@
       "categories": [
         "Crime/detective",
         "Drama",
+        "Holiday",
         "Mystery",
         "Romance",
         "Series"
@@ -77,7 +83,8 @@
       "folder": "shows/M/Mistletoe Murders (year unknown)",
       "catalogueComplete": false,
       "observedSeasonNumbers": [
-        1
+        1,
+        3
       ]
     }
   }

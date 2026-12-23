@@ -5,20 +5,26 @@
       "type": "movies",
       "year": "2004",
       "channels": [
+        "HollywoodSuite2000sMovies.ca",
         "PARAMOUNT.PLUS.SHOWTIME.us",
         "SHOWTIME.2.us",
+        "canada.HollywoodSuite2000sMovies.ca",
         "tvpassport.PARAMOUNT.PLUS.SHOWTIME.us",
         "tvpassport.SHOWTIME.2.us"
       ],
       "sources": [
         "guides/Master.xml.gz",
         "guides/TVPassport.xml",
-        "guides/TVPassport.xml.gz"
+        "guides/TVPassport.xml.gz",
+        "guides/canada.xml.gz"
       ],
       "categories": [
+        "Action",
         "Adventure",
+        "Historical drama",
         "Movie",
-        "Movies"
+        "Movies",
+        "War"
       ],
       "providerIds": {},
       "folder": "movies/T/Troy (2004)",

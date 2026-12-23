@@ -5,16 +5,25 @@
       "type": "movies",
       "year": "2019",
       "channels": [
+        "STARZ1.ca",
         "SkyCinemaHits.uk",
+        "canada.STARZ1.ca",
         "uk.SkyCinemaHits.uk"
       ],
       "sources": [
         "guides/Master.xml.gz",
+        "guides/canada.xml.gz",
         "guides/uk.xml.gz"
       ],
       "categories": [
+        "Action",
+        "Adventure",
+        "Animated",
+        "Children",
         "Children's",
-        "Film"
+        "Comedy",
+        "Film",
+        "Movie"
       ],
       "providerIds": {},
       "folder": "movies/T/The LEGO Movie 2  The Second Part (2019)",

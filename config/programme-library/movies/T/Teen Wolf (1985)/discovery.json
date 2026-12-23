@@ -5,18 +5,22 @@
       "type": "movies",
       "year": "1985",
       "channels": [
+        "CinePop.ca",
         "MGMPLUS.HITS.us",
         "MGMPLUS.MARQUEE.us",
+        "canada.CinePop.ca",
         "tvpassport.MGMPLUS.HITS.us",
         "tvpassport.MGMPLUS.MARQUEE.us"
       ],
       "sources": [
         "guides/Master.xml.gz",
         "guides/TVPassport.xml",
-        "guides/TVPassport.xml.gz"
+        "guides/TVPassport.xml.gz",
+        "guides/canada.xml.gz"
       ],
       "categories": [
         "Comedy",
+        "Fantasy",
         "Movie",
         "Movies"
       ],

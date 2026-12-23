@@ -5,6 +5,14 @@
       "type": "shows",
       "year": null,
       "channels": [
+        "BirminghamTV.uk",
+        "BristolTV.uk",
+        "LeedsTV.uk",
+        "LiverpoolTV.uk",
+        "NorthWalesTV.uk",
+        "TrueCrime+1.uk",
+        "TrueCrime.uk",
+        "TyneandWearTV.uk",
         "uk.BirminghamTV.uk",
         "uk.BristolTV.uk",
         "uk.LeedsTV.uk",
@@ -15,7 +23,8 @@
         "uk.TyneandWearTV.uk"
       ],
       "sources": [
-        "guides/Master.xml.gz"
+        "guides/Master.xml.gz",
+        "guides/uk.xml.gz"
       ],
       "categories": [
         "Crime",

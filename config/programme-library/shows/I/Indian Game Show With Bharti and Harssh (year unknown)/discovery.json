@@ -5,15 +5,20 @@
       "type": "shows",
       "year": null,
       "channels": [
+        "ATNSony.ca",
         "SONYTV.uk",
+        "canada.ATNSony.ca",
         "uk.SONYTV.uk"
       ],
       "sources": [
         "guides/Master.xml.gz",
+        "guides/canada.xml.gz",
         "guides/uk.xml.gz"
       ],
       "categories": [
-        "Gameshow"
+        "Game show",
+        "Gameshow",
+        "Series"
       ],
       "providerIds": {},
       "folder": "shows/I/Indian Game Show With Bharti and Harssh (year unknown)",

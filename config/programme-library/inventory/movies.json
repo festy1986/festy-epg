@@ -116,17 +116,21 @@
     "year": "1979",
     "channels": [
       "HOLLYWOOD.SUITE.70S.ca",
+      "HollywoodSuite70s+Movies.ca",
+      "canada.HollywoodSuite70s+Movies.ca",
       "tvpassport.HOLLYWOOD.SUITE.70S.ca"
     ],
     "sources": [
       "guides/Master.xml.gz",
       "guides/TVPassport.xml",
-      "guides/TVPassport.xml.gz"
+      "guides/TVPassport.xml.gz",
+      "guides/canada.xml.gz"
     ],
     "categories": [
       "Movie",
       "Movies",
-      "Romance"
+      "Romance",
+      "Romantic comedy"
     ],
     "providerIds": {},
     "folder": "movies/1/10 (1979)"
@@ -1485,9 +1489,11 @@
       "Crave4.ca",
       "STARZ.ENCORE.BLACK.us",
       "STARZ.IN.BLACK.us",
+      "Showcase.ca",
       "canada.Crave1.ca",
       "canada.Crave1West.ca",
       "canada.Crave4.ca",
+      "canada.Showcase.ca",
       "crave1-east/72",
       "tvpassport.CRAVE.4.ca",
       "tvpassport.STARZ.ENCORE.BLACK.us",
@@ -2152,12 +2158,35 @@
     "folder": "movies/2/27 Dresses (year unknown)"
   },
   {
+    "key": "22ff165a761b6abe7ac1",
+    "name": "28 ans plus tard",
+    "type": "movies",
+    "year": "2025",
+    "channels": [
+      "SuperEcran2.ca",
+      "canada.SuperEcran2.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Horror",
+      "Movie",
+      "Thriller"
+    ],
+    "providerIds": {},
+    "folder": "movies/2/28 ans plus tard (2025)"
+  },
+  {
     "key": "1f0fc994395ed5ae4eea",
     "name": "28 ans plus tard: le temple des morts",
     "type": "movies",
     "year": "2026",
     "channels": [
+      "SuperEcran2.ca",
       "SuperEcran4.ca",
+      "canada.SuperEcran2.ca",
       "canada.SuperEcran4.ca"
     ],
     "sources": [
@@ -3140,7 +3169,9 @@
     "year": "2024",
     "channels": [
       "SuperEcran2.ca",
-      "canada.SuperEcran2.ca"
+      "SuperEcran4.ca",
+      "canada.SuperEcran2.ca",
+      "canada.SuperEcran4.ca"
     ],
     "sources": [
       "guides/Master.xml.gz",
@@ -4981,6 +5012,12 @@
     "year": "2024",
     "channels": [
       "CRAVE.4.ca",
+      "Crave1.ca",
+      "Crave1West.ca",
+      "Crave4.ca",
+      "canada.Crave1.ca",
+      "canada.Crave1West.ca",
+      "canada.Crave4.ca",
       "crave1-east/72",
       "tvpassport.CRAVE.4.ca",
       "tvpassport.crave1-east/72"
@@ -4988,9 +5025,11 @@
     "sources": [
       "guides/Master.xml.gz",
       "guides/TVPassport.xml",
-      "guides/TVPassport.xml.gz"
+      "guides/TVPassport.xml.gz",
+      "guides/canada.xml.gz"
     ],
     "categories": [
+      "Holiday",
       "Holidays",
       "Movie",
       "Movies",
@@ -5969,6 +6008,27 @@
     ],
     "providerIds": {},
     "folder": "movies/A/A Christmas Horror Story (2015)"
+  },
+  {
+    "key": "fb752550cd2533b123b1",
+    "name": "A Christmas Intern",
+    "type": "movies",
+    "year": "2023",
+    "channels": [
+      "SuperChannelHeartandHome.ca",
+      "canada.SuperChannelHeartandHome.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Drama",
+      "Holiday",
+      "Movie"
+    ],
+    "providerIds": {},
+    "folder": "movies/A/A Christmas Intern (2023)"
   },
   {
     "key": "36dc9adb2133e1fe390d",
@@ -7297,10 +7357,12 @@
     "type": "movies",
     "year": "2024",
     "channels": [
+      "Movies24.uk",
       "uk.Movies24.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [
       "Drama",
@@ -7899,15 +7961,47 @@
     "type": "movies",
     "year": "2022",
     "channels": [
+      "GlobalBC-CHAN.ca",
+      "GlobalCalgary-CICT.ca",
+      "GlobalDurham-CHEXTV2.ca",
+      "GlobalEdmonton-CITV.ca",
+      "GlobalKingston-CKWS.ca",
+      "GlobalLethbridge-CISA.ca",
+      "GlobalMaritimes-CIHF.ca",
+      "GlobalMontreal-CKMI.ca",
+      "GlobalOkanagan-CHBC.ca",
+      "GlobalPeterborough-CHEX.ca",
+      "GlobalRegina-CFRE.ca",
+      "GlobalSaskatoon-CFSK.ca",
+      "GlobalThunderBay-CHFD.ca",
+      "GlobalToronto-CIII.ca",
+      "GlobalWinnipeg.ca",
       "HALLMARK.MYSTERY.us",
+      "canada.GlobalBC-CHAN.ca",
+      "canada.GlobalCalgary-CICT.ca",
+      "canada.GlobalDurham-CHEXTV2.ca",
+      "canada.GlobalEdmonton-CITV.ca",
+      "canada.GlobalKingston-CKWS.ca",
+      "canada.GlobalLethbridge-CISA.ca",
+      "canada.GlobalMaritimes-CIHF.ca",
+      "canada.GlobalMontreal-CKMI.ca",
+      "canada.GlobalOkanagan-CHBC.ca",
+      "canada.GlobalPeterborough-CHEX.ca",
+      "canada.GlobalRegina-CFRE.ca",
+      "canada.GlobalSaskatoon-CFSK.ca",
+      "canada.GlobalThunderBay-CHFD.ca",
+      "canada.GlobalToronto-CIII.ca",
+      "canada.GlobalWinnipeg.ca",
       "tvpassport.HALLMARK.MYSTERY.us"
     ],
     "sources": [
       "guides/Master.xml.gz",
       "guides/TVPassport.xml",
-      "guides/TVPassport.xml.gz"
+      "guides/TVPassport.xml.gz",
+      "guides/canada.xml.gz"
     ],
     "categories": [
+      "Holiday",
       "Holidays",
       "Movie",
       "Movies",
@@ -7980,6 +8074,26 @@
     ],
     "providerIds": {},
     "folder": "movies/A/A Fairytale Christmas (2013)"
+  },
+  {
+    "key": "5b7a7d3c0a7408fb1dfc",
+    "name": "A Family's Secret",
+    "type": "movies",
+    "year": "2022",
+    "channels": [
+      "Lifetime.ca",
+      "canada.Lifetime.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Drama",
+      "Movie"
+    ],
+    "providerIds": {},
+    "folder": "movies/A/A Family's Secret (2022)"
   },
   {
     "key": "13cc3cdc3606f061caf8",
@@ -8238,6 +8352,8 @@
     "type": "movies",
     "year": "1964",
     "channels": [
+      "ITV4+1.uk",
+      "ITV4.uk",
       "MGMPLUS.HITS.us",
       "MGMPLUS.MARQUEE.us",
       "tvpassport.MGMPLUS.HITS.us",
@@ -8248,7 +8364,8 @@
     "sources": [
       "guides/Master.xml.gz",
       "guides/TVPassport.xml",
-      "guides/TVPassport.xml.gz"
+      "guides/TVPassport.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [
       "Film",
@@ -9285,11 +9402,14 @@
     "type": "movies",
     "year": "2023",
     "channels": [
+      "Channel5+1.uk",
+      "Channel5.uk",
       "uk.Channel5+1.uk",
       "uk.Channel5.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [
       "Drama",
@@ -9653,6 +9773,26 @@
     "folder": "movies/A/A Killer in My Home (year unknown)"
   },
   {
+    "key": "b52f848d3cb1e97f7a59",
+    "name": "A Killer in My Home",
+    "type": "movies",
+    "year": "2020",
+    "channels": [
+      "Lifetime.ca",
+      "canada.Lifetime.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Movie",
+      "Thriller"
+    ],
+    "providerIds": {},
+    "folder": "movies/A/A Killer in My Home (2020)"
+  },
+  {
     "key": "be6ef6ebbe7c217f89af",
     "name": "A Killer Walks Amongst Us",
     "type": "movies",
@@ -9790,10 +9930,13 @@
     "type": "movies",
     "year": "2024",
     "channels": [
-      "SuperChannelFuse.ca"
+      "SuperChannelFuse.ca",
+      "canada.SuperChannelFuse.ca"
     ],
     "sources": [
-      "guides/canada.xml"
+      "guides/Master.xml.gz",
+      "guides/canada.xml",
+      "guides/canada.xml.gz"
     ],
     "categories": [
       "Fantasy",
@@ -9881,10 +10024,14 @@
     "type": "movies",
     "year": "2025",
     "channels": [
-      "SuperEcran.ca"
+      "SuperEcran.ca",
+      "SuperEcran4.ca",
+      "canada.SuperEcran4.ca"
     ],
     "sources": [
-      "guides/canada.xml"
+      "guides/Master.xml.gz",
+      "guides/canada.xml",
+      "guides/canada.xml.gz"
     ],
     "categories": [
       "Action",
@@ -11701,7 +11848,21 @@
     "type": "movies",
     "year": "2023",
     "channels": [
+      "CTV2Alberta-ACCNET.ca",
+      "CTV2Atlantic-ASN.ca",
+      "CTV2Barrie-CKVR.ca",
+      "CTV2London-CFPL.ca",
+      "CTV2Ottawa-CHRO.ca",
+      "CTV2VancouverVictoria-CIVI.ca",
+      "CTV2Windsor-CHWI.ca",
       "SuperChannelHeartandHome.ca",
+      "canada.CTV2Alberta-ACCNET.ca",
+      "canada.CTV2Atlantic-ASN.ca",
+      "canada.CTV2Barrie-CKVR.ca",
+      "canada.CTV2London-CFPL.ca",
+      "canada.CTV2Ottawa-CHRO.ca",
+      "canada.CTV2VancouverVictoria-CIVI.ca",
+      "canada.CTV2Windsor-CHWI.ca",
       "canada.SuperChannelHeartandHome.ca"
     ],
     "sources": [
@@ -15251,8 +15412,12 @@
     "type": "movies",
     "year": "2025",
     "channels": [
+      "MGM.HORROR.us",
       "MGMPLUS.HITS.us",
-      "tvpassport.MGMPLUS.HITS.us"
+      "MGMPLUS.us",
+      "tvpassport.MGM.HORROR.us",
+      "tvpassport.MGMPLUS.HITS.us",
+      "tvpassport.MGMPLUS.us"
     ],
     "sources": [
       "guides/Master.xml.gz",
@@ -18417,11 +18582,15 @@
     "year": "2023",
     "channels": [
       "SETMax.ca",
+      "SONYMAX.uk",
+      "canada.SETMax.ca",
       "uk.SONYMAX.uk"
     ],
     "sources": [
       "guides/Master.xml.gz",
-      "guides/canada.xml"
+      "guides/canada.xml",
+      "guides/canada.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [
       "Drama",
@@ -19233,11 +19402,17 @@
     "year": "1997",
     "channels": [
       "CRAVE.4.ca",
+      "Crave1.ca",
+      "Crave1West.ca",
       "Crave2.ca",
       "Crave3.ca",
+      "Crave4.ca",
       "FREEFORM.us",
+      "canada.Crave1.ca",
+      "canada.Crave1West.ca",
       "canada.Crave2.ca",
       "canada.Crave3.ca",
+      "canada.Crave4.ca",
       "crave1-east/72",
       "crave2-east/86",
       "crave3-east/85",
@@ -19289,14 +19464,22 @@
     "year": "1998",
     "channels": [
       "CRAVE.4.ca",
+      "Crave1.ca",
+      "Crave1West.ca",
       "Crave2.ca",
       "Crave3.ca",
+      "Crave4.ca",
       "FREEFORM.us",
       "STARZ.2.CANADA.ca",
       "STARZ1.ca",
+      "STARZ2.ca",
+      "canada.Crave1.ca",
+      "canada.Crave1West.ca",
       "canada.Crave2.ca",
       "canada.Crave3.ca",
+      "canada.Crave4.ca",
       "canada.STARZ1.ca",
+      "canada.STARZ2.ca",
       "crave1-east/72",
       "crave2-east/86",
       "crave3-east/85",
@@ -19446,10 +19629,16 @@
     "type": "movies",
     "year": "2001",
     "channels": [
+      "Crave1.ca",
+      "Crave1West.ca",
       "Crave2.ca",
       "Crave3.ca",
+      "Crave4.ca",
+      "canada.Crave1.ca",
+      "canada.Crave1West.ca",
       "canada.Crave2.ca",
-      "canada.Crave3.ca"
+      "canada.Crave3.ca",
+      "canada.Crave4.ca"
     ],
     "sources": [
       "guides/Master.xml.gz",
@@ -19843,10 +20032,12 @@
     "type": "movies",
     "year": "2025",
     "channels": [
+      "ZeeCinema.uk",
       "uk.ZeeCinema.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [
       "Fantasy",
@@ -22011,12 +22202,14 @@
     "year": "1991",
     "channels": [
       "CHCH.ca",
+      "SkyCinemaSelect.uk",
       "canada.CHCH.ca",
       "uk.SkyCinemaSelect.uk"
     ],
     "sources": [
       "guides/Master.xml.gz",
-      "guides/canada.xml.gz"
+      "guides/canada.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [
       "Children",
@@ -23746,6 +23939,27 @@
     "folder": "movies/A/Always a Bride (year unknown)"
   },
   {
+    "key": "f18ad65454af117922b0",
+    "name": "Always and Forever Christmas",
+    "type": "movies",
+    "year": "2019",
+    "channels": [
+      "SuperChannelHeartandHome.ca",
+      "canada.SuperChannelHeartandHome.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Holiday",
+      "Movie",
+      "Romance"
+    ],
+    "providerIds": {},
+    "folder": "movies/A/Always and Forever Christmas (2019)"
+  },
+  {
     "key": "3ce9f1a9f59e1542b366",
     "name": "Am I a Serial Killer?",
     "type": "movies",
@@ -24568,16 +24782,20 @@
     "channels": [
       "HOLLYWOOD.SUITE.2000S.ca",
       "HOLLYWOOD.SUITE.2010S.ca",
+      "HollywoodSuite2010s+Movies.ca",
+      "canada.HollywoodSuite2010s+Movies.ca",
       "tvpassport.HOLLYWOOD.SUITE.2000S.ca",
       "tvpassport.HOLLYWOOD.SUITE.2010S.ca"
     ],
     "sources": [
       "guides/Master.xml.gz",
       "guides/TVPassport.xml",
-      "guides/TVPassport.xml.gz"
+      "guides/TVPassport.xml.gz",
+      "guides/canada.xml.gz"
     ],
     "categories": [
       "Crime Story",
+      "Crime drama",
       "Movie",
       "Movies"
     ],
@@ -24613,12 +24831,14 @@
     "type": "movies",
     "year": "2017",
     "channels": [
+      "CTVSciFiChannel.ca",
       "HBO.COMEDY.us",
       "HBOSignature.us@East",
       "HBOZone.us@East",
       "HOLLYWOOD.SUITE.2000S.ca",
       "HOLLYWOOD.SUITE.2010S.ca",
       "HollywoodSuite2010s+Movies.ca",
+      "canada.CTVSciFiChannel.ca",
       "canada.HollywoodSuite2010s+Movies.ca",
       "tvpassport.HBO.COMEDY.us",
       "tvpassport.HBOSignature.us@East",
@@ -25433,7 +25653,9 @@
     "year": "2026",
     "channels": [
       "SuperEcran.ca",
-      "canada.SuperEcran.ca"
+      "SuperEcran2.ca",
+      "canada.SuperEcran.ca",
+      "canada.SuperEcran2.ca"
     ],
     "sources": [
       "guides/Master.xml.gz",
@@ -25527,6 +25749,28 @@
     ],
     "providerIds": {},
     "folder": "movies/A/An Affair to Remember (year unknown)"
+  },
+  {
+    "key": "fd00ca6a94900a63aec8",
+    "name": "An Affair to Remember",
+    "type": "movies",
+    "year": "1957",
+    "channels": [
+      "TCM.us",
+      "tvpassport.TCM.us"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/TVPassport.xml",
+      "guides/TVPassport.xml.gz"
+    ],
+    "categories": [
+      "Movie",
+      "Movies",
+      "Romance"
+    ],
+    "providerIds": {},
+    "folder": "movies/A/An Affair to Remember (1957)"
   },
   {
     "key": "85f63fb575855a512ee5",
@@ -25673,6 +25917,10 @@
     "year": "2020",
     "channels": [
       "HBO.2.CANADA.ca",
+      "HBO1.ca",
+      "HBO2.ca",
+      "canada.HBO1.ca",
+      "canada.HBO2.ca",
       "hbo1-hd/4230",
       "tvpassport.HBO.2.CANADA.ca",
       "tvpassport.hbo1-hd/4230"
@@ -25680,7 +25928,8 @@
     "sources": [
       "guides/Master.xml.gz",
       "guides/TVPassport.xml",
-      "guides/TVPassport.xml.gz"
+      "guides/TVPassport.xml.gz",
+      "guides/canada.xml.gz"
     ],
     "categories": [
       "Comedy",
@@ -26147,8 +26396,10 @@
     "channels": [
       "157054",
       "SHOWTIME.FAMILY.ZONE.us",
+      "SHOWTIME.NEXT.us",
       "combined-fast.157054",
-      "tvpassport.SHOWTIME.FAMILY.ZONE.us"
+      "tvpassport.SHOWTIME.FAMILY.ZONE.us",
+      "tvpassport.SHOWTIME.NEXT.us"
     ],
     "sources": [
       "guides/Master.xml.gz",
@@ -26452,10 +26703,13 @@
     "type": "movies",
     "year": "2023",
     "channels": [
-      "SuperEcran3.ca"
+      "SuperEcran3.ca",
+      "canada.SuperEcran3.ca"
     ],
     "sources": [
-      "guides/canada.xml"
+      "guides/Master.xml.gz",
+      "guides/canada.xml",
+      "guides/canada.xml.gz"
     ],
     "categories": [
       "Drama",
@@ -27686,12 +27940,17 @@
     "type": "movies",
     "year": "2012",
     "channels": [
-      "VisionTV.ca"
+      "RAIWorldPremium.ca",
+      "VisionTV.ca",
+      "canada.RAIWorldPremium.ca"
     ],
     "sources": [
-      "guides/canada.xml"
+      "guides/Master.xml.gz",
+      "guides/canada.xml",
+      "guides/canada.xml.gz"
     ],
     "categories": [
+      "Drama",
       "Historical drama",
       "Movie",
       "Romance"
@@ -27939,19 +28198,23 @@
     "year": "2014",
     "channels": [
       "BET.us",
+      "CinePop.ca",
       "VH1.us",
+      "canada.CinePop.ca",
       "tvpassport.BET.us",
       "tvpassport.VH1.us"
     ],
     "sources": [
       "guides/Master.xml.gz",
       "guides/TVPassport.xml",
-      "guides/TVPassport.xml.gz"
+      "guides/TVPassport.xml.gz",
+      "guides/canada.xml.gz"
     ],
     "categories": [
       "Children",
       "Movie",
-      "Movies"
+      "Movies",
+      "Musical comedy"
     ],
     "providerIds": {},
     "folder": "movies/A/Annie (2014)"
@@ -33491,6 +33754,28 @@
     "folder": "movies/A/Avengers  Age of Ultron (year unknown)"
   },
   {
+    "key": "cc3cc0b161178456e380",
+    "name": "Avengers: Age of Ultron",
+    "type": "movies",
+    "year": "2015",
+    "channels": [
+      "STARZ.EDGE.us",
+      "tvpassport.STARZ.EDGE.us"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/TVPassport.xml",
+      "guides/TVPassport.xml.gz"
+    ],
+    "categories": [
+      "Action",
+      "Movie",
+      "Movies"
+    ],
+    "providerIds": {},
+    "folder": "movies/A/Avengers  Age of Ultron (2015)"
+  },
+  {
     "key": "0d3a18a01086cfc689ed",
     "name": "Avengers: Endgame",
     "type": "movies",
@@ -34194,8 +34479,12 @@
     "year": "2024",
     "channels": [
       "CRAVE.4.ca",
+      "Crave2.ca",
+      "Crave3.ca",
       "Film4+1.uk",
       "Film4.uk",
+      "canada.Crave2.ca",
+      "canada.Crave3.ca",
       "crave1-east/72",
       "crave2-east/86",
       "crave3-east/85",
@@ -34210,6 +34499,7 @@
       "guides/Master.xml.gz",
       "guides/TVPassport.xml",
       "guides/TVPassport.xml.gz",
+      "guides/canada.xml.gz",
       "guides/uk.xml.gz"
     ],
     "categories": [
@@ -34312,16 +34602,23 @@
     "type": "movies",
     "year": "2015",
     "channels": [
+      "ATNMovies.ca",
       "UtsavGold.uk",
+      "canada.ATNMovies.ca",
       "uk.UtsavGold.uk"
     ],
     "sources": [
       "guides/Master.xml.gz",
+      "guides/canada.xml.gz",
       "guides/uk.xml.gz"
     ],
     "categories": [
       "Action",
-      "Film"
+      "Crime drama",
+      "Film",
+      "Movie",
+      "Mystery",
+      "Thriller"
     ],
     "providerIds": {},
     "folder": "movies/B/Baby (2015)"
@@ -34798,6 +35095,7 @@
       "MGM.HORROR.us",
       "MGMPLUS.HITS.us",
       "MGMPLUS.us",
+      "canada.AMC.ca",
       "tvpassport.IFC.us",
       "tvpassport.MGM.HORROR.us",
       "tvpassport.MGMPLUS.HITS.us",
@@ -34807,7 +35105,8 @@
       "guides/Master.xml.gz",
       "guides/TVPassport.xml",
       "guides/TVPassport.xml.gz",
-      "guides/canada.xml"
+      "guides/canada.xml",
+      "guides/canada.xml.gz"
     ],
     "categories": [
       "Comedy",
@@ -36186,10 +36485,12 @@
     "type": "movies",
     "year": "1976",
     "channels": [
+      "SONYMAX2.uk",
       "uk.SONYMAX2.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [
       "Comedy",
@@ -39735,10 +40036,12 @@
     "type": "movies",
     "year": "2022",
     "channels": [
+      "ComedyCentralExtra.uk",
       "uk.ComedyCentralExtra.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [
       "Animation",
@@ -40503,7 +40806,9 @@
     "type": "movies",
     "year": "2006",
     "channels": [
+      "INDIEPLEX.us",
       "STARZ.ENCORE.CLASSIC.us",
+      "tvpassport.INDIEPLEX.us",
       "tvpassport.STARZ.ENCORE.CLASSIC.us"
     ],
     "sources": [
@@ -42315,6 +42620,26 @@
     "folder": "movies/B/Bhaktha Prahlada (year unknown)"
   },
   {
+    "key": "644b55619724cf779e6f",
+    "name": "Bhanwarey",
+    "type": "movies",
+    "year": "2017",
+    "channels": [
+      "TVAsia.ca",
+      "canada.TVAsia.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Comedy",
+      "Movie"
+    ],
+    "providerIds": {},
+    "folder": "movies/B/Bhanwarey (2017)"
+  },
+  {
     "key": "afb8017cccd45db49abc",
     "name": "Bhanwarey",
     "type": "movies",
@@ -43120,6 +43445,28 @@
     ],
     "providerIds": {},
     "folder": "movies/B/Billion Dollar Bluff (2024)"
+  },
+  {
+    "key": "dc38085b16d1ae18ce0a",
+    "name": "Billy Liar",
+    "type": "movies",
+    "year": "1963",
+    "channels": [
+      "SILVER.SCREEN.CLASSICS.ca",
+      "tvpassport.SILVER.SCREEN.CLASSICS.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/TVPassport.xml",
+      "guides/TVPassport.xml.gz"
+    ],
+    "categories": [
+      "Comedy Drama",
+      "Movie",
+      "Movies"
+    ],
+    "providerIds": {},
+    "folder": "movies/B/Billy Liar (1963)"
   },
   {
     "key": "2649d1d3f9456662de3d",
@@ -44700,6 +45047,27 @@
     "folder": "movies/B/Black Snake Moan (year unknown)"
   },
   {
+    "key": "cb6688831f1ef710f154",
+    "name": "Black Sunday",
+    "type": "movies",
+    "year": "1960",
+    "channels": [
+      "180796",
+      "combined-fast.180796"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/combinedfast.xml.gz"
+    ],
+    "categories": [
+      "Feature Film",
+      "Horror",
+      "Movie"
+    ],
+    "providerIds": {},
+    "folder": "movies/B/Black Sunday (1960)"
+  },
+  {
     "key": "c0125253fe150f08d623",
     "name": "Black Tuesday",
     "type": "movies",
@@ -45155,7 +45523,9 @@
       "MGMPLUS.MARQUEE.us",
       "MOVIETIME.ca",
       "MovieTime.ca",
+      "Slice.ca",
       "canada.MovieTime.ca",
+      "canada.Slice.ca",
       "tvpassport.MGMPLUS.MARQUEE.us",
       "tvpassport.MOVIETIME.ca"
     ],
@@ -45732,7 +46102,9 @@
     "year": "2003",
     "channels": [
       "STARZ.2.CANADA.ca",
+      "STARZ1.ca",
       "STARZ2.ca",
+      "canada.STARZ1.ca",
       "canada.STARZ2.ca",
       "tvpassport.STARZ.2.CANADA.ca"
     ],
@@ -46673,11 +47045,14 @@
     "type": "movies",
     "year": "2022",
     "channels": [
+      "GREAT!action+1.uk",
+      "GREAT!action.uk",
       "uk.GREAT!action+1.uk",
       "uk.GREAT!action.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [
       "Action",
@@ -47952,6 +48327,27 @@
     "folder": "movies/B/Bonhoeffer (year unknown)"
   },
   {
+    "key": "3c3adc58124ae3ecd11b",
+    "name": "Bonjour tristesse",
+    "type": "movies",
+    "year": "2025",
+    "channels": [
+      "SuperEcran2.ca",
+      "canada.SuperEcran2.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Drama",
+      "Movie",
+      "Romance"
+    ],
+    "providerIds": {},
+    "folder": "movies/B/Bonjour tristesse (2025)"
+  },
+  {
     "key": "46eae355e34c392357ce",
     "name": "Bonjour tristesse",
     "type": "movies",
@@ -49209,6 +49605,12 @@
     "year": "2023",
     "channels": [
       "CRAVE.4.ca",
+      "Crave1.ca",
+      "Crave1West.ca",
+      "Crave4.ca",
+      "canada.Crave1.ca",
+      "canada.Crave1West.ca",
+      "canada.Crave4.ca",
       "crave1-east/72",
       "tvpassport.CRAVE.4.ca",
       "tvpassport.crave1-east/72"
@@ -49216,10 +49618,13 @@
     "sources": [
       "guides/Master.xml.gz",
       "guides/TVPassport.xml",
-      "guides/TVPassport.xml.gz"
+      "guides/TVPassport.xml.gz",
+      "guides/canada.xml.gz"
     ],
     "categories": [
       "Comedy",
+      "Gay/lesbian",
+      "LGBTQ",
       "Movie",
       "Movies"
     ],
@@ -49249,6 +49654,26 @@
     ],
     "providerIds": {},
     "folder": "movies/B/Boudica  Queen of War (year unknown)"
+  },
+  {
+    "key": "bb6384743ee82e8ad1b3",
+    "name": "Bouge de là",
+    "type": "movies",
+    "year": "2007",
+    "channels": [
+      "CinePop.ca",
+      "canada.CinePop.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Drama",
+      "Movie"
+    ],
+    "providerIds": {},
+    "folder": "movies/B/Bouge de là (2007)"
   },
   {
     "key": "5e346a455ecf58e3cd1c",
@@ -50656,6 +51081,7 @@
     "year": "2015",
     "channels": [
       "4seven.uk",
+      "Channel4+1.uk",
       "uk.4seven.uk",
       "uk.Channel4+1.uk"
     ],
@@ -51574,7 +52000,9 @@
     "year": "2003",
     "channels": [
       "HollywoodSuite2000sMovies.ca",
-      "canada.HollywoodSuite2000sMovies.ca"
+      "Slice.ca",
+      "canada.HollywoodSuite2000sMovies.ca",
+      "canada.Slice.ca"
     ],
     "sources": [
       "guides/Master.xml.gz",
@@ -52309,10 +52737,12 @@
     "type": "movies",
     "year": "2015",
     "channels": [
+      "ColorsCineplex.uk",
       "uk.ColorsCineplex.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [
       "Comedy",
@@ -52435,7 +52865,9 @@
     "type": "movies",
     "year": "1979",
     "channels": [
+      "116607",
       "ScreamboxTV.us",
+      "combined-fast.116607",
       "combined-fast.ScreamboxTV.us"
     ],
     "sources": [
@@ -52444,6 +52876,7 @@
     ],
     "categories": [
       "Drama",
+      "Feature Film",
       "Horror",
       "Movie"
     ],
@@ -55089,16 +55522,20 @@
     "type": "movies",
     "year": "1964",
     "channels": [
+      "TCM.ca",
       "TCM.us",
+      "canada.TCM.ca",
       "tvpassport.TCM.us"
     ],
     "sources": [
       "guides/Master.xml.gz",
       "guides/TVPassport.xml",
-      "guides/TVPassport.xml.gz"
+      "guides/TVPassport.xml.gz",
+      "guides/canada.xml.gz"
     ],
     "categories": [
       "Drama",
+      "Holiday",
       "Holidays",
       "Movie",
       "Movies"
@@ -56001,12 +56438,16 @@
     "year": "2006",
     "channels": [
       "ADDIKTV.ca",
+      "Crave2.ca",
+      "Crave3.ca",
       "ITV4+1.uk",
       "ITV4.uk",
       "MGM.HORROR.us",
       "MGMPLUS.DRIVE.IN.us",
       "MGMPLUS.us",
       "canada.ADDIKTV.ca",
+      "canada.Crave2.ca",
+      "canada.Crave3.ca",
       "crave2-east/86",
       "crave3-east/85",
       "tvpassport.MGM.HORROR.us",
@@ -57029,7 +57470,9 @@
     "type": "movies",
     "year": "2012",
     "channels": [
+      "ELLEFICTIONS.ca",
       "Max.ca",
+      "canada.ELLEFICTIONS.ca",
       "canada.Max.ca"
     ],
     "sources": [
@@ -57525,6 +57968,26 @@
     ],
     "providerIds": {},
     "folder": "movies/C/Chalet à vendre, coeur à prendre (2021)"
+  },
+  {
+    "key": "71a5b7ab91f6bc6a3326",
+    "name": "Challenger",
+    "type": "movies",
+    "year": "2024",
+    "channels": [
+      "SuperEcran3.ca",
+      "canada.SuperEcran3.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Comedy",
+      "Movie"
+    ],
+    "providerIds": {},
+    "folder": "movies/C/Challenger (2024)"
   },
   {
     "key": "b8950ea4ff91c811e1e7",
@@ -59120,10 +59583,12 @@
     "type": "movies",
     "year": "2007",
     "channels": [
+      "ZeeCinema.uk",
       "uk.ZeeCinema.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [
       "Film",
@@ -59432,14 +59897,37 @@
     "folder": "movies/C/Chhorii 2 (2025)"
   },
   {
+    "key": "b02ab0b06d806f194786",
+    "name": "Chi ha incastrato Babbo Natale?",
+    "type": "movies",
+    "year": "2021",
+    "channels": [
+      "MediaSetItalia.ca",
+      "canada.MediaSetItalia.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Comedy",
+      "Fantasy",
+      "Movie"
+    ],
+    "providerIds": {},
+    "folder": "movies/C/Chi ha incastrato Babbo Natale (2021)"
+  },
+  {
     "key": "7a36058de292f1cd3f1d",
     "name": "Chicago",
     "type": "movies",
     "year": "2002",
     "channels": [
+      "CinePop.ca",
       "MOVIETIME.ca",
       "MovieTime.ca",
       "SkyCinemaGreats.uk",
+      "canada.CinePop.ca",
       "canada.MovieTime.ca",
       "tvpassport.MOVIETIME.ca",
       "uk.SkyCinemaGreats.uk"
@@ -59452,6 +59940,7 @@
       "guides/uk.xml.gz"
     ],
     "categories": [
+      "Crime drama",
       "Drama",
       "Film",
       "Movie",
@@ -60237,6 +60726,26 @@
     ],
     "providerIds": {},
     "folder": "movies/C/Chloe, Love Is Calling You (year unknown)"
+  },
+  {
+    "key": "abc12067294fd0bbf731",
+    "name": "Choc",
+    "type": "movies",
+    "year": "2024",
+    "channels": [
+      "SuperEcran.ca",
+      "canada.SuperEcran.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Drama",
+      "Movie"
+    ],
+    "providerIds": {},
+    "folder": "movies/C/Choc (2024)"
   },
   {
     "key": "336c9d069d3ba249b6cc",
@@ -61534,14 +62043,20 @@
     "year": "2020",
     "channels": [
       "HALLMARK.CHANNEL.us",
+      "WNetwork.ca",
+      "WNetworkPacific.ca",
+      "canada.WNetwork.ca",
+      "canada.WNetworkPacific.ca",
       "tvpassport.HALLMARK.CHANNEL.us"
     ],
     "sources": [
       "guides/Master.xml.gz",
       "guides/TVPassport.xml",
-      "guides/TVPassport.xml.gz"
+      "guides/TVPassport.xml.gz",
+      "guides/canada.xml.gz"
     ],
     "categories": [
+      "Holiday",
       "Holidays",
       "Movie",
       "Movies",
@@ -61582,7 +62097,21 @@
     "type": "movies",
     "year": "2026",
     "channels": [
+      "CTV2Alberta-ACCNET.ca",
+      "CTV2Atlantic-ASN.ca",
+      "CTV2Barrie-CKVR.ca",
+      "CTV2London-CFPL.ca",
+      "CTV2Ottawa-CHRO.ca",
+      "CTV2VancouverVictoria-CIVI.ca",
+      "CTV2Windsor-CHWI.ca",
       "HBO.2.CANADA.ca",
+      "canada.CTV2Alberta-ACCNET.ca",
+      "canada.CTV2Atlantic-ASN.ca",
+      "canada.CTV2Barrie-CKVR.ca",
+      "canada.CTV2London-CFPL.ca",
+      "canada.CTV2Ottawa-CHRO.ca",
+      "canada.CTV2VancouverVictoria-CIVI.ca",
+      "canada.CTV2Windsor-CHWI.ca",
       "hbo1-hd/4230",
       "tvpassport.HBO.2.CANADA.ca",
       "tvpassport.hbo1-hd/4230"
@@ -61590,9 +62119,11 @@
     "sources": [
       "guides/Master.xml.gz",
       "guides/TVPassport.xml",
-      "guides/TVPassport.xml.gz"
+      "guides/TVPassport.xml.gz",
+      "guides/canada.xml.gz"
     ],
     "categories": [
+      "Holiday",
       "Holidays",
       "Movie",
       "Movies",
@@ -66814,6 +67345,27 @@
     "folder": "movies/C/Clika (2025)"
   },
   {
+    "key": "ba6f7cf87c79b402c16b",
+    "name": "Climax 4",
+    "type": "movies",
+    "year": "2024",
+    "channels": [
+      "SuperEcran3.ca",
+      "canada.SuperEcran3.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Adults only",
+      "Erotic",
+      "Movie"
+    ],
+    "providerIds": {},
+    "folder": "movies/C/Climax 4 (2024)"
+  },
+  {
     "key": "7396729f0848282c71b5",
     "name": "Clinton Road",
     "type": "movies",
@@ -67290,10 +67842,14 @@
     "type": "movies",
     "year": "1995",
     "channels": [
+      "Crave2.ca",
+      "Crave3.ca",
       "Lifetime.ca",
       "MOVIETIME.ca",
       "MovieTime.ca",
       "Slice.ca",
+      "canada.Crave2.ca",
+      "canada.Crave3.ca",
       "canada.Lifetime.ca",
       "canada.MovieTime.ca",
       "canada.Slice.ca",
@@ -67377,10 +67933,12 @@
     "year": "2005",
     "channels": [
       "157054",
+      "Max.ca",
       "SHOWTIME.BET.us",
       "SHOWTIME.EXTREME.us",
       "SHOWTIME.FAMILY.ZONE.us",
       "SuperChannelVault.ca",
+      "canada.Max.ca",
       "combined-fast.157054",
       "tvpassport.SHOWTIME.BET.us",
       "tvpassport.SHOWTIME.EXTREME.us",
@@ -67391,6 +67949,7 @@
       "guides/TVPassport.xml",
       "guides/TVPassport.xml.gz",
       "guides/canada.xml",
+      "guides/canada.xml.gz",
       "guides/combinedfast.xml.gz"
     ],
     "categories": [
@@ -70707,6 +71266,31 @@
     "folder": "movies/C/Corona de lágrimas (year unknown)"
   },
   {
+    "key": "436c853d02d9defc105a",
+    "name": "Cortina Express",
+    "type": "movies",
+    "year": "2024",
+    "channels": [
+      "MediaSetItalia.ca",
+      "TLN.ca",
+      "TLNPacific.ca",
+      "canada.MediaSetItalia.ca",
+      "canada.TLN.ca",
+      "canada.TLNPacific.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Comedy",
+      "Holiday",
+      "Movie"
+    ],
+    "providerIds": {},
+    "folder": "movies/C/Cortina Express (2024)"
+  },
+  {
     "key": "11b5a65f643d4e659dd3",
     "name": "Cosas imposibles",
     "type": "movies",
@@ -71916,18 +72500,22 @@
     "channels": [
       "HBOZone.us@East",
       "STARZ.2.CANADA.ca",
+      "STARZ2.ca",
+      "canada.STARZ2.ca",
       "tvpassport.HBOZone.us@East",
       "tvpassport.STARZ.2.CANADA.ca"
     ],
     "sources": [
       "guides/Master.xml.gz",
       "guides/TVPassport.xml",
-      "guides/TVPassport.xml.gz"
+      "guides/TVPassport.xml.gz",
+      "guides/canada.xml.gz"
     ],
     "categories": [
       "Movie",
       "Movies",
-      "Romance"
+      "Romance",
+      "Romantic comedy"
     ],
     "providerIds": {},
     "folder": "movies/C/Crazy Rich Asians (2018)"
@@ -75450,7 +76038,9 @@
     "type": "movies",
     "year": "2021",
     "channels": [
+      "STARZ1.ca",
       "SuperChannelVault.ca",
+      "canada.STARZ1.ca",
       "canada.SuperChannelVault.ca"
     ],
     "sources": [
@@ -75750,6 +76340,26 @@
     "folder": "movies/D/Dans l'antre du grizzly (2014)"
   },
   {
+    "key": "4841423bd40a7d42b3cb",
+    "name": "Dans la brume",
+    "type": "movies",
+    "year": "2018",
+    "channels": [
+      "ADDIKTV.ca",
+      "canada.ADDIKTV.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Movie",
+      "Thriller"
+    ],
+    "providerIds": {},
+    "folder": "movies/D/Dans la brume (2018)"
+  },
+  {
     "key": "414c2e419b0da3b9a0dd",
     "name": "Dans la peau de Cyrano",
     "type": "movies",
@@ -75822,6 +76432,29 @@
     ],
     "providerIds": {},
     "folder": "movies/D/Danse mortelle  l'étrange cas de Strasbourg 1518 (2025)"
+  },
+  {
+    "key": "028bf1142978b6fbae6b",
+    "name": "Daraar",
+    "type": "movies",
+    "year": "1996",
+    "channels": [
+      "B4UMovies.ca",
+      "canada.B4UMovies.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Action",
+      "Drama",
+      "Movie",
+      "Romance",
+      "Thriller"
+    ],
+    "providerIds": {},
+    "folder": "movies/D/Daraar (1996)"
   },
   {
     "key": "70804a1d5812603f1412",
@@ -78284,6 +78917,8 @@
     "year": "2026",
     "channels": [
       "LIFETIME.us",
+      "Lifetime.ca",
+      "canada.Lifetime.ca",
       "lifetime-movies-east/1333",
       "tvpassport.LIFETIME.us",
       "tvpassport.lifetime-movies-east/1333"
@@ -78291,7 +78926,8 @@
     "sources": [
       "guides/Master.xml.gz",
       "guides/TVPassport.xml",
-      "guides/TVPassport.xml.gz"
+      "guides/TVPassport.xml.gz",
+      "guides/canada.xml.gz"
     ],
     "categories": [
       "Movie",
@@ -78479,6 +79115,26 @@
     ],
     "providerIds": {},
     "folder": "movies/D/Deadly Intent (1988)"
+  },
+  {
+    "key": "fce89268fd0dd8b39d4a",
+    "name": "Deadly Mom Retreat",
+    "type": "movies",
+    "year": "2021",
+    "channels": [
+      "canada.rewind.ca",
+      "rewind.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Movie",
+      "Thriller"
+    ],
+    "providerIds": {},
+    "folder": "movies/D/Deadly Mom Retreat (2021)"
   },
   {
     "key": "b09746cb0e844a5bc181",
@@ -78767,11 +79423,13 @@
     "channels": [
       "ATNMovies.ca",
       "UtsavGold.uk",
+      "canada.ATNMovies.ca",
       "uk.UtsavGold.uk"
     ],
     "sources": [
       "guides/Master.xml.gz",
       "guides/canada.xml",
+      "guides/canada.xml.gz",
       "guides/uk.xml.gz"
     ],
     "categories": [
@@ -79727,6 +80385,27 @@
     ],
     "providerIds": {},
     "folder": "movies/D/Debbie Macomber's Trading Christmas (year unknown)"
+  },
+  {
+    "key": "9a638f5cddc90ccc12b7",
+    "name": "Debdas",
+    "type": "movies",
+    "year": "1979",
+    "channels": [
+      "ColorsBangla.ca",
+      "canada.ColorsBangla.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Drama",
+      "Movie",
+      "Romance"
+    ],
+    "providerIds": {},
+    "folder": "movies/D/Debdas (1979)"
   },
   {
     "key": "f27f6c801e4d6ba2d778",
@@ -81006,6 +81685,26 @@
     ],
     "providerIds": {},
     "folder": "movies/D/Deportados (year unknown)"
+  },
+  {
+    "key": "10382e8c67acd10bad59",
+    "name": "Depuis le temps qu'on rêvait",
+    "type": "movies",
+    "year": "2025",
+    "channels": [
+      "SuperEcran.ca",
+      "canada.SuperEcran.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Drama",
+      "Movie"
+    ],
+    "providerIds": {},
+    "folder": "movies/D/Depuis le temps qu'on rêvait (2025)"
   },
   {
     "key": "4760d9c59ea7b1457d5d",
@@ -82407,6 +83106,27 @@
     "folder": "movies/D/Deudas de sangre (year unknown)"
   },
   {
+    "key": "f44a9abb435669ecc83a",
+    "name": "Deux coeurs à Noël",
+    "type": "movies",
+    "year": "2020",
+    "channels": [
+      "ICIAcadie-CBAFT.ca",
+      "canada.ICIAcadie-CBAFT.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Holiday",
+      "Movie",
+      "Romance"
+    ],
+    "providerIds": {},
+    "folder": "movies/D/Deux coeurs à Noël (2020)"
+  },
+  {
     "key": "b68b52329ef07acea4e8",
     "name": "Deux femmes en or",
     "type": "movies",
@@ -82841,10 +83561,12 @@
     "type": "movies",
     "year": "1986",
     "channels": [
+      "ColorsCineplex.uk",
       "uk.ColorsCineplex.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [
       "Drama",
@@ -83243,6 +83965,28 @@
     "folder": "movies/D/Diagnosis Delicious (year unknown)"
   },
   {
+    "key": "bc3313f91a0e9f64d0bf",
+    "name": "Dial 100",
+    "type": "movies",
+    "year": "2021",
+    "channels": [
+      "SETMax.ca",
+      "canada.SETMax.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Action",
+      "Animated",
+      "Movie",
+      "Thriller"
+    ],
+    "providerIds": {},
+    "folder": "movies/D/Dial 100 (2021)"
+  },
+  {
     "key": "99b63b613d92b7509162",
     "name": "Dial M for Murder",
     "type": "movies",
@@ -83357,10 +84101,12 @@
     "type": "movies",
     "year": "2021",
     "channels": [
+      "DisneyPlusCinema.uk",
       "uk.DisneyPlusCinema.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [
       "Animated Movie/Drama",
@@ -85514,6 +86260,26 @@
     "folder": "movies/D/Disobedience (year unknown)"
   },
   {
+    "key": "043f54f29744a53533b1",
+    "name": "Disparition au palace",
+    "type": "movies",
+    "year": "2023",
+    "channels": [
+      "TEMOIN.ca",
+      "canada.TEMOIN.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Movie",
+      "Thriller"
+    ],
+    "providerIds": {},
+    "folder": "movies/D/Disparition au palace (2023)"
+  },
+  {
     "key": "df74825b0677601bb788",
     "name": "Disparue",
     "type": "movies",
@@ -85540,11 +86306,14 @@
     "type": "movies",
     "year": "2015",
     "channels": [
+      "GREAT!mystery+1.uk",
+      "GREAT!mystery.uk",
       "uk.GREAT!mystery+1.uk",
       "uk.GREAT!mystery.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [
       "Film",
@@ -85738,7 +86507,9 @@
     "type": "movies",
     "year": "2007",
     "channels": [
+      "157054",
       "MiramaxMovieChannel.us",
+      "combined-fast.157054",
       "combined-fast.MiramaxMovieChannel.us"
     ],
     "sources": [
@@ -85746,11 +86517,36 @@
       "guides/combinedfast.xml.gz"
     ],
     "categories": [
+      "Crime drama",
+      "Feature Film",
       "Movie",
+      "Mystery",
       "Thriller"
     ],
     "providerIds": {},
     "folder": "movies/D/Disturbia (2007)"
+  },
+  {
+    "key": "94fdeb12070389690703",
+    "name": "Disturbing Behavior",
+    "type": "movies",
+    "year": "1998",
+    "channels": [
+      "MGMPLUS.MARQUEE.us",
+      "tvpassport.MGMPLUS.MARQUEE.us"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/TVPassport.xml",
+      "guides/TVPassport.xml.gz"
+    ],
+    "categories": [
+      "Horror",
+      "Movie",
+      "Movies"
+    ],
+    "providerIds": {},
+    "folder": "movies/D/Disturbing Behavior (1998)"
   },
   {
     "key": "9f1fafc6fa74f54ead34",
@@ -88137,6 +88933,8 @@
     "channels": [
       "HALLMARK.CHANNEL.us",
       "SkyCinemaDrama.uk",
+      "SkyCinemaPremiere+1.uk",
+      "SkyCinemaPremiere.uk",
       "WNetwork.ca",
       "WNetworkPacific.ca",
       "canada.WNetwork.ca",
@@ -88235,13 +89033,16 @@
     "channels": [
       "HollywoodSuite70s+Movies.ca",
       "STARZ.2.CANADA.ca",
+      "STARZ2.ca",
+      "canada.STARZ2.ca",
       "tvpassport.STARZ.2.CANADA.ca"
     ],
     "sources": [
       "guides/Master.xml.gz",
       "guides/TVPassport.xml",
       "guides/TVPassport.xml.gz",
-      "guides/canada.xml"
+      "guides/canada.xml",
+      "guides/canada.xml.gz"
     ],
     "categories": [
       "Drama",
@@ -90167,6 +90968,7 @@
       "HOLLYWOOD.SUITE.70S.ca",
       "HollywoodSuite2010s+Movies.ca",
       "HollywoodSuite80sAnd90sMovies.ca",
+      "canada.HollywoodSuite2010s+Movies.ca",
       "tvpassport.HOLLYWOOD.SUITE.2000S.ca",
       "tvpassport.HOLLYWOOD.SUITE.2010S.ca",
       "tvpassport.HOLLYWOOD.SUITE.70S.ca"
@@ -90175,7 +90977,8 @@
       "guides/Master.xml.gz",
       "guides/TVPassport.xml",
       "guides/TVPassport.xml.gz",
-      "guides/canada.xml"
+      "guides/canada.xml",
+      "guides/canada.xml.gz"
     ],
     "categories": [
       "Drama",
@@ -90968,16 +91771,21 @@
     "type": "movies",
     "year": "2000",
     "channels": [
+      "ATNMovies.ca",
       "UtsavGold.uk",
+      "canada.ATNMovies.ca",
       "uk.UtsavGold.uk"
     ],
     "sources": [
       "guides/Master.xml.gz",
+      "guides/canada.xml.gz",
       "guides/uk.xml.gz"
     ],
     "categories": [
       "Film",
-      "Romantic Comedy"
+      "Movie",
+      "Romantic Comedy",
+      "Romantic comedy"
     ],
     "providerIds": {},
     "folder": "movies/D/Dulhan Hum Le Jayenge (2000)"
@@ -91597,7 +92405,9 @@
     "type": "movies",
     "year": "2025",
     "channels": [
+      "SuperEcran.ca",
       "SuperEcran2.ca",
+      "canada.SuperEcran.ca",
       "canada.SuperEcran2.ca"
     ],
     "sources": [
@@ -92163,6 +92973,30 @@
     ],
     "providerIds": {},
     "folder": "movies/E/Eat, Love, London (year unknown)"
+  },
+  {
+    "key": "0d390b9a53ceccfa14c8",
+    "name": "Eat Pray Love",
+    "type": "movies",
+    "year": "2010",
+    "channels": [
+      "HOLLYWOOD.SUITE.2000S.ca",
+      "HOLLYWOOD.SUITE.2010S.ca",
+      "tvpassport.HOLLYWOOD.SUITE.2000S.ca",
+      "tvpassport.HOLLYWOOD.SUITE.2010S.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/TVPassport.xml",
+      "guides/TVPassport.xml.gz"
+    ],
+    "categories": [
+      "Drama",
+      "Movie",
+      "Movies"
+    ],
+    "providerIds": {},
+    "folder": "movies/E/Eat Pray Love (2010)"
   },
   {
     "key": "a6329cfa0c4d50dbf8c3",
@@ -96568,7 +97402,9 @@
     "type": "movies",
     "year": "2025",
     "channels": [
+      "SuperEcran.ca",
       "SuperEcran3.ca",
+      "canada.SuperEcran.ca",
       "canada.SuperEcran3.ca"
     ],
     "sources": [
@@ -96583,6 +97419,26 @@
     ],
     "providerIds": {},
     "folder": "movies/E/Ella McCay (2025)"
+  },
+  {
+    "key": "22c5eaccd2663099226e",
+    "name": "Elle a tout pour elle",
+    "type": "movies",
+    "year": "1999",
+    "channels": [
+      "CinePop.ca",
+      "canada.CinePop.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Movie",
+      "Romantic comedy"
+    ],
+    "providerIds": {},
+    "folder": "movies/E/Elle a tout pour elle (1999)"
   },
   {
     "key": "f1451c9937c83e6272c3",
@@ -96663,7 +97519,9 @@
     "year": "2018",
     "channels": [
       "STARZ.2.CANADA.ca",
+      "STARZ1.ca",
       "STARZ2.ca",
+      "canada.STARZ1.ca",
       "canada.STARZ2.ca",
       "tvpassport.STARZ.2.CANADA.ca"
     ],
@@ -98104,6 +98962,26 @@
     "folder": "movies/E/Enjeux (2010)"
   },
   {
+    "key": "249e2229ccdad2deb0b1",
+    "name": "Enlevée sous mes yeux",
+    "type": "movies",
+    "year": "2024",
+    "channels": [
+      "Max.ca",
+      "canada.Max.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Movie",
+      "Thriller"
+    ],
+    "providerIds": {},
+    "folder": "movies/E/Enlevée sous mes yeux (2024)"
+  },
+  {
     "key": "377a59e6e44d94a8d927",
     "name": "Enough Said",
     "type": "movies",
@@ -99442,9 +100320,11 @@
     "channels": [
       "AMC.ca",
       "AMC.us",
+      "Slice.ca",
       "WNetwork.ca",
       "WNetworkPacific.ca",
       "canada.AMC.ca",
+      "canada.Slice.ca",
       "tvpassport.AMC.us"
     ],
     "sources": [
@@ -99752,6 +100632,29 @@
     ],
     "providerIds": {},
     "folder": "movies/E/Every Christmas Has a Story (year unknown)"
+  },
+  {
+    "key": "c49f3d4f07d5ff620801",
+    "name": "Every Day Is Christmas",
+    "type": "movies",
+    "year": "2018",
+    "channels": [
+      "SuperChannelHeartandHome.ca",
+      "canada.SuperChannelHeartandHome.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Drama",
+      "Fantasy",
+      "Holiday",
+      "Movie",
+      "Romance"
+    ],
+    "providerIds": {},
+    "folder": "movies/E/Every Day Is Christmas (2018)"
   },
   {
     "key": "10bb7afa634bd101b02f",
@@ -101597,6 +102500,26 @@
     "folder": "movies/F/Fairyland (2023)"
   },
   {
+    "key": "fae41ede38d384adfeda",
+    "name": "Faith Heist",
+    "type": "movies",
+    "year": "2021",
+    "channels": [
+      "GameTVCanada.ca",
+      "canada.GameTVCanada.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Comedy",
+      "Movie"
+    ],
+    "providerIds": {},
+    "folder": "movies/F/Faith Heist (2021)"
+  },
+  {
     "key": "cfcea9dbc258fee59002",
     "name": "Faith, Love & Chocolate",
     "type": "movies",
@@ -102166,11 +103089,14 @@
     "type": "movies",
     "year": "1983",
     "channels": [
+      "TogetherTV+1.uk",
+      "TogetherTV.uk",
       "uk.TogetherTV+1.uk",
       "uk.TogetherTV.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [
       "Drama",
@@ -102214,6 +103140,27 @@
     ],
     "providerIds": {},
     "folder": "movies/F/Fanny  The Right to Rock (2021)"
+  },
+  {
+    "key": "87c8d693b158d237c857",
+    "name": "Fanon",
+    "type": "movies",
+    "year": "2025",
+    "channels": [
+      "SuperEcran3.ca",
+      "canada.SuperEcran3.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Biography",
+      "Drama",
+      "Movie"
+    ],
+    "providerIds": {},
+    "folder": "movies/F/Fanon (2025)"
   },
   {
     "key": "7e328dcaea37538d48c4",
@@ -102936,11 +103883,17 @@
       "Crave1.ca",
       "Crave1West.ca",
       "Crave4.ca",
+      "STARZ.CANADA.ca",
+      "STARZ.US.us",
+      "Showcase.ca",
       "canada.Crave1.ca",
       "canada.Crave1West.ca",
       "canada.Crave4.ca",
+      "canada.Showcase.ca",
       "crave1-east/72",
       "tvpassport.CRAVE.4.ca",
+      "tvpassport.STARZ.CANADA.ca",
+      "tvpassport.STARZ.US.us",
       "tvpassport.crave1-east/72"
     ],
     "sources": [
@@ -103561,8 +104514,10 @@
     "type": "movies",
     "year": "1987",
     "channels": [
+      "157054",
       "MiramaxMovieChannel.us",
       "SHOWTIME.WOMEN.us",
+      "combined-fast.157054",
       "combined-fast.MiramaxMovieChannel.us",
       "tvpassport.SHOWTIME.WOMEN.us"
     ],
@@ -103574,8 +104529,10 @@
     ],
     "categories": [
       "Drama",
+      "Feature Film",
       "Movie",
       "Movies",
+      "Romance",
       "Thriller"
     ],
     "providerIds": {},
@@ -103826,7 +104783,11 @@
     "channels": [
       "ABC.BOSTON.us",
       "ABC.PORTLAND.us",
+      "ABCWCVB-East.ca",
+      "ABCWKBW.ca",
       "TNT.us",
+      "canada.ABCWCVB-East.ca",
+      "canada.ABCWKBW.ca",
       "tvpassport.ABC.BOSTON.us",
       "tvpassport.ABC.PORTLAND.us",
       "tvpassport.TNT.us"
@@ -103834,7 +104795,8 @@
     "sources": [
       "guides/Master.xml.gz",
       "guides/TVPassport.xml",
-      "guides/TVPassport.xml.gz"
+      "guides/TVPassport.xml.gz",
+      "guides/canada.xml.gz"
     ],
     "categories": [
       "Comedy",
@@ -104535,10 +105497,13 @@
     "type": "movies",
     "year": "1954",
     "channels": [
-      "ICIARTVCanada.ca"
+      "ICIARTVCanada.ca",
+      "canada.ICIARTVCanada.ca"
     ],
     "sources": [
-      "guides/canada.xml"
+      "guides/Master.xml.gz",
+      "guides/canada.xml",
+      "guides/canada.xml.gz"
     ],
     "categories": [
       "Movie",
@@ -104904,7 +105869,9 @@
       "HOLLYWOOD.SUITE.80S.ca",
       "HollywoodSuite80sAnd90sMovies.ca",
       "STARZ.2.CANADA.ca",
+      "STARZ2.ca",
       "canada.HollywoodSuite80sAnd90sMovies.ca",
+      "canada.STARZ2.ca",
       "tvpassport.BBC.AMERICA.us",
       "tvpassport.HOLLYWOOD.SUITE.80S.ca",
       "tvpassport.STARZ.2.CANADA.ca"
@@ -108001,10 +108968,13 @@
     "type": "movies",
     "year": "2025",
     "channels": [
-      "SuperChannelFuse.ca"
+      "SuperChannelFuse.ca",
+      "canada.SuperChannelFuse.ca"
     ],
     "sources": [
-      "guides/canada.xml"
+      "guides/Master.xml.gz",
+      "guides/canada.xml",
+      "guides/canada.xml.gz"
     ],
     "categories": [
       "Historical drama",
@@ -108691,6 +109661,26 @@
     ],
     "providerIds": {},
     "folder": "movies/F/Forensic (year unknown)"
+  },
+  {
+    "key": "61b64f21b03826e4f4c5",
+    "name": "Forest for the Trees",
+    "type": "movies",
+    "year": "2021",
+    "channels": [
+      "TVOntario-CICA.ca",
+      "canada.TVOntario-CICA.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Documentary",
+      "Movie"
+    ],
+    "providerIds": {},
+    "folder": "movies/F/Forest for the Trees (2021)"
   },
   {
     "key": "9390bad6470082f329a4",
@@ -112289,6 +113279,7 @@
     "type": "movies",
     "year": "1997",
     "channels": [
+      "151829",
       "180796",
       "combined-fast.180796"
     ],
@@ -112886,6 +113877,27 @@
     ],
     "providerIds": {},
     "folder": "movies/G/Gabriela (year unknown)"
+  },
+  {
+    "key": "90779ed6f19809363bb5",
+    "name": "Gacy",
+    "type": "movies",
+    "year": "2003",
+    "channels": [
+      "FrissonsTV.ca",
+      "canada.FrissonsTV.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Biography",
+      "Crime drama",
+      "Movie"
+    ],
+    "providerIds": {},
+    "folder": "movies/G/Gacy (2003)"
   },
   {
     "key": "ebf8d08179ad720d3316",
@@ -114782,17 +115794,22 @@
     "year": "1938",
     "channels": [
       "SILVER.SCREEN.CLASSICS.ca",
+      "SilverScreenClassics.ca",
+      "canada.SilverScreenClassics.ca",
       "tvpassport.SILVER.SCREEN.CLASSICS.ca"
     ],
     "sources": [
       "guides/Master.xml.gz",
       "guides/TVPassport.xml",
-      "guides/TVPassport.xml.gz"
+      "guides/TVPassport.xml.gz",
+      "guides/canada.xml.gz"
     ],
     "categories": [
       "Comedy",
       "Movie",
-      "Movies"
+      "Movies",
+      "Musical",
+      "War"
     ],
     "providerIds": {},
     "folder": "movies/G/George Takes the Air (1938)"
@@ -118335,13 +119352,16 @@
     "type": "movies",
     "year": "1944",
     "channels": [
+      "TCM.ca",
       "TCM.us",
+      "canada.TCM.ca",
       "tvpassport.TCM.us"
     ],
     "sources": [
       "guides/Master.xml.gz",
       "guides/TVPassport.xml",
-      "guides/TVPassport.xml.gz"
+      "guides/TVPassport.xml.gz",
+      "guides/canada.xml.gz"
     ],
     "categories": [
       "Movie",
@@ -118716,18 +119736,24 @@
     "type": "movies",
     "year": "2010",
     "channels": [
+      "ATNMovies.ca",
       "ColorsCineplex.uk",
       "UtsavGold.uk",
+      "canada.ATNMovies.ca",
       "uk.ColorsCineplex.uk",
       "uk.UtsavGold.uk"
     ],
     "sources": [
       "guides/Master.xml.gz",
+      "guides/canada.xml.gz",
       "guides/uk.xml.gz"
     ],
     "categories": [
+      "Action",
+      "Comedy",
       "Drama",
-      "Film"
+      "Film",
+      "Movie"
     ],
     "providerIds": {},
     "folder": "movies/G/Golmaal 3 (2010)"
@@ -119728,6 +120754,7 @@
       "Film4+1.uk",
       "Film4.uk",
       "STARZ2.ca",
+      "SkyCinemaFamily.uk",
       "uk.Film4+1.uk",
       "uk.Film4.uk",
       "uk.SkyCinemaFamily.uk"
@@ -119907,7 +120934,9 @@
     "type": "movies",
     "year": "2026",
     "channels": [
+      "SuperEcran3.ca",
       "SuperEcran4.ca",
+      "canada.SuperEcran3.ca",
       "canada.SuperEcran4.ca"
     ],
     "sources": [
@@ -120743,10 +121772,12 @@
     "type": "movies",
     "year": "2016",
     "channels": [
+      "SkyCinemaComedy.uk",
       "uk.SkyCinemaComedy.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [
       "Comedy",
@@ -123873,6 +124904,26 @@
     "folder": "movies/H/Hands Up (2021)"
   },
   {
+    "key": "99207c5d9ff0145b194c",
+    "name": "Hangar 18",
+    "type": "movies",
+    "year": "1980",
+    "channels": [
+      "canada.rewind.ca",
+      "rewind.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Movie",
+      "Science fiction"
+    ],
+    "providerIds": {},
+    "folder": "movies/H/Hangar 18 (1980)"
+  },
+  {
     "key": "c9d075c0cb26059e4358",
     "name": "Hangman",
     "type": "movies",
@@ -123921,10 +124972,12 @@
     "type": "movies",
     "year": "1947",
     "channels": [
+      "TalkingPicturesTV.uk",
       "uk.TalkingPicturesTV.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [
       "Crime Drama",
@@ -124522,11 +125575,15 @@
     "type": "movies",
     "year": "1996",
     "channels": [
+      "CinePop.ca",
       "ComedyCentral+1.uk",
       "ComedyCentral.uk",
       "HOLLYWOOD.SUITE.80S.ca",
+      "HollywoodSuite80sAnd90sMovies.ca",
       "MOVIETIME.ca",
       "STARZ.ENCORE.CLASSIC.us",
+      "canada.CinePop.ca",
+      "canada.HollywoodSuite80sAnd90sMovies.ca",
       "tvpassport.HOLLYWOOD.SUITE.80S.ca",
       "tvpassport.MOVIETIME.ca",
       "tvpassport.STARZ.ENCORE.CLASSIC.us",
@@ -124537,6 +125594,7 @@
       "guides/Master.xml.gz",
       "guides/TVPassport.xml",
       "guides/TVPassport.xml.gz",
+      "guides/canada.xml.gz",
       "guides/uk.xml.gz"
     ],
     "categories": [
@@ -124698,6 +125756,26 @@
     ],
     "providerIds": {},
     "folder": "movies/H/Harat Al Habayeb (year unknown)"
+  },
+  {
+    "key": "352723407dbb8a226c6d",
+    "name": "Hard Eight",
+    "type": "movies",
+    "year": "1997",
+    "channels": [
+      "SuperChannelVault.ca",
+      "canada.SuperChannelVault.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Crime drama",
+      "Movie"
+    ],
+    "providerIds": {},
+    "folder": "movies/H/Hard Eight (1997)"
   },
   {
     "key": "74656569ec92a731099e",
@@ -125601,6 +126679,7 @@
       "Crave1.ca",
       "Crave1West.ca",
       "Crave4.ca",
+      "PARAMOUNT.NETWORK.us",
       "canada.CTVSciFiChannel.ca",
       "canada.Crave1.ca",
       "canada.Crave1West.ca",
@@ -125608,6 +126687,7 @@
       "crave1-east/72",
       "mtv-usa-hd-eastern/4525",
       "tvpassport.CRAVE.4.ca",
+      "tvpassport.PARAMOUNT.NETWORK.us",
       "tvpassport.crave1-east/72",
       "tvpassport.mtv-usa-hd-eastern/4525"
     ],
@@ -126650,6 +127730,26 @@
     "folder": "movies/H/He Couldn't Let Go (year unknown)"
   },
   {
+    "key": "13cf5c91fc8a3d068da7",
+    "name": "He Couldn't Let Go",
+    "type": "movies",
+    "year": "2024",
+    "channels": [
+      "Lifetime.ca",
+      "canada.Lifetime.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Movie",
+      "Thriller"
+    ],
+    "providerIds": {},
+    "folder": "movies/H/He Couldn't Let Go (2024)"
+  },
+  {
     "key": "2076e17747567e98d256",
     "name": "He'll Never Find Me",
     "type": "movies",
@@ -126898,11 +127998,14 @@
     "type": "movies",
     "year": "1991",
     "channels": [
+      "Film4+1.uk",
+      "Film4.uk",
       "uk.Film4+1.uk",
       "uk.Film4.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [
       "Film",
@@ -128208,12 +129311,14 @@
       "ATNMovies.ca",
       "ColorsCineplex.uk",
       "UtsavGold.uk",
+      "canada.ATNMovies.ca",
       "uk.ColorsCineplex.uk",
       "uk.UtsavGold.uk"
     ],
     "sources": [
       "guides/Master.xml.gz",
       "guides/canada.xml",
+      "guides/canada.xml.gz",
       "guides/uk.xml.gz"
     ],
     "categories": [
@@ -128371,6 +129476,28 @@
     ],
     "providerIds": {},
     "folder": "movies/H/Hemingway's Garden of Eden (2008)"
+  },
+  {
+    "key": "3325897424fbdeafe9d6",
+    "name": "Hendrix",
+    "type": "movies",
+    "year": "2000",
+    "channels": [
+      "SCREENPIX.VOICES.us",
+      "tvpassport.SCREENPIX.VOICES.us"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/TVPassport.xml",
+      "guides/TVPassport.xml.gz"
+    ],
+    "categories": [
+      "Docu-Drama",
+      "Movie",
+      "Movies"
+    ],
+    "providerIds": {},
+    "folder": "movies/H/Hendrix (2000)"
   },
   {
     "key": "7d4113cec6661a7e3ad0",
@@ -128813,18 +129940,22 @@
     "channels": [
       "HOLLYWOOD.SUITE.2000S.ca",
       "HOLLYWOOD.SUITE.2010S.ca",
+      "HollywoodSuite2010s+Movies.ca",
+      "canada.HollywoodSuite2010s+Movies.ca",
       "tvpassport.HOLLYWOOD.SUITE.2000S.ca",
       "tvpassport.HOLLYWOOD.SUITE.2010S.ca"
     ],
     "sources": [
       "guides/Master.xml.gz",
       "guides/TVPassport.xml",
-      "guides/TVPassport.xml.gz"
+      "guides/TVPassport.xml.gz",
+      "guides/canada.xml.gz"
     ],
     "categories": [
       "Horror",
       "Movie",
-      "Movies"
+      "Movies",
+      "Thriller"
     ],
     "providerIds": {},
     "folder": "movies/H/Hereditary (2018)"
@@ -131834,12 +132965,14 @@
     "year": "1992",
     "channels": [
       "4seven.uk",
+      "CBCVancouver-CBUT.ca",
       "Channel4+1.uk",
       "Channel4.uk",
       "FREEFORM.us",
       "FX.us",
       "RTE2+1.ie",
       "RTE2.ie",
+      "canada.CBCVancouver-CBUT.ca",
       "tvpassport.FREEFORM.us",
       "tvpassport.FX.us",
       "uk.4seven.uk",
@@ -131852,12 +132985,15 @@
       "guides/Master.xml.gz",
       "guides/TVPassport.xml",
       "guides/TVPassport.xml.gz",
+      "guides/canada.xml.gz",
       "guides/uk.xml.gz"
     ],
     "categories": [
       "Children",
       "Children's",
+      "Comedy",
       "Film",
+      "Holiday",
       "Holidays",
       "Movie",
       "Movies"
@@ -133105,6 +134241,29 @@
     ],
     "providerIds": {},
     "folder": "movies/H/Hopalong Cassidy (1935)"
+  },
+  {
+    "key": "b022b30aba2188d6d1e1",
+    "name": "Hope at Christmas",
+    "type": "movies",
+    "year": "2018",
+    "channels": [
+      "HALLMARK.MYSTERY.us",
+      "tvpassport.HALLMARK.MYSTERY.us"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/TVPassport.xml",
+      "guides/TVPassport.xml.gz"
+    ],
+    "categories": [
+      "Holidays",
+      "Movie",
+      "Movies",
+      "Romance"
+    ],
+    "providerIds": {},
+    "folder": "movies/H/Hope at Christmas (2018)"
   },
   {
     "key": "f37fe621b584cb429e63",
@@ -134400,7 +135559,8 @@
     "year": "1985",
     "channels": [
       "119052",
-      "128388"
+      "128388",
+      "138324"
     ],
     "sources": [
       "guides/combinedfast.xml.gz"
@@ -134422,8 +135582,10 @@
     "year": "2012",
     "channels": [
       "INDIEPLEX.us",
+      "STARZ.COMEDY.us",
       "STARZ.IN.BLACK.us",
       "tvpassport.INDIEPLEX.us",
+      "tvpassport.STARZ.COMEDY.us",
       "tvpassport.STARZ.IN.BLACK.us"
     ],
     "sources": [
@@ -136516,14 +137678,20 @@
     "type": "movies",
     "year": "2004",
     "channels": [
+      "B4UMovies.ca",
+      "B4UMovies.uk",
+      "canada.B4UMovies.ca",
       "uk.B4UMovies.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [
       "Drama",
-      "Film"
+      "Film",
+      "Movie"
     ],
     "providerIds": {},
     "folder": "movies/H/Humse Hai Zamana (2004)"
@@ -138384,10 +139552,12 @@
     "type": "movies",
     "year": "2021",
     "channels": [
+      "4seven.uk",
       "uk.4seven.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [
       "Film",
@@ -140000,15 +141170,21 @@
     "type": "movies",
     "year": "1994",
     "channels": [
+      "ATNMovies.ca",
       "UtsavGold.uk",
+      "canada.ATNMovies.ca",
       "uk.UtsavGold.uk"
     ],
     "sources": [
       "guides/Master.xml.gz",
+      "guides/canada.xml.gz",
       "guides/uk.xml.gz"
     ],
     "categories": [
+      "Action",
+      "Comedy",
       "Film",
+      "Movie",
       "Romance"
     ],
     "providerIds": {},
@@ -140119,6 +141295,28 @@
     "folder": "movies/I/Il faut sauver le marché de Noël (2026)"
   },
   {
+    "key": "e8f742cc832351091892",
+    "name": "Il giorno più bello del mondo",
+    "type": "movies",
+    "year": "2019",
+    "channels": [
+      "TLN.ca",
+      "TLNPacific.ca",
+      "canada.TLN.ca",
+      "canada.TLNPacific.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Comedy",
+      "Movie"
+    ],
+    "providerIds": {},
+    "folder": "movies/I/Il giorno più bello del mondo (2019)"
+  },
+  {
     "key": "6ff5e330c70d6e5706b7",
     "name": "Il ladro di bambini",
     "type": "movies",
@@ -140156,6 +141354,27 @@
     ],
     "providerIds": {},
     "folder": "movies/I/Il m'a trompée avec la nounou (year unknown)"
+  },
+  {
+    "key": "b78cd4d18d15bdc66c5c",
+    "name": "Il mio amico Babbo Natale",
+    "type": "movies",
+    "year": "2005",
+    "channels": [
+      "MediaSetItalia.ca",
+      "canada.MediaSetItalia.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Comedy",
+      "Holiday",
+      "Movie"
+    ],
+    "providerIds": {},
+    "folder": "movies/I/Il mio amico Babbo Natale (2005)"
   },
   {
     "key": "4c68f2eb3d7560901061",
@@ -141412,10 +142631,12 @@
     "type": "movies",
     "year": "2007",
     "channels": [
+      "PlutoTVSpace.uk",
       "uk.PlutoTVSpace.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [
       "Documentary",
@@ -142599,7 +143820,9 @@
     "type": "movies",
     "year": "1980",
     "channels": [
+      "116607",
       "ScreamboxTV.us",
+      "combined-fast.116607",
       "combined-fast.ScreamboxTV.us"
     ],
     "sources": [
@@ -142607,6 +143830,7 @@
       "guides/combinedfast.xml.gz"
     ],
     "categories": [
+      "Feature Film",
       "Horror",
       "Movie",
       "Mystery"
@@ -143410,14 +144634,17 @@
     "year": "2015",
     "channels": [
       "MOVIETIME.ca",
+      "MovieTime.ca",
       "Slice.ca",
+      "canada.MovieTime.ca",
       "tvpassport.MOVIETIME.ca"
     ],
     "sources": [
       "guides/Master.xml.gz",
       "guides/TVPassport.xml",
       "guides/TVPassport.xml.gz",
-      "guides/canada.xml"
+      "guides/canada.xml",
+      "guides/canada.xml.gz"
     ],
     "categories": [
       "Action",
@@ -144307,8 +145534,10 @@
     "type": "movies",
     "year": "2021",
     "channels": [
+      "MediaSetItalia.ca",
       "TLN.ca",
       "TLNPacific.ca",
+      "canada.MediaSetItalia.ca",
       "canada.TLN.ca",
       "canada.TLNPacific.ca"
     ],
@@ -144673,8 +145902,10 @@
     "type": "movies",
     "year": "2020",
     "channels": [
+      "Lifetime.ca",
       "MOVIETIME.ca",
       "MovieTime.ca",
+      "canada.Lifetime.ca",
       "canada.MovieTime.ca",
       "tvpassport.MOVIETIME.ca"
     ],
@@ -147241,10 +148472,12 @@
     "type": "movies",
     "year": "1990",
     "channels": [
+      "SONYMAX2.uk",
       "uk.SONYMAX2.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [
       "Drama",
@@ -148791,9 +150024,15 @@
     "year": "2025",
     "channels": [
       "CRAVE.4.ca",
+      "Crave1.ca",
+      "Crave1West.ca",
+      "Crave4.ca",
       "SuperEcran.ca",
       "SuperEcran2.ca",
       "SuperEcran3.ca",
+      "canada.Crave1.ca",
+      "canada.Crave1West.ca",
+      "canada.Crave4.ca",
       "canada.SuperEcran.ca",
       "canada.SuperEcran2.ca",
       "canada.SuperEcran3.ca",
@@ -151700,6 +152939,28 @@
     "folder": "movies/J/Jurassic World Rebirth (2025)"
   },
   {
+    "key": "0cdeb7064cc74d564ada",
+    "name": "Jury Duty",
+    "type": "movies",
+    "year": "1995",
+    "channels": [
+      "HOLLYWOOD.SUITE.80S.ca",
+      "tvpassport.HOLLYWOOD.SUITE.80S.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/TVPassport.xml",
+      "guides/TVPassport.xml.gz"
+    ],
+    "categories": [
+      "Comedy",
+      "Movie",
+      "Movies"
+    ],
+    "providerIds": {},
+    "folder": "movies/J/Jury Duty (1995)"
+  },
+  {
     "key": "2894c345c4f14a7f1746",
     "name": "Just for Kicks",
     "type": "movies",
@@ -152498,11 +153759,13 @@
     "channels": [
       "B4UMovies.ca",
       "B4UMovies.uk",
+      "canada.B4UMovies.ca",
       "uk.B4UMovies.uk"
     ],
     "sources": [
       "guides/Master.xml.gz",
       "guides/canada.xml",
+      "guides/canada.xml.gz",
       "guides/uk.xml.gz"
     ],
     "categories": [
@@ -152557,6 +153820,27 @@
     ],
     "providerIds": {},
     "folder": "movies/K/Kabhi na kabhi (year unknown)"
+  },
+  {
+    "key": "effa781091304f273370",
+    "name": "Kabir Singh",
+    "type": "movies",
+    "year": "2019",
+    "channels": [
+      "SETMax.ca",
+      "canada.SETMax.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Drama",
+      "Movie",
+      "Romance"
+    ],
+    "providerIds": {},
+    "folder": "movies/K/Kabir Singh (2019)"
   },
   {
     "key": "cdbdba48575ee3b92bbb",
@@ -152630,11 +153914,15 @@
     "year": "2003",
     "channels": [
       "B4UMovies.ca",
+      "B4UMovies.uk",
+      "canada.B4UMovies.ca",
       "uk.B4UMovies.uk"
     ],
     "sources": [
       "guides/Master.xml.gz",
-      "guides/canada.xml"
+      "guides/canada.xml",
+      "guides/canada.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [
       "Crime Drama",
@@ -152762,10 +154050,12 @@
     "type": "movies",
     "year": "2005",
     "channels": [
+      "ZeeCinema.uk",
       "uk.ZeeCinema.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [
       "Film",
@@ -153801,12 +155091,15 @@
     "year": "1970",
     "channels": [
       "SILVER.SCREEN.CLASSICS.ca",
+      "SilverScreenClassics.ca",
+      "canada.SilverScreenClassics.ca",
       "tvpassport.SILVER.SCREEN.CLASSICS.ca"
     ],
     "sources": [
       "guides/Master.xml.gz",
       "guides/TVPassport.xml",
-      "guides/TVPassport.xml.gz"
+      "guides/TVPassport.xml.gz",
+      "guides/canada.xml.gz"
     ],
     "categories": [
       "Movie",
@@ -155769,7 +157062,9 @@
     "type": "movies",
     "year": "1996",
     "channels": [
+      "MGMPLUS.DRIVE.IN.us",
       "MGMPLUS.MARQUEE.us",
+      "tvpassport.MGMPLUS.DRIVE.IN.us",
       "tvpassport.MGMPLUS.MARQUEE.us"
     ],
     "sources": [
@@ -155894,8 +157189,10 @@
     "year": "2017",
     "channels": [
       "MOVIETIME.ca",
+      "MovieTime.ca",
       "SYFY.us",
       "Showcase.ca",
+      "canada.MovieTime.ca",
       "canada.Showcase.ca",
       "tvpassport.MOVIETIME.ca",
       "tvpassport.SYFY.us"
@@ -155924,7 +157221,9 @@
     "channels": [
       "FX.us",
       "MOVIETIME.ca",
+      "MovieTime.ca",
       "Showcase.ca",
+      "canada.MovieTime.ca",
       "canada.Showcase.ca",
       "tvpassport.FX.us",
       "tvpassport.MOVIETIME.ca"
@@ -157990,6 +159289,28 @@
     "folder": "movies/L/L'amateur (2025)"
   },
   {
+    "key": "0bb3cd992fa772b757e4",
+    "name": "L'ami allemand",
+    "type": "movies",
+    "year": "2006",
+    "channels": [
+      "Max.ca",
+      "canada.Max.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Drama",
+      "Movie",
+      "Mystery",
+      "Thriller"
+    ],
+    "providerIds": {},
+    "folder": "movies/L/L'ami allemand (2006)"
+  },
+  {
     "key": "8115de9304045576fdfc",
     "name": "L'amour au bout du chemin",
     "type": "movies",
@@ -158440,10 +159761,13 @@
     "type": "movies",
     "year": "2022",
     "channels": [
-      "TEMOIN.ca"
+      "TEMOIN.ca",
+      "canada.TEMOIN.ca"
     ],
     "sources": [
-      "guides/canada.xml"
+      "guides/Master.xml.gz",
+      "guides/canada.xml",
+      "guides/canada.xml.gz"
     ],
     "categories": [
       "Movie",
@@ -158474,6 +159798,26 @@
     ],
     "providerIds": {},
     "folder": "movies/L/L'audience (year unknown)"
+  },
+  {
+    "key": "b5fd6ba6cd359121f750",
+    "name": "L'audience",
+    "type": "movies",
+    "year": "2023",
+    "channels": [
+      "TV5.ca",
+      "canada.TV5.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Documentary",
+      "Movie"
+    ],
+    "providerIds": {},
+    "folder": "movies/L/L'audience (2023)"
   },
   {
     "key": "db55ea15b8c218eb7f78",
@@ -158676,6 +160020,26 @@
     "folder": "movies/L/L'espion qui m'aimait (1977)"
   },
   {
+    "key": "34fcca67003953eeb9f4",
+    "name": "L'esprit de la mort",
+    "type": "movies",
+    "year": "1972",
+    "channels": [
+      "FrissonsTV.ca",
+      "canada.FrissonsTV.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Horror",
+      "Movie"
+    ],
+    "providerIds": {},
+    "folder": "movies/L/L'esprit de la mort (1972)"
+  },
+  {
     "key": "0d2ed0f5a99b848cb178",
     "name": "L'exorciste III: la suite",
     "type": "movies",
@@ -158692,6 +160056,27 @@
     ],
     "providerIds": {},
     "folder": "movies/L/L'exorciste III  la suite (1990)"
+  },
+  {
+    "key": "0b9ba1b2a4d6e89690bc",
+    "name": "L'expérience Ouija",
+    "type": "movies",
+    "year": "2011",
+    "channels": [
+      "FrissonsTV.ca",
+      "canada.FrissonsTV.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Horror",
+      "Movie",
+      "Thriller"
+    ],
+    "providerIds": {},
+    "folder": "movies/L/L'expérience Ouija (2011)"
   },
   {
     "key": "7c6b5b7522f3bec2c727",
@@ -158930,12 +160315,15 @@
     "year": "2021",
     "channels": [
       "HOLLYWOOD.SUITE.70S.ca",
+      "HollywoodSuite70s+Movies.ca",
+      "canada.HollywoodSuite70s+Movies.ca",
       "tvpassport.HOLLYWOOD.SUITE.70S.ca"
     ],
     "sources": [
       "guides/Master.xml.gz",
       "guides/TVPassport.xml",
-      "guides/TVPassport.xml.gz"
+      "guides/TVPassport.xml.gz",
+      "guides/canada.xml.gz"
     ],
     "categories": [
       "Movie",
@@ -159117,7 +160505,9 @@
     "type": "movies",
     "year": "2019",
     "channels": [
+      "ADDIKTV.ca",
       "TEMOIN.ca",
+      "canada.ADDIKTV.ca",
       "canada.TEMOIN.ca"
     ],
     "sources": [
@@ -159272,6 +160662,29 @@
     ],
     "providerIds": {},
     "folder": "movies/L/L'élève Ducobu (2011)"
+  },
+  {
+    "key": "f9fbc8d70a008ed34498",
+    "name": "L'épidémie",
+    "type": "movies",
+    "year": "1995",
+    "channels": [
+      "TEMOIN.ca",
+      "canada.TEMOIN.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Action",
+      "Drama",
+      "Horror",
+      "Movie",
+      "Thriller"
+    ],
+    "providerIds": {},
+    "folder": "movies/L/L'épidémie (1995)"
   },
   {
     "key": "6bccb75d88f2ee1bca4d",
@@ -159812,6 +161225,27 @@
     "folder": "movies/L/La chronique de Noël (2024)"
   },
   {
+    "key": "22ebcbb32e4fba8a4538",
+    "name": "La conjuration: derniers rites",
+    "type": "movies",
+    "year": "2025",
+    "channels": [
+      "SuperEcran.ca",
+      "canada.SuperEcran.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Horror",
+      "Movie",
+      "Thriller"
+    ],
+    "providerIds": {},
+    "folder": "movies/L/La conjuration  derniers rites (2025)"
+  },
+  {
     "key": "0c7f022cc1265fdea440",
     "name": "La Conquista de El Dorado",
     "type": "movies",
@@ -160086,6 +161520,28 @@
     "folder": "movies/L/La dernière danseuse de cabaret (2024)"
   },
   {
+    "key": "063948de14b3bee26ceb",
+    "name": "La descente 2",
+    "type": "movies",
+    "year": "2009",
+    "channels": [
+      "FrissonsTV.ca",
+      "canada.FrissonsTV.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Adventure",
+      "Horror",
+      "Movie",
+      "Thriller"
+    ],
+    "providerIds": {},
+    "folder": "movies/L/La descente 2 (2009)"
+  },
+  {
     "key": "d042c615c99deeec350b",
     "name": "La deuda",
     "type": "movies",
@@ -160280,6 +161736,26 @@
     ],
     "providerIds": {},
     "folder": "movies/L/La femme-chat (2004)"
+  },
+  {
+    "key": "193650e548f25207a04b",
+    "name": "La femme de mon frère",
+    "type": "movies",
+    "year": "2019",
+    "channels": [
+      "ICIAcadie-CBAFT.ca",
+      "canada.ICIAcadie-CBAFT.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Comedy drama",
+      "Movie"
+    ],
+    "providerIds": {},
+    "folder": "movies/L/La femme de mon frère (2019)"
   },
   {
     "key": "026c98ad1f9bc8ba3be2",
@@ -161351,8 +162827,10 @@
     "year": "2026",
     "channels": [
       "SuperEcran.ca",
+      "SuperEcran2.ca",
       "SuperEcran3.ca",
       "canada.SuperEcran.ca",
+      "canada.SuperEcran2.ca",
       "canada.SuperEcran3.ca"
     ],
     "sources": [
@@ -161649,6 +163127,26 @@
     ],
     "providerIds": {},
     "folder": "movies/L/La mujer y la bestia (year unknown)"
+  },
+  {
+    "key": "953a410fc1cea8ed5fa2",
+    "name": "La mère et l'ours",
+    "type": "movies",
+    "year": "2024",
+    "channels": [
+      "SuperEcran.ca",
+      "canada.SuperEcran.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Drama",
+      "Movie"
+    ],
+    "providerIds": {},
+    "folder": "movies/L/La mère et l'ours (2024)"
   },
   {
     "key": "f44701a3c8beb22653b1",
@@ -162679,6 +164177,27 @@
     ],
     "providerIds": {},
     "folder": "movies/L/La veille (2015)"
+  },
+  {
+    "key": "00e1a017df066a8d0023",
+    "name": "La venganza de la tierra",
+    "type": "movies",
+    "year": "2000",
+    "channels": [
+      "Univision.ca",
+      "canada.Univision.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Drama",
+      "Movie",
+      "Romance"
+    ],
+    "providerIds": {},
+    "folder": "movies/L/La venganza de la tierra (2000)"
   },
   {
     "key": "10eb4f91282828d827a4",
@@ -163755,6 +165274,8 @@
     "year": "2001",
     "channels": [
       "ADDIKTV.ca",
+      "BBCThree.uk",
+      "BBCThree_CBBC.uk",
       "SHOWTIME.WOMEN.us",
       "canada.ADDIKTV.ca",
       "tvpassport.SHOWTIME.WOMEN.us",
@@ -163765,7 +165286,8 @@
       "guides/Master.xml.gz",
       "guides/TVPassport.xml",
       "guides/TVPassport.xml.gz",
-      "guides/canada.xml.gz"
+      "guides/canada.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [
       "Action",
@@ -163784,11 +165306,14 @@
     "type": "movies",
     "year": "2003",
     "channels": [
+      "BBCThree.uk",
+      "BBCThree_CBBC.uk",
       "uk.BBCThree.uk",
       "uk.BBCThree_CBBC.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [
       "Adventure",
@@ -164847,16 +166372,20 @@
     "channels": [
       "HOLLYWOOD.SUITE.2000S.ca",
       "HOLLYWOOD.SUITE.2010S.ca",
+      "HollywoodSuite2010s+Movies.ca",
+      "canada.HollywoodSuite2010s+Movies.ca",
       "tvpassport.HOLLYWOOD.SUITE.2000S.ca",
       "tvpassport.HOLLYWOOD.SUITE.2010S.ca"
     ],
     "sources": [
       "guides/Master.xml.gz",
       "guides/TVPassport.xml",
-      "guides/TVPassport.xml.gz"
+      "guides/TVPassport.xml.gz",
+      "guides/canada.xml.gz"
     ],
     "categories": [
       "Crime Story",
+      "Crime drama",
       "Movie",
       "Movies"
     ],
@@ -165031,6 +166560,27 @@
     ],
     "providerIds": {},
     "folder": "movies/L/Le baiser de la femme araignée (2025)"
+  },
+  {
+    "key": "78597029198b75510022",
+    "name": "Le bal de Noël de Cendrillon",
+    "type": "movies",
+    "year": "2024",
+    "channels": [
+      "CinePop.ca",
+      "canada.CinePop.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Holiday",
+      "Movie",
+      "Romance"
+    ],
+    "providerIds": {},
+    "folder": "movies/L/Le bal de Noël de Cendrillon (2024)"
   },
   {
     "key": "c37c5e45738a60002d4a",
@@ -165470,6 +167020,26 @@
     "folder": "movies/L/Le destin de Will Hunting (1997)"
   },
   {
+    "key": "2641419ada4de4a127e8",
+    "name": "Le diable s'habille en Prada",
+    "type": "movies",
+    "year": "2006",
+    "channels": [
+      "CinePop.ca",
+      "canada.CinePop.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Comedy drama",
+      "Movie"
+    ],
+    "providerIds": {},
+    "folder": "movies/L/Le diable s'habille en Prada (2006)"
+  },
+  {
     "key": "fb56f917b0fbf8ac7116",
     "name": "Le diamant de sang",
     "type": "movies",
@@ -165632,6 +167202,46 @@
     ],
     "providerIds": {},
     "folder": "movies/L/Le firmé un contrato al diablo (year unknown)"
+  },
+  {
+    "key": "e3d72fb44603525237b0",
+    "name": "Le fusilier marin 5",
+    "type": "movies",
+    "year": "2017",
+    "channels": [
+      "ADDIKTV.ca",
+      "canada.ADDIKTV.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Action",
+      "Movie"
+    ],
+    "providerIds": {},
+    "folder": "movies/L/Le fusilier marin 5 (2017)"
+  },
+  {
+    "key": "4ca225ad4e5caabd461a",
+    "name": "Le fusilier marin 6",
+    "type": "movies",
+    "year": "2018",
+    "channels": [
+      "ADDIKTV.ca",
+      "canada.ADDIKTV.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Action",
+      "Movie"
+    ],
+    "providerIds": {},
+    "folder": "movies/L/Le fusilier marin 6 (2018)"
   },
   {
     "key": "5dd7001cf476a7f90826",
@@ -165880,10 +167490,13 @@
     "type": "movies",
     "year": "1970",
     "channels": [
-      "TFO.ca"
+      "TFO.ca",
+      "canada.TFO.ca"
     ],
     "sources": [
-      "guides/canada.xml"
+      "guides/Master.xml.gz",
+      "guides/canada.xml",
+      "guides/canada.xml.gz"
     ],
     "categories": [
       "Drama",
@@ -165900,10 +167513,13 @@
     "year": "2025",
     "channels": [
       "SuperEcran.ca",
-      "SuperEcran3.ca"
+      "SuperEcran3.ca",
+      "canada.SuperEcran3.ca"
     ],
     "sources": [
-      "guides/canada.xml"
+      "guides/Master.xml.gz",
+      "guides/canada.xml",
+      "guides/canada.xml.gz"
     ],
     "categories": [
       "Action",
@@ -166138,6 +167754,26 @@
     ],
     "providerIds": {},
     "folder": "movies/L/Le maître de la scène (2017)"
+  },
+  {
+    "key": "1c2549250877b2176bcd",
+    "name": "Le maître des illusions",
+    "type": "movies",
+    "year": "1995",
+    "channels": [
+      "FrissonsTV.ca",
+      "canada.FrissonsTV.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Horror",
+      "Movie"
+    ],
+    "providerIds": {},
+    "folder": "movies/L/Le maître des illusions (1995)"
   },
   {
     "key": "f929b2f99e47bfa55ec6",
@@ -166485,6 +168121,30 @@
     "folder": "movies/L/Le piège américain (2008)"
   },
   {
+    "key": "5d22e9fcbf6281b55818",
+    "name": "Le plan parfait",
+    "type": "movies",
+    "year": "2020",
+    "channels": [
+      "ADDIKTV.ca",
+      "canada.ADDIKTV.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Action",
+      "Adventure",
+      "Crime drama",
+      "Movie",
+      "Mystery",
+      "Thriller"
+    ],
+    "providerIds": {},
+    "folder": "movies/L/Le plan parfait (2020)"
+  },
+  {
     "key": "b9f1e6e71cf956e954fd",
     "name": "Le Poséidon",
     "type": "movies",
@@ -166665,6 +168325,26 @@
     "folder": "movies/L/Le retour de mon ex (2018)"
   },
   {
+    "key": "f214b50c9b7e84c0b8e3",
+    "name": "Le retour du marchand de sable",
+    "type": "movies",
+    "year": "1995",
+    "channels": [
+      "FrissonsTV.ca",
+      "canada.FrissonsTV.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Horror",
+      "Movie"
+    ],
+    "providerIds": {},
+    "folder": "movies/L/Le retour du marchand de sable (1995)"
+  },
+  {
     "key": "9c19091bb7d7a7f98da4",
     "name": "Le rituel",
     "type": "movies",
@@ -166704,6 +168384,26 @@
     ],
     "providerIds": {},
     "folder": "movies/L/Le royaume de la planète des singes (2024)"
+  },
+  {
+    "key": "cb7d33477f3a674b1391",
+    "name": "Le rêve américain",
+    "type": "movies",
+    "year": "2026",
+    "channels": [
+      "SuperEcran2.ca",
+      "canada.SuperEcran2.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Comedy",
+      "Movie"
+    ],
+    "providerIds": {},
+    "folder": "movies/L/Le rêve américain (2026)"
   },
   {
     "key": "1a5502c41889db388534",
@@ -168468,6 +170168,27 @@
     "folder": "movies/L/Les Bronzés font du ski (1979)"
   },
   {
+    "key": "fcca18b612e21031e912",
+    "name": "Les caramels de Noël",
+    "type": "movies",
+    "year": "2024",
+    "channels": [
+      "ELLEFICTIONS.ca",
+      "canada.ELLEFICTIONS.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Holiday",
+      "Movie",
+      "Romance"
+    ],
+    "providerIds": {},
+    "folder": "movies/L/Les caramels de Noël (2024)"
+  },
+  {
     "key": "739d032dd322e057cfbf",
     "name": "Les champions de Noël",
     "type": "movies",
@@ -168552,6 +170273,26 @@
     "folder": "movies/L/Les contes aux limites de la folie (1973)"
   },
   {
+    "key": "49c3e1bc826c7b42150a",
+    "name": "Les couloirs de l'enfer",
+    "type": "movies",
+    "year": "1988",
+    "channels": [
+      "FrissonsTV.ca",
+      "canada.FrissonsTV.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Horror",
+      "Movie"
+    ],
+    "providerIds": {},
+    "folder": "movies/L/Les couloirs de l'enfer (1988)"
+  },
+  {
     "key": "f30adcf19b06a862eb02",
     "name": "Les dents de la mort",
     "type": "movies",
@@ -168589,6 +170330,27 @@
     ],
     "providerIds": {},
     "folder": "movies/L/Les dents de la neige (2013)"
+  },
+  {
+    "key": "ad77960cb85711bcbbbe",
+    "name": "Les diamants de Noël",
+    "type": "movies",
+    "year": "2018",
+    "channels": [
+      "ELLEFICTIONS.ca",
+      "canada.ELLEFICTIONS.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Holiday",
+      "Movie",
+      "Romance"
+    ],
+    "providerIds": {},
+    "folder": "movies/L/Les diamants de Noël (2018)"
   },
   {
     "key": "46735ca046e55ab36832",
@@ -168933,6 +170695,26 @@
     ],
     "providerIds": {},
     "folder": "movies/L/Les Légendaires (2026)"
+  },
+  {
+    "key": "82691a1562239931e0b5",
+    "name": "Les marches du pouvoir",
+    "type": "movies",
+    "year": "2011",
+    "channels": [
+      "Max.ca",
+      "canada.Max.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Drama",
+      "Movie"
+    ],
+    "providerIds": {},
+    "folder": "movies/L/Les marches du pouvoir (2011)"
   },
   {
     "key": "90d24cbc0445404042eb",
@@ -172459,13 +174241,16 @@
     "type": "movies",
     "year": "1933",
     "channels": [
+      "TCM.ca",
       "TCM.us",
+      "canada.TCM.ca",
       "tvpassport.TCM.us"
     ],
     "sources": [
       "guides/Master.xml.gz",
       "guides/TVPassport.xml",
-      "guides/TVPassport.xml.gz"
+      "guides/TVPassport.xml.gz",
+      "guides/canada.xml.gz"
     ],
     "categories": [
       "Drama",
@@ -172992,6 +174777,26 @@
     "folder": "movies/L/LOL (year unknown)"
   },
   {
+    "key": "447f20f3160e4536d6c6",
+    "name": "LOL 2.0",
+    "type": "movies",
+    "year": "2026",
+    "channels": [
+      "SuperEcran2.ca",
+      "canada.SuperEcran2.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Comedy",
+      "Movie"
+    ],
+    "providerIds": {},
+    "folder": "movies/L/LOL 2.0 (2026)"
+  },
+  {
     "key": "51534add4d219f4a50a1",
     "name": "Lola et le piano à bruit",
     "type": "movies",
@@ -173382,18 +175187,25 @@
     "year": "2022",
     "channels": [
       "HALLMARK.CHANNEL.us",
+      "WNetwork.ca",
+      "WNetworkPacific.ca",
+      "canada.WNetwork.ca",
+      "canada.WNetworkPacific.ca",
       "tvpassport.HALLMARK.CHANNEL.us"
     ],
     "sources": [
       "guides/Master.xml.gz",
       "guides/TVPassport.xml",
-      "guides/TVPassport.xml.gz"
+      "guides/TVPassport.xml.gz",
+      "guides/canada.xml.gz"
     ],
     "categories": [
       "Drama",
+      "Holiday",
       "Holidays",
       "Movie",
-      "Movies"
+      "Movies",
+      "Romance"
     ],
     "providerIds": {},
     "folder": "movies/L/Long Lost Christmas (2022)"
@@ -173623,9 +175435,13 @@
     "year": "2024",
     "channels": [
       "HBO.2.CANADA.ca",
+      "HBO1.ca",
+      "HBO2.ca",
       "SuperEcran.ca",
       "SuperEcran2.ca",
       "SuperEcran4.ca",
+      "canada.HBO1.ca",
+      "canada.HBO2.ca",
       "canada.SuperEcran2.ca",
       "hbo1-hd/4230",
       "tvpassport.HBO.2.CANADA.ca",
@@ -174933,10 +176749,13 @@
     "type": "movies",
     "year": "1995",
     "channels": [
-      "SuperChannelVault.ca"
+      "SuperChannelVault.ca",
+      "canada.SuperChannelVault.ca"
     ],
     "sources": [
-      "guides/canada.xml"
+      "guides/Master.xml.gz",
+      "guides/canada.xml",
+      "guides/canada.xml.gz"
     ],
     "categories": [
       "Drama",
@@ -178122,6 +179941,28 @@
     "folder": "movies/L/Luka Chuppi (2019)"
   },
   {
+    "key": "e6a68917008ce8893f6d",
+    "name": "Lukan Michi",
+    "type": "movies",
+    "year": "2019",
+    "channels": [
+      "PTC.ca",
+      "canada.PTC.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Comedy",
+      "Drama",
+      "Movie",
+      "Romance"
+    ],
+    "providerIds": {},
+    "folder": "movies/L/Lukan Michi (2019)"
+  },
+  {
     "key": "2178e73f96ea36e19e7d",
     "name": "Lulu on the Bridge",
     "type": "movies",
@@ -178523,10 +180364,12 @@
     "type": "movies",
     "year": "2022",
     "channels": [
+      "Film4+1.uk",
       "uk.Film4+1.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [
       "Film",
@@ -178572,13 +180415,16 @@
     "type": "movies",
     "year": "1954",
     "channels": [
+      "TCM.ca",
       "TCM.us",
+      "canada.TCM.ca",
       "tvpassport.TCM.us"
     ],
     "sources": [
       "guides/Master.xml.gz",
       "guides/TVPassport.xml",
-      "guides/TVPassport.xml.gz"
+      "guides/TVPassport.xml.gz",
+      "guides/canada.xml.gz"
     ],
     "categories": [
       "Comedy",
@@ -178723,10 +180569,12 @@
     "type": "movies",
     "year": "2025",
     "channels": [
+      "SONYMAX.uk",
       "uk.SONYMAX.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [
       "Action",
@@ -179298,6 +181146,27 @@
     ],
     "providerIds": {},
     "folder": "movies/M/Madagascar  Escape 2 Africa (2008)"
+  },
+  {
+    "key": "dfdbeada30112e3ff1ee",
+    "name": "Madame Doubtfire",
+    "type": "movies",
+    "year": "1993",
+    "channels": [
+      "CinePop.ca",
+      "canada.CinePop.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Children",
+      "Comedy",
+      "Movie"
+    ],
+    "providerIds": {},
+    "folder": "movies/M/Madame Doubtfire (1993)"
   },
   {
     "key": "a69d14a151abfcdccde1",
@@ -181500,10 +183369,12 @@
     "type": "movies",
     "year": "2008",
     "channels": [
+      "SkyDocumentaries.uk",
       "uk.SkyDocumentaries.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [
       "Documentary",
@@ -182552,11 +184423,15 @@
     "type": "movies",
     "year": "2024",
     "channels": [
+      "SuperEcran2.ca",
       "SuperEcran3.ca",
-      "SuperEcran4.ca"
+      "SuperEcran4.ca",
+      "canada.SuperEcran2.ca"
     ],
     "sources": [
-      "guides/canada.xml"
+      "guides/Master.xml.gz",
+      "guides/canada.xml",
+      "guides/canada.xml.gz"
     ],
     "categories": [
       "Biography",
@@ -185266,13 +187141,17 @@
     "type": "movies",
     "year": "2004",
     "channels": [
+      "Crave3.ca",
       "E.us",
       "MOVIETIME.ca",
       "MovieTime.ca",
+      "canada.Crave3.ca",
       "canada.MovieTime.ca",
+      "crave2-east/86",
       "crave3-east/85",
       "tvpassport.E.us",
       "tvpassport.MOVIETIME.ca",
+      "tvpassport.crave2-east/86",
       "tvpassport.crave3-east/85"
     ],
     "sources": [
@@ -185497,6 +187376,27 @@
     ],
     "providerIds": {},
     "folder": "movies/M/Meatballs (year unknown)"
+  },
+  {
+    "key": "fc4c64a12293fb8bff19",
+    "name": "Meatcleaver Massacre",
+    "type": "movies",
+    "year": "1977",
+    "channels": [
+      "180796",
+      "combined-fast.180796"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/combinedfast.xml.gz"
+    ],
+    "categories": [
+      "Feature Film",
+      "Horror",
+      "Movie"
+    ],
+    "providerIds": {},
+    "folder": "movies/M/Meatcleaver Massacre (1977)"
   },
   {
     "key": "9bb16a6ebeb9435bb205",
@@ -186437,7 +188337,9 @@
     "type": "movies",
     "year": "2024",
     "channels": [
+      "SuperEcran2.ca",
       "SuperEcran3.ca",
+      "canada.SuperEcran2.ca",
       "canada.SuperEcran3.ca"
     ],
     "sources": [
@@ -187301,6 +189203,26 @@
     "folder": "movies/M/Mercenary for Justice (year unknown)"
   },
   {
+    "key": "3a79633553f254ff14a4",
+    "name": "Merci pour tout",
+    "type": "movies",
+    "year": "2019",
+    "channels": [
+      "ICIAcadie-CBAFT.ca",
+      "canada.ICIAcadie-CBAFT.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Comedy drama",
+      "Movie"
+    ],
+    "providerIds": {},
+    "folder": "movies/M/Merci pour tout (2019)"
+  },
+  {
     "key": "c9ef7e44783ae9ba2fb2",
     "name": "Mercy",
     "type": "movies",
@@ -187672,6 +189594,53 @@
     "folder": "movies/M/Merry Little Baby (year unknown)"
   },
   {
+    "key": "e88e115b6b1cae44fb73",
+    "name": "Merry Little Mystery",
+    "type": "movies",
+    "year": "2025",
+    "channels": [
+      "CBCCalgary-CBRT.ca",
+      "CBCEdmonton-CBXT.ca",
+      "CBCHalifax-CBHT.ca",
+      "CBCMontreal-CBMT.ca",
+      "CBCNewBrunswick-CBAT.ca",
+      "CBCOttawa-CBOT.ca",
+      "CBCPrinceEdwardIsland-CBCT.ca",
+      "CBCSaskatchewan-CBKT.ca",
+      "CBCStJohns-CBNT.ca",
+      "CBCToronto-CBLT.ca",
+      "CBCVancouver-CBUT.ca",
+      "CBCWindsor-CBET.ca",
+      "CBCWinnipeg-CBWT.ca",
+      "CBCYellowknife-CFYK.ca",
+      "canada.CBCCalgary-CBRT.ca",
+      "canada.CBCEdmonton-CBXT.ca",
+      "canada.CBCHalifax-CBHT.ca",
+      "canada.CBCMontreal-CBMT.ca",
+      "canada.CBCNewBrunswick-CBAT.ca",
+      "canada.CBCOttawa-CBOT.ca",
+      "canada.CBCPrinceEdwardIsland-CBCT.ca",
+      "canada.CBCSaskatchewan-CBKT.ca",
+      "canada.CBCStJohns-CBNT.ca",
+      "canada.CBCToronto-CBLT.ca",
+      "canada.CBCVancouver-CBUT.ca",
+      "canada.CBCWindsor-CBET.ca",
+      "canada.CBCWinnipeg-CBWT.ca",
+      "canada.CBCYellowknife-CFYK.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Holiday",
+      "Movie",
+      "Romance"
+    ],
+    "providerIds": {},
+    "folder": "movies/M/Merry Little Mystery (2025)"
+  },
+  {
     "key": "c6bc40172a7fee6a0bae",
     "name": "Merry Memories",
     "type": "movies",
@@ -187890,6 +189859,26 @@
     "folder": "movies/M/Mesures funèbres (2024)"
   },
   {
+    "key": "c0bcea8bdfffc2d01a57",
+    "name": "Metal: A Headbanger's Journey",
+    "type": "movies",
+    "year": "2005",
+    "channels": [
+      "HollywoodSuite2000sMovies.ca",
+      "canada.HollywoodSuite2000sMovies.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Documentary",
+      "Movie"
+    ],
+    "providerIds": {},
+    "folder": "movies/M/Metal  A Headbanger's Journey (2005)"
+  },
+  {
     "key": "b4171734c7d5c2cfeada",
     "name": "Metalocalypse: The Army of the Doomstar",
     "type": "movies",
@@ -187943,16 +189932,20 @@
     "type": "movies",
     "year": "1990",
     "channels": [
+      "TCM.ca",
       "TCM.us",
+      "canada.TCM.ca",
       "tvpassport.TCM.us"
     ],
     "sources": [
       "guides/Master.xml.gz",
       "guides/TVPassport.xml",
-      "guides/TVPassport.xml.gz"
+      "guides/TVPassport.xml.gz",
+      "guides/canada.xml.gz"
     ],
     "categories": [
       "Comedy Drama",
+      "Comedy drama",
       "Movie",
       "Movies"
     ],
@@ -188438,10 +190431,12 @@
       "SkyCinemaPremiere+1.uk",
       "SkyCinemaPremiere.uk",
       "SkyCinemaSelect.uk",
+      "SuperEcran.ca",
       "SuperEcran2.ca",
       "canada.Crave2.ca",
       "canada.Crave3.ca",
       "canada.STARZ1.ca",
+      "canada.SuperEcran.ca",
       "canada.SuperEcran2.ca",
       "crave2-east/86",
       "crave3-east/85",
@@ -188899,10 +190894,13 @@
     "type": "movies",
     "year": "2012",
     "channels": [
-      "STARZ1.ca"
+      "STARZ1.ca",
+      "canada.STARZ1.ca"
     ],
     "sources": [
-      "guides/canada.xml"
+      "guides/Master.xml.gz",
+      "guides/canada.xml",
+      "guides/canada.xml.gz"
     ],
     "categories": [
       "Drama",
@@ -189790,10 +191788,12 @@
     "type": "movies",
     "year": "1947",
     "channels": [
+      "AMC.ca",
       "AMC.us",
       "Channel5+1.uk",
       "Channel5.uk",
       "TG4.ie",
+      "canada.AMC.ca",
       "tvpassport.AMC.us",
       "uk.Channel5+1.uk",
       "uk.Channel5.uk",
@@ -189803,12 +191803,15 @@
       "guides/Master.xml.gz",
       "guides/TVPassport.xml",
       "guides/TVPassport.xml.gz",
+      "guides/canada.xml.gz",
       "guides/uk.xml.gz"
     ],
     "categories": [
       "Comedy",
       "Comedy Drama",
+      "Comedy drama",
       "Film",
+      "Holiday",
       "Holidays",
       "Movie",
       "Movies"
@@ -189891,6 +191894,29 @@
     ],
     "providerIds": {},
     "folder": "movies/M/Miracle on 34th Street (1959)"
+  },
+  {
+    "key": "8dfd5e625e2db6966ece",
+    "name": "Miracle on Christmas",
+    "type": "movies",
+    "year": "2020",
+    "channels": [
+      "retro-tv-hd/7255",
+      "tvpassport.retro-tv-hd/7255"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/TVPassport.xml",
+      "guides/TVPassport.xml.gz"
+    ],
+    "categories": [
+      "Drama",
+      "Holidays",
+      "Movie",
+      "Movies"
+    ],
+    "providerIds": {},
+    "folder": "movies/M/Miracle on Christmas (2020)"
   },
   {
     "key": "22e32ad5fef676df4c28",
@@ -190471,10 +192497,12 @@
     "year": "2023",
     "channels": [
       "CRAVE.4.ca",
+      "CTVSciFiChannel.ca",
       "Film4+1.uk",
       "Film4.uk",
       "RTEOne+1.ie",
       "RTEOne.ie",
+      "canada.CTVSciFiChannel.ca",
       "crave1-east/72",
       "tvpassport.CRAVE.4.ca",
       "tvpassport.crave1-east/72",
@@ -190487,13 +192515,16 @@
       "guides/Master.xml.gz",
       "guides/TVPassport.xml",
       "guides/TVPassport.xml.gz",
+      "guides/canada.xml.gz",
       "guides/uk.xml.gz"
     ],
     "categories": [
       "Action",
+      "Adventure",
       "Film",
       "Movie",
-      "Movies"
+      "Movies",
+      "Thriller"
     ],
     "providerIds": {},
     "folder": "movies/M/Mission  Impossible - Dead Reckoning (2023)"
@@ -191715,7 +193746,9 @@
     "type": "movies",
     "year": "2014",
     "channels": [
+      "ICIAcadie-CBAFT.ca",
       "STARZ1.ca",
+      "canada.ICIAcadie-CBAFT.ca",
       "canada.STARZ1.ca"
     ],
     "sources": [
@@ -191812,6 +193845,27 @@
     "folder": "movies/M/Mon ami Robot (2023)"
   },
   {
+    "key": "ed8d7098e0d0900861bf",
+    "name": "Mon amoureux de Noël",
+    "type": "movies",
+    "year": "2018",
+    "channels": [
+      "ELLEFICTIONS.ca",
+      "canada.ELLEFICTIONS.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Holiday",
+      "Movie",
+      "Romantic comedy"
+    ],
+    "providerIds": {},
+    "folder": "movies/M/Mon amoureux de Noël (2018)"
+  },
+  {
     "key": "aa01bf69c2817131f260",
     "name": "Mon année Salinger",
     "type": "movies",
@@ -191854,16 +193908,20 @@
     "type": "movies",
     "year": "1971",
     "channels": [
+      "TCM.ca",
       "TCM.us",
+      "canada.TCM.ca",
       "tvpassport.TCM.us"
     ],
     "sources": [
       "guides/Master.xml.gz",
       "guides/TVPassport.xml",
-      "guides/TVPassport.xml.gz"
+      "guides/TVPassport.xml.gz",
+      "guides/canada.xml.gz"
     ],
     "categories": [
       "Drama",
+      "Holiday",
       "Holidays",
       "Movie",
       "Movies"
@@ -192011,6 +194069,27 @@
     ],
     "providerIds": {},
     "folder": "movies/M/Monsieur Bout-de-Bois (2015)"
+  },
+  {
+    "key": "927b6c9f95f987b9b571",
+    "name": "Monsieur Nounou",
+    "type": "movies",
+    "year": "1993",
+    "channels": [
+      "CinePop.ca",
+      "canada.CinePop.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Children",
+      "Comedy",
+      "Movie"
+    ],
+    "providerIds": {},
+    "folder": "movies/M/Monsieur Nounou (1993)"
   },
   {
     "key": "799cc726ee16f065d0dc",
@@ -192574,6 +194653,8 @@
       "HOLLYWOOD.SUITE.2000S.ca",
       "HOLLYWOOD.SUITE.2010S.ca",
       "HOLLYWOOD.SUITE.70S.ca",
+      "HollywoodSuite70s+Movies.ca",
+      "canada.HollywoodSuite70s+Movies.ca",
       "tvpassport.HOLLYWOOD.SUITE.2000S.ca",
       "tvpassport.HOLLYWOOD.SUITE.2010S.ca",
       "tvpassport.HOLLYWOOD.SUITE.70S.ca"
@@ -192581,7 +194662,8 @@
     "sources": [
       "guides/Master.xml.gz",
       "guides/TVPassport.xml",
-      "guides/TVPassport.xml.gz"
+      "guides/TVPassport.xml.gz",
+      "guides/canada.xml.gz"
     ],
     "categories": [
       "Drama",
@@ -194975,6 +197057,8 @@
       "FXM.us",
       "FXX.us",
       "STARZ.2.CANADA.ca",
+      "STARZ2.ca",
+      "canada.STARZ2.ca",
       "tvpassport.FREEFORM.us",
       "tvpassport.FXM.us",
       "tvpassport.FXX.us",
@@ -194983,10 +197067,12 @@
     "sources": [
       "guides/Master.xml.gz",
       "guides/TVPassport.xml",
-      "guides/TVPassport.xml.gz"
+      "guides/TVPassport.xml.gz",
+      "guides/canada.xml.gz"
     ],
     "categories": [
       "Children",
+      "Comedy",
       "Movie",
       "Movies"
     ],
@@ -195072,13 +197158,16 @@
     "type": "movies",
     "year": "1944",
     "channels": [
+      "TCM.ca",
       "TCM.us",
+      "canada.TCM.ca",
       "tvpassport.TCM.us"
     ],
     "sources": [
       "guides/Master.xml.gz",
       "guides/TVPassport.xml",
-      "guides/TVPassport.xml.gz"
+      "guides/TVPassport.xml.gz",
+      "guides/canada.xml.gz"
     ],
     "categories": [
       "Drama",
@@ -196536,10 +198625,12 @@
     "type": "movies",
     "year": "2025",
     "channels": [
+      "GodChannel.uk",
       "uk.GodChannel.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [
       "Comedy",
@@ -196845,18 +198936,22 @@
     "channels": [
       "CINEMAX.CLASSICS.us",
       "CINEMAX.us",
+      "STARZ1.ca",
+      "canada.STARZ1.ca",
       "tvpassport.CINEMAX.CLASSICS.us",
       "tvpassport.CINEMAX.us"
     ],
     "sources": [
       "guides/Master.xml.gz",
       "guides/TVPassport.xml",
-      "guides/TVPassport.xml.gz"
+      "guides/TVPassport.xml.gz",
+      "guides/canada.xml.gz"
     ],
     "categories": [
       "Movie",
       "Movies",
-      "Romance"
+      "Romance",
+      "Romantic comedy"
     ],
     "providerIds": {},
     "folder": "movies/M/My Big Fat Greek Wedding (2002)"
@@ -196911,6 +199006,26 @@
     ],
     "providerIds": {},
     "folder": "movies/M/My Big Fat Greek Wedding 3 (year unknown)"
+  },
+  {
+    "key": "e520c803a9c5ffb8b61a",
+    "name": "My Biggest Game",
+    "type": "movies",
+    "year": "2014",
+    "channels": [
+      "AFROGLOBALtv.ca",
+      "canada.AFROGLOBALtv.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Drama",
+      "Movie"
+    ],
+    "providerIds": {},
+    "folder": "movies/M/My Biggest Game (2014)"
   },
   {
     "key": "aa3deb1e9255bc37a1cf",
@@ -197520,6 +199635,28 @@
     "folder": "movies/M/My Favorite Christmas Melody (2021)"
   },
   {
+    "key": "d26014adeeb7906aa8d2",
+    "name": "My Favorite Christmas Tree",
+    "type": "movies",
+    "year": "2022",
+    "channels": [
+      "YesTV.ca",
+      "YesTVAlberta.ca",
+      "canada.YesTV.ca",
+      "canada.YesTVAlberta.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Movie",
+      "Romance"
+    ],
+    "providerIds": {},
+    "folder": "movies/M/My Favorite Christmas Tree (2022)"
+  },
+  {
     "key": "080d636f448bb2bc615b",
     "name": "My Favorite Wedding",
     "type": "movies",
@@ -197657,10 +199794,13 @@
     "type": "movies",
     "year": "2014",
     "channels": [
-      "SuperChannelVault.ca"
+      "SuperChannelVault.ca",
+      "canada.SuperChannelVault.ca"
     ],
     "sources": [
-      "guides/canada.xml"
+      "guides/Master.xml.gz",
+      "guides/canada.xml",
+      "guides/canada.xml.gz"
     ],
     "categories": [
       "Movie",
@@ -199863,15 +202003,21 @@
     "type": "movies",
     "year": "1992",
     "channels": [
+      "B4UMovies.ca",
       "B4UMovies.uk",
+      "canada.B4UMovies.ca",
       "uk.B4UMovies.uk"
     ],
     "sources": [
       "guides/Master.xml.gz",
+      "guides/canada.xml.gz",
       "guides/uk.xml.gz"
     ],
     "categories": [
+      "Comedy",
       "Film",
+      "Movie",
+      "Musical",
       "Romance"
     ],
     "providerIds": {},
@@ -200412,9 +202558,11 @@
     "type": "movies",
     "year": "2005",
     "channels": [
+      "AMC.ca",
       "AMC.us",
       "HBO.COMEDY.us",
       "SkyCinemaFamily.uk",
+      "canada.AMC.ca",
       "tvpassport.AMC.us",
       "tvpassport.HBO.COMEDY.us",
       "uk.SkyCinemaFamily.uk"
@@ -200423,11 +202571,13 @@
       "guides/Master.xml.gz",
       "guides/TVPassport.xml",
       "guides/TVPassport.xml.gz",
+      "guides/canada.xml.gz",
       "guides/uk.xml.gz"
     ],
     "categories": [
       "Children",
       "Children's",
+      "Comedy",
       "Film",
       "Movie",
       "Movies"
@@ -200817,8 +202967,28 @@
     "year": "1989",
     "channels": [
       "AMC.us",
+      "CBCCalgary-CBRT.ca",
+      "CBCEdmonton-CBXT.ca",
+      "CBCMontreal-CBMT.ca",
+      "CBCOttawa-CBOT.ca",
+      "CBCSaskatchewan-CBKT.ca",
+      "CBCToronto-CBLT.ca",
+      "CBCVancouver-CBUT.ca",
+      "CBCWindsor-CBET.ca",
+      "CBCWinnipeg-CBWT.ca",
+      "CBCYellowknife-CFYK.ca",
       "SkyCinemaSelect.uk",
       "SkyOne.uk",
+      "canada.CBCCalgary-CBRT.ca",
+      "canada.CBCEdmonton-CBXT.ca",
+      "canada.CBCMontreal-CBMT.ca",
+      "canada.CBCOttawa-CBOT.ca",
+      "canada.CBCSaskatchewan-CBKT.ca",
+      "canada.CBCToronto-CBLT.ca",
+      "canada.CBCVancouver-CBUT.ca",
+      "canada.CBCWindsor-CBET.ca",
+      "canada.CBCWinnipeg-CBWT.ca",
+      "canada.CBCYellowknife-CFYK.ca",
       "tvpassport.AMC.us",
       "uk.SkyCinemaSelect.uk",
       "uk.SkyOne.uk"
@@ -200827,11 +202997,13 @@
       "guides/Master.xml.gz",
       "guides/TVPassport.xml",
       "guides/TVPassport.xml.gz",
+      "guides/canada.xml.gz",
       "guides/uk.xml.gz"
     ],
     "categories": [
       "Comedy",
       "Film",
+      "Holiday",
       "Holidays",
       "Movie",
       "Movies"
@@ -201682,7 +203854,9 @@
     "year": "1934",
     "channels": [
       "RETROPLEX.us",
-      "tvpassport.RETROPLEX.us"
+      "STARZ.ENCORE.WESTERNS.us",
+      "tvpassport.RETROPLEX.us",
+      "tvpassport.STARZ.ENCORE.WESTERNS.us"
     ],
     "sources": [
       "guides/Master.xml.gz",
@@ -201756,12 +203930,17 @@
     "year": "2025",
     "channels": [
       "STARZ.2.CANADA.ca",
+      "STARZ1.ca",
+      "STARZ2.ca",
+      "canada.STARZ1.ca",
+      "canada.STARZ2.ca",
       "tvpassport.STARZ.2.CANADA.ca"
     ],
     "sources": [
       "guides/Master.xml.gz",
       "guides/TVPassport.xml",
-      "guides/TVPassport.xml.gz"
+      "guides/TVPassport.xml.gz",
+      "guides/canada.xml.gz"
     ],
     "categories": [
       "Documentary",
@@ -202130,6 +204309,10 @@
       "GREAT!mystery+1.uk",
       "GREAT!mystery.uk",
       "HBO.2.CANADA.ca",
+      "HBO1.ca",
+      "HBO2.ca",
+      "canada.HBO1.ca",
+      "canada.HBO2.ca",
       "hbo1-hd/4230",
       "tvpassport.HBO.2.CANADA.ca",
       "tvpassport.hbo1-hd/4230",
@@ -202140,6 +204323,7 @@
       "guides/Master.xml.gz",
       "guides/TVPassport.xml",
       "guides/TVPassport.xml.gz",
+      "guides/canada.xml.gz",
       "guides/uk.xml.gz"
     ],
     "categories": [
@@ -202158,6 +204342,10 @@
     "year": "2026",
     "channels": [
       "HBO.2.CANADA.ca",
+      "HBO1.ca",
+      "HBO2.ca",
+      "canada.HBO1.ca",
+      "canada.HBO2.ca",
       "hbo1-hd/4230",
       "tvpassport.HBO.2.CANADA.ca",
       "tvpassport.hbo1-hd/4230"
@@ -202165,7 +204353,8 @@
     "sources": [
       "guides/Master.xml.gz",
       "guides/TVPassport.xml",
-      "guides/TVPassport.xml.gz"
+      "guides/TVPassport.xml.gz",
+      "guides/canada.xml.gz"
     ],
     "categories": [
       "Movie",
@@ -202238,6 +204427,27 @@
     ],
     "providerIds": {},
     "folder": "movies/N/Neon Lights (2022)"
+  },
+  {
+    "key": "bc695a1afd7944b667b3",
+    "name": "Neon Maniacs",
+    "type": "movies",
+    "year": "1986",
+    "channels": [
+      "180796",
+      "combined-fast.180796"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/combinedfast.xml.gz"
+    ],
+    "categories": [
+      "Feature Film",
+      "Horror",
+      "Movie"
+    ],
+    "providerIds": {},
+    "folder": "movies/N/Neon Maniacs (1986)"
   },
   {
     "key": "08599b1bc51e981b270a",
@@ -202528,6 +204738,12 @@
     "year": "1983",
     "channels": [
       "CRAVE.4.ca",
+      "Crave1.ca",
+      "Crave1West.ca",
+      "Crave4.ca",
+      "canada.Crave1.ca",
+      "canada.Crave1West.ca",
+      "canada.Crave4.ca",
       "crave1-east/72",
       "tvpassport.CRAVE.4.ca",
       "tvpassport.crave1-east/72"
@@ -202535,7 +204751,8 @@
     "sources": [
       "guides/Master.xml.gz",
       "guides/TVPassport.xml",
-      "guides/TVPassport.xml.gz"
+      "guides/TVPassport.xml.gz",
+      "guides/canada.xml.gz"
     ],
     "categories": [
       "Action",
@@ -203370,6 +205587,8 @@
       "FREEFORM.us",
       "FX.us",
       "FXX.us",
+      "STARZ1.ca",
+      "canada.STARZ1.ca",
       "tvpassport.FREEFORM.us",
       "tvpassport.FX.us",
       "tvpassport.FXX.us"
@@ -203377,10 +205596,14 @@
     "sources": [
       "guides/Master.xml.gz",
       "guides/TVPassport.xml",
-      "guides/TVPassport.xml.gz"
+      "guides/TVPassport.xml.gz",
+      "guides/canada.xml.gz"
     ],
     "categories": [
+      "Adventure",
       "Children",
+      "Comedy",
+      "Fantasy",
       "Movie",
       "Movies"
     ],
@@ -206681,6 +208904,28 @@
     "folder": "movies/N/Nosferatu in Color (1922)"
   },
   {
+    "key": "91786de1ac058fea788f",
+    "name": "Nosferatu the Vampyre",
+    "type": "movies",
+    "year": "1979",
+    "channels": [
+      "151829",
+      "180796",
+      "combined-fast.180796"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/combinedfast.xml.gz"
+    ],
+    "categories": [
+      "Feature Film",
+      "Horror",
+      "Movie"
+    ],
+    "providerIds": {},
+    "folder": "movies/N/Nosferatu the Vampyre (1979)"
+  },
+  {
     "key": "46be96b85a66d9f3261c",
     "name": "Nosotros, mi papá y el perro",
     "type": "movies",
@@ -206816,6 +209061,27 @@
     ],
     "providerIds": {},
     "folder": "movies/N/Not Forgotten (2009)"
+  },
+  {
+    "key": "11cc0017e443116868a4",
+    "name": "Not Safe for Work",
+    "type": "movies",
+    "year": "2014",
+    "channels": [
+      "138450",
+      "combined-fast.138450"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/combinedfast.xml.gz"
+    ],
+    "categories": [
+      "Feature Film",
+      "Movie",
+      "Thriller"
+    ],
+    "providerIds": {},
+    "folder": "movies/N/Not Safe for Work (2014)"
   },
   {
     "key": "3d3d96d8d5149bc630d9",
@@ -207304,6 +209570,27 @@
     "folder": "movies/N/Nous sommes ce que nous sommes (2013)"
   },
   {
+    "key": "ebbd6003179a526b2f2c",
+    "name": "Nous étions soldats",
+    "type": "movies",
+    "year": "2002",
+    "channels": [
+      "Max.ca",
+      "canada.Max.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Historical drama",
+      "Movie",
+      "War"
+    ],
+    "providerIds": {},
+    "folder": "movies/N/Nous étions soldats (2002)"
+  },
+  {
     "key": "8274647cf4ef3a3ea0f9",
     "name": "Nouvelle vague",
     "type": "movies",
@@ -207655,6 +209942,47 @@
     "folder": "movies/N/Nowhere to Hide (year unknown)"
   },
   {
+    "key": "94c4824e269084274ec8",
+    "name": "Noémie: le secret",
+    "type": "movies",
+    "year": "2009",
+    "channels": [
+      "ICIAcadie-CBAFT.ca",
+      "canada.ICIAcadie-CBAFT.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Comedy drama",
+      "Movie"
+    ],
+    "providerIds": {},
+    "folder": "movies/N/Noémie  le secret (2009)"
+  },
+  {
+    "key": "92cd62d6c5d60248cc46",
+    "name": "Noël au château",
+    "type": "movies",
+    "year": "2020",
+    "channels": [
+      "ELLEFICTIONS.ca",
+      "canada.ELLEFICTIONS.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Holiday",
+      "Movie",
+      "Romance"
+    ],
+    "providerIds": {},
+    "folder": "movies/N/Noël au château (2020)"
+  },
+  {
     "key": "c9f1f63cf136d021f8f4",
     "name": "Noël au grand coeur",
     "type": "movies",
@@ -207801,6 +210129,29 @@
     ],
     "providerIds": {},
     "folder": "movies/N/Noël en folie au bureau (2016)"
+  },
+  {
+    "key": "d0a0b317301d6533eed0",
+    "name": "Noël en héritage",
+    "type": "movies",
+    "year": "2021",
+    "channels": [
+      "CinePop.ca",
+      "canada.CinePop.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Comedy",
+      "Family",
+      "Holiday",
+      "Movie",
+      "Romance"
+    ],
+    "providerIds": {},
+    "folder": "movies/N/Noël en héritage (2021)"
   },
   {
     "key": "515a9453135cef883642",
@@ -209285,11 +211636,13 @@
       "PARAMOUNT.PLUS.SHOWTIME.us",
       "SHOWTIME.2.us",
       "STARZ.2.CANADA.ca",
+      "STARZ2.ca",
       "SkyCinemaSelect.uk",
       "SkyComedy.uk",
       "VirginTwo.ie",
       "canada.Crave2.ca",
       "canada.Crave3.ca",
+      "canada.STARZ2.ca",
       "crave2-east/86",
       "crave3-east/85",
       "tvpassport.PARAMOUNT.PLUS.SHOWTIME.us",
@@ -211065,6 +213418,9 @@
       "HBO.COMEDY.us",
       "HBOSignature.us@East",
       "HBOZone.us@East",
+      "canada.Crave1.ca",
+      "canada.Crave1West.ca",
+      "canada.Crave4.ca",
       "crave1-east/72",
       "tvpassport.CRAVE.4.ca",
       "tvpassport.HBO.COMEDY.us",
@@ -211076,7 +213432,8 @@
       "guides/Master.xml.gz",
       "guides/TVPassport.xml",
       "guides/TVPassport.xml.gz",
-      "guides/canada.xml"
+      "guides/canada.xml",
+      "guides/canada.xml.gz"
     ],
     "categories": [
       "Crime Story",
@@ -211402,6 +213759,28 @@
     ],
     "providerIds": {},
     "folder": "movies/O/One Love (year unknown)"
+  },
+  {
+    "key": "112ae66d5ac8338baa55",
+    "name": "One Man's Justice",
+    "type": "movies",
+    "year": "1995",
+    "channels": [
+      "STARZ.ENCORE.CLASSIC.us",
+      "tvpassport.STARZ.ENCORE.CLASSIC.us"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/TVPassport.xml",
+      "guides/TVPassport.xml.gz"
+    ],
+    "categories": [
+      "Action",
+      "Movie",
+      "Movies"
+    ],
+    "providerIds": {},
+    "folder": "movies/O/One Man's Justice (1995)"
   },
   {
     "key": "205febc93804200efc58",
@@ -215657,10 +218036,12 @@
     "type": "movies",
     "year": "2024",
     "channels": [
+      "SkyCinemaComedy.uk",
       "uk.SkyCinemaComedy.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [
       "Action",
@@ -215813,6 +218194,26 @@
     ],
     "providerIds": {},
     "folder": "movies/P/Panic Room (year unknown)"
+  },
+  {
+    "key": "a0002307b1a71049c5d0",
+    "name": "Panique",
+    "type": "movies",
+    "year": "2013",
+    "channels": [
+      "FrissonsTV.ca",
+      "canada.FrissonsTV.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Horror",
+      "Movie"
+    ],
+    "providerIds": {},
+    "folder": "movies/P/Panique (2013)"
   },
   {
     "key": "4988b3e5fcf5d64f29ae",
@@ -217958,6 +220359,16 @@
     "year": "2023",
     "channels": [
       "CRAVE.4.ca",
+      "Crave1.ca",
+      "Crave1West.ca",
+      "Crave2.ca",
+      "Crave3.ca",
+      "Crave4.ca",
+      "canada.Crave1.ca",
+      "canada.Crave1West.ca",
+      "canada.Crave2.ca",
+      "canada.Crave3.ca",
+      "canada.Crave4.ca",
       "crave1-east/72",
       "crave2-east/86",
       "crave3-east/85",
@@ -217969,10 +220380,14 @@
     "sources": [
       "guides/Master.xml.gz",
       "guides/TVPassport.xml",
-      "guides/TVPassport.xml.gz"
+      "guides/TVPassport.xml.gz",
+      "guides/canada.xml.gz"
     ],
     "categories": [
+      "Adventure",
       "Animated",
+      "Children",
+      "Comedy",
       "Movie",
       "Movies"
     ],
@@ -218006,7 +220421,13 @@
     "year": "2021",
     "channels": [
       "CRAVE.4.ca",
+      "Crave1.ca",
+      "Crave1West.ca",
+      "Crave4.ca",
       "NICKELODEON.us",
+      "canada.Crave1.ca",
+      "canada.Crave1West.ca",
+      "canada.Crave4.ca",
       "crave1-east/72",
       "crave2-east/86",
       "crave3-east/85",
@@ -218019,10 +220440,15 @@
     "sources": [
       "guides/Master.xml.gz",
       "guides/TVPassport.xml",
-      "guides/TVPassport.xml.gz"
+      "guides/TVPassport.xml.gz",
+      "guides/canada.xml.gz"
     ],
     "categories": [
+      "Action",
+      "Adventure",
       "Animated",
+      "Children",
+      "Comedy",
       "Movie",
       "Movies"
     ],
@@ -219803,6 +222229,27 @@
     "folder": "movies/P/Phantasm II (year unknown)"
   },
   {
+    "key": "6e2e891cf4b0306e62a1",
+    "name": "Phantasm II",
+    "type": "movies",
+    "year": "1988",
+    "channels": [
+      "138450",
+      "combined-fast.138450"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/combinedfast.xml.gz"
+    ],
+    "categories": [
+      "Feature Film",
+      "Horror",
+      "Movie"
+    ],
+    "providerIds": {},
+    "folder": "movies/P/Phantasm II (1988)"
+  },
+  {
     "key": "1a632e428b249fcb23e4",
     "name": "Phantom Killer",
     "type": "movies",
@@ -220305,14 +222752,21 @@
     "year": "2019",
     "channels": [
       "HALLMARK.CHANNEL.us",
+      "WNetwork.ca",
+      "WNetworkPacific.ca",
+      "canada.WNetwork.ca",
+      "canada.WNetworkPacific.ca",
       "tvpassport.HALLMARK.CHANNEL.us"
     ],
     "sources": [
       "guides/Master.xml.gz",
       "guides/TVPassport.xml",
-      "guides/TVPassport.xml.gz"
+      "guides/TVPassport.xml.gz",
+      "guides/canada.xml.gz"
     ],
     "categories": [
+      "Drama",
+      "Holiday",
       "Holidays",
       "Movie",
       "Movies",
@@ -220898,9 +223352,12 @@
     "type": "movies",
     "year": "1978",
     "channels": [
-      "151829"
+      "151829",
+      "180796",
+      "combined-fast.180796"
     ],
     "sources": [
+      "guides/Master.xml.gz",
       "guides/combinedfast.xml.gz"
     ],
     "categories": [
@@ -220910,6 +223367,27 @@
     ],
     "providerIds": {},
     "folder": "movies/P/Piranha (1978)"
+  },
+  {
+    "key": "5a34ac92669bac3a70c8",
+    "name": "Piranha",
+    "type": "movies",
+    "year": "1995",
+    "channels": [
+      "180796",
+      "combined-fast.180796"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/combinedfast.xml.gz"
+    ],
+    "categories": [
+      "Horror",
+      "Movie",
+      "TV Movie"
+    ],
+    "providerIds": {},
+    "folder": "movies/P/Piranha (1995)"
   },
   {
     "key": "d2afcd2a4b09b8d92b17",
@@ -223533,6 +226011,8 @@
       "CRAVE.4.ca",
       "Crave1.ca",
       "Crave1West.ca",
+      "Crave2.ca",
+      "Crave3.ca",
       "Crave4.ca",
       "HBO2.us@East",
       "HBOZone.us@East",
@@ -223541,6 +226021,8 @@
       "SkyCinemaPremiere.uk",
       "canada.Crave1.ca",
       "canada.Crave1West.ca",
+      "canada.Crave2.ca",
+      "canada.Crave3.ca",
       "canada.Crave4.ca",
       "crave1-east/72",
       "crave2-east/86",
@@ -223795,10 +226277,12 @@
     "type": "movies",
     "year": "2016",
     "channels": [
+      "Legend.uk",
       "uk.Legend.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [
       "Action",
@@ -226044,6 +228528,28 @@
     "folder": "movies/P/Puppet Master 5 (year unknown)"
   },
   {
+    "key": "a509cf3238beb4e54613",
+    "name": "Puppet Master: Axis Termination",
+    "type": "movies",
+    "year": "2017",
+    "channels": [
+      "180796",
+      "combined-fast.180796"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/combinedfast.xml.gz"
+    ],
+    "categories": [
+      "Feature Film",
+      "Horror",
+      "Movie",
+      "Science fiction"
+    ],
+    "providerIds": {},
+    "folder": "movies/P/Puppet Master  Axis Termination (2017)"
+  },
+  {
     "key": "61599ca3a39788e8b411",
     "name": "Puppet Master: The Legacy",
     "type": "movies",
@@ -226664,10 +229170,12 @@
     "type": "movies",
     "year": "2006",
     "channels": [
+      "SONYMAX2.uk",
       "uk.SONYMAX2.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [
       "Comedy",
@@ -226919,6 +229427,7 @@
     "year": "2008",
     "channels": [
       "Crave1West.ca",
+      "Crave2.ca",
       "Crave3.ca",
       "Crave4.ca",
       "ITV4+1.uk",
@@ -226926,6 +229435,7 @@
       "MGM.HORROR.us",
       "MGMPLUS.DRIVE.IN.us",
       "MGMPLUS.us",
+      "canada.Crave2.ca",
       "canada.Crave3.ca",
       "crave2-east/86",
       "crave3-east/85",
@@ -227756,10 +230266,13 @@
     "type": "movies",
     "year": "2008",
     "channels": [
-      "ColorsRishtey.ca"
+      "ColorsRishtey.ca",
+      "canada.ColorsRishtey.ca"
     ],
     "sources": [
-      "guides/canada.xml"
+      "guides/Master.xml.gz",
+      "guides/canada.xml",
+      "guides/canada.xml.gz"
     ],
     "categories": [
       "Drama",
@@ -228113,6 +230626,28 @@
     ],
     "providerIds": {},
     "folder": "movies/R/Radio Christmas (year unknown)"
+  },
+  {
+    "key": "d8c7febc9c1a54fb0d3d",
+    "name": "Radio Christmas",
+    "type": "movies",
+    "year": "2019",
+    "channels": [
+      "SuperChannelHeartandHome.ca",
+      "canada.SuperChannelHeartandHome.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Drama",
+      "Holiday",
+      "Movie",
+      "Romance"
+    ],
+    "providerIds": {},
+    "folder": "movies/R/Radio Christmas (2019)"
   },
   {
     "key": "f12f45df1331881687b2",
@@ -228809,10 +231344,13 @@
     "type": "movies",
     "year": "2000",
     "channels": [
-      "ATNMovies.ca"
+      "ATNMovies.ca",
+      "canada.ATNMovies.ca"
     ],
     "sources": [
-      "guides/canada.xml"
+      "guides/Master.xml.gz",
+      "guides/canada.xml",
+      "guides/canada.xml.gz"
     ],
     "categories": [
       "Action",
@@ -228973,16 +231511,22 @@
     "type": "movies",
     "year": "2022",
     "channels": [
+      "ATNMovies.ca",
       "UtsavGold.uk",
+      "canada.ATNMovies.ca",
       "uk.UtsavGold.uk"
     ],
     "sources": [
       "guides/Master.xml.gz",
+      "guides/canada.xml.gz",
       "guides/uk.xml.gz"
     ],
     "categories": [
+      "Action",
+      "Adventure",
       "Drama",
-      "Film"
+      "Film",
+      "Movie"
     ],
     "providerIds": {},
     "folder": "movies/R/Ram Setu (2022)"
@@ -229757,6 +232301,30 @@
     "folder": "movies/R/Rappin' (year unknown)"
   },
   {
+    "key": "9326f2fa37a539a7fc4a",
+    "name": "Rapport minoritaire",
+    "type": "movies",
+    "year": "2002",
+    "channels": [
+      "ADDIKTV.ca",
+      "canada.ADDIKTV.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Action",
+      "Crime drama",
+      "Movie",
+      "Mystery",
+      "Science fiction",
+      "Thriller"
+    ],
+    "providerIds": {},
+    "folder": "movies/R/Rapport minoritaire (2002)"
+  },
+  {
     "key": "d45c055f48ac0f5bf52c",
     "name": "Rapto salvaje",
     "type": "movies",
@@ -230499,14 +233067,17 @@
     "year": "2008",
     "channels": [
       "HOLLYWOOD.SUITE.80S.ca",
+      "HollywoodSuite80sAnd90sMovies.ca",
       "STARZ2.ca",
+      "canada.HollywoodSuite80sAnd90sMovies.ca",
       "tvpassport.HOLLYWOOD.SUITE.80S.ca"
     ],
     "sources": [
       "guides/Master.xml.gz",
       "guides/TVPassport.xml",
       "guides/TVPassport.xml.gz",
-      "guides/canada.xml"
+      "guides/canada.xml",
+      "guides/canada.xml.gz"
     ],
     "categories": [
       "Comedy Drama",
@@ -232873,10 +235444,13 @@
     "type": "movies",
     "year": "2025",
     "channels": [
-      "SuperEcran3.ca"
+      "SuperEcran3.ca",
+      "canada.SuperEcran3.ca"
     ],
     "sources": [
-      "guides/canada.xml"
+      "guides/Master.xml.gz",
+      "guides/canada.xml",
+      "guides/canada.xml.gz"
     ],
     "categories": [
       "Comedy",
@@ -235370,9 +237944,12 @@
     "type": "movies",
     "year": "1981",
     "channels": [
-      "151829"
+      "151829",
+      "180796",
+      "combined-fast.180796"
     ],
     "sources": [
+      "guides/Master.xml.gz",
       "guides/combinedfast.xml.gz"
     ],
     "categories": [
@@ -235723,7 +238300,9 @@
     "type": "movies",
     "year": "2024",
     "channels": [
+      "SuperEcran.ca",
       "SuperEcran2.ca",
+      "canada.SuperEcran.ca",
       "canada.SuperEcran2.ca"
     ],
     "sources": [
@@ -237939,6 +240518,28 @@
     "folder": "movies/R/Rosewood Lane (year unknown)"
   },
   {
+    "key": "d747a8336aea6cbcbb20",
+    "name": "Rosewood Lane",
+    "type": "movies",
+    "year": "2011",
+    "channels": [
+      "138450",
+      "combined-fast.138450"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/combinedfast.xml.gz"
+    ],
+    "categories": [
+      "Feature Film",
+      "Horror",
+      "Movie",
+      "Thriller"
+    ],
+    "providerIds": {},
+    "folder": "movies/R/Rosewood Lane (2011)"
+  },
+  {
     "key": "ca21bba2a017e6f7a192",
     "name": "Roti",
     "type": "movies",
@@ -239663,6 +242264,29 @@
     "folder": "movies/S/S.S.I (2023)"
   },
   {
+    "key": "c093dacfdef3067ce4cb",
+    "name": "S.W.A.T.",
+    "type": "movies",
+    "year": "2003",
+    "channels": [
+      "ADDIKTV.ca",
+      "canada.ADDIKTV.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Action",
+      "Adventure",
+      "Crime drama",
+      "Movie",
+      "Thriller"
+    ],
+    "providerIds": {},
+    "folder": "movies/S/S.W.A.T (2003)"
+  },
+  {
     "key": "28ba0ebe63fd2fe6909f",
     "name": "S.W.A.T. assiégé",
     "type": "movies",
@@ -240550,6 +243174,28 @@
     "folder": "movies/S/Saine et sauve (2012)"
   },
   {
+    "key": "6f309f4c271f63fca7fc",
+    "name": "Saint Ange",
+    "type": "movies",
+    "year": "2004",
+    "channels": [
+      "138450",
+      "combined-fast.138450"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/combinedfast.xml.gz"
+    ],
+    "categories": [
+      "Feature Film",
+      "Horror",
+      "Movie",
+      "Thriller"
+    ],
+    "providerIds": {},
+    "folder": "movies/S/Saint Ange (2004)"
+  },
+  {
     "key": "703b8445d509d7a7fc4e",
     "name": "Saint Ange",
     "type": "movies",
@@ -241153,7 +243799,9 @@
     "type": "movies",
     "year": "1966",
     "channels": [
+      "116607",
       "ScreamboxTV.us",
+      "combined-fast.116607",
       "combined-fast.ScreamboxTV.us"
     ],
     "sources": [
@@ -241164,6 +243812,7 @@
       "Action",
       "Adventure",
       "Drama",
+      "Feature Film",
       "Movie"
     ],
     "providerIds": {},
@@ -241372,6 +244021,27 @@
     ],
     "providerIds": {},
     "folder": "movies/S/Sanai Choughade (year unknown)"
+  },
+  {
+    "key": "27081a3d06b0ff80dff0",
+    "name": "Sang Plomb",
+    "type": "movies",
+    "year": "2007",
+    "channels": [
+      "FrissonsTV.ca",
+      "canada.FrissonsTV.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Comedy",
+      "Horror",
+      "Movie"
+    ],
+    "providerIds": {},
+    "folder": "movies/S/Sang Plomb (2007)"
   },
   {
     "key": "28aa5dc0422925a1f5a1",
@@ -241694,10 +244364,12 @@
     "type": "movies",
     "year": "1985",
     "channels": [
+      "AMC.ca",
       "AMC.us",
       "BBC.AMERICA.us",
       "ITV1London+1.uk",
       "ITV1London.uk",
+      "canada.AMC.ca",
       "tvpassport.AMC.us",
       "tvpassport.BBC.AMERICA.us",
       "uk.ITV1London+1.uk",
@@ -241707,12 +244379,15 @@
       "guides/Master.xml.gz",
       "guides/TVPassport.xml",
       "guides/TVPassport.xml.gz",
+      "guides/canada.xml.gz",
       "guides/uk.xml.gz"
     ],
     "categories": [
       "Children",
       "Children's",
+      "Fantasy",
       "Film",
+      "Holiday",
       "Holidays",
       "Movie",
       "Movies"
@@ -242831,6 +245506,8 @@
     "type": "movies",
     "year": "2021",
     "channels": [
+      "GREAT!mystery+1.uk",
+      "GREAT!mystery.uk",
       "LIFETIME.us",
       "lifetime-movies-east/1333",
       "tvpassport.LIFETIME.us",
@@ -242841,7 +245518,8 @@
     "sources": [
       "guides/Master.xml.gz",
       "guides/TVPassport.xml",
-      "guides/TVPassport.xml.gz"
+      "guides/TVPassport.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [
       "Film",
@@ -243507,10 +246185,12 @@
     "type": "movies",
     "year": "1969",
     "channels": [
+      "TogetherTV+1.uk",
       "uk.TogetherTV+1.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [
       "Comedy",
@@ -244412,9 +247092,11 @@
     "year": "1995",
     "channels": [
       "HOLLYWOOD.SUITE.80S.ca",
+      "HollywoodSuite80sAnd90sMovies.ca",
       "PARAMOUNT.PLUS.SHOWTIME.us",
       "SHOWTIME.2.us",
       "SHOWTIME.NEXT.us",
+      "canada.HollywoodSuite80sAnd90sMovies.ca",
       "tvpassport.HOLLYWOOD.SUITE.80S.ca",
       "tvpassport.PARAMOUNT.PLUS.SHOWTIME.us",
       "tvpassport.SHOWTIME.2.us",
@@ -244423,9 +247105,11 @@
     "sources": [
       "guides/Master.xml.gz",
       "guides/TVPassport.xml",
-      "guides/TVPassport.xml.gz"
+      "guides/TVPassport.xml.gz",
+      "guides/canada.xml.gz"
     ],
     "categories": [
+      "Crime drama",
       "Movie",
       "Movies",
       "Thriller"
@@ -244866,6 +247550,29 @@
     "folder": "movies/S/Season's Greetings (2016)"
   },
   {
+    "key": "8a6a4e25bfeaf5ace943",
+    "name": "Season's Greetings From Cherry Lane",
+    "type": "movies",
+    "year": "2024",
+    "channels": [
+      "WNetwork.ca",
+      "WNetworkPacific.ca",
+      "canada.WNetwork.ca",
+      "canada.WNetworkPacific.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Holiday",
+      "Movie",
+      "Romance"
+    ],
+    "providerIds": {},
+    "folder": "movies/S/Season's Greetings From Cherry Lane (2024)"
+  },
+  {
     "key": "1fe2746243ab4cd62df1",
     "name": "Second départ",
     "type": "movies",
@@ -244992,6 +247699,27 @@
     ],
     "providerIds": {},
     "folder": "movies/S/Secret Rivals (year unknown)"
+  },
+  {
+    "key": "90cde98f33fe03c7aa5b",
+    "name": "Secret Superstar",
+    "type": "movies",
+    "year": "2017",
+    "channels": [
+      "SETMax.ca",
+      "canada.SETMax.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Drama",
+      "Movie",
+      "Music"
+    ],
+    "providerIds": {},
+    "folder": "movies/S/Secret Superstar (2017)"
   },
   {
     "key": "df87fdbb00ead21142dc",
@@ -246735,6 +249463,28 @@
     "folder": "movies/S/Session 9 (year unknown)"
   },
   {
+    "key": "9a6f2a8643f95f70be59",
+    "name": "Session 9",
+    "type": "movies",
+    "year": "2001",
+    "channels": [
+      "138450",
+      "combined-fast.138450"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/combinedfast.xml.gz"
+    ],
+    "categories": [
+      "Feature Film",
+      "Horror",
+      "Movie",
+      "Thriller"
+    ],
+    "providerIds": {},
+    "folder": "movies/S/Session 9 (2001)"
+  },
+  {
     "key": "38cb472870d6db4e2411",
     "name": "Set Up",
     "type": "movies",
@@ -246872,6 +249622,28 @@
     ],
     "providerIds": {},
     "folder": "movies/S/Seven Samurai (year unknown)"
+  },
+  {
+    "key": "2a50c306654b7e7c6760",
+    "name": "Seven Veils",
+    "type": "movies",
+    "year": "2025",
+    "channels": [
+      "Crave2.ca",
+      "Crave3.ca",
+      "canada.Crave2.ca",
+      "canada.Crave3.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Drama",
+      "Movie"
+    ],
+    "providerIds": {},
+    "folder": "movies/S/Seven Veils (2025)"
   },
   {
     "key": "eb6107521be71d60da95",
@@ -247430,10 +250202,12 @@
     "type": "movies",
     "year": "1971",
     "channels": [
+      "BBCTwo.uk",
       "uk.BBCTwo.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [
       "Crime Drama",
@@ -248766,7 +251540,9 @@
       "HBO2.us@East",
       "HBOZone.us@East",
       "STARZ.2.CANADA.ca",
+      "STARZ2.ca",
       "TNT.us",
+      "canada.STARZ2.ca",
       "tvpassport.HBO.COMEDY.us",
       "tvpassport.HBO2.us@East",
       "tvpassport.HBOZone.us@East",
@@ -248776,10 +251552,14 @@
     "sources": [
       "guides/Master.xml.gz",
       "guides/TVPassport.xml",
-      "guides/TVPassport.xml.gz"
+      "guides/TVPassport.xml.gz",
+      "guides/canada.xml.gz"
     ],
     "categories": [
       "Action",
+      "Adventure",
+      "Comedy",
+      "Fantasy",
       "Movie",
       "Movies"
     ],
@@ -251084,6 +253864,29 @@
     "folder": "movies/S/Side by Side (year unknown)"
   },
   {
+    "key": "888b91eea022e3aed38d",
+    "name": "Side Effects",
+    "type": "movies",
+    "year": "2013",
+    "channels": [
+      "151829",
+      "180796",
+      "combined-fast.180796"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/combinedfast.xml.gz"
+    ],
+    "categories": [
+      "Drama",
+      "Feature Film",
+      "Movie",
+      "Thriller"
+    ],
+    "providerIds": {},
+    "folder": "movies/S/Side Effects (2013)"
+  },
+  {
     "key": "a1051b6eccb31f273105",
     "name": "Side Effects",
     "type": "movies",
@@ -251372,7 +254175,9 @@
     "type": "movies",
     "year": "2014",
     "channels": [
+      "OneTV.ca",
       "SuperChannelHeartandHome.ca",
+      "canada.OneTV.ca",
       "canada.SuperChannelHeartandHome.ca"
     ],
     "sources": [
@@ -252362,8 +255167,10 @@
     "channels": [
       "BRAVO.us",
       "E.us",
+      "NICKELODEON.us",
       "tvpassport.BRAVO.us",
-      "tvpassport.E.us"
+      "tvpassport.E.us",
+      "tvpassport.NICKELODEON.us"
     ],
     "sources": [
       "guides/Master.xml.gz",
@@ -252499,16 +255306,23 @@
     "type": "movies",
     "year": "2008",
     "channels": [
+      "ZEETV.ca",
       "ZeeCinema.uk",
+      "canada.ZEETV.ca",
       "uk.ZeeCinema.uk"
     ],
     "sources": [
       "guides/Master.xml.gz",
+      "guides/canada.xml.gz",
       "guides/uk.xml.gz"
     ],
     "categories": [
       "Action",
-      "Film"
+      "Comedy",
+      "Crime drama",
+      "Film",
+      "Movie",
+      "Romance"
     ],
     "providerIds": {},
     "folder": "movies/S/Singh Is King (2008)"
@@ -253069,6 +255883,28 @@
     ],
     "providerIds": {},
     "folder": "movies/S/Siragugal (year unknown)"
+  },
+  {
+    "key": "07f7ecae88f6645a895e",
+    "name": "SiREN",
+    "type": "movies",
+    "year": "2016",
+    "channels": [
+      "138450",
+      "combined-fast.138450"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/combinedfast.xml.gz"
+    ],
+    "categories": [
+      "Feature Film",
+      "Horror",
+      "Movie",
+      "Thriller"
+    ],
+    "providerIds": {},
+    "folder": "movies/S/SiREN (2016)"
   },
   {
     "key": "db01fa3157efffefe236",
@@ -255263,6 +258099,26 @@
     "folder": "movies/S/Snatched From the Crib (year unknown)"
   },
   {
+    "key": "6ac1143905e0d66a9347",
+    "name": "Sniper 2: mission ultime",
+    "type": "movies",
+    "year": "2002",
+    "channels": [
+      "ADDIKTV.ca",
+      "canada.ADDIKTV.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Movie",
+      "Thriller"
+    ],
+    "providerIds": {},
+    "folder": "movies/S/Sniper 2  mission ultime (2002)"
+  },
+  {
     "key": "afebde9871d6d4d0a1e0",
     "name": "Sniper 3: les ombres du passé",
     "type": "movies",
@@ -256238,6 +259094,27 @@
     "folder": "movies/S/Some Girl (year unknown)"
   },
   {
+    "key": "cacf91f6d5d3aed41474",
+    "name": "Some Kind of Wonderful",
+    "type": "movies",
+    "year": "1987",
+    "channels": [
+      "SuperChannelVault.ca",
+      "canada.SuperChannelVault.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Drama",
+      "Movie",
+      "Romance"
+    ],
+    "providerIds": {},
+    "folder": "movies/S/Some Kind of Wonderful (1987)"
+  },
+  {
     "key": "019d7fbf8e2ba8316129",
     "name": "Some Like It Hot",
     "type": "movies",
@@ -256764,6 +259641,30 @@
     ],
     "providerIds": {},
     "folder": "movies/S/Sonia la barbare (2025)"
+  },
+  {
+    "key": "0cfbbed17806679ba254",
+    "name": "Sonic le hérisson 3",
+    "type": "movies",
+    "year": "2024",
+    "channels": [
+      "SuperEcran4.ca",
+      "canada.SuperEcran4.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Adventure",
+      "Animated",
+      "Comedy",
+      "Family",
+      "Fantasy",
+      "Movie"
+    ],
+    "providerIds": {},
+    "folder": "movies/S/Sonic le hérisson 3 (2024)"
   },
   {
     "key": "056c908c396f978463a0",
@@ -259525,6 +262426,7 @@
       "FX.us",
       "STARZ2.ca",
       "SkyCinemaAction.uk",
+      "SkyCinemaFamily.uk",
       "tvpassport.FX.us",
       "uk.SkyCinemaAction.uk",
       "uk.SkyCinemaFamily.uk"
@@ -259586,6 +262488,7 @@
     "channels": [
       "STARZ2.ca",
       "SkyCinemaAction.uk",
+      "SkyCinemaFamily.uk",
       "uk.SkyCinemaAction.uk",
       "uk.SkyCinemaFamily.uk"
     ],
@@ -259637,6 +262540,7 @@
     "channels": [
       "STARZ2.ca",
       "SkyCinemaAction.uk",
+      "SkyCinemaFamily.uk",
       "uk.SkyCinemaAction.uk",
       "uk.SkyCinemaFamily.uk"
     ],
@@ -263413,13 +266317,17 @@
     "channels": [
       "STARZ.2.CANADA.ca",
       "STARZ1.ca",
+      "STARZ2.ca",
+      "canada.STARZ1.ca",
+      "canada.STARZ2.ca",
       "tvpassport.STARZ.2.CANADA.ca"
     ],
     "sources": [
       "guides/Master.xml.gz",
       "guides/TVPassport.xml",
       "guides/TVPassport.xml.gz",
-      "guides/canada.xml"
+      "guides/canada.xml",
+      "guides/canada.xml.gz"
     ],
     "categories": [
       "Comedy",
@@ -263515,6 +266423,26 @@
     ],
     "providerIds": {},
     "folder": "movies/S/Stephen King's It (year unknown)"
+  },
+  {
+    "key": "d664534abd3390afd992",
+    "name": "Stephen King's Thinner",
+    "type": "movies",
+    "year": "1996",
+    "channels": [
+      "SuperChannelVault.ca",
+      "canada.SuperChannelVault.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Horror",
+      "Movie"
+    ],
+    "providerIds": {},
+    "folder": "movies/S/Stephen King's Thinner (1996)"
   },
   {
     "key": "3d4b4773bbfd74923efe",
@@ -266900,7 +269828,9 @@
       "SHOWTIME.2.us",
       "SHOWTIME.FAMILY.ZONE.us",
       "STARZ.2.CANADA.ca",
+      "STARZ2.ca",
       "SkyCinemaSelect.uk",
+      "canada.STARZ2.ca",
       "tvpassport.PARAMOUNT.NETWORK.us",
       "tvpassport.PARAMOUNT.PLUS.SHOWTIME.us",
       "tvpassport.SHOWTIME.2.us",
@@ -266912,15 +269842,19 @@
       "guides/Master.xml.gz",
       "guides/TVPassport.xml",
       "guides/TVPassport.xml.gz",
+      "guides/canada.xml.gz",
       "guides/uk.xml.gz"
     ],
     "categories": [
       "Black Comedy",
       "Comedy",
+      "Dark comedy",
       "Film",
+      "Holiday",
       "Holidays",
       "Movie",
-      "Movies"
+      "Movies",
+      "Romantic comedy"
     ],
     "providerIds": {},
     "folder": "movies/S/Surviving Christmas (2004)"
@@ -266972,6 +269906,30 @@
     ],
     "providerIds": {},
     "folder": "movies/S/Surviving Love (year unknown)"
+  },
+  {
+    "key": "d494ea4d82308b2eddb8",
+    "name": "Surviving the Sleepover",
+    "type": "movies",
+    "year": "2024",
+    "channels": [
+      "LIFETIME.us",
+      "lifetime-movies-east/1333",
+      "tvpassport.LIFETIME.us",
+      "tvpassport.lifetime-movies-east/1333"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/TVPassport.xml",
+      "guides/TVPassport.xml.gz"
+    ],
+    "categories": [
+      "Movie",
+      "Movies",
+      "Thriller"
+    ],
+    "providerIds": {},
+    "folder": "movies/S/Surviving the Sleepover (2024)"
   },
   {
     "key": "47b14ca81f058f13ceac",
@@ -267399,6 +270357,7 @@
     "type": "movies",
     "year": "2005",
     "channels": [
+      "119052",
       "138324"
     ],
     "sources": [
@@ -267684,13 +270643,15 @@
     "channels": [
       "HOLLYWOOD.SUITE.80S.ca",
       "HollywoodSuite80sAnd90sMovies.ca",
+      "canada.HollywoodSuite80sAnd90sMovies.ca",
       "tvpassport.HOLLYWOOD.SUITE.80S.ca"
     ],
     "sources": [
       "guides/Master.xml.gz",
       "guides/TVPassport.xml",
       "guides/TVPassport.xml.gz",
-      "guides/canada.xml"
+      "guides/canada.xml",
+      "guides/canada.xml.gz"
     ],
     "categories": [
       "Movie",
@@ -267996,10 +270957,13 @@
     "type": "movies",
     "year": "1997",
     "channels": [
-      "SuperChannelVault.ca"
+      "SuperChannelVault.ca",
+      "canada.SuperChannelVault.ca"
     ],
     "sources": [
-      "guides/canada.xml"
+      "guides/Master.xml.gz",
+      "guides/canada.xml",
+      "guides/canada.xml.gz"
     ],
     "categories": [
       "Movie",
@@ -269649,10 +272613,12 @@
     "type": "movies",
     "year": "1995",
     "channels": [
+      "SONYMAX.uk",
       "uk.SONYMAX.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [
       "Fantasy",
@@ -270467,18 +273433,22 @@
     "type": "movies",
     "year": "1985",
     "channels": [
+      "CinePop.ca",
       "MGMPLUS.HITS.us",
       "MGMPLUS.MARQUEE.us",
+      "canada.CinePop.ca",
       "tvpassport.MGMPLUS.HITS.us",
       "tvpassport.MGMPLUS.MARQUEE.us"
     ],
     "sources": [
       "guides/Master.xml.gz",
       "guides/TVPassport.xml",
-      "guides/TVPassport.xml.gz"
+      "guides/TVPassport.xml.gz",
+      "guides/canada.xml.gz"
     ],
     "categories": [
       "Comedy",
+      "Fantasy",
       "Movie",
       "Movies"
     ],
@@ -272306,6 +275276,26 @@
     "folder": "movies/T/The 7th Voyage of Sinbad (1958)"
   },
   {
+    "key": "cf6a373c87090140523e",
+    "name": "The 9 Lives of Barbara Dane",
+    "type": "movies",
+    "year": "2023",
+    "channels": [
+      "PBSWNED.ca",
+      "canada.PBSWNED.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Documentary",
+      "Movie"
+    ],
+    "providerIds": {},
+    "folder": "movies/T/The 9 Lives of Barbara Dane (2023)"
+  },
+  {
     "key": "e5277930f3cfe06c4b7d",
     "name": "The 94th Annual Hollywood Christmas Parade",
     "type": "movies",
@@ -273501,15 +276491,19 @@
     "year": "1964",
     "channels": [
       "SILVER.SCREEN.CLASSICS.ca",
+      "SilverScreenClassics.ca",
+      "canada.SilverScreenClassics.ca",
       "tvpassport.SILVER.SCREEN.CLASSICS.ca"
     ],
     "sources": [
       "guides/Master.xml.gz",
       "guides/TVPassport.xml",
-      "guides/TVPassport.xml.gz"
+      "guides/TVPassport.xml.gz",
+      "guides/canada.xml.gz"
     ],
     "categories": [
       "Comedy Drama",
+      "Comedy drama",
       "Movie",
       "Movies"
     ],
@@ -275222,6 +278216,28 @@
     "folder": "movies/T/The Bank Job (year unknown)"
   },
   {
+    "key": "92c18cf41f58ebece36c",
+    "name": "The Bank Job",
+    "type": "movies",
+    "year": "2008",
+    "channels": [
+      "GameTVCanada.ca",
+      "canada.GameTVCanada.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Action",
+      "Crime drama",
+      "Movie",
+      "Thriller"
+    ],
+    "providerIds": {},
+    "folder": "movies/T/The Bank Job (2008)"
+  },
+  {
     "key": "8e86293cc1b860c97fb1",
     "name": "The Banshees of Inisherin",
     "type": "movies",
@@ -275729,11 +278745,15 @@
     "year": "1945",
     "channels": [
       "CHCH.ca",
+      "OneTV.ca",
       "SILVER.SCREEN.CLASSICS.ca",
       "SilverScreenClassics.ca",
+      "TCM.ca",
       "TCM.us",
       "canada.CHCH.ca",
+      "canada.OneTV.ca",
       "canada.SilverScreenClassics.ca",
+      "canada.TCM.ca",
       "canada.rewind.ca",
       "rewind.ca",
       "tvpassport.SILVER.SCREEN.CLASSICS.ca",
@@ -277304,17 +280324,21 @@
     "year": "1958",
     "channels": [
       "HOLLYWOOD.SUITE.70S.ca",
+      "HollywoodSuite70s+Movies.ca",
+      "canada.HollywoodSuite70s+Movies.ca",
       "tvpassport.HOLLYWOOD.SUITE.70S.ca"
     ],
     "sources": [
       "guides/Master.xml.gz",
       "guides/TVPassport.xml",
-      "guides/TVPassport.xml.gz"
+      "guides/TVPassport.xml.gz",
+      "guides/canada.xml.gz"
     ],
     "categories": [
       "Movie",
       "Movies",
-      "Sci-Fi"
+      "Sci-Fi",
+      "Science fiction"
     ],
     "providerIds": {},
     "folder": "movies/T/The Blob (1958)"
@@ -278132,10 +281156,12 @@
     "type": "movies",
     "year": "2007",
     "channels": [
+      "APTN.ca",
       "Film4+1.uk",
       "Film4.uk",
       "Showcase.ca",
       "SkyCinemaThriller.uk",
+      "canada.APTN.ca",
       "canada.Showcase.ca",
       "uk.Film4+1.uk",
       "uk.Film4.uk",
@@ -278996,6 +282022,7 @@
     "type": "movies",
     "year": "1979",
     "channels": [
+      "151829",
       "180796",
       "HOLLYWOOD.SUITE.70S.ca",
       "HollywoodSuite70s+Movies.ca",
@@ -279792,7 +282819,9 @@
     "type": "movies",
     "year": "2001",
     "channels": [
+      "STARZ.CINEMA.us",
       "STARZ.ENCORE.CLASSIC.us",
+      "tvpassport.STARZ.CINEMA.us",
       "tvpassport.STARZ.ENCORE.CLASSIC.us"
     ],
     "sources": [
@@ -282445,11 +285474,14 @@
     "type": "movies",
     "year": "2019",
     "channels": [
+      "LegendXtra+1.uk",
+      "LegendXtra.uk",
       "uk.LegendXtra+1.uk",
       "uk.LegendXtra.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [
       "Action",
@@ -283898,7 +286930,9 @@
     "year": "1935",
     "channels": [
       "RETROPLEX.us",
-      "tvpassport.RETROPLEX.us"
+      "STARZ.ENCORE.WESTERNS.us",
+      "tvpassport.RETROPLEX.us",
+      "tvpassport.STARZ.ENCORE.WESTERNS.us"
     ],
     "sources": [
       "guides/Master.xml.gz",
@@ -284358,6 +287392,26 @@
     ],
     "providerIds": {},
     "folder": "movies/T/The Death and Life of John F. Donovan (2018)"
+  },
+  {
+    "key": "fe5e0278f208f05f1b46",
+    "name": "The Death and Life of John F. Donovan",
+    "type": "movies",
+    "year": "2019",
+    "channels": [
+      "SuperChannelVault.ca",
+      "canada.SuperChannelVault.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Drama",
+      "Movie"
+    ],
+    "providerIds": {},
+    "folder": "movies/T/The Death and Life of John F. Donovan (2019)"
   },
   {
     "key": "4168a34688994fd59482",
@@ -287006,6 +290060,8 @@
     "year": "2022",
     "channels": [
       "LIFETIME.us",
+      "Lifetime.ca",
+      "canada.Lifetime.ca",
       "lifetime-movies-east/1333",
       "tvpassport.LIFETIME.us",
       "tvpassport.lifetime-movies-east/1333"
@@ -287013,7 +290069,8 @@
     "sources": [
       "guides/Master.xml.gz",
       "guides/TVPassport.xml",
-      "guides/TVPassport.xml.gz"
+      "guides/TVPassport.xml.gz",
+      "guides/canada.xml.gz"
     ],
     "categories": [
       "Movie",
@@ -287964,9 +291021,11 @@
       "Crave1West.ca",
       "Crave4.ca",
       "STARZ.IN.BLACK.us",
+      "Showcase.ca",
       "canada.Crave1.ca",
       "canada.Crave1West.ca",
       "canada.Crave4.ca",
+      "canada.Showcase.ca",
       "crave1-east/72",
       "tvpassport.CRAVE.4.ca",
       "tvpassport.STARZ.IN.BLACK.us",
@@ -288021,9 +291080,11 @@
       "Crave1.ca",
       "Crave1West.ca",
       "Crave4.ca",
+      "Showcase.ca",
       "canada.Crave1.ca",
       "canada.Crave1West.ca",
       "canada.Crave4.ca",
+      "canada.Showcase.ca",
       "crave1-east/72",
       "tvpassport.CRAVE.4.ca",
       "tvpassport.crave1-east/72"
@@ -289920,10 +292981,13 @@
     "year": "2014",
     "channels": [
       "STARZ2.ca",
-      "SuperChannelVault.ca"
+      "SuperChannelVault.ca",
+      "canada.SuperChannelVault.ca"
     ],
     "sources": [
-      "guides/canada.xml"
+      "guides/Master.xml.gz",
+      "guides/canada.xml",
+      "guides/canada.xml.gz"
     ],
     "categories": [
       "Adventure",
@@ -290242,10 +293306,12 @@
     "type": "movies",
     "year": "1960",
     "channels": [
+      "TalkingPicturesTV.uk",
       "uk.TalkingPicturesTV.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [
       "Crime Drama",
@@ -296480,7 +299546,9 @@
     "year": "1961",
     "channels": [
       "FXM.us",
-      "tvpassport.FXM.us"
+      "HOLLYWOOD.SUITE.70S.ca",
+      "tvpassport.FXM.us",
+      "tvpassport.HOLLYWOOD.SUITE.70S.ca"
     ],
     "sources": [
       "guides/Master.xml.gz",
@@ -298909,10 +301977,13 @@
     "type": "movies",
     "year": "2025",
     "channels": [
-      "SuperChannelFuse.ca"
+      "SuperChannelFuse.ca",
+      "canada.SuperChannelFuse.ca"
     ],
     "sources": [
-      "guides/canada.xml"
+      "guides/Master.xml.gz",
+      "guides/canada.xml",
+      "guides/canada.xml.gz"
     ],
     "categories": [
       "Movie",
@@ -299698,6 +302769,27 @@
     ],
     "providerIds": {},
     "folder": "movies/T/The Last Emperor (1987)"
+  },
+  {
+    "key": "77422f8ed3bc173765b4",
+    "name": "The Last King of Scotland",
+    "type": "movies",
+    "year": "2006",
+    "channels": [
+      "HollywoodSuite2000sMovies.ca",
+      "canada.HollywoodSuite2000sMovies.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Biography",
+      "Drama",
+      "Movie"
+    ],
+    "providerIds": {},
+    "folder": "movies/T/The Last King of Scotland (2006)"
   },
   {
     "key": "603092de1921ce4ed9c5",
@@ -300927,16 +304019,25 @@
     "type": "movies",
     "year": "2019",
     "channels": [
+      "STARZ1.ca",
       "SkyCinemaHits.uk",
+      "canada.STARZ1.ca",
       "uk.SkyCinemaHits.uk"
     ],
     "sources": [
       "guides/Master.xml.gz",
+      "guides/canada.xml.gz",
       "guides/uk.xml.gz"
     ],
     "categories": [
+      "Action",
+      "Adventure",
+      "Animated",
+      "Children",
       "Children's",
-      "Film"
+      "Comedy",
+      "Film",
+      "Movie"
     ],
     "providerIds": {},
     "folder": "movies/T/The LEGO Movie 2  The Second Part (2019)"
@@ -301623,15 +304724,19 @@
     "type": "movies",
     "year": "1968",
     "channels": [
+      "TCM.ca",
       "TCM.us",
+      "canada.TCM.ca",
       "tvpassport.TCM.us"
     ],
     "sources": [
       "guides/Master.xml.gz",
       "guides/TVPassport.xml",
-      "guides/TVPassport.xml.gz"
+      "guides/TVPassport.xml.gz",
+      "guides/canada.xml.gz"
     ],
     "categories": [
+      "Historical drama",
       "History",
       "Movie",
       "Movies"
@@ -302692,6 +305797,7 @@
       "CINEMAX.HITS.us",
       "CINEMAX.us",
       "CRAVE.4.ca",
+      "HBOSignature.us@East",
       "HBOZone.us@East",
       "PARAMOUNT.NETWORK.us",
       "STARZ.2.CANADA.ca",
@@ -302702,6 +305808,7 @@
       "tvpassport.CINEMAX.HITS.us",
       "tvpassport.CINEMAX.us",
       "tvpassport.CRAVE.4.ca",
+      "tvpassport.HBOSignature.us@East",
       "tvpassport.HBOZone.us@East",
       "tvpassport.PARAMOUNT.NETWORK.us",
       "tvpassport.STARZ.2.CANADA.ca",
@@ -304926,6 +308033,46 @@
     ],
     "providerIds": {},
     "folder": "movies/T/The Mask (year unknown)"
+  },
+  {
+    "key": "99c8e368283f3e7f7e27",
+    "name": "The Mask",
+    "type": "movies",
+    "year": "1961",
+    "channels": [
+      "180796",
+      "combined-fast.180796"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/combinedfast.xml.gz"
+    ],
+    "categories": [
+      "Feature Film",
+      "Horror",
+      "Movie"
+    ],
+    "providerIds": {},
+    "folder": "movies/T/The Mask (1961)"
+  },
+  {
+    "key": "d0150ff36baa33355ff1",
+    "name": "The Mask 3D",
+    "type": "movies",
+    "year": "1961",
+    "channels": [
+      "151829"
+    ],
+    "sources": [
+      "guides/combinedfast.xml.gz"
+    ],
+    "categories": [
+      "Feature Film",
+      "Horror",
+      "Movie"
+    ],
+    "providerIds": {},
+    "folder": "movies/T/The Mask 3D (1961)"
   },
   {
     "key": "1028bf61dacd5fce79c0",
@@ -307745,8 +310892,10 @@
     "channels": [
       "MOVIETIME.ca",
       "MovieTime.ca",
+      "STARZ.2.CANADA.ca",
       "canada.MovieTime.ca",
-      "tvpassport.MOVIETIME.ca"
+      "tvpassport.MOVIETIME.ca",
+      "tvpassport.STARZ.2.CANADA.ca"
     ],
     "sources": [
       "guides/Master.xml.gz",
@@ -310885,10 +314034,12 @@
     "type": "movies",
     "year": "1964",
     "channels": [
+      "TalkingPicturesTV.uk",
       "uk.TalkingPicturesTV.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [
       "Action",
@@ -311106,12 +314257,15 @@
     "year": "2022",
     "channels": [
       "MOVIETIME.ca",
+      "MovieTime.ca",
+      "canada.MovieTime.ca",
       "tvpassport.MOVIETIME.ca"
     ],
     "sources": [
       "guides/Master.xml.gz",
       "guides/TVPassport.xml",
-      "guides/TVPassport.xml.gz"
+      "guides/TVPassport.xml.gz",
+      "guides/canada.xml.gz"
     ],
     "categories": [
       "Movie",
@@ -313799,6 +316953,26 @@
     "folder": "movies/T/The Replacements (2000)"
   },
   {
+    "key": "9d73192234fbbe6b8886",
+    "name": "The Republic of Love",
+    "type": "movies",
+    "year": "2004",
+    "channels": [
+      "SuperChannelVault.ca",
+      "canada.SuperChannelVault.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Movie",
+      "Romance"
+    ],
+    "providerIds": {},
+    "folder": "movies/T/The Republic of Love (2004)"
+  },
+  {
     "key": "0e5d2aa40b2b82057753",
     "name": "The Rescuers",
     "type": "movies",
@@ -314557,6 +317731,27 @@
     "folder": "movies/T/The Rise of the Krays (2015)"
   },
   {
+    "key": "ba62baa83656ead19fa1",
+    "name": "The Road to Christmas",
+    "type": "movies",
+    "year": "2006",
+    "channels": [
+      "CHCH.ca",
+      "canada.CHCH.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Comedy",
+      "Holiday",
+      "Movie"
+    ],
+    "providerIds": {},
+    "folder": "movies/T/The Road to Christmas (2006)"
+  },
+  {
     "key": "73e42afc909a8fa083af",
     "name": "The Robe",
     "type": "movies",
@@ -315180,7 +318375,9 @@
     "year": "2002",
     "channels": [
       "INDIEPLEX.us",
-      "tvpassport.INDIEPLEX.us"
+      "STARZ.ENCORE.CLASSIC.us",
+      "tvpassport.INDIEPLEX.us",
+      "tvpassport.STARZ.ENCORE.CLASSIC.us"
     ],
     "sources": [
       "guides/Master.xml.gz",
@@ -317409,6 +320606,48 @@
     ],
     "providerIds": {},
     "folder": "movies/T/The Skulls (year unknown)"
+  },
+  {
+    "key": "3d2ab44fd83c9bfe3881",
+    "name": "The Skulls",
+    "type": "movies",
+    "year": "2000",
+    "channels": [
+      "138450",
+      "combined-fast.138450"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/combinedfast.xml.gz"
+    ],
+    "categories": [
+      "Feature Film",
+      "Movie",
+      "Thriller"
+    ],
+    "providerIds": {},
+    "folder": "movies/T/The Skulls (2000)"
+  },
+  {
+    "key": "4f8682feeb219804b497",
+    "name": "The Skulls II",
+    "type": "movies",
+    "year": "2002",
+    "channels": [
+      "138450",
+      "combined-fast.138450"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/combinedfast.xml.gz"
+    ],
+    "categories": [
+      "Feature Film",
+      "Movie",
+      "Thriller"
+    ],
+    "providerIds": {},
+    "folder": "movies/T/The Skulls II (2002)"
   },
   {
     "key": "d8042293d3535b2bd743",
@@ -321891,10 +325130,12 @@
     "type": "movies",
     "year": "2016",
     "channels": [
+      "Legend.uk",
       "uk.Legend.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [
       "Drama",
@@ -321975,10 +325216,12 @@
     "type": "movies",
     "year": null,
     "channels": [
+      "PlutoTVSpace.uk",
       "uk.PlutoTVSpace.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [
       "Documentary",
@@ -327467,6 +330710,8 @@
       "CRAVE.4.ca",
       "Crave1.ca",
       "Crave1West.ca",
+      "Crave2.ca",
+      "Crave3.ca",
       "Crave4.ca",
       "HALLMARK.MYSTERY.us",
       "Movies24.uk",
@@ -327474,6 +330719,8 @@
       "SuperEcran3.ca",
       "canada.Crave1.ca",
       "canada.Crave1West.ca",
+      "canada.Crave2.ca",
+      "canada.Crave3.ca",
       "canada.Crave4.ca",
       "crave1-east/72",
       "crave2-east/86",
@@ -327881,13 +331128,16 @@
     "type": "movies",
     "year": "1936",
     "channels": [
+      "TCM.ca",
       "TCM.us",
+      "canada.TCM.ca",
       "tvpassport.TCM.us"
     ],
     "sources": [
       "guides/Master.xml.gz",
       "guides/TVPassport.xml",
-      "guides/TVPassport.xml.gz"
+      "guides/TVPassport.xml.gz",
+      "guides/canada.xml.gz"
     ],
     "categories": [
       "Movie",
@@ -331218,9 +334468,15 @@
     "year": "1986",
     "channels": [
       "CMT.us",
+      "CTVSciFiChannel.ca",
+      "Crave2.ca",
+      "Crave3.ca",
       "PARAMOUNT.NETWORK.us",
       "PARAMOUNT.PLUS.SHOWTIME.us",
       "SHOWTIME.2.us",
+      "canada.CTVSciFiChannel.ca",
+      "canada.Crave2.ca",
+      "canada.Crave3.ca",
       "crave2-east/86",
       "crave3-east/85",
       "tvpassport.CMT.us",
@@ -331233,10 +334489,12 @@
     "sources": [
       "guides/Master.xml.gz",
       "guides/TVPassport.xml",
-      "guides/TVPassport.xml.gz"
+      "guides/TVPassport.xml.gz",
+      "guides/canada.xml.gz"
     ],
     "categories": [
       "Action",
+      "Adventure",
       "Movie",
       "Movies"
     ],
@@ -331777,6 +335035,26 @@
     "folder": "movies/T/Tout ça...pour ça (1992)"
   },
   {
+    "key": "33500fa615fb20473dcc",
+    "name": "Toute ma vie n'est qu'un mensonge",
+    "type": "movies",
+    "year": "2024",
+    "channels": [
+      "Max.ca",
+      "canada.Max.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Movie",
+      "Mystery"
+    ],
+    "providerIds": {},
+    "folder": "movies/T/Toute ma vie n'est qu'un mensonge (2024)"
+  },
+  {
     "key": "1c851bf2bd1309563557",
     "name": "Tower Heist",
     "type": "movies",
@@ -332271,11 +335549,13 @@
     "year": "1983",
     "channels": [
       "AMC.ca",
+      "AMC.us",
       "IFC.us",
       "SuperChannelVault.ca",
       "WE.TV.us",
       "canada.AMC.ca",
       "canada.SuperChannelVault.ca",
+      "tvpassport.AMC.us",
       "tvpassport.IFC.us",
       "tvpassport.WE.TV.us"
     ],
@@ -334461,20 +337741,26 @@
     "type": "movies",
     "year": "2004",
     "channels": [
+      "HollywoodSuite2000sMovies.ca",
       "PARAMOUNT.PLUS.SHOWTIME.us",
       "SHOWTIME.2.us",
+      "canada.HollywoodSuite2000sMovies.ca",
       "tvpassport.PARAMOUNT.PLUS.SHOWTIME.us",
       "tvpassport.SHOWTIME.2.us"
     ],
     "sources": [
       "guides/Master.xml.gz",
       "guides/TVPassport.xml",
-      "guides/TVPassport.xml.gz"
+      "guides/TVPassport.xml.gz",
+      "guides/canada.xml.gz"
     ],
     "categories": [
+      "Action",
       "Adventure",
+      "Historical drama",
       "Movie",
-      "Movies"
+      "Movies",
+      "War"
     ],
     "providerIds": {},
     "folder": "movies/T/Troy (2004)"
@@ -334979,6 +338265,28 @@
     "folder": "movies/T/Tu Meri Main Tera Main Tera Tu Meri (2025)"
   },
   {
+    "key": "61e7c6348c7ddd77e78d",
+    "name": "Tu ne tueras point",
+    "type": "movies",
+    "year": "2016",
+    "channels": [
+      "TEMOIN.ca",
+      "canada.TEMOIN.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Biography",
+      "Historical drama",
+      "Movie",
+      "War"
+    ],
+    "providerIds": {},
+    "folder": "movies/T/Tu ne tueras point (2016)"
+  },
+  {
     "key": "fc7f20a8f46f5f34a702",
     "name": "Tu Yaa Main",
     "type": "movies",
@@ -335393,6 +338701,26 @@
     ],
     "providerIds": {},
     "folder": "movies/T/Tusk (2014)"
+  },
+  {
+    "key": "261f7acf71e31a365cf2",
+    "name": "Tutte tranne lei",
+    "type": "movies",
+    "year": "2015",
+    "channels": [
+      "MediaSetItalia.ca",
+      "canada.MediaSetItalia.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Movie",
+      "Thriller"
+    ],
+    "providerIds": {},
+    "folder": "movies/T/Tutte tranne lei (2015)"
   },
   {
     "key": "4293b571a535f9a41ccd",
@@ -336888,6 +340216,26 @@
     "folder": "movies/U/Un dernier pour la route (2017)"
   },
   {
+    "key": "49f0d0c60da57b3595ed",
+    "name": "Un enfant kidnappé chez les amish",
+    "type": "movies",
+    "year": "2019",
+    "channels": [
+      "CinePop.ca",
+      "canada.CinePop.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Drama",
+      "Movie"
+    ],
+    "providerIds": {},
+    "folder": "movies/U/Un enfant kidnappé chez les amish (2019)"
+  },
+  {
     "key": "42f1daf5124139a974aa",
     "name": "Un'estate molto speciale",
     "type": "movies",
@@ -336971,6 +340319,26 @@
     ],
     "providerIds": {},
     "folder": "movies/U/Un film Minecraft (2025)"
+  },
+  {
+    "key": "ce08470e2df246b140b0",
+    "name": "Un flic à la maternelle",
+    "type": "movies",
+    "year": "1990",
+    "channels": [
+      "CinePop.ca",
+      "canada.CinePop.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Comedy",
+      "Movie"
+    ],
+    "providerIds": {},
+    "folder": "movies/U/Un flic à la maternelle (1990)"
   },
   {
     "key": "1dd8bfb450f4b89683af",
@@ -338043,6 +341411,26 @@
     "folder": "movies/U/Una larga fila de cruces (year unknown)"
   },
   {
+    "key": "4b0ab3433c50f4b825a7",
+    "name": "Una madre lo sa",
+    "type": "movies",
+    "year": "2016",
+    "channels": [
+      "MediaSetItalia.ca",
+      "canada.MediaSetItalia.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Movie",
+      "Thriller"
+    ],
+    "providerIds": {},
+    "folder": "movies/U/Una madre lo sa (2016)"
+  },
+  {
     "key": "14ffd11698a90565b07e",
     "name": "Una noche teibolera",
     "type": "movies",
@@ -338092,10 +341480,13 @@
     "type": "movies",
     "year": "2014",
     "channels": [
-      "MediaSetItalia.ca"
+      "MediaSetItalia.ca",
+      "canada.MediaSetItalia.ca"
     ],
     "sources": [
-      "guides/canada.xml"
+      "guides/Master.xml.gz",
+      "guides/canada.xml",
+      "guides/canada.xml.gz"
     ],
     "categories": [
       "Movie",
@@ -343335,6 +346726,28 @@
     "folder": "movies/V/Vishnulokam (year unknown)"
   },
   {
+    "key": "030967478d99c99062f3",
+    "name": "Vishwanath",
+    "type": "movies",
+    "year": "1978",
+    "channels": [
+      "TVAsia.ca",
+      "canada.TVAsia.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Action",
+      "Movie",
+      "Mystery",
+      "Thriller"
+    ],
+    "providerIds": {},
+    "folder": "movies/V/Vishwanath (1978)"
+  },
+  {
     "key": "dd3b5251b155f8ab0892",
     "name": "Vishwanath",
     "type": "movies",
@@ -343566,16 +346979,22 @@
     "channels": [
       "5STAR+1.uk",
       "5STAR.uk",
+      "HOLLYWOOD.SUITE.80S.ca",
+      "tvpassport.HOLLYWOOD.SUITE.80S.ca",
       "uk.5STAR+1.uk",
       "uk.5STAR.uk"
     ],
     "sources": [
       "guides/Master.xml.gz",
+      "guides/TVPassport.xml",
+      "guides/TVPassport.xml.gz",
       "guides/uk.xml.gz"
     ],
     "categories": [
       "Action",
-      "Film"
+      "Film",
+      "Movie",
+      "Movies"
     ],
     "providerIds": {},
     "folder": "movies/V/Volcano (1997)"
@@ -343856,6 +347275,26 @@
     "folder": "movies/V/Vámonos para la feria (year unknown)"
   },
   {
+    "key": "57d0f87ce208dec36f95",
+    "name": "Véritable justice 2: oeil pour oeil",
+    "type": "movies",
+    "year": "2026",
+    "channels": [
+      "SuperEcran3.ca",
+      "canada.SuperEcran3.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Movie",
+      "Mystery"
+    ],
+    "providerIds": {},
+    "folder": "movies/V/Véritable justice 2  oeil pour oeil (2026)"
+  },
+  {
     "key": "27b342b3e448eb55c7fd",
     "name": "Víctimas del pecado",
     "type": "movies",
@@ -344043,9 +347482,12 @@
     "type": "movies",
     "year": "1971",
     "channels": [
-      "151829"
+      "151829",
+      "180796",
+      "combined-fast.180796"
     ],
     "sources": [
+      "guides/Master.xml.gz",
       "guides/combinedfast.xml.gz"
     ],
     "categories": [
@@ -344064,12 +347506,15 @@
     "year": "1969",
     "channels": [
       "SILVER.SCREEN.CLASSICS.ca",
+      "SilverScreenClassics.ca",
+      "canada.SilverScreenClassics.ca",
       "tvpassport.SILVER.SCREEN.CLASSICS.ca"
     ],
     "sources": [
       "guides/Master.xml.gz",
       "guides/TVPassport.xml",
-      "guides/TVPassport.xml.gz"
+      "guides/TVPassport.xml.gz",
+      "guides/canada.xml.gz"
     ],
     "categories": [
       "Comedy",
@@ -345472,13 +348917,16 @@
     "channels": [
       "CINEMAX.us",
       "MovieTime.ca",
+      "STARZ1.ca",
+      "canada.STARZ1.ca",
       "tvpassport.CINEMAX.us"
     ],
     "sources": [
       "guides/Master.xml.gz",
       "guides/TVPassport.xml",
       "guides/TVPassport.xml.gz",
-      "guides/canada.xml"
+      "guides/canada.xml",
+      "guides/canada.xml.gz"
     ],
     "categories": [
       "Action",
@@ -345935,15 +349383,21 @@
     "type": "movies",
     "year": "2025",
     "channels": [
+      "CTV2Alberta-ACCNET.ca",
+      "CTV2VancouverVictoria-CIVI.ca",
       "HALLMARK.CHANNEL.us",
+      "canada.CTV2Alberta-ACCNET.ca",
+      "canada.CTV2VancouverVictoria-CIVI.ca",
       "tvpassport.HALLMARK.CHANNEL.us"
     ],
     "sources": [
       "guides/Master.xml.gz",
       "guides/TVPassport.xml",
-      "guides/TVPassport.xml.gz"
+      "guides/TVPassport.xml.gz",
+      "guides/canada.xml.gz"
     ],
     "categories": [
+      "Holiday",
       "Holidays",
       "Movie",
       "Movies",
@@ -346202,14 +349656,17 @@
     "year": "2023",
     "channels": [
       "ASPIRE.us",
+      "SuperChannelHeartandHome.ca",
       "UP.TV.us",
+      "canada.SuperChannelHeartandHome.ca",
       "tvpassport.ASPIRE.us",
       "tvpassport.UP.TV.us"
     ],
     "sources": [
       "guides/Master.xml.gz",
       "guides/TVPassport.xml",
-      "guides/TVPassport.xml.gz"
+      "guides/TVPassport.xml.gz",
+      "guides/canada.xml.gz"
     ],
     "categories": [
       "Movie",
@@ -346786,6 +350243,26 @@
     ],
     "providerIds": {},
     "folder": "movies/W/Weekend in Taipei (year unknown)"
+  },
+  {
+    "key": "f6d3ad90b0cc34c4ff66",
+    "name": "Weeping Flower",
+    "type": "movies",
+    "year": "2014",
+    "channels": [
+      "AFROGLOBALtv.ca",
+      "canada.AFROGLOBALtv.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Drama",
+      "Movie"
+    ],
+    "providerIds": {},
+    "folder": "movies/W/Weeping Flower (2014)"
   },
   {
     "key": "c9469ea1c3e9c09064ad",
@@ -350659,6 +354136,26 @@
     "folder": "movies/W/Wildwasser-Sam (year unknown)"
   },
   {
+    "key": "cdba443776fc7cbf0d3f",
+    "name": "Wilfred Buck",
+    "type": "movies",
+    "year": "2024",
+    "channels": [
+      "APTN.ca",
+      "canada.APTN.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Documentary",
+      "Movie"
+    ],
+    "providerIds": {},
+    "folder": "movies/W/Wilfred Buck (2024)"
+  },
+  {
     "key": "43e40db239e1931bb544",
     "name": "Will Success Spoil Rock Hunter?",
     "type": "movies",
@@ -352823,10 +356320,12 @@
     "type": "movies",
     "year": null,
     "channels": [
+      "PlutoTVSpace.uk",
       "uk.PlutoTVSpace.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [
       "Documentary",
@@ -353059,11 +356558,13 @@
     "year": "2012",
     "channels": [
       "MovieTime.ca",
+      "SkyCinemaAction.uk",
       "uk.SkyCinemaAction.uk"
     ],
     "sources": [
       "guides/Master.xml.gz",
-      "guides/canada.xml"
+      "guides/canada.xml",
+      "guides/uk.xml.gz"
     ],
     "categories": [
       "Action",
@@ -353286,10 +356787,16 @@
     "channels": [
       "Crave1.ca",
       "Crave1West.ca",
-      "Crave4.ca"
+      "Crave2.ca",
+      "Crave3.ca",
+      "Crave4.ca",
+      "canada.Crave2.ca",
+      "canada.Crave3.ca"
     ],
     "sources": [
-      "guides/canada.xml"
+      "guides/Master.xml.gz",
+      "guides/canada.xml",
+      "guides/canada.xml.gz"
     ],
     "categories": [
       "Drama",
@@ -353979,14 +357486,21 @@
     "type": "movies",
     "year": "2016",
     "channels": [
+      "B4UMovies.ca",
+      "B4UMovies.uk",
+      "canada.B4UMovies.ca",
       "uk.B4UMovies.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [
+      "Biography",
       "Drama",
-      "Film"
+      "Film",
+      "Movie"
     ],
     "providerIds": {},
     "folder": "movies/Y/Yeh Hai Judgement - Hang Till Death (2016)"
@@ -354393,6 +357907,26 @@
     ],
     "providerIds": {},
     "folder": "movies/Y/You and I (2011)"
+  },
+  {
+    "key": "8e02d7991cd3202f8f22",
+    "name": "You Are Not Alone",
+    "type": "movies",
+    "year": "2019",
+    "channels": [
+      "FairchildToronto.ca",
+      "canada.FairchildToronto.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Documentary",
+      "Movie"
+    ],
+    "providerIds": {},
+    "folder": "movies/Y/You Are Not Alone (2019)"
   },
   {
     "key": "1c0e0e3711169e559d54",

@@ -6,10 +6,14 @@
       "year": null,
       "channels": [
         "TLN.ca",
-        "TLNPacific.ca"
+        "TLNPacific.ca",
+        "canada.TLN.ca",
+        "canada.TLNPacific.ca"
       ],
       "sources": [
-        "guides/canada.xml"
+        "guides/Master.xml.gz",
+        "guides/canada.xml",
+        "guides/canada.xml.gz"
       ],
       "categories": [
         "Cooking",
@@ -20,6 +24,7 @@
       "folder": "shows/N/Neven's Spanish Food Trails (year unknown)",
       "catalogueComplete": false,
       "observedSeasonNumbers": [
+        1,
         2
       ]
     }

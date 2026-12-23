@@ -20826,6 +20826,7 @@
       "canada.CBSKIRO-West.ca",
       "canada.CBSWBZ-East.ca",
       "canada.CBSWIVB-EAST.ca",
+      "canada.CJON-NTV.ca",
       "canada.GlobalBC-CHAN.ca",
       "canada.GlobalCalgary-CICT.ca",
       "canada.GlobalDurham-CHEXTV2.ca",
@@ -24224,6 +24225,7 @@
       "canada.CBSKIRO-West.ca",
       "canada.CBSWBZ-East.ca",
       "canada.CBSWIVB-EAST.ca",
+      "canada.CJON-NTV.ca",
       "canada.GlobalBC-CHAN.ca",
       "canada.GlobalCalgary-CICT.ca",
       "canada.GlobalDurham-CHEXTV2.ca",
@@ -41924,12 +41926,14 @@
     "year": null,
     "channels": [
       "70130",
+      "France24.uk",
       "fast.70130",
       "uk.France24.uk"
     ],
     "sources": [
       "guides/FAST.xml.gz",
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [
       "News",
@@ -44533,6 +44537,26 @@
     ],
     "providerIds": {},
     "folder": "news/A/Adya Vaartha"
+  },
+  {
+    "key": "d515a7a3fbd22a7d5e07",
+    "name": "Africa Enterprise",
+    "type": "news",
+    "year": null,
+    "channels": [
+      "BBCWorldNews.ca",
+      "canada.BBCWorldNews.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Bus./financial",
+      "News"
+    ],
+    "providerIds": {},
+    "folder": "news/A/Africa Enterprise"
   },
   {
     "key": "799fe2360584104877a1",
@@ -55717,6 +55741,7 @@
       "84530",
       "BNNBloomberg.ca",
       "Bloomberg.uk",
+      "canada.BNNBloomberg.ca",
       "fast.114666",
       "fast.146874",
       "fast.146958",
@@ -55729,6 +55754,7 @@
       "guides/FAST.xml.gz",
       "guides/Master.xml.gz",
       "guides/canada.xml",
+      "guides/canada.xml.gz",
       "guides/uk.xml.gz"
     ],
     "categories": [
@@ -76910,6 +76936,68 @@
     "folder": "news/C/CityNews Connect  A New Era in Winnipeg Women's Soccer"
   },
   {
+    "key": "f2b9e6fba3c33d454676",
+    "name": "CityNews Connect: Changing of the Guard: A Fresh Start for the Blue Bombers",
+    "type": "news",
+    "year": null,
+    "channels": [
+      "CityTvWinnipeg-CHMI.ca",
+      "canada.CityTvWinnipeg-CHMI.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "News",
+      "Public affairs",
+      "Special"
+    ],
+    "providerIds": {},
+    "folder": "news/C/CityNews Connect  Changing of the Guard  A Fresh Start for the Blue Bombers"
+  },
+  {
+    "key": "f8b0ad7b28cd02bfe233",
+    "name": "CityNews Connect: Ending Homelessness in Edmonton",
+    "type": "news",
+    "year": null,
+    "channels": [
+      "CityTvEdmonton.ca",
+      "canada.CityTvEdmonton.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "News",
+      "Special"
+    ],
+    "providerIds": {},
+    "folder": "news/C/CityNews Connect  Ending Homelessness in Edmonton"
+  },
+  {
+    "key": "9e3a34738a4030c16239",
+    "name": "CityNews Connect: Vancouver Eastside Culture Crawl",
+    "type": "news",
+    "year": null,
+    "channels": [
+      "CityTvVancouver-CKVU.ca",
+      "canada.CityTvVancouver-CKVU.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "News",
+      "Public affairs",
+      "Special"
+    ],
+    "providerIds": {},
+    "folder": "news/C/CityNews Connect  Vancouver Eastside Culture Crawl"
+  },
+  {
     "key": "7a02cc113eadd90adf80",
     "name": "CityNews Tonight Calgary",
     "type": "news",
@@ -77091,7 +77179,8 @@
     ],
     "categories": [
       "Community",
-      "News"
+      "News",
+      "Series"
     ],
     "providerIds": {},
     "folder": "news/C/Classic Chronicle"
@@ -85688,6 +85777,25 @@
     "folder": "news/D/Dialogue"
   },
   {
+    "key": "d88d5b085ec3261e2741",
+    "name": "Diario del weekend",
+    "type": "news",
+    "year": null,
+    "channels": [
+      "MediaSetItalia.ca",
+      "canada.MediaSetItalia.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "News"
+    ],
+    "providerIds": {},
+    "folder": "news/D/Diario del weekend"
+  },
+  {
     "key": "3aae5a0f5746bd2ad014",
     "name": "Diaspora Connect",
     "type": "news",
@@ -89824,6 +89932,7 @@
       "GlobalThunderBay-CHFD.ca",
       "GlobalToronto-CIII.ca",
       "GlobalWinnipeg.ca",
+      "canada.ATNGujarati.ca",
       "canada.CBSKIRO-West.ca",
       "canada.CJON-NTV.ca",
       "canada.FOXWFXT-East.ca",
@@ -91166,10 +91275,12 @@
     "type": "news",
     "year": null,
     "channels": [
+      "RTEOne+1.ie",
       "uk.RTEOne+1.ie"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [
       "News",
@@ -91732,11 +91843,13 @@
     "channels": [
       "EuroNews.ca",
       "Euronews.uk",
+      "canada.EuroNews.ca",
       "uk.Euronews.uk"
     ],
     "sources": [
       "guides/Master.xml.gz",
       "guides/canada.xml",
+      "guides/canada.xml.gz",
       "guides/uk.xml.gz"
     ],
     "categories": [
@@ -96442,8 +96555,10 @@
       "210947",
       "58646",
       "CNN.ca",
+      "CNN.uk",
       "CNN.us",
       "CNNInternational.ca",
+      "canada.CNNInternational.ca",
       "fast.10142",
       "fast.10146",
       "fast.145598",
@@ -96457,7 +96572,9 @@
       "guides/Master.xml.gz",
       "guides/TVPassport.xml",
       "guides/TVPassport.xml.gz",
-      "guides/canada.xml"
+      "guides/canada.xml",
+      "guides/canada.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [
       "Episode",
@@ -120584,6 +120701,7 @@
       "61854",
       "99380",
       "GolfChannel.ca",
+      "canada.GolfChannel.ca",
       "fast.114142",
       "fast.14899",
       "fast.61854",
@@ -120592,12 +120710,14 @@
     "sources": [
       "guides/FAST.xml.gz",
       "guides/Master.xml.gz",
-      "guides/canada.xml"
+      "guides/canada.xml",
+      "guides/canada.xml.gz"
     ],
     "categories": [
       "Episode",
       "Golf",
       "News",
+      "Series",
       "Show",
       "Sports",
       "Sports non-event"
@@ -130215,10 +130335,13 @@
     "type": "news",
     "year": null,
     "channels": [
-      "ATNDDNews.ca"
+      "ATNDDNews.ca",
+      "canada.ATNDDNews.ca"
     ],
     "sources": [
-      "guides/canada.xml"
+      "guides/Master.xml.gz",
+      "guides/canada.xml",
+      "guides/canada.xml.gz"
     ],
     "categories": [
       "News"
@@ -137265,7 +137388,9 @@
       "14755",
       "71799",
       "84530",
+      "BNNBloomberg.ca",
       "Bloomberg.uk",
+      "canada.BNNBloomberg.ca",
       "fast.114666",
       "fast.146874",
       "fast.146958",
@@ -137277,6 +137402,7 @@
     "sources": [
       "guides/FAST.xml.gz",
       "guides/Master.xml.gz",
+      "guides/canada.xml.gz",
       "guides/uk.xml.gz"
     ],
     "categories": [
@@ -138254,10 +138380,13 @@
     "type": "news",
     "year": null,
     "channels": [
-      "ATNDDNews.ca"
+      "ATNDDNews.ca",
+      "canada.ATNDDNews.ca"
     ],
     "sources": [
-      "guides/canada.xml"
+      "guides/Master.xml.gz",
+      "guides/canada.xml",
+      "guides/canada.xml.gz"
     ],
     "categories": [
       "News"
@@ -140088,7 +140217,8 @@
       "guides/canada.xml.gz"
     ],
     "categories": [
-      "News"
+      "News",
+      "Series"
     ],
     "providerIds": {},
     "folder": "news/J/Jornal da Meia-Noite"
@@ -140843,16 +140973,20 @@
     "type": "news",
     "year": null,
     "channels": [
+      "MSNBC.ca",
       "MSNBC.us@SD",
+      "canada.MSNBC.ca",
       "tvpassport.MSNBC.us@SD"
     ],
     "sources": [
       "guides/Master.xml.gz",
       "guides/TVPassport.xml",
-      "guides/TVPassport.xml.gz"
+      "guides/TVPassport.xml.gz",
+      "guides/canada.xml.gz"
     ],
     "categories": [
       "News",
+      "Special",
       "Specials"
     ],
     "providerIds": {},
@@ -149690,10 +149824,13 @@
     "type": "news",
     "year": null,
     "channels": [
-      "ATNDDNews.ca"
+      "ATNDDNews.ca",
+      "canada.ATNDDNews.ca"
     ],
     "sources": [
-      "guides/canada.xml"
+      "guides/Master.xml.gz",
+      "guides/canada.xml",
+      "guides/canada.xml.gz"
     ],
     "categories": [
       "News"
@@ -149749,10 +149886,13 @@
     "type": "news",
     "year": null,
     "channels": [
-      "ATNDDNews.ca"
+      "ATNDDNews.ca",
+      "canada.ATNDDNews.ca"
     ],
     "sources": [
-      "guides/canada.xml"
+      "guides/Master.xml.gz",
+      "guides/canada.xml",
+      "guides/canada.xml.gz"
     ],
     "categories": [
       "News"
@@ -166845,6 +166985,25 @@
     "folder": "news/L/La période de questions"
   },
   {
+    "key": "62815501dfa8c54d685e",
+    "name": "La Semaine de l'Eco",
+    "type": "news",
+    "year": null,
+    "channels": [
+      "France24.ca",
+      "canada.France24.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "News"
+    ],
+    "providerIds": {},
+    "folder": "news/L/La Semaine de l'Eco"
+  },
+  {
     "key": "c2b856acc5bf8aac0d3d",
     "name": "La tarde FDS",
     "type": "news",
@@ -177332,6 +177491,28 @@
     ],
     "providerIds": {},
     "folder": "news/M/Magazine 26"
+  },
+  {
+    "key": "1ce7dbe7ca1ea6101ca8",
+    "name": "Maghreb-Orient Express",
+    "type": "news",
+    "year": null,
+    "channels": [
+      "TV5.ca",
+      "canada.TV5.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Art",
+      "Debate",
+      "Interview",
+      "News"
+    ],
+    "providerIds": {},
+    "folder": "news/M/Maghreb-Orient Express"
   },
   {
     "key": "3619d5918aab5c53c284",
@@ -223311,10 +223492,13 @@
     "type": "news",
     "year": null,
     "channels": [
-      "FairchildTV2.ca"
+      "FairchildTV2.ca",
+      "canada.FairchildTV2.ca"
     ],
     "sources": [
-      "guides/canada.xml"
+      "guides/Master.xml.gz",
+      "guides/canada.xml",
+      "guides/canada.xml.gz"
     ],
     "categories": [
       "News"
@@ -224303,6 +224487,29 @@
     "folder": "news/O/O Kanadas Simera"
   },
   {
+    "key": "253b95e52c148e8a5be1",
+    "name": "Objectif monde",
+    "type": "news",
+    "year": null,
+    "channels": [
+      "TV5.ca",
+      "canada.TV5.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "News",
+      "Newsmagazine",
+      "Politics",
+      "Public affairs",
+      "Series"
+    ],
+    "providerIds": {},
+    "folder": "news/O/Objectif monde"
+  },
+  {
     "key": "42e03fbefb3defc6b8e7",
     "name": "Objectif monde l'hebdo",
     "type": "news",
@@ -225278,6 +225485,26 @@
     ],
     "providerIds": {},
     "folder": "news/O/OnPoint"
+  },
+  {
+    "key": "5b3438f8ed7bf897efcb",
+    "name": "#onpoli",
+    "type": "news",
+    "year": null,
+    "channels": [
+      "TVOntario-CICA.ca",
+      "canada.TVOntario-CICA.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "News",
+      "Series"
+    ],
+    "providerIds": {},
+    "folder": "news/O/#onpoli"
   },
   {
     "key": "76e82d432d7cce30b723",
@@ -226754,10 +226981,13 @@
     "type": "news",
     "year": null,
     "channels": [
-      "ATNDDNews.ca"
+      "ATNDDNews.ca",
+      "canada.ATNDDNews.ca"
     ],
     "sources": [
-      "guides/canada.xml"
+      "guides/Master.xml.gz",
+      "guides/canada.xml",
+      "guides/canada.xml.gz"
     ],
     "categories": [
       "News"
@@ -229492,6 +229722,26 @@
     ],
     "providerIds": {},
     "folder": "news/P/Poland Daily"
+  },
+  {
+    "key": "00d406c177181ac8e32d",
+    "name": "Political Capital",
+    "type": "news",
+    "year": null,
+    "channels": [
+      "CHEK.ca",
+      "canada.CHEK.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "News",
+      "Politics"
+    ],
+    "providerIds": {},
+    "folder": "news/P/Political Capital"
   },
   {
     "key": "c94c45221dde7faa30bb",
@@ -232757,6 +233007,26 @@
     ],
     "providerIds": {},
     "folder": "news/R/Really Thick Glasses"
+  },
+  {
+    "key": "cc304f03728c240303c0",
+    "name": "Realpolitik",
+    "type": "news",
+    "year": null,
+    "channels": [
+      "MediaSetItalia.ca",
+      "canada.MediaSetItalia.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "News",
+      "Politics"
+    ],
+    "providerIds": {},
+    "folder": "news/R/Realpolitik"
   },
   {
     "key": "146c487c45d80667de3d",
@@ -249662,10 +249932,15 @@
     "type": "news",
     "year": null,
     "channels": [
+      "BBCNewsChannel.uk",
+      "BBCWorldNews.ca",
+      "canada.BBCWorldNews.ca",
       "uk.BBCNewsChannel.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [
       "News",
@@ -257767,10 +258042,12 @@
     "type": "news",
     "year": null,
     "channels": [
+      "TeessideTV.uk",
       "uk.TeessideTV.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [
       "Documentary",
@@ -276699,13 +276976,19 @@
     "type": "news",
     "year": null,
     "channels": [
+      "CNN.uk",
+      "CNNInternational.ca",
+      "canada.CNNInternational.ca",
       "uk.CNN.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [
-      "News"
+      "News",
+      "Series"
     ],
     "providerIds": {},
     "folder": "news/W/Well Fed"
@@ -288418,6 +288701,27 @@
     ],
     "providerIds": {},
     "folder": "news/W/World Report"
+  },
+  {
+    "key": "6fd490c4d64dbd382cbe",
+    "name": "World's Most Unexplained",
+    "type": "news",
+    "year": null,
+    "channels": [
+      "T+E.ca",
+      "canada.T+E.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "News",
+      "Series",
+      "Travel"
+    ],
+    "providerIds": {},
+    "folder": "news/W/World's Most Unexplained"
   },
   {
     "key": "c29e1d8435a72b808e9e",

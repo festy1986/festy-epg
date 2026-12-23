@@ -6,13 +6,18 @@
       "year": null,
       "channels": [
         "GEOTV.uk",
+        "GeoTV.ca",
+        "canada.GeoTV.ca",
         "uk.GEOTV.uk"
       ],
       "sources": [
         "guides/Master.xml.gz",
+        "guides/canada.xml.gz",
         "guides/uk.xml.gz"
       ],
-      "categories": [],
+      "categories": [
+        "Series"
+      ],
       "providerIds": {},
       "folder": "shows/D/Dil Darwaish (year unknown)",
       "catalogueComplete": false,

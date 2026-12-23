@@ -5,9 +5,19 @@
       "name": "Season 1",
       "season": 1,
       "numberOfEpisodes": null,
-      "observedEpisodeCount": 5,
+      "observedEpisodeCount": 7,
       "catalogueComplete": false,
       "episodes": [
+        {
+          "description": null,
+          "entertainmentProduct": {
+            "name": "Juno",
+            "type": "episode",
+            "season": 1,
+            "episode": 3,
+            "originalAirDate": "10/22/2026"
+          }
+        },
         {
           "description": null,
           "entertainmentProduct": {
@@ -56,6 +66,16 @@
             "season": 1,
             "episode": 9,
             "originalAirDate": "12/03/2026"
+          }
+        },
+        {
+          "description": null,
+          "entertainmentProduct": {
+            "name": "Khalil & Luke",
+            "type": "episode",
+            "season": 1,
+            "episode": 9,
+            "originalAirDate": "20261203"
           }
         }
       ]

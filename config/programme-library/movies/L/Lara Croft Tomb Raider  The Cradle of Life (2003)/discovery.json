@@ -5,11 +5,14 @@
       "type": "movies",
       "year": "2003",
       "channels": [
+        "BBCThree.uk",
+        "BBCThree_CBBC.uk",
         "uk.BBCThree.uk",
         "uk.BBCThree_CBBC.uk"
       ],
       "sources": [
-        "guides/Master.xml.gz"
+        "guides/Master.xml.gz",
+        "guides/uk.xml.gz"
       ],
       "categories": [
         "Adventure",

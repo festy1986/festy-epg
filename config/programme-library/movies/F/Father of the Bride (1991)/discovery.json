@@ -7,7 +7,11 @@
       "channels": [
         "ABC.BOSTON.us",
         "ABC.PORTLAND.us",
+        "ABCWCVB-East.ca",
+        "ABCWKBW.ca",
         "TNT.us",
+        "canada.ABCWCVB-East.ca",
+        "canada.ABCWKBW.ca",
         "tvpassport.ABC.BOSTON.us",
         "tvpassport.ABC.PORTLAND.us",
         "tvpassport.TNT.us"
@@ -15,7 +19,8 @@
       "sources": [
         "guides/Master.xml.gz",
         "guides/TVPassport.xml",
-        "guides/TVPassport.xml.gz"
+        "guides/TVPassport.xml.gz",
+        "guides/canada.xml.gz"
       ],
       "categories": [
         "Comedy",

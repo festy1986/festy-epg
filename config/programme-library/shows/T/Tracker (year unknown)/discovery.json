@@ -366,6 +366,9 @@
         "CBSKIRO-West.ca",
         "CBSWBZ-East.ca",
         "CBSWIVB-EAST.ca",
+        "canada.CBSKIRO-West.ca",
+        "canada.CBSWBZ-East.ca",
+        "canada.CBSWIVB-EAST.ca",
         "fast.100523",
         "fast.100671",
         "fast.102703",
@@ -722,15 +725,18 @@
         "fast.96147",
         "fast.96308",
         "fast.99540",
+        "ota-locals.CBS.PORTLAND.us",
         "tvpassport.CBS.BOSTON.us",
         "tvpassport.CBS.PORTLAND.us"
       ],
       "sources": [
         "guides/FAST.xml.gz",
         "guides/Master.xml.gz",
+        "guides/OTALocalsguide.xml.gz",
         "guides/TVPassport.xml",
         "guides/TVPassport.xml.gz",
-        "guides/canada.xml"
+        "guides/canada.xml",
+        "guides/canada.xml.gz"
       ],
       "categories": [
         "Crime drama",

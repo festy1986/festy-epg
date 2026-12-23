@@ -9,7 +9,9 @@
         "HBO2.us@East",
         "HBOZone.us@East",
         "STARZ.2.CANADA.ca",
+        "STARZ2.ca",
         "TNT.us",
+        "canada.STARZ2.ca",
         "tvpassport.HBO.COMEDY.us",
         "tvpassport.HBO2.us@East",
         "tvpassport.HBOZone.us@East",
@@ -19,10 +21,14 @@
       "sources": [
         "guides/Master.xml.gz",
         "guides/TVPassport.xml",
-        "guides/TVPassport.xml.gz"
+        "guides/TVPassport.xml.gz",
+        "guides/canada.xml.gz"
       ],
       "categories": [
         "Action",
+        "Adventure",
+        "Comedy",
+        "Fantasy",
         "Movie",
         "Movies"
       ],

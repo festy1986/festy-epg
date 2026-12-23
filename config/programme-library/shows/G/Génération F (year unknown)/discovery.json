@@ -8,13 +8,16 @@
         "101432",
         "19059",
         "89507",
+        "TV5.ca",
+        "canada.TV5.ca",
         "fast.101432",
         "fast.19059",
         "fast.89507"
       ],
       "sources": [
         "guides/FAST.xml.gz",
-        "guides/Master.xml.gz"
+        "guides/Master.xml.gz",
+        "guides/canada.xml.gz"
       ],
       "categories": [
         "Documentary",
@@ -24,7 +27,9 @@
       "providerIds": {},
       "folder": "shows/G/Génération F (year unknown)",
       "catalogueComplete": false,
-      "observedSeasonNumbers": []
+      "observedSeasonNumbers": [
+        1
+      ]
     }
   }
 }

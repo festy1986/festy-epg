@@ -5,17 +5,21 @@
       "type": "other",
       "year": null,
       "channels": [
+        "AMC.ca",
         "AMC.us",
         "REELZ.us",
+        "canada.AMC.ca",
         "tvpassport.AMC.us",
         "tvpassport.REELZ.us"
       ],
       "sources": [
         "guides/Master.xml.gz",
         "guides/TVPassport.xml",
-        "guides/TVPassport.xml.gz"
+        "guides/TVPassport.xml.gz",
+        "guides/canada.xml.gz"
       ],
       "categories": [
+        "Consumer",
         "Paid Program"
       ],
       "providerIds": {},

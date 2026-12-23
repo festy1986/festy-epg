@@ -5,15 +5,21 @@
       "type": "movies",
       "year": "1994",
       "channels": [
+        "ATNMovies.ca",
         "UtsavGold.uk",
+        "canada.ATNMovies.ca",
         "uk.UtsavGold.uk"
       ],
       "sources": [
         "guides/Master.xml.gz",
+        "guides/canada.xml.gz",
         "guides/uk.xml.gz"
       ],
       "categories": [
+        "Action",
+        "Comedy",
         "Film",
+        "Movie",
         "Romance"
       ],
       "providerIds": {},

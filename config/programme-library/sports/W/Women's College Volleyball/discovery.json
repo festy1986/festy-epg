@@ -6,13 +6,20 @@
       "year": null,
       "channels": [
         "173352",
-        "fast.173352"
+        "ABC.BOSTON.us",
+        "ABC.PORTLAND.us",
+        "fast.173352",
+        "tvpassport.ABC.BOSTON.us",
+        "tvpassport.ABC.PORTLAND.us"
       ],
       "sources": [
         "guides/FAST.xml.gz",
-        "guides/Master.xml.gz"
+        "guides/Master.xml.gz",
+        "guides/TVPassport.xml",
+        "guides/TVPassport.xml.gz"
       ],
       "categories": [
+        "Series",
         "Sports",
         "Sports event",
         "Volleyball"

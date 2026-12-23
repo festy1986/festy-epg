@@ -5,10 +5,15 @@
       "type": "news",
       "year": null,
       "channels": [
+        "BBCNewsChannel.uk",
+        "BBCWorldNews.ca",
+        "canada.BBCWorldNews.ca",
         "uk.BBCNewsChannel.uk"
       ],
       "sources": [
-        "guides/Master.xml.gz"
+        "guides/Master.xml.gz",
+        "guides/canada.xml.gz",
+        "guides/uk.xml.gz"
       ],
       "categories": [
         "News",

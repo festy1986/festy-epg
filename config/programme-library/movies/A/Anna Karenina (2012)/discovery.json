@@ -5,12 +5,17 @@
       "type": "movies",
       "year": "2012",
       "channels": [
-        "VisionTV.ca"
+        "RAIWorldPremium.ca",
+        "VisionTV.ca",
+        "canada.RAIWorldPremium.ca"
       ],
       "sources": [
-        "guides/canada.xml"
+        "guides/Master.xml.gz",
+        "guides/canada.xml",
+        "guides/canada.xml.gz"
       ],
       "categories": [
+        "Drama",
         "Historical drama",
         "Movie",
         "Romance"

@@ -5,15 +5,21 @@
       "type": "movies",
       "year": "2025",
       "channels": [
+        "CTV2Alberta-ACCNET.ca",
+        "CTV2VancouverVictoria-CIVI.ca",
         "HALLMARK.CHANNEL.us",
+        "canada.CTV2Alberta-ACCNET.ca",
+        "canada.CTV2VancouverVictoria-CIVI.ca",
         "tvpassport.HALLMARK.CHANNEL.us"
       ],
       "sources": [
         "guides/Master.xml.gz",
         "guides/TVPassport.xml",
-        "guides/TVPassport.xml.gz"
+        "guides/TVPassport.xml.gz",
+        "guides/canada.xml.gz"
       ],
       "categories": [
+        "Holiday",
         "Holidays",
         "Movie",
         "Movies",

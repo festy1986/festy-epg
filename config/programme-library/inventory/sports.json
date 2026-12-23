@@ -3344,6 +3344,27 @@
     "folder": "sports/2/2026 Commonwealth Games Highlights"
   },
   {
+    "key": "b41d0add0bb2de9cb328",
+    "name": "2026 Concacaf Men's U-20 Qualifiers",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "OneSoccer.ca",
+      "canada.OneSoccer.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Series",
+      "Soccer",
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/2/2026 Concacaf Men's U-20 Qualifiers"
+  },
+  {
     "key": "3ff358a41ee9b652a86d",
     "name": "2026 CONCACAF W Championship",
     "type": "sports",
@@ -6313,6 +6334,27 @@
     "folder": "sports/2/250 for 250"
   },
   {
+    "key": "67facdf86effa60be72f",
+    "name": "289: Stots vs. Sabatello",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "canada.fuboSportsNetwork.ca",
+      "fuboSportsNetwork.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Classic Sports",
+      "Mixed martial arts",
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/2/289  Stots vs. Sabatello"
+  },
+  {
     "key": "f8353819a3210ce541b1",
     "name": "3-2-1 régates",
     "type": "sports",
@@ -8469,6 +8511,28 @@
     "folder": "sports/A/Abu Dhabi Championship, DP World Tour Golf"
   },
   {
+    "key": "aa43db438f34671319a8",
+    "name": "Abu Dhabi Desert Challenge",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "REVTV.ca",
+      "canada.REVTV.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Auto racing",
+      "Motorsports",
+      "Series",
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/A/Abu Dhabi Desert Challenge"
+  },
+  {
     "key": "a49a574ce773b3d44b70",
     "name": "Abu Dhabi Grand Slam",
     "type": "sports",
@@ -9623,6 +9687,8 @@
       "124630",
       "PremierSports2.ie",
       "PremierSports2.uk",
+      "REVTV.ca",
+      "canada.REVTV.ca",
       "fast.120205",
       "fast.124630",
       "uk.PremierSports2.ie",
@@ -9631,11 +9697,13 @@
     "sources": [
       "guides/FAST.xml.gz",
       "guides/Master.xml.gz",
+      "guides/canada.xml.gz",
       "guides/uk.xml.gz"
     ],
     "categories": [
       "Motorsport",
       "Motorsports",
+      "Series",
       "Show",
       "Sport",
       "Sports",
@@ -9708,6 +9776,29 @@
     ],
     "providerIds": {},
     "folder": "sports/A/After the Fight  GLORY 54 Birmingham"
+  },
+  {
+    "key": "4dc44957b9288d56d863",
+    "name": "After the Fight: GLORY 55 New York",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "TheFightNetwork.ca",
+      "TheFightNetworkPacific.ca",
+      "canada.TheFightNetwork.ca",
+      "canada.TheFightNetworkPacific.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Mixed martial arts",
+      "Special",
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/A/After the Fight  GLORY 55 New York"
   },
   {
     "key": "f5418e77e6d07806d554",
@@ -11271,10 +11362,13 @@
     "type": "sports",
     "year": null,
     "channels": [
-      "Cable14.ca"
+      "Cable14.ca",
+      "canada.Cable14.ca"
     ],
     "sources": [
-      "guides/canada.xml"
+      "guides/Master.xml.gz",
+      "guides/canada.xml",
+      "guides/canada.xml.gz"
     ],
     "categories": [
       "Series",
@@ -11290,10 +11384,12 @@
     "type": "sports",
     "year": null,
     "channels": [
+      "DAZN6.uk",
       "uk.DAZN6.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [
       "Sports"
@@ -11307,10 +11403,12 @@
     "type": "sports",
     "year": null,
     "channels": [
+      "DAZN10.uk",
       "uk.DAZN10.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [
       "Sports"
@@ -14385,10 +14483,12 @@
     "type": "sports",
     "year": null,
     "channels": [
+      "DAZN8.uk",
       "uk.DAZN8.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [
       "Sports"
@@ -14973,10 +15073,12 @@
     "type": "sports",
     "year": null,
     "channels": [
+      "DAZN5.uk",
       "uk.DAZN5.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [
       "Sports"
@@ -16713,10 +16815,12 @@
     "type": "sports",
     "year": null,
     "channels": [
+      "HorseAndCountry.uk",
       "uk.HorseAndCountry.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [
       "Sports"
@@ -18526,10 +18630,13 @@
     "type": "sports",
     "year": null,
     "channels": [
-      "REVTV.ca"
+      "REVTV.ca",
+      "canada.REVTV.ca"
     ],
     "sources": [
-      "guides/canada.xml"
+      "guides/Master.xml.gz",
+      "guides/canada.xml",
+      "guides/canada.xml.gz"
     ],
     "categories": [
       "Auto racing",
@@ -21060,6 +21167,27 @@
     "folder": "sports/B/BKB 56  Los Angeles"
   },
   {
+    "key": "c856299584e6ed8cf52b",
+    "name": "BKB 62: King of the Game",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "TheFightNetwork.ca",
+      "TheFightNetworkPacific.ca",
+      "canada.TheFightNetwork.ca",
+      "canada.TheFightNetworkPacific.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/B/BKB 62  King of the Game"
+  },
+  {
     "key": "7380a481a5e64caa2c43",
     "name": "BKB 63: Foxwoods",
     "type": "sports",
@@ -21801,10 +21929,12 @@
     "type": "sports",
     "year": null,
     "channels": [
+      "HorseAndCountry.uk",
       "uk.HorseAndCountry.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [
       "Sports"
@@ -24389,6 +24519,7 @@
       "72761",
       "87000",
       "beINSports.ca",
+      "canada.beINSports.ca",
       "fast.113143",
       "fast.120375",
       "fast.72761",
@@ -24397,7 +24528,8 @@
     "sources": [
       "guides/FAST.xml.gz",
       "guides/Master.xml.gz",
-      "guides/canada.xml"
+      "guides/canada.xml",
+      "guides/canada.xml.gz"
     ],
     "categories": [
       "Episode",
@@ -24724,16 +24856,20 @@
     "year": null,
     "channels": [
       "NHLNetwork.us@SD",
+      "TSN2.ca",
+      "canada.TSN2.ca",
       "tvpassport.NHLNetwork.us@SD"
     ],
     "sources": [
       "guides/Master.xml.gz",
       "guides/TVPassport.xml",
-      "guides/TVPassport.xml.gz"
+      "guides/TVPassport.xml.gz",
+      "guides/canada.xml.gz"
     ],
     "categories": [
       "Series",
       "Sports",
+      "Sports talk",
       "Talk Show"
     ],
     "providerIds": {},
@@ -26761,6 +26897,27 @@
     "folder": "sports/B/Bundesliga Mini"
   },
   {
+    "key": "37ecbcc41ca58841643d",
+    "name": "Bundesliga Soccer",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "OneSoccer.ca",
+      "canada.OneSoccer.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Series",
+      "Soccer",
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/B/Bundesliga Soccer"
+  },
+  {
     "key": "0b28bfb814c446486186",
     "name": "Bundesliga Special",
     "type": "sports",
@@ -27054,6 +27211,27 @@
     ],
     "providerIds": {},
     "folder": "sports/B/BYB  Bare Knuckle Brawls  BYB Dubai  Coulter vs. Domingos"
+  },
+  {
+    "key": "f458f25135a3314386e6",
+    "name": "BYB: Bare Knuckle Brawls: BYB Dubai: Olsen vs. Leak",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "TheFightNetwork.ca",
+      "TheFightNetworkPacific.ca",
+      "canada.TheFightNetwork.ca",
+      "canada.TheFightNetworkPacific.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/B/BYB  Bare Knuckle Brawls  BYB Dubai  Olsen vs. Leak"
   },
   {
     "key": "b7c15e2b3feebef06cbb",
@@ -28999,6 +29177,28 @@
     "folder": "sports/C/Carolina Sports Live"
   },
   {
+    "key": "1d27745fde170fc94c38",
+    "name": "Carolina @ Vegas",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "SN+17.ca",
+      "SN+18.ca",
+      "canada.SN+17.ca",
+      "canada.SN+18.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Hockey",
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/C/Carolina @ Vegas"
+  },
+  {
     "key": "46003823991c317f6432",
     "name": "Carragher",
     "type": "sports",
@@ -29660,10 +29860,12 @@
     "type": "sports",
     "year": null,
     "channels": [
+      "DAZN4.uk",
       "uk.DAZN4.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [
       "Sports"
@@ -30998,10 +31200,12 @@
     "type": "sports",
     "year": null,
     "channels": [
+      "SS+event2.uk",
       "uk.SS+event2.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [
       "Sports"
@@ -31015,10 +31219,12 @@
     "type": "sports",
     "year": null,
     "channels": [
+      "SS+event1.uk",
       "uk.SS+event1.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [
       "Sports"
@@ -31378,10 +31584,12 @@
     "type": "sports",
     "year": null,
     "channels": [
+      "DAZN1.uk",
       "uk.DAZN1.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [
       "Sports"
@@ -33079,6 +33287,26 @@
     "folder": "sports/C/College Basketball Live Scoreboard"
   },
   {
+    "key": "a35e6f025b0214f03655",
+    "name": "College Basketball Scoreboard",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "TSN2.ca",
+      "canada.TSN2.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Basketball",
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/C/College Basketball Scoreboard"
+  },
+  {
     "key": "aba8cc8d5776c0fc16c6",
     "name": "College Basketball Talk",
     "type": "sports",
@@ -33729,6 +33957,28 @@
     ],
     "providerIds": {},
     "folder": "sports/C/Colores del fútbol"
+  },
+  {
+    "key": "ed9334770512934ff95c",
+    "name": "Columbus @ Philadelphia",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "SN+14.ca",
+      "SN+2.ca",
+      "canada.SN+14.ca",
+      "canada.SN+2.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Hockey",
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/C/Columbus @ Philadelphia"
   },
   {
     "key": "20d310f0ef757f2b1545",
@@ -37456,6 +37706,7 @@
     ],
     "categories": [
       "Hunting",
+      "Outdoors",
       "Series",
       "Sports"
     ],
@@ -37942,10 +38193,12 @@
     "type": "sports",
     "year": null,
     "channels": [
+      "DAZN8.uk",
       "uk.DAZN8.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [
       "Sports"
@@ -42102,16 +42355,20 @@
     "type": "sports",
     "year": null,
     "channels": [
+      "NBATV.ca",
       "NBATV.us@SD",
+      "canada.NBATV.ca",
       "tvpassport.NBATV.us@SD"
     ],
     "sources": [
       "guides/Master.xml.gz",
       "guides/TVPassport.xml",
-      "guides/TVPassport.xml.gz"
+      "guides/TVPassport.xml.gz",
+      "guides/canada.xml.gz"
     ],
     "categories": [
       "Basketball",
+      "Series",
       "Sports"
     ],
     "providerIds": {},
@@ -42126,13 +42383,15 @@
       "113143",
       "120375",
       "beINSports.ca",
+      "canada.beINSports.ca",
       "fast.113143",
       "fast.120375"
     ],
     "sources": [
       "guides/FAST.xml.gz",
       "guides/Master.xml.gz",
-      "guides/canada.xml"
+      "guides/canada.xml",
+      "guides/canada.xml.gz"
     ],
     "categories": [
       "Equestrian",
@@ -42715,10 +42974,13 @@
     "type": "sports",
     "year": null,
     "channels": [
-      "CommonwealthBroadcastingNetwork.ca"
+      "CommonwealthBroadcastingNetwork.ca",
+      "canada.CommonwealthBroadcastingNetwork.ca"
     ],
     "sources": [
-      "guides/canada.xml"
+      "guides/Master.xml.gz",
+      "guides/canada.xml",
+      "guides/canada.xml.gz"
     ],
     "categories": [
       "Series",
@@ -43095,10 +43357,12 @@
     "type": "sports",
     "year": null,
     "channels": [
+      "HorseAndCountry.uk",
       "uk.HorseAndCountry.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [
       "Sports"
@@ -44725,10 +44989,12 @@
     "type": "sports",
     "year": null,
     "channels": [
+      "DAZN7.uk",
       "uk.DAZN7.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [
       "Sports"
@@ -44905,6 +45171,7 @@
     "type": "sports",
     "year": null,
     "channels": [
+      "DAZN1.uk",
       "DAZN8.uk",
       "uk.DAZN1.uk",
       "uk.DAZN8.uk"
@@ -45173,10 +45440,12 @@
     "type": "sports",
     "year": null,
     "channels": [
+      "HorseAndCountry.uk",
       "uk.HorseAndCountry.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [
       "Sports"
@@ -45552,10 +45821,13 @@
     "type": "sports",
     "year": null,
     "channels": [
-      "REVTV.ca"
+      "REVTV.ca",
+      "canada.REVTV.ca"
     ],
     "sources": [
-      "guides/canada.xml"
+      "guides/Master.xml.gz",
+      "guides/canada.xml",
+      "guides/canada.xml.gz"
     ],
     "categories": [
       "Series",
@@ -52530,6 +52802,7 @@
     "type": "sports",
     "year": null,
     "channels": [
+      "TNTSports2.uk",
       "TNTSports4.uk",
       "uk.TNTSports2.uk",
       "uk.TNTSports4.uk"
@@ -53658,6 +53931,30 @@
     ],
     "providerIds": {},
     "folder": "sports/F/FIS Four Hills Tournament"
+  },
+  {
+    "key": "5d60288fc9dc944722d4",
+    "name": "FIS Freestyle Skiing & Snowboarding World Cup",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "NBC.BOSTON.us",
+      "NBC.PORTLAND.us",
+      "tvpassport.NBC.BOSTON.us",
+      "tvpassport.NBC.PORTLAND.us"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/TVPassport.xml",
+      "guides/TVPassport.xml.gz"
+    ],
+    "categories": [
+      "Series",
+      "Skiing",
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/F/FIS Freestyle Skiing & Snowboarding World Cup"
   },
   {
     "key": "53dd4ab76c62ada69f8b",
@@ -60699,6 +60996,7 @@
     "type": "sports",
     "year": null,
     "channels": [
+      "TNTSports3.uk",
       "TNTSports4.uk",
       "uk.TNTSports3.uk",
       "uk.TNTSports4.uk"
@@ -60895,10 +61193,12 @@
     "type": "sports",
     "year": null,
     "channels": [
+      "HorseAndCountry.uk",
       "uk.HorseAndCountry.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [
       "Sports"
@@ -62115,12 +62415,14 @@
     "year": null,
     "channels": [
       "114142",
+      "SkySportsGolf.uk",
       "fast.114142",
       "uk.SkySportsGolf.uk"
     ],
     "sources": [
       "guides/FAST.xml.gz",
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [
       "Episode",
@@ -67231,6 +67533,27 @@
     ],
     "providerIds": {},
     "folder": "sports/H/Hell Roads"
+  },
+  {
+    "key": "20205580a5333ae8932f",
+    "name": "Hellas Rally Raid",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "REVTV.ca",
+      "canada.REVTV.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Auto racing",
+      "Series",
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/H/Hellas Rally Raid"
   },
   {
     "key": "feee677078316a541a62",
@@ -75186,6 +75509,7 @@
       "TNTSports1.uk",
       "TNTSports2.uk",
       "TNTSports4.uk",
+      "canada.ATNCricketPlus.ca",
       "uk.SkySportsCricket.uk",
       "uk.TNTSports1.uk",
       "uk.TNTSports2.uk",
@@ -75194,6 +75518,7 @@
     "sources": [
       "guides/Master.xml.gz",
       "guides/canada.xml",
+      "guides/canada.xml.gz",
       "guides/uk.xml.gz"
     ],
     "categories": [
@@ -76689,10 +77014,12 @@
     "type": "sports",
     "year": null,
     "channels": [
+      "HorseAndCountry.uk",
       "uk.HorseAndCountry.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [
       "Sports"
@@ -77792,11 +78119,14 @@
     "type": "sports",
     "year": null,
     "channels": [
+      "ITV4+1.uk",
+      "ITV4.uk",
       "uk.ITV4+1.uk",
       "uk.ITV4.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [
       "Motorcycle",
@@ -78899,6 +79229,26 @@
     ],
     "providerIds": {},
     "folder": "sports/L/LaLiga"
+  },
+  {
+    "key": "8d3f6539f00196f49145",
+    "name": "LaLiga: Athletic Club vs. Real Betis",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "TSN+04.ca",
+      "canada.TSN+04.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Soccer",
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/L/LaLiga  Athletic Club vs. Real Betis"
   },
   {
     "key": "706644ec6ba0464f834f",
@@ -80972,8 +81322,10 @@
     "channels": [
       "APTN.ca",
       "BBCEarth.ca",
+      "CottageLife.ca",
       "canada.APTN.ca",
-      "canada.BBCEarth.ca"
+      "canada.BBCEarth.ca",
+      "canada.CottageLife.ca"
     ],
     "sources": [
       "guides/Master.xml.gz",
@@ -82844,10 +83196,12 @@
     "type": "sports",
     "year": null,
     "channels": [
+      "HorseAndCountry.uk",
       "uk.HorseAndCountry.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [
       "Sports"
@@ -83759,7 +84113,9 @@
     "year": null,
     "channels": [
       "REVTV.ca",
-      "canada.REVTV.ca"
+      "beINSports.ca",
+      "canada.REVTV.ca",
+      "canada.beINSports.ca"
     ],
     "sources": [
       "guides/Master.xml.gz",
@@ -84136,12 +84492,14 @@
     "year": null,
     "channels": [
       "AXS.TV.us",
+      "FOX.SPORTS.1.us",
       "FOX.SPORTS.2.us",
       "GAMEPLUS.ca",
       "TSNTheOcho.ca",
       "canada.GAMEPLUS.ca",
       "canada.TSNTheOcho.ca",
       "tvpassport.AXS.TV.us",
+      "tvpassport.FOX.SPORTS.1.us",
       "tvpassport.FOX.SPORTS.2.us"
     ],
     "sources": [
@@ -85608,10 +85966,12 @@
     "type": "sports",
     "year": null,
     "channels": [
+      "HorseAndCountry.uk",
       "uk.HorseAndCountry.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [
       "Sports"
@@ -90535,14 +90895,19 @@
     "year": null,
     "channels": [
       "122436",
+      "beINSports.ca",
+      "canada.beINSports.ca",
       "fast.122436"
     ],
     "sources": [
       "guides/FAST.xml.gz",
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
     ],
     "categories": [
+      "MMA",
       "Mixed martial arts",
+      "Series",
       "Sports",
       "Sports event"
     ],
@@ -91772,8 +92137,34 @@
     "type": "sports",
     "year": null,
     "channels": [
+      "ITV1Anglia.uk",
+      "ITV1Border.uk",
+      "ITV1BorderEngland.uk",
+      "ITV1BorderScotland.uk",
+      "ITV1Central+1.uk",
+      "ITV1Centraleast.uk",
+      "ITV1ChannelIslands.uk",
+      "ITV1Granada+1.uk",
+      "ITV1Granada.uk",
+      "ITV1London+1.uk",
+      "ITV1London.uk",
+      "ITV1Meridian+1.uk",
+      "ITV1Meridian.uk",
+      "ITV1TyneTees.uk",
+      "ITV1Wales+1.uk",
+      "ITV1Wales.uk",
+      "ITV1West.uk",
+      "ITV1WestCountry.uk",
+      "ITV1Yorkshire+1west.uk",
+      "ITV1Yorkshireeast.uk",
       "ITV4+1.uk",
       "ITV4.uk",
+      "STV.uk",
+      "STVCentral+1.uk",
+      "STVCentral.uk",
+      "STVNorth+1.uk",
+      "STVNorth.uk",
+      "UTV.ie",
       "uk.ITV1Anglia.uk",
       "uk.ITV1Border.uk",
       "uk.ITV1BorderEngland.uk",
@@ -94550,6 +94941,26 @@
     "folder": "sports/N/NCAA Men's Basketball  Florida A&M vs. Florida"
   },
   {
+    "key": "6a55fd4665f0883f2e37",
+    "name": "NCAA Men's Basketball: Illinois vs. Missouri",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "TSN+05.ca",
+      "canada.TSN+05.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Basketball",
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/N/NCAA Men's Basketball  Illinois vs. Missouri"
+  },
+  {
     "key": "c1370eac88465f3d278c",
     "name": "NCAA Men's Basketball: Indiana State vs. Kansas",
     "type": "sports",
@@ -94840,19 +95251,25 @@
       "11101",
       "11104",
       "49198",
+      "NBC.SPORTS.BOSTON.us",
       "fast.103837",
       "fast.104192",
       "fast.11101",
       "fast.11104",
-      "fast.49198"
+      "fast.49198",
+      "tvpassport.NBC.SPORTS.BOSTON.us"
     ],
     "sources": [
       "guides/FAST.xml.gz",
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/TVPassport.xml",
+      "guides/TVPassport.xml.gz"
     ],
     "categories": [
       "Boat",
+      "Boating",
       "Show",
+      "Sports",
       "Sports non-event"
     ],
     "providerIds": {},
@@ -100470,10 +100887,12 @@
     "type": "sports",
     "year": null,
     "channels": [
+      "DAZN6.uk",
       "uk.DAZN6.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [
       "Sports"
@@ -100487,10 +100906,12 @@
     "type": "sports",
     "year": null,
     "channels": [
+      "DAZN10.uk",
       "uk.DAZN10.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [
       "Sports"
@@ -100670,10 +101091,12 @@
     "type": "sports",
     "year": null,
     "channels": [
+      "DAZN8.uk",
       "uk.DAZN8.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [
       "Sports"
@@ -100771,10 +101194,12 @@
     "type": "sports",
     "year": null,
     "channels": [
+      "DAZN5.uk",
       "uk.DAZN5.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [
       "Sports"
@@ -102888,15 +103313,39 @@
     "folder": "sports/N/Next Game  Carlisle United @ Harrogate Town on 2027-01-09 at 10 00AM EST"
   },
   {
+    "key": "e28a7b8613d358e2a6bb",
+    "name": "Next Game: Carolina @ Vegas on 2026-12-21 at 10:00PM EST",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "SN+17.ca",
+      "SN+18.ca",
+      "canada.SN+17.ca",
+      "canada.SN+18.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Hockey",
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/N/Next Game  Carolina @ Vegas on 2026-12-21 at 10 00PM EST"
+  },
+  {
     "key": "066419c281943584fd80",
     "name": "Next Game: Celta de Vigo II - Eldense on 2026-12-21 at 02:30PM EST",
     "type": "sports",
     "year": null,
     "channels": [
+      "DAZN4.uk",
       "uk.DAZN4.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [
       "Sports"
@@ -103216,10 +103665,12 @@
     "type": "sports",
     "year": null,
     "channels": [
+      "SS+event2.uk",
       "uk.SS+event2.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [
       "Sports"
@@ -103233,10 +103684,12 @@
     "type": "sports",
     "year": null,
     "channels": [
+      "SS+event1.uk",
       "uk.SS+event1.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [
       "Sports"
@@ -103444,10 +103897,12 @@
     "type": "sports",
     "year": null,
     "channels": [
+      "DAZN1.uk",
       "uk.DAZN1.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [
       "Sports"
@@ -103599,6 +104054,28 @@
     ],
     "providerIds": {},
     "folder": "sports/N/Next Game  Colorado @ Anaheim on 2026-12-27 at 08 00PM EST"
+  },
+  {
+    "key": "340f4c76c7cc9309939b",
+    "name": "Next Game: Columbus @ Philadelphia on 2026-12-21 at 07:00PM EST",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "SN+14.ca",
+      "SN+2.ca",
+      "canada.SN+14.ca",
+      "canada.SN+2.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Hockey",
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/N/Next Game  Columbus @ Philadelphia on 2026-12-21 at 07 00PM EST"
   },
   {
     "key": "4c2dad644e449a096b2d",
@@ -104110,10 +104587,12 @@
     "type": "sports",
     "year": null,
     "channels": [
+      "DAZN8.uk",
       "uk.DAZN8.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [
       "Sports"
@@ -104259,10 +104738,12 @@
     "type": "sports",
     "year": null,
     "channels": [
+      "AmazonUKEvent0.uk",
       "uk.AmazonUKEvent0.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [
       "Sports"
@@ -104920,10 +105401,12 @@
     "type": "sports",
     "year": null,
     "channels": [
+      "DAZN7.uk",
       "uk.DAZN7.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [
       "Sports"
@@ -104937,10 +105420,12 @@
     "type": "sports",
     "year": null,
     "channels": [
+      "DAZN1.uk",
       "uk.DAZN1.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [
       "Sports"
@@ -106426,6 +106911,26 @@
     "folder": "sports/N/Next Game  KS Korabi vs. FK Kukësi on 2026-12-23 at 07 30AM EST"
   },
   {
+    "key": "93019357a68b1fdb53fb",
+    "name": "Next Game: LaLiga: Athletic Club vs. Real Betis on 2026-12-21 at 02:48PM EST",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "TSN+04.ca",
+      "canada.TSN+04.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Soccer",
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/N/Next Game  LaLiga  Athletic Club vs. Real Betis on 2026-12-21 at 02 48PM EST"
+  },
+  {
     "key": "c57fff14f0f3d5edf0dc",
     "name": "Next Game: Leeds United @ Aston Villa on 2026-12-26 at 07:30AM EST",
     "type": "sports",
@@ -107716,6 +108221,26 @@
     "folder": "sports/N/Next Game  Moncton Wildcats @ Charlottetown Islanders on 2027-01-03 at 01 00PM EST"
   },
   {
+    "key": "522269fd7dd7d3ff7906",
+    "name": "Next Game: Monday Night Football with Peyton and Eli: Patriots vs. Chiefs on 2026-12-21 at 08:15PM EST",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "TSN+02.ca",
+      "canada.TSN+02.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Football",
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/N/Next Game  Monday Night Football with Peyton and Eli  Patriots vs. Chiefs on 2026-12-21 at 08 15PM EST"
+  },
+  {
     "key": "477ade8cfa4034ee7fd4",
     "name": "Next Game: Montreal @ Columbus on 2026-12-22 at 07:00PM EST",
     "type": "sports",
@@ -107908,6 +108433,26 @@
     ],
     "providerIds": {},
     "folder": "sports/N/Next Game  NBA Basketball on 2027-01-01 at 07 30PM EST"
+  },
+  {
+    "key": "9e9b2e6d5162d1666605",
+    "name": "Next Game: NCAA Men's Basketball: Florida A&M vs. Florida on 2026-12-21 at 07:00PM EST",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "TSN+03.ca",
+      "canada.TSN+03.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Basketball",
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/N/Next Game  NCAA Men's Basketball  Florida A&M vs. Florida on 2026-12-21 at 07 00PM EST"
   },
   {
     "key": "570e2dbe915cbe27a052",
@@ -109546,10 +110091,12 @@
     "type": "sports",
     "year": null,
     "channels": [
+      "DAZN2.uk",
       "uk.DAZN2.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [
       "Sports"
@@ -110169,10 +110716,12 @@
     "type": "sports",
     "year": null,
     "channels": [
+      "DAZN1.uk",
       "uk.DAZN1.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [
       "Sports"
@@ -110754,10 +111303,12 @@
     "type": "sports",
     "year": null,
     "channels": [
+      "DAZN2.uk",
       "uk.DAZN2.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [
       "Sports"
@@ -111359,6 +111910,28 @@
     "folder": "sports/N/Next Game  St. Johnstone @ Motherwell on 2027-01-02 at 10 00AM EST"
   },
   {
+    "key": "fd026f1b771b9d7a2a9e",
+    "name": "Next Game: St. Louis @ Florida on 2026-12-21 at 07:00PM EST",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "SN+15.ca",
+      "SN+21.ca",
+      "canada.SN+15.ca",
+      "canada.SN+21.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Hockey",
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/N/Next Game  St. Louis @ Florida on 2026-12-21 at 07 00PM EST"
+  },
+  {
     "key": "bf07ff751ec32daa367e",
     "name": "Next Game: St. Louis @ Tampa Bay on 2026-12-22 at 07:00PM EST",
     "type": "sports",
@@ -111881,10 +112454,12 @@
     "type": "sports",
     "year": null,
     "channels": [
+      "DAZN5.uk",
       "uk.DAZN5.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [
       "Sports"
@@ -112433,10 +113008,12 @@
     "type": "sports",
     "year": null,
     "channels": [
+      "DAZN7.uk",
       "uk.DAZN7.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [
       "Sports"
@@ -112739,6 +113316,28 @@
     ],
     "providerIds": {},
     "folder": "sports/N/Next Game  Utah @ New York on 2026-12-23 at 07 30PM EST"
+  },
+  {
+    "key": "8cadaebfb0d7166ece36",
+    "name": "Next Game: Utah @ Vancouver on 2026-12-21 at 08:30PM EST",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "SN+16.ca",
+      "SN+22.ca",
+      "canada.SN+16.ca",
+      "canada.SN+22.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Hockey",
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/N/Next Game  Utah @ Vancouver on 2026-12-21 at 08 30PM EST"
   },
   {
     "key": "327461ff403cbe7e9cc7",
@@ -113097,16 +113696,40 @@
     "type": "sports",
     "year": null,
     "channels": [
+      "AmazonUKEvent0.uk",
       "uk.AmazonUKEvent0.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [
       "Sports"
     ],
     "providerIds": {},
     "folder": "sports/N/Next Game  Washington Capitals at Toronto Maple Leafs on 2026-12-21 at 03 00PM EST"
+  },
+  {
+    "key": "e82dcdf6b9a071d15600",
+    "name": "Next Game: Washington @ Toronto on 2026-12-21 at 01:30PM EST",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "SN+1.ca",
+      "SN+13.ca",
+      "canada.SN+1.ca",
+      "canada.SN+13.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Hockey",
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/N/Next Game  Washington @ Toronto on 2026-12-21 at 01 30PM EST"
   },
   {
     "key": "6d1ccd06395ac52f6a05",
@@ -113610,10 +114233,12 @@
     "type": "sports",
     "year": null,
     "channels": [
+      "DAZN9.uk",
       "uk.DAZN9.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [
       "Sports"
@@ -113667,10 +114292,12 @@
     "type": "sports",
     "year": null,
     "channels": [
+      "DAZN3.uk",
       "uk.DAZN3.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [
       "Sports"
@@ -116314,6 +116941,28 @@
     ],
     "providerIds": {},
     "folder": "sports/N/NHL  Toronto Maple Leafs at Los Angeles Kings"
+  },
+  {
+    "key": "e4f9cd79b7341360f03f",
+    "name": "NHL Trophy Case",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "NHLNetwork.us@SD",
+      "tvpassport.NHLNetwork.us@SD"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/TVPassport.xml",
+      "guides/TVPassport.xml.gz"
+    ],
+    "categories": [
+      "Hockey",
+      "Series",
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/N/NHL Trophy Case"
   },
   {
     "key": "7801420a8a28b70e6eed",
@@ -123070,6 +123719,29 @@
     "folder": "sports/P/Pancrase in 60  Bas Rutten"
   },
   {
+    "key": "0f9926e46da8e8f84952",
+    "name": "Pancrase in 60: Best of Brazil",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "TheFightNetwork.ca",
+      "TheFightNetworkPacific.ca",
+      "canada.TheFightNetwork.ca",
+      "canada.TheFightNetworkPacific.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Mixed martial arts",
+      "Special",
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/P/Pancrase in 60  Best of Brazil"
+  },
+  {
     "key": "14a032adb9da5fed1dae",
     "name": "Pancrase in 60: Dutch Invasion",
     "type": "sports",
@@ -129446,10 +130118,12 @@
     "type": "sports",
     "year": null,
     "channels": [
+      "DAZN2.uk",
       "uk.DAZN2.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [
       "Sports"
@@ -131054,6 +131728,7 @@
       "CBCYellowknife-CFYK.ca",
       "NESN.PLUS.us",
       "NESN.us",
+      "Sportsnet360.ca",
       "TSN5.ca",
       "canada.CBCCalgary-CBRT.ca",
       "canada.CBCEdmonton-CBXT.ca",
@@ -131069,6 +131744,7 @@
       "canada.CBCWindsor-CBET.ca",
       "canada.CBCWinnipeg-CBWT.ca",
       "canada.CBCYellowknife-CFYK.ca",
+      "canada.Sportsnet360.ca",
       "canada.TSN5.ca",
       "tvpassport.NESN.PLUS.us",
       "tvpassport.NESN.us"
@@ -131573,10 +132249,13 @@
     "type": "sports",
     "year": null,
     "channels": [
-      "REVTV.ca"
+      "REVTV.ca",
+      "canada.REVTV.ca"
     ],
     "sources": [
-      "guides/canada.xml"
+      "guides/Master.xml.gz",
+      "guides/canada.xml",
+      "guides/canada.xml.gz"
     ],
     "categories": [
       "Auto racing",
@@ -134299,6 +134978,8 @@
     "channels": [
       "DiscoveryTurbo+1.uk",
       "DiscoveryTurbo.uk",
+      "Quest+1.uk",
+      "Quest.uk",
       "uk.DiscoveryTurbo+1.uk",
       "uk.DiscoveryTurbo.uk",
       "uk.Quest+1.uk",
@@ -134432,10 +135113,12 @@
     "type": "sports",
     "year": null,
     "channels": [
+      "DAZN1.uk",
       "uk.DAZN1.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [
       "Sports"
@@ -136435,10 +137118,12 @@
     "type": "sports",
     "year": null,
     "channels": [
+      "Blaze.uk",
       "uk.Blaze.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [
       "Motoring",
@@ -139235,6 +139920,7 @@
     "year": null,
     "channels": [
       "DAZN1.uk",
+      "DAZN2.uk",
       "DAZN4.uk",
       "uk.DAZN1.uk",
       "uk.DAZN2.uk",
@@ -141080,10 +141766,12 @@
     "type": "sports",
     "year": null,
     "channels": [
+      "HorseAndCountry.uk",
       "uk.HorseAndCountry.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [
       "Sports"
@@ -141315,6 +142003,7 @@
       "SN+17.ca",
       "SN+18.ca",
       "SN+19.ca",
+      "SN+2.ca",
       "SN+20.ca",
       "SN+21.ca",
       "SN+22.ca",
@@ -141424,6 +142113,7 @@
       "canada.SN+17.ca",
       "canada.SN+18.ca",
       "canada.SN+19.ca",
+      "canada.SN+2.ca",
       "canada.SN+20.ca",
       "canada.SN+21.ca",
       "canada.SN+22.ca",
@@ -142901,6 +143591,13 @@
     "type": "sports",
     "year": null,
     "channels": [
+      "SkyOne.uk",
+      "SkySportsFootball.uk",
+      "SkySportsMainEvent.uk",
+      "SkySportsMainEventUHD.uk",
+      "SkySportsNews.uk",
+      "SkySportsPlus.uk",
+      "SkySportsPremierLeague.uk",
       "SkySportsPremierLeagueROI.uk",
       "uk.SkyOne.uk",
       "uk.SkySportsFootball.uk",
@@ -144781,6 +145478,26 @@
     ],
     "providerIds": {},
     "folder": "sports/S/Sports Quest"
+  },
+  {
+    "key": "5d0d1881ff3d9031fb62",
+    "name": "Sports Report",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "FPTV.ca",
+      "canada.FPTV.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Sports",
+      "Sports talk"
+    ],
+    "providerIds": {},
+    "folder": "sports/S/Sports Report"
   },
   {
     "key": "a4d049bf52dd7bc76dbd",
@@ -146819,6 +147536,28 @@
     "folder": "sports/S/St. Louis Blues Classic Game"
   },
   {
+    "key": "bcb6cb10f02458d0dda3",
+    "name": "St. Louis @ Florida",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "SN+15.ca",
+      "SN+21.ca",
+      "canada.SN+15.ca",
+      "canada.SN+21.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Hockey",
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/S/St. Louis @ Florida"
+  },
+  {
     "key": "78fee60d063d6d2fab55",
     "name": "St. Louis @ Tampa Bay",
     "type": "sports",
@@ -148662,6 +149401,7 @@
     "year": null,
     "channels": [
       "DAZN2.uk",
+      "DAZN5.uk",
       "uk.DAZN2.uk",
       "uk.DAZN5.uk"
     ],
@@ -149440,6 +150180,7 @@
     "year": null,
     "channels": [
       "TNTSports1.uk",
+      "TNTSports2.uk",
       "TNTSports4.uk",
       "uk.TNTSports1.uk",
       "uk.TNTSports2.uk",
@@ -150662,10 +151403,12 @@
     "type": "sports",
     "year": null,
     "channels": [
+      "SkySportsMix.uk",
       "uk.SkySportsMix.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [
       "Sports",
@@ -153205,11 +153948,14 @@
     "type": "sports",
     "year": null,
     "channels": [
+      "ITV4+1.uk",
+      "ITV4.uk",
       "uk.ITV4+1.uk",
       "uk.ITV4.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [
       "Documentary",
@@ -153244,10 +153990,12 @@
     "type": "sports",
     "year": null,
     "channels": [
+      "SkySportsPlus.uk",
       "uk.SkySportsPlus.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [
       "Cricket",
@@ -158415,6 +159163,7 @@
     "year": null,
     "channels": [
       "TNTSports3.uk",
+      "TNTSports4.uk",
       "uk.TNTSports3.uk",
       "uk.TNTSports4.uk"
     ],
@@ -161495,13 +162244,19 @@
     "type": "sports",
     "year": null,
     "channels": [
-      "Sportsnet360.ca"
+      "CBSSportsNetworkUSA.us@SD",
+      "Sportsnet360.ca",
+      "tvpassport.CBSSportsNetworkUSA.us@SD"
     ],
     "sources": [
+      "guides/Master.xml.gz",
+      "guides/TVPassport.xml",
+      "guides/TVPassport.xml.gz",
       "guides/canada.xml"
     ],
     "categories": [
       "Competition reality",
+      "Martial Arts",
       "Mixed martial arts",
       "Series",
       "Sports"
@@ -161821,10 +162576,12 @@
     "type": "sports",
     "year": null,
     "channels": [
+      "talkSPORT_TV.uk",
       "uk.talkSPORT_TV.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [
       "Sports",
@@ -162861,10 +163618,12 @@
     "type": "sports",
     "year": null,
     "channels": [
+      "DAZN7.uk",
       "uk.DAZN7.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [
       "Sports"
@@ -164014,13 +164773,16 @@
     "type": "sports",
     "year": null,
     "channels": [
+      "NBATV.ca",
       "NBATV.us@SD",
+      "canada.NBATV.ca",
       "tvpassport.NBATV.us@SD"
     ],
     "sources": [
       "guides/Master.xml.gz",
       "guides/TVPassport.xml",
-      "guides/TVPassport.xml.gz"
+      "guides/TVPassport.xml.gz",
+      "guides/canada.xml.gz"
     ],
     "categories": [
       "Basketball",
@@ -164125,6 +164887,27 @@
     ],
     "providerIds": {},
     "folder": "sports/T/Top Plays of the 2025-26 Season"
+  },
+  {
+    "key": "8c78cd5a91f34be2c90d",
+    "name": "Top Plays of the Month",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "NBATV.ca",
+      "canada.NBATV.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Basketball",
+      "Series",
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/T/Top Plays of the Month"
   },
   {
     "key": "0fd5eb14503664618a4b",
@@ -165643,10 +166426,12 @@
     "type": "sports",
     "year": null,
     "channels": [
+      "ModusSuperSeriesDarts.uk",
       "uk.ModusSuperSeriesDarts.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [
       "Darts",
@@ -166041,6 +166826,7 @@
     "type": "sports",
     "year": null,
     "channels": [
+      "TNTSports2.uk",
       "TNTSports3.uk",
       "TNTSports4.uk",
       "uk.TNTSports2.uk",
@@ -166113,6 +166899,7 @@
     "year": null,
     "channels": [
       "SportsnetWorld.ca",
+      "TNTSports3.uk",
       "TNTSports4.uk",
       "uk.TNTSports3.uk",
       "uk.TNTSports4.uk"
@@ -166371,10 +167158,12 @@
     "type": "sports",
     "year": null,
     "channels": [
+      "PremierSports1.ie",
       "uk.PremierSports1.ie"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [
       "Soccer",
@@ -170326,6 +171115,28 @@
     "folder": "sports/U/Utah @ New York"
   },
   {
+    "key": "089f65da33df199081b3",
+    "name": "Utah @ Vancouver",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "SN+16.ca",
+      "SN+22.ca",
+      "canada.SN+16.ca",
+      "canada.SN+22.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Hockey",
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/U/Utah @ Vancouver"
+  },
+  {
     "key": "db258dd7ce8e07d27255",
     "name": "Val-d'Or Foreurs @ Blainville-Boisbriand Armada",
     "type": "sports",
@@ -170906,11 +171717,14 @@
     "type": "sports",
     "year": null,
     "channels": [
+      "Quest+1.uk",
+      "Quest.uk",
       "uk.Quest+1.uk",
       "uk.Quest.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [
       "Motoring",
@@ -172740,6 +173554,28 @@
     "folder": "sports/W/Walk the Talk Rugby"
   },
   {
+    "key": "289e150ed9f749d3cea3",
+    "name": "Walker",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "hi-heroes-icons-network-hd/33483",
+      "tvpassport.hi-heroes-icons-network-hd/33483"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/TVPassport.xml",
+      "guides/TVPassport.xml.gz"
+    ],
+    "categories": [
+      "Drama",
+      "Series",
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/W/Walker"
+  },
+  {
     "key": "0fc149f2d8ea8a8dccd2",
     "name": "Walkoff Stories: Improbably Gibson",
     "type": "sports",
@@ -173091,10 +173927,12 @@
     "type": "sports",
     "year": null,
     "channels": [
+      "AmazonUKEvent0.uk",
       "uk.AmazonUKEvent0.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [
       "Sports"
@@ -173129,6 +173967,28 @@
     ],
     "providerIds": {},
     "folder": "sports/W/Washington Sports Wrap"
+  },
+  {
+    "key": "49b2ee2824e9bf032f3b",
+    "name": "Washington @ Toronto",
+    "type": "sports",
+    "year": null,
+    "channels": [
+      "SN+1.ca",
+      "SN+13.ca",
+      "canada.SN+1.ca",
+      "canada.SN+13.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Hockey",
+      "Sports"
+    ],
+    "providerIds": {},
+    "folder": "sports/W/Washington @ Toronto"
   },
   {
     "key": "01e815c62fbc8397c56b",
@@ -174215,10 +175075,12 @@
     "type": "sports",
     "year": null,
     "channels": [
+      "TNTSports4.uk",
       "uk.TNTSports4.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [
       "Documentary",
@@ -178511,10 +179373,12 @@
     "type": "sports",
     "year": null,
     "channels": [
+      "DAZN9.uk",
       "uk.DAZN9.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [
       "Sports"
@@ -178700,9 +179564,13 @@
       "NBC.BOSTON.us",
       "NBC.PORTLAND.us",
       "NCAACollegeSportsPackage1.ca",
+      "NCAACollegeSportsPackage2.ca",
       "NESN.PLUS.us",
       "NESN.us",
+      "TSN2.ca",
       "canada.NCAACollegeSportsPackage1.ca",
+      "canada.NCAACollegeSportsPackage2.ca",
+      "canada.TSN2.ca",
       "canada.sportspkg444.ca",
       "fast.10977",
       "fast.128535",
@@ -178808,13 +179676,20 @@
     "year": null,
     "channels": [
       "173352",
-      "fast.173352"
+      "ABC.BOSTON.us",
+      "ABC.PORTLAND.us",
+      "fast.173352",
+      "tvpassport.ABC.BOSTON.us",
+      "tvpassport.ABC.PORTLAND.us"
     ],
     "sources": [
       "guides/FAST.xml.gz",
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/TVPassport.xml",
+      "guides/TVPassport.xml.gz"
     ],
     "categories": [
+      "Series",
       "Sports",
       "Sports event",
       "Volleyball"
@@ -179144,7 +180019,9 @@
     "type": "sports",
     "year": null,
     "channels": [
+      "ATNCricketPlus.ca",
       "WILLOW.ca",
+      "canada.ATNCricketPlus.ca",
       "canada.WILLOW.ca"
     ],
     "sources": [
@@ -179515,10 +180392,12 @@
     "type": "sports",
     "year": null,
     "channels": [
+      "SkySportsGolf.uk",
       "uk.SkySportsGolf.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [
       "Golf",
@@ -180115,10 +180994,12 @@
     "type": "sports",
     "year": null,
     "channels": [
+      "DAZN3.uk",
       "uk.DAZN3.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [
       "Sports"

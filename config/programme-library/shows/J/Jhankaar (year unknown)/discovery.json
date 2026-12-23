@@ -5,10 +5,15 @@
       "type": "shows",
       "year": null,
       "channels": [
-        "ATNLife.ca"
+        "ATN.ca",
+        "ATNLife.ca",
+        "canada.ATN.ca",
+        "canada.ATNLife.ca"
       ],
       "sources": [
-        "guides/canada.xml"
+        "guides/Master.xml.gz",
+        "guides/canada.xml",
+        "guides/canada.xml.gz"
       ],
       "categories": [
         "Interview",

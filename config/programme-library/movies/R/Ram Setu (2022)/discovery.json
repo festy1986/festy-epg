@@ -5,16 +5,22 @@
       "type": "movies",
       "year": "2022",
       "channels": [
+        "ATNMovies.ca",
         "UtsavGold.uk",
+        "canada.ATNMovies.ca",
         "uk.UtsavGold.uk"
       ],
       "sources": [
         "guides/Master.xml.gz",
+        "guides/canada.xml.gz",
         "guides/uk.xml.gz"
       ],
       "categories": [
+        "Action",
+        "Adventure",
         "Drama",
-        "Film"
+        "Film",
+        "Movie"
       ],
       "providerIds": {},
       "folder": "movies/R/Ram Setu (2022)",

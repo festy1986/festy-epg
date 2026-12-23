@@ -1395,6 +1395,7 @@
     "type": "other",
     "year": null,
     "channels": [
+      "BBCR1.uk",
       "BBCR1X.uk",
       "uk.BBCR1.uk",
       "uk.BBCR1X.uk"
@@ -1413,6 +1414,7 @@
     "type": "other",
     "year": null,
     "channels": [
+      "BBCR1.uk",
       "BBCR1X.uk",
       "uk.BBCR1.uk",
       "uk.BBCR1X.uk"
@@ -3127,6 +3129,25 @@
     ],
     "providerIds": {},
     "folder": "other/4/41 is Coming with Chuck Tate"
+  },
+  {
+    "key": "e2358279958ca71c3282",
+    "name": "43 Rare Silver Coins",
+    "type": "other",
+    "year": null,
+    "channels": [
+      "FoxBusinessNews.ca",
+      "canada.FoxBusinessNews.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Consumer"
+    ],
+    "providerIds": {},
+    "folder": "other/4/43 Rare Silver Coins"
   },
   {
     "key": "5fbbe7920a773bfb1296",
@@ -30387,10 +30408,12 @@
     "type": "other",
     "year": null,
     "channels": [
+      "Sanskar.uk",
       "uk.Sanskar.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [
       "Lifestyle"
@@ -31258,10 +31281,12 @@
     "type": "other",
     "year": null,
     "channels": [
+      "RadioX.uk",
       "uk.RadioX.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [],
     "providerIds": {},
@@ -32800,6 +32825,23 @@
     "folder": "other/A/AHL   Milwaukee Admirals"
   },
   {
+    "key": "8f08e0eee612d1ea8e71",
+    "name": "AHL ON CABLE 14",
+    "type": "other",
+    "year": null,
+    "channels": [
+      "Cable14.ca",
+      "canada.Cable14.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [],
+    "providerIds": {},
+    "folder": "other/A/AHL ON CABLE 14"
+  },
+  {
     "key": "e1dd10982f8dc9452ce5",
     "name": "AHL : Ontario Reign",
     "type": "other",
@@ -33567,10 +33609,12 @@
     "type": "other",
     "year": null,
     "channels": [
+      "AkaalChannel.uk",
       "uk.AkaalChannel.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [],
     "providerIds": {},
@@ -34046,11 +34090,14 @@
     "type": "other",
     "year": null,
     "channels": [
+      "BBCFour.uk",
+      "BBCFour_CBeebies.uk",
       "uk.BBCFour.uk",
       "uk.BBCFour_CBeebies.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [
       "Entertainment"
@@ -34165,10 +34212,13 @@
     "type": "other",
     "year": null,
     "channels": [
-      "MezzoLive.ca"
+      "MezzoLive.ca",
+      "canada.MezzoLive.ca"
     ],
     "sources": [
-      "guides/canada.xml"
+      "guides/Master.xml.gz",
+      "guides/canada.xml",
+      "guides/canada.xml.gz"
     ],
     "categories": [
       "Music"
@@ -35032,10 +35082,13 @@
     "type": "other",
     "year": null,
     "channels": [
-      "FairchildTV2.ca"
+      "FairchildTV2.ca",
+      "canada.FairchildTV2.ca"
     ],
     "sources": [
-      "guides/canada.xml"
+      "guides/Master.xml.gz",
+      "guides/canada.xml",
+      "guides/canada.xml.gz"
     ],
     "categories": [
       "Talk"
@@ -35217,6 +35270,25 @@
     "categories": [],
     "providerIds": {},
     "folder": "other/A/Allahr Dike Firi"
+  },
+  {
+    "key": "68a7b88dc6258a55675b",
+    "name": "Allegro in A Minor 'Lebensstürme'",
+    "type": "other",
+    "year": null,
+    "channels": [
+      "MezzoLive.ca",
+      "canada.MezzoLive.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Music"
+    ],
+    "providerIds": {},
+    "folder": "other/A/Allegro in A Minor 'Lebensstürme'"
   },
   {
     "key": "96b2104290ebfffa61b7",
@@ -35733,10 +35805,13 @@
     "type": "other",
     "year": null,
     "channels": [
-      "FPTV.ca"
+      "FPTV.ca",
+      "canada.FPTV.ca"
     ],
     "sources": [
-      "guides/canada.xml"
+      "guides/Master.xml.gz",
+      "guides/canada.xml",
+      "guides/canada.xml.gz"
     ],
     "categories": [
       "Entertainment",
@@ -37910,10 +37985,12 @@
     "type": "other",
     "year": null,
     "channels": [
+      "IslamChannel.uk",
       "uk.IslamChannel.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [],
     "providerIds": {},
@@ -38052,10 +38129,13 @@
     "type": "other",
     "year": null,
     "channels": [
-      "MezzoLive.ca"
+      "MezzoLive.ca",
+      "canada.MezzoLive.ca"
     ],
     "sources": [
-      "guides/canada.xml"
+      "guides/Master.xml.gz",
+      "guides/canada.xml",
+      "guides/canada.xml.gz"
     ],
     "categories": [
       "Music"
@@ -39930,10 +40010,12 @@
     "type": "other",
     "year": null,
     "channels": [
+      "AdultChannel.uk",
       "uk.AdultChannel.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [
       "Adult"
@@ -41389,10 +41471,12 @@
     "type": "other",
     "year": null,
     "channels": [
+      "BBCAsian.uk",
       "uk.BBCAsian.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [],
     "providerIds": {},
@@ -41642,10 +41726,12 @@
     "type": "other",
     "year": null,
     "channels": [
+      "BBCAsian.uk",
       "uk.BBCAsian.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [],
     "providerIds": {},
@@ -41926,10 +42012,12 @@
     "type": "other",
     "year": null,
     "channels": [
+      "SikhChannel.uk",
       "uk.SikhChannel.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [],
     "providerIds": {},
@@ -42639,10 +42727,16 @@
       "CBCHalifax-CBHT.ca",
       "CBCNewBrunswick-CBAT.ca",
       "CBCPrinceEdwardIsland-CBCT.ca",
-      "CBCStJohns-CBNT.ca"
+      "CBCStJohns-CBNT.ca",
+      "canada.CBCHalifax-CBHT.ca",
+      "canada.CBCNewBrunswick-CBAT.ca",
+      "canada.CBCPrinceEdwardIsland-CBCT.ca",
+      "canada.CBCStJohns-CBNT.ca"
     ],
     "sources": [
-      "guides/canada.xml"
+      "guides/Master.xml.gz",
+      "guides/canada.xml",
+      "guides/canada.xml.gz"
     ],
     "categories": [],
     "providerIds": {},
@@ -42667,6 +42761,23 @@
     ],
     "providerIds": {},
     "folder": "other/A/Atlantic Spotlight"
+  },
+  {
+    "key": "f5dead81861ee716bf54",
+    "name": "Atlantic Voice",
+    "type": "other",
+    "year": null,
+    "channels": [
+      "DocumentaryCanada.ca",
+      "canada.DocumentaryCanada.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [],
+    "providerIds": {},
+    "folder": "other/A/Atlantic Voice"
   },
   {
     "key": "47dd28ce78ebd5eab3b8",
@@ -42975,6 +43086,7 @@
     "type": "other",
     "year": null,
     "channels": [
+      "ATN.uk",
       "ATNPMOne.ca",
       "canada.ATNPMOne.ca",
       "uk.ATN.uk"
@@ -42982,7 +43094,8 @@
     "sources": [
       "guides/Master.xml.gz",
       "guides/canada.xml",
-      "guides/canada.xml.gz"
+      "guides/canada.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [
       "Music"
@@ -43806,10 +43919,12 @@
     "type": "other",
     "year": null,
     "channels": [
+      "IslamChannel.uk",
       "uk.IslamChannel.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [],
     "providerIds": {},
@@ -44419,10 +44534,12 @@
     "type": "other",
     "year": null,
     "channels": [
+      "Sangat.uk",
       "uk.Sangat.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [],
     "providerIds": {},
@@ -45994,7 +46111,9 @@
       "AMC.us",
       "CBS.BOSTON.us",
       "CBS.PORTLAND.us",
+      "CBSKIRO-West.ca",
       "CBSWBZ-East.ca",
+      "CBSWIVB-EAST.ca",
       "FOXWFXT-East.ca",
       "FREEFORM.us",
       "FX.us",
@@ -46008,7 +46127,9 @@
       "REELZ.us",
       "canada.ABCWKBW.ca",
       "canada.AMC.ca",
+      "canada.CBSKIRO-West.ca",
       "canada.CBSWBZ-East.ca",
+      "canada.CBSWIVB-EAST.ca",
       "canada.GameShowNetwork.ca",
       "canada.NBCWBTS-East.ca",
       "tvpassport.AMC.us",
@@ -46258,6 +46379,23 @@
     "categories": [],
     "providerIds": {},
     "folder": "other/B/BATTLEBOTS"
+  },
+  {
+    "key": "4aa2c836d6890c752caa",
+    "name": "Battlefield Hollywood",
+    "type": "other",
+    "year": null,
+    "channels": [
+      "AmazingDiscoveries.ca",
+      "canada.AmazingDiscoveries.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [],
+    "providerIds": {},
+    "folder": "other/B/Battlefield Hollywood"
   },
   {
     "key": "ed552a9eb589781a9edb",
@@ -49656,10 +49794,12 @@
     "type": "other",
     "year": null,
     "channels": [
+      "EmanChannel.uk",
       "uk.EmanChannel.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [],
     "providerIds": {},
@@ -50184,10 +50324,12 @@
     "type": "other",
     "year": null,
     "channels": [
+      "TelevisionX.uk",
       "uk.TelevisionX.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [
       "Adult"
@@ -50561,10 +50703,12 @@
     "type": "other",
     "year": null,
     "channels": [
+      "SikhChannel.uk",
       "uk.SikhChannel.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [],
     "providerIds": {},
@@ -50576,10 +50720,12 @@
     "type": "other",
     "year": null,
     "channels": [
+      "AkaalChannel.uk",
       "uk.AkaalChannel.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [],
     "providerIds": {},
@@ -51037,6 +51183,26 @@
     "categories": [],
     "providerIds": {},
     "folder": "other/B/Bible Study Christmas Special"
+  },
+  {
+    "key": "068994190a4e68e800d0",
+    "name": "Bidding Wars",
+    "type": "other",
+    "year": null,
+    "channels": [
+      "REVTV.ca",
+      "canada.REVTV.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Auction",
+      "Auto"
+    ],
+    "providerIds": {},
+    "folder": "other/B/Bidding Wars"
   },
   {
     "key": "3b53d80624e8dcbbebdc",
@@ -51673,10 +51839,12 @@
     "type": "other",
     "year": null,
     "channels": [
+      "TJC.uk",
       "uk.TJC.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [
       "Consumer",
@@ -51772,6 +51940,7 @@
     "year": null,
     "channels": [
       "ClublandTV.uk",
+      "NOW90sAnd00s.uk",
       "uk.ClublandTV.uk",
       "uk.NOW90sAnd00s.uk"
     ],
@@ -51835,10 +52004,12 @@
     "type": "other",
     "year": null,
     "channels": [
+      "BabesandBrazzers.uk",
       "uk.BabesandBrazzers.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [
       "Adult"
@@ -51960,10 +52131,12 @@
     "type": "other",
     "year": null,
     "channels": [
+      "ClassicFM.uk",
       "uk.ClassicFM.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [],
     "providerIds": {},
@@ -52050,10 +52223,12 @@
     "type": "other",
     "year": null,
     "channels": [
+      "revelation.uk",
       "uk.revelation.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [],
     "providerIds": {},
@@ -53539,7 +53714,9 @@
     "year": null,
     "channels": [
       "TVAsia.ca",
-      "canada.TVAsia.ca"
+      "ZEETamil.ca",
+      "canada.TVAsia.ca",
+      "canada.ZEETamil.ca"
     ],
     "sources": [
       "guides/Master.xml.gz",
@@ -58925,10 +59102,12 @@
     "type": "other",
     "year": null,
     "channels": [
+      "IslamChannel.uk",
       "uk.IslamChannel.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [],
     "providerIds": {},
@@ -59154,6 +59333,23 @@
     ],
     "providerIds": {},
     "folder": "other/B/Béirín Beag Buí"
+  },
+  {
+    "key": "d442e8955cd5aa7e20c5",
+    "name": "C'est formidable!",
+    "type": "other",
+    "year": null,
+    "channels": [
+      "DocumentaryCanada.ca",
+      "canada.DocumentaryCanada.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [],
+    "providerIds": {},
+    "folder": "other/C/C'est formidable!"
   },
   {
     "key": "6c1462dac8e38eb46983",
@@ -60603,6 +60799,25 @@
     "folder": "other/C/Called to Communion"
   },
   {
+    "key": "78b5488862b34c39031a",
+    "name": "Called to Communion with Dr. David Anders",
+    "type": "other",
+    "year": null,
+    "channels": [
+      "EWTN.ca",
+      "canada.EWTN.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Religious"
+    ],
+    "providerIds": {},
+    "folder": "other/C/Called to Communion with Dr. David Anders"
+  },
+  {
     "key": "e572fdfe33bf74147404",
     "name": "Calm Carols with Myleene Klass",
     "type": "other",
@@ -60807,6 +61022,23 @@
     "categories": [],
     "providerIds": {},
     "folder": "other/C/CAMPBELL vs. RICHMOND   Tue 22 Dec 11 00 EST   8K EXCLUSIVE   US  ESPN+ PPV 3"
+  },
+  {
+    "key": "0cea51f3710fce7cb38b",
+    "name": "Camping",
+    "type": "other",
+    "year": null,
+    "channels": [
+      "MegaCosmos.ca",
+      "canada.MegaCosmos.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [],
+    "providerIds": {},
+    "folder": "other/C/Camping"
   },
   {
     "key": "00f6b9e21611c590bc70",
@@ -61423,17 +61655,21 @@
     "type": "other",
     "year": null,
     "channels": [
+      "AMC.ca",
       "AMC.us",
       "REELZ.us",
+      "canada.AMC.ca",
       "tvpassport.AMC.us",
       "tvpassport.REELZ.us"
     ],
     "sources": [
       "guides/Master.xml.gz",
       "guides/TVPassport.xml",
-      "guides/TVPassport.xml.gz"
+      "guides/TVPassport.xml.gz",
+      "guides/canada.xml.gz"
     ],
     "categories": [
+      "Consumer",
       "Paid Program"
     ],
     "providerIds": {},
@@ -62741,10 +62977,12 @@
     "type": "other",
     "year": null,
     "channels": [
+      "TelevisionX.uk",
       "uk.TelevisionX.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [
       "Adult"
@@ -63746,6 +63984,23 @@
     "folder": "other/C/✦●✦ CBC CHANNELS ✦●✦"
   },
   {
+    "key": "ebe698ed097f3d053cdd",
+    "name": "CBC Music Live",
+    "type": "other",
+    "year": null,
+    "channels": [
+      "DocumentaryCanada.ca",
+      "canada.DocumentaryCanada.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [],
+    "providerIds": {},
+    "folder": "other/C/CBC Music Live"
+  },
+  {
     "key": "366585b868fb8558453b",
     "name": "CBC Music Live - The Good Lovelies Christmas 2019",
     "type": "other",
@@ -63778,6 +64033,27 @@
     "categories": [],
     "providerIds": {},
     "folder": "other/C/CBC Music Top 20 with Grant Lawrence"
+  },
+  {
+    "key": "89f5226d230a034f77a5",
+    "name": "CBC News: Alberta This Week",
+    "type": "other",
+    "year": null,
+    "channels": [
+      "CBCCalgary-CBRT.ca",
+      "CBCEdmonton-CBXT.ca",
+      "CBCYellowknife-CFYK.ca",
+      "canada.CBCCalgary-CBRT.ca",
+      "canada.CBCEdmonton-CBXT.ca",
+      "canada.CBCYellowknife-CFYK.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [],
+    "providerIds": {},
+    "folder": "other/C/CBC News  Alberta This Week"
   },
   {
     "key": "01e68003e51d2fb14570",
@@ -64923,6 +65199,26 @@
     ],
     "providerIds": {},
     "folder": "other/C/Cerys Matthews' Winter Warmers!"
+  },
+  {
+    "key": "5824acff7f74edc5da00",
+    "name": "Ces Lieux De Légende Qui Font Rêver Le Monde",
+    "type": "other",
+    "year": null,
+    "channels": [
+      "TV5.ca",
+      "canada.TV5.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Art",
+      "Documentary"
+    ],
+    "providerIds": {},
+    "folder": "other/C/Ces Lieux De Légende Qui Font Rêver Le Monde"
   },
   {
     "key": "178f1560a03cc348f3ab",
@@ -66366,6 +66662,23 @@
     "folder": "other/C/Chayer Adda"
   },
   {
+    "key": "86f657c71f41610e8271",
+    "name": "CHCH Podcasts",
+    "type": "other",
+    "year": null,
+    "channels": [
+      "CHCH.ca",
+      "canada.CHCH.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [],
+    "providerIds": {},
+    "folder": "other/C/CHCH Podcasts"
+  },
+  {
     "key": "eccfa2274be213af78ce",
     "name": "Cheap Cooking",
     "type": "other",
@@ -66490,10 +66803,12 @@
     "type": "other",
     "year": null,
     "channels": [
+      "TelevisionX.uk",
       "uk.TelevisionX.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [
       "Adult"
@@ -67316,10 +67631,12 @@
     "type": "other",
     "year": null,
     "channels": [
+      "Sangat.uk",
       "uk.Sangat.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [],
     "providerIds": {},
@@ -71857,10 +72174,12 @@
     "type": "other",
     "year": null,
     "channels": [
+      "SkyArts.uk",
       "uk.SkyArts.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [
       "Documentary",
@@ -72260,10 +72579,12 @@
     "type": "other",
     "year": null,
     "channels": [
+      "GemsTV.uk",
       "uk.GemsTV.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [
       "Consumer",
@@ -74123,10 +74444,12 @@
     "type": "other",
     "year": null,
     "channels": [
+      "IslamChannel.uk",
       "uk.IslamChannel.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [],
     "providerIds": {},
@@ -74342,6 +74665,23 @@
     "categories": [],
     "providerIds": {},
     "folder": "other/C/Come Out and Play"
+  },
+  {
+    "key": "f8c2d66d73a5ef30e0ac",
+    "name": "Come Search With Me",
+    "type": "other",
+    "year": null,
+    "channels": [
+      "AmazingDiscoveries.ca",
+      "canada.AmazingDiscoveries.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [],
+    "providerIds": {},
+    "folder": "other/C/Come Search With Me"
   },
   {
     "key": "4b1bd90ef3e7df9b652c",
@@ -74621,10 +74961,12 @@
     "type": "other",
     "year": null,
     "channels": [
+      "ATN.uk",
       "uk.ATN.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [],
     "providerIds": {},
@@ -74938,10 +75280,12 @@
     "type": "other",
     "year": null,
     "channels": [
+      "BabesandBrazzers.uk",
       "uk.BabesandBrazzers.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [
       "Adult"
@@ -77311,6 +77655,7 @@
       "TravelXP.ca",
       "ZEETamil.ca",
       "canada.TVAsia.ca",
+      "canada.TravelXP.ca",
       "canada.ZEETamil.ca"
     ],
     "sources": [
@@ -77427,10 +77772,12 @@
     "type": "other",
     "year": null,
     "channels": [
+      "HobbyMaker.uk",
       "uk.HobbyMaker.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [
       "Shopping"
@@ -78052,6 +78399,23 @@
     "categories": [],
     "providerIds": {},
     "folder": "other/C/Cross Country Checkup"
+  },
+  {
+    "key": "bbd4071e78791085e4f9",
+    "name": "Cross Country Spotlight",
+    "type": "other",
+    "year": null,
+    "channels": [
+      "DocumentaryCanada.ca",
+      "canada.DocumentaryCanada.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [],
+    "providerIds": {},
+    "folder": "other/C/Cross Country Spotlight"
   },
   {
     "key": "9222e7b164b42874ecd7",
@@ -79608,10 +79972,12 @@
     "type": "other",
     "year": null,
     "channels": [
+      "IslamChannel.uk",
       "uk.IslamChannel.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [],
     "providerIds": {},
@@ -79623,10 +79989,12 @@
     "type": "other",
     "year": null,
     "channels": [
+      "IslamChannel.uk",
       "uk.IslamChannel.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [],
     "providerIds": {},
@@ -86467,6 +86835,7 @@
     "channels": [
       "1834970",
       "24-7.1834970",
+      "BBCR4.uk",
       "BBCR4Ex.uk",
       "plex.scream-factory-tv",
       "scream-factory-tv",
@@ -87338,10 +87707,12 @@
     "type": "other",
     "year": null,
     "channels": [
+      "TelevisionX.uk",
       "uk.TelevisionX.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [
       "Adult"
@@ -88053,10 +88424,12 @@
     "type": "other",
     "year": null,
     "channels": [
+      "BBCR4Ex.uk",
       "uk.BBCR4Ex.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [],
     "providerIds": {},
@@ -91117,10 +91490,12 @@
     "type": "other",
     "year": null,
     "channels": [
+      "BabesandBrazzers.uk",
       "uk.BabesandBrazzers.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [
       "Adult"
@@ -91579,6 +91954,27 @@
     "categories": [],
     "providerIds": {},
     "folder": "other/D/DOG WITH A BLOG"
+  },
+  {
+    "key": "07b1ffe694b420a3c723",
+    "name": "Dogfights: The Greatest Air Battles",
+    "type": "other",
+    "year": null,
+    "channels": [
+      "MILITARY.HISTORY.us",
+      "tvpassport.MILITARY.HISTORY.us"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/TVPassport.xml",
+      "guides/TVPassport.xml.gz"
+    ],
+    "categories": [
+      "Documentary",
+      "Specials"
+    ],
+    "providerIds": {},
+    "folder": "other/D/Dogfights  The Greatest Air Battles"
   },
   {
     "key": "4d348e7a18c62d5f1d82",
@@ -92355,10 +92751,12 @@
     "type": "other",
     "year": null,
     "channels": [
+      "TelevisionX.uk",
       "uk.TelevisionX.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [
       "Adult"
@@ -93470,10 +93868,12 @@
     "type": "other",
     "year": null,
     "channels": [
+      "AdultChannel.uk",
       "uk.AdultChannel.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [
       "Adult"
@@ -97926,10 +98326,12 @@
     "type": "other",
     "year": null,
     "channels": [
+      "BBCR4Ex.uk",
       "uk.BBCR4Ex.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [],
     "providerIds": {},
@@ -98061,10 +98463,12 @@
     "type": "other",
     "year": null,
     "channels": [
+      "AdultChannel.uk",
       "uk.AdultChannel.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [
       "Adult"
@@ -108556,10 +108960,13 @@
     "type": "other",
     "year": null,
     "channels": [
-      "FPTV.ca"
+      "FPTV.ca",
+      "canada.FPTV.ca"
     ],
     "sources": [
-      "guides/canada.xml"
+      "guides/Master.xml.gz",
+      "guides/canada.xml",
+      "guides/canada.xml.gz"
     ],
     "categories": [
       "Talk"
@@ -109396,10 +109803,12 @@
     "type": "other",
     "year": null,
     "channels": [
+      "EWTNCatholic.uk",
       "uk.EWTNCatholic.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [],
     "providerIds": {},
@@ -109860,10 +110269,12 @@
     "type": "other",
     "year": null,
     "channels": [
+      "HobbyMaker.uk",
       "uk.HobbyMaker.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [
       "Shopping"
@@ -110046,10 +110457,12 @@
     "type": "other",
     "year": null,
     "channels": [
+      "HobbyMaker.uk",
       "uk.HobbyMaker.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [
       "Shopping"
@@ -110063,10 +110476,13 @@
     "type": "other",
     "year": null,
     "channels": [
-      "SETMax.ca"
+      "SETMax.ca",
+      "canada.SETMax.ca"
     ],
     "sources": [
-      "guides/canada.xml"
+      "guides/Master.xml.gz",
+      "guides/canada.xml",
+      "guides/canada.xml.gz"
     ],
     "categories": [
       "Variety"
@@ -112500,10 +112916,12 @@
     "type": "other",
     "year": null,
     "channels": [
+      "FashionTV.uk",
       "uk.FashionTV.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [
       "Arts And Culture"
@@ -114587,6 +115005,8 @@
     "year": null,
     "channels": [
       "4seven.uk",
+      "Channel4+1.uk",
+      "Channel4.uk",
       "uk.4seven.uk",
       "uk.Channel4+1.uk",
       "uk.Channel4.uk"
@@ -114783,6 +115203,8 @@
     "year": null,
     "channels": [
       "Cartoonito.uk",
+      "Channel5+1.uk",
+      "Channel5.uk",
       "uk.Cartoonito.uk",
       "uk.Channel5+1.uk",
       "uk.Channel5.uk"
@@ -115053,10 +115475,12 @@
     "type": "other",
     "year": null,
     "channels": [
+      "TelevisionX.uk",
       "uk.TelevisionX.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [
       "Adult"
@@ -115316,10 +115740,12 @@
     "type": "other",
     "year": null,
     "channels": [
+      "SkyNewsArabia.uk",
       "uk.SkyNewsArabia.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [],
     "providerIds": {},
@@ -115489,6 +115915,25 @@
     ],
     "providerIds": {},
     "folder": "other/F/Fled"
+  },
+  {
+    "key": "5cdf63cd3fe39a2bed63",
+    "name": "Flesh + Blood",
+    "type": "other",
+    "year": null,
+    "channels": [
+      "MGMPresentsAction.us",
+      "combined-fast.MGMPresentsAction.us"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/combinedfast.xml.gz"
+    ],
+    "categories": [
+      "Movies"
+    ],
+    "providerIds": {},
+    "folder": "other/F/Flesh + Blood"
   },
   {
     "key": "1071abad6b6b8e953480",
@@ -136004,10 +136449,12 @@
     "type": "other",
     "year": null,
     "channels": [
+      "IslamChannel.uk",
       "uk.IslamChannel.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [],
     "providerIds": {},
@@ -136335,10 +136782,13 @@
     "type": "other",
     "year": null,
     "channels": [
-      "FILIPINOTv.ca"
+      "FILIPINOTv.ca",
+      "canada.FILIPINOTv.ca"
     ],
     "sources": [
-      "guides/canada.xml"
+      "guides/Master.xml.gz",
+      "guides/canada.xml",
+      "guides/canada.xml.gz"
     ],
     "categories": [],
     "providerIds": {},
@@ -137789,10 +138239,12 @@
     "type": "other",
     "year": null,
     "channels": [
+      "BBCR5L.uk",
       "uk.BBCR5L.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [],
     "providerIds": {},
@@ -138346,10 +138798,12 @@
     "type": "other",
     "year": null,
     "channels": [
+      "EmanChannel.uk",
       "uk.EmanChannel.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [],
     "providerIds": {},
@@ -139033,10 +139487,12 @@
     "type": "other",
     "year": null,
     "channels": [
+      "AdultChannel.uk",
       "uk.AdultChannel.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [
       "Adult"
@@ -140159,10 +140615,12 @@
     "type": "other",
     "year": null,
     "channels": [
+      "IslamChannel.uk",
       "uk.IslamChannel.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [],
     "providerIds": {},
@@ -140235,10 +140693,12 @@
     "type": "other",
     "year": null,
     "channels": [
+      "Sangat.uk",
       "uk.Sangat.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [],
     "providerIds": {},
@@ -143340,15 +143800,34 @@
     "folder": "other/G/Guidebook to God"
   },
   {
+    "key": "e4b91ca9dba3c2256473",
+    "name": "Guillaume Designer Home Collection",
+    "type": "other",
+    "year": null,
+    "channels": [
+      "TodaysShoppingChoice.ca",
+      "canada.TodaysShoppingChoice.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [],
+    "providerIds": {},
+    "folder": "other/G/Guillaume Designer Home Collection"
+  },
+  {
     "key": "ba472db547680599eb04",
     "name": "Gulbahar",
     "type": "other",
     "year": null,
     "channels": [
+      "HumEurope.uk",
       "uk.HumEurope.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [],
     "providerIds": {},
@@ -143604,6 +144083,7 @@
     "year": null,
     "channels": [
       "MATVNational.uk",
+      "SikhChannel.uk",
       "uk.MATVNational.uk",
       "uk.SikhChannel.uk"
     ],
@@ -143658,10 +144138,12 @@
     "type": "other",
     "year": null,
     "channels": [
+      "SikhChannel.uk",
       "uk.SikhChannel.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [],
     "providerIds": {},
@@ -144388,15 +144870,20 @@
     "type": "other",
     "year": null,
     "channels": [
+      "MGMPresentsAction.us",
+      "combined-fast.MGMPresentsAction.us",
       "mgm-presents-action",
       "plex.mgm-presents-action"
     ],
     "sources": [
       "guides/Master.xml.gz",
       "guides/Plex.xml",
-      "guides/Plex.xml.gz"
+      "guides/Plex.xml.gz",
+      "guides/combinedfast.xml.gz"
     ],
-    "categories": [],
+    "categories": [
+      "Movies"
+    ],
     "providerIds": {},
     "folder": "other/H/Hackers"
   },
@@ -144673,10 +145160,12 @@
     "type": "other",
     "year": null,
     "channels": [
+      "DAYSTAR.uk",
       "uk.DAYSTAR.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [],
     "providerIds": {},
@@ -144688,10 +145177,12 @@
     "type": "other",
     "year": null,
     "channels": [
+      "NTV.uk",
       "uk.NTV.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [],
     "providerIds": {},
@@ -145505,10 +145996,12 @@
     "type": "other",
     "year": null,
     "channels": [
+      "ATN.uk",
       "uk.ATN.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [],
     "providerIds": {},
@@ -149043,10 +149536,12 @@
     "type": "other",
     "year": null,
     "channels": [
+      "SkyNature.uk",
       "uk.SkyNature.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [
       "Documentary",
@@ -149316,10 +149811,12 @@
     "type": "other",
     "year": null,
     "channels": [
+      "HobbyMaker.uk",
       "uk.HobbyMaker.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [
       "Consumer",
@@ -149598,7 +150095,9 @@
     "channels": [
       "COMET.us",
       "FYI.us",
+      "FoxBusinessNews.ca",
       "LAFF.us",
+      "canada.FoxBusinessNews.ca",
       "tvpassport.COMET.us",
       "tvpassport.FYI.us",
       "tvpassport.LAFF.us"
@@ -149606,9 +150105,11 @@
     "sources": [
       "guides/Master.xml.gz",
       "guides/TVPassport.xml",
-      "guides/TVPassport.xml.gz"
+      "guides/TVPassport.xml.gz",
+      "guides/canada.xml.gz"
     ],
     "categories": [
+      "Consumer",
       "Paid Program"
     ],
     "providerIds": {},
@@ -152003,10 +152504,12 @@
     "type": "other",
     "year": null,
     "channels": [
+      "BBCParliament.uk",
       "uk.BBCParliament.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [
       "Politics",
@@ -152150,10 +152653,12 @@
     "type": "other",
     "year": null,
     "channels": [
+      "BBCParliament.uk",
       "uk.BBCParliament.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [
       "Politics",
@@ -152933,10 +153438,12 @@
     "type": "other",
     "year": null,
     "channels": [
+      "TVOne.uk",
       "uk.TVOne.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [],
     "providerIds": {},
@@ -153880,10 +154387,12 @@
     "type": "other",
     "year": null,
     "channels": [
+      "SkyDocumentaries.uk",
       "uk.SkyDocumentaries.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [
       "Biography",
@@ -154856,6 +155365,23 @@
     "categories": [],
     "providerIds": {},
     "folder": "other/I/Ideas"
+  },
+  {
+    "key": "48d72c53ae143b938111",
+    "name": "Ideas in the Afternoon",
+    "type": "other",
+    "year": null,
+    "channels": [
+      "DocumentaryCanada.ca",
+      "canada.DocumentaryCanada.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [],
+    "providerIds": {},
+    "folder": "other/I/Ideas in the Afternoon"
   },
   {
     "key": "167738836d80f51321b9",
@@ -156663,10 +157189,12 @@
     "type": "other",
     "year": null,
     "channels": [
+      "BBCR4Ex.uk",
       "uk.BBCR4Ex.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [],
     "providerIds": {},
@@ -156800,6 +157328,7 @@
       "FREEFORM.us",
       "FX.us",
       "FXX.us",
+      "FoxBusinessNews.ca",
       "GAME.SHOW.NETWORK.us",
       "GameShowNetwork.ca",
       "LAFF.us",
@@ -156808,6 +157337,7 @@
       "REELZ.us",
       "canada.AMC.ca",
       "canada.AandE.ca",
+      "canada.FoxBusinessNews.ca",
       "canada.GameShowNetwork.ca",
       "tvpassport.AANDE.us",
       "tvpassport.AMC.us",
@@ -158557,10 +159087,13 @@
     "type": "other",
     "year": null,
     "channels": [
-      "TET.ca"
+      "TET.ca",
+      "canada.TET.ca"
     ],
     "sources": [
-      "guides/canada.xml"
+      "guides/Master.xml.gz",
+      "guides/canada.xml",
+      "guides/canada.xml.gz"
     ],
     "categories": [
       "Variety"
@@ -159044,10 +159577,12 @@
     "type": "other",
     "year": null,
     "channels": [
+      "IslamChannel.uk",
       "uk.IslamChannel.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [],
     "providerIds": {},
@@ -159424,6 +159959,7 @@
     "channels": [
       "CJON-NTV.ca",
       "NTVPlus.ca",
+      "canada.CJON-NTV.ca",
       "canada.NTVPlus.ca"
     ],
     "sources": [
@@ -159745,10 +160281,12 @@
     "type": "other",
     "year": null,
     "channels": [
+      "BabesandBrazzers.uk",
       "uk.BabesandBrazzers.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [
       "Adult"
@@ -160033,13 +160571,15 @@
     "year": null,
     "channels": [
       "ARYQTV.ca",
+      "QTVReligious.uk",
       "canada.ARYQTV.ca",
       "uk.QTVReligious.uk"
     ],
     "sources": [
       "guides/Master.xml.gz",
       "guides/canada.xml",
-      "guides/canada.xml.gz"
+      "guides/canada.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [
       "Religious"
@@ -162314,10 +162854,12 @@
     "type": "other",
     "year": null,
     "channels": [
+      "AdultChannel.uk",
       "uk.AdultChannel.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [
       "Adult"
@@ -162990,10 +163532,12 @@
     "type": "other",
     "year": null,
     "channels": [
+      "TalkingPicturesTV.uk",
       "uk.TalkingPicturesTV.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [
       "Entertainment"
@@ -163312,10 +163856,13 @@
     "type": "other",
     "year": null,
     "channels": [
-      "EMCITV.ca"
+      "EMCITV.ca",
+      "canada.EMCITV.ca"
     ],
     "sources": [
-      "guides/canada.xml"
+      "guides/Master.xml.gz",
+      "guides/canada.xml",
+      "guides/canada.xml.gz"
     ],
     "categories": [
       "Religion"
@@ -164334,10 +164881,12 @@
     "type": "other",
     "year": null,
     "channels": [
+      "MadaniChannel.uk",
       "uk.MadaniChannel.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [],
     "providerIds": {},
@@ -166198,6 +166747,25 @@
     "folder": "other/K/Karate Kid  The Unknown Story"
   },
   {
+    "key": "3c77742e1b15c864ecd6",
+    "name": "Kare Tis Ntamas",
+    "type": "other",
+    "year": null,
+    "channels": [
+      "MegaCosmos.ca",
+      "canada.MegaCosmos.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Entertainment"
+    ],
+    "providerIds": {},
+    "folder": "other/K/Kare Tis Ntamas"
+  },
+  {
     "key": "d07db7c2bf674ac4d874",
     "name": "Karima Brikh et Rémi Villemure",
     "type": "other",
@@ -166306,10 +166874,13 @@
     "type": "other",
     "year": null,
     "channels": [
-      "FILIPINOTv.ca"
+      "FILIPINOTv.ca",
+      "canada.FILIPINOTv.ca"
     ],
     "sources": [
-      "guides/canada.xml"
+      "guides/Master.xml.gz",
+      "guides/canada.xml",
+      "guides/canada.xml.gz"
     ],
     "categories": [
       "Variety"
@@ -166490,10 +167061,12 @@
     "type": "other",
     "year": null,
     "channels": [
+      "Sangat.uk",
       "uk.Sangat.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [],
     "providerIds": {},
@@ -166936,10 +167509,12 @@
     "type": "other",
     "year": null,
     "channels": [
+      "BBCR4Ex.uk",
       "uk.BBCR4Ex.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [],
     "providerIds": {},
@@ -167950,10 +168525,12 @@
     "type": "other",
     "year": null,
     "channels": [
+      "NTV.uk",
       "uk.NTV.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [],
     "providerIds": {},
@@ -171922,10 +172499,12 @@
     "type": "other",
     "year": null,
     "channels": [
+      "UtsavBharat.uk",
       "uk.UtsavBharat.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [
       "Crime"
@@ -172205,6 +172784,7 @@
     "type": "other",
     "year": null,
     "channels": [
+      "AdultChannel.uk",
       "BabesandBrazzers.uk",
       "uk.AdultChannel.uk",
       "uk.BabesandBrazzers.uk"
@@ -172736,10 +173316,12 @@
     "type": "other",
     "year": null,
     "channels": [
+      "UtsavBharat.uk",
       "uk.UtsavBharat.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [
       "Entertainment"
@@ -174836,10 +175418,12 @@
     "type": "other",
     "year": null,
     "channels": [
+      "EmanChannel.uk",
       "uk.EmanChannel.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [],
     "providerIds": {},
@@ -175390,10 +175974,12 @@
     "type": "other",
     "year": null,
     "channels": [
+      "QTVReligious.uk",
       "uk.QTVReligious.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [],
     "providerIds": {},
@@ -176382,10 +176968,12 @@
     "type": "other",
     "year": null,
     "channels": [
+      "EmanChannel.uk",
       "uk.EmanChannel.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [],
     "providerIds": {},
@@ -176397,11 +176985,14 @@
     "type": "other",
     "year": null,
     "channels": [
+      "AnimalPlanet+1.uk",
+      "AnimalPlanet.uk",
       "uk.AnimalPlanet+1.uk",
       "uk.AnimalPlanet.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [
       "Animals"
@@ -181040,11 +181631,14 @@
     "type": "other",
     "year": null,
     "channels": [
+      "BBCFour.uk",
+      "BBCFour_CBeebies.uk",
       "uk.BBCFour.uk",
       "uk.BBCFour_CBeebies.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [
       "Documentary",
@@ -181159,6 +181753,7 @@
     "year": null,
     "channels": [
       "Film4+1.uk",
+      "Film4.uk",
       "TogetherTV+1.uk",
       "TogetherTV.uk",
       "uk.Film4+1.uk",
@@ -184464,10 +185059,12 @@
     "type": "other",
     "year": null,
     "channels": [
+      "Pitaara.uk",
       "uk.Pitaara.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [],
     "providerIds": {},
@@ -184931,6 +185528,23 @@
     "folder": "other/M/MARVELS DAREDEVIL"
   },
   {
+    "key": "3c9c9e8870cd967a7cd4",
+    "name": "Marvin's Room Christmas Party",
+    "type": "other",
+    "year": null,
+    "channels": [
+      "DocumentaryCanada.ca",
+      "canada.DocumentaryCanada.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [],
+    "providerIds": {},
+    "folder": "other/M/Marvin's Room Christmas Party"
+  },
+  {
     "key": "4d8bdf88f0dd803f6a0b",
     "name": "Marvin's Room Christmas Party with Jemeni",
     "type": "other",
@@ -185004,10 +185618,12 @@
     "type": "other",
     "year": null,
     "channels": [
+      "BBCR4Ex.uk",
       "uk.BBCR4Ex.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [],
     "providerIds": {},
@@ -185648,10 +186264,12 @@
     "type": "other",
     "year": null,
     "channels": [
+      "NTV.uk",
       "uk.NTV.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [],
     "providerIds": {},
@@ -189817,10 +190435,12 @@
     "type": "other",
     "year": null,
     "channels": [
+      "SkyDocumentaries.uk",
       "uk.SkyDocumentaries.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [
       "Documentary"
@@ -190429,10 +191049,12 @@
     "type": "other",
     "year": null,
     "channels": [
+      "revelation.uk",
       "uk.revelation.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [],
     "providerIds": {},
@@ -197005,6 +197627,8 @@
     "type": "other",
     "year": null,
     "channels": [
+      "MGMPresentsHorror.us",
+      "combined-fast.MGMPresentsHorror.us",
       "mgm-presents-horror",
       "plex.mgm-presents-horror"
     ],
@@ -197012,9 +197636,12 @@
       "guides/Master.xml.gz",
       "guides/Plex.xml",
       "guides/Plex.xml.gz",
+      "guides/combinedfast.xml.gz",
       "guides/mgm-horror.xml.gz"
     ],
-    "categories": [],
+    "categories": [
+      "Horror"
+    ],
     "providerIds": {},
     "folder": "other/M/Murders In The Rue Morgue"
   },
@@ -197402,6 +198029,7 @@
     "type": "other",
     "year": null,
     "channels": [
+      "ATN.uk",
       "KanshiTV.uk",
       "uk.ATN.uk",
       "uk.KanshiTV.uk"
@@ -197514,10 +198142,12 @@
     "type": "other",
     "year": null,
     "channels": [
+      "IslamChannel.uk",
       "uk.IslamChannel.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [],
     "providerIds": {},
@@ -197815,10 +198445,12 @@
     "type": "other",
     "year": null,
     "channels": [
+      "TelevisionX.uk",
       "uk.TelevisionX.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [
       "Adult"
@@ -198734,10 +199366,12 @@
     "type": "other",
     "year": null,
     "channels": [
+      "BBCR4Ex.uk",
       "uk.BBCR4Ex.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [],
     "providerIds": {},
@@ -200387,10 +201021,12 @@
     "type": "other",
     "year": null,
     "channels": [
+      "MTA1World.uk",
       "uk.MTA1World.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [],
     "providerIds": {},
@@ -201994,6 +202630,25 @@
     ],
     "providerIds": {},
     "folder": "other/N/NBA on TSN  Trail Blazers vs. Celtics"
+  },
+  {
+    "key": "b58fdb751d08d7a3e30c",
+    "name": "NBA on TSN: Warriors vs. Bucks",
+    "type": "other",
+    "year": null,
+    "channels": [
+      "TSN+06.ca",
+      "canada.TSN+06.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "NBA"
+    ],
+    "providerIds": {},
+    "folder": "other/N/NBA on TSN  Warriors vs. Bucks"
   },
   {
     "key": "b0f18163a67c7961e168",
@@ -205673,10 +206328,12 @@
     "type": "other",
     "year": null,
     "channels": [
+      "SkyNewsArabia.uk",
       "uk.SkyNewsArabia.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [],
     "providerIds": {},
@@ -209326,10 +209983,12 @@
     "type": "other",
     "year": null,
     "channels": [
+      "SkyArts.uk",
       "uk.SkyArts.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [
       "Music"
@@ -210267,10 +210926,12 @@
     "type": "other",
     "year": null,
     "channels": [
+      "GEOTV.uk",
       "uk.GEOTV.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [],
     "providerIds": {},
@@ -213207,10 +213868,13 @@
     "type": "other",
     "year": null,
     "channels": [
-      "NTVPlus.ca"
+      "NTVPlus.ca",
+      "canada.NTVPlus.ca"
     ],
     "sources": [
-      "guides/canada.xml"
+      "guides/Master.xml.gz",
+      "guides/canada.xml",
+      "guides/canada.xml.gz"
     ],
     "categories": [],
     "providerIds": {},
@@ -213497,10 +214161,13 @@
     "type": "other",
     "year": null,
     "channels": [
-      "NTVPlus.ca"
+      "NTVPlus.ca",
+      "canada.NTVPlus.ca"
     ],
     "sources": [
-      "guides/canada.xml"
+      "guides/Master.xml.gz",
+      "guides/canada.xml",
+      "guides/canada.xml.gz"
     ],
     "categories": [],
     "providerIds": {},
@@ -213512,10 +214179,13 @@
     "type": "other",
     "year": null,
     "channels": [
-      "NTVPlus.ca"
+      "NTVPlus.ca",
+      "canada.NTVPlus.ca"
     ],
     "sources": [
-      "guides/canada.xml"
+      "guides/Master.xml.gz",
+      "guides/canada.xml",
+      "guides/canada.xml.gz"
     ],
     "categories": [],
     "providerIds": {},
@@ -213705,6 +214375,25 @@
     "categories": [],
     "providerIds": {},
     "folder": "other/N/Nutcracker  The Motion Picture"
+  },
+  {
+    "key": "fe1f6e6fb11ca74cff94",
+    "name": "Nutcracker ----- Waltz of the Flowers",
+    "type": "other",
+    "year": null,
+    "channels": [
+      "MezzoLive.ca",
+      "canada.MezzoLive.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Music"
+    ],
+    "providerIds": {},
+    "folder": "other/N/Nutcracker ----- Waltz of the Flowers"
   },
   {
     "key": "c575d31ed8b6dcd11d33",
@@ -218307,10 +218996,14 @@
     "year": null,
     "channels": [
       "ABC.BOSTON.us",
+      "ABCWCVB-East.ca",
+      "ABCWKBW.ca",
       "CBSKIRO-West.ca",
       "GAME.SHOW.NETWORK.us",
       "GameShowNetwork.ca",
       "TVWarehouse.uk",
+      "canada.ABCWCVB-East.ca",
+      "canada.ABCWKBW.ca",
       "canada.GameShowNetwork.ca",
       "tvpassport.ABC.BOSTON.us",
       "tvpassport.GAME.SHOW.NETWORK.us",
@@ -218410,10 +219103,12 @@
     "type": "other",
     "year": null,
     "channels": [
+      "ATN.uk",
       "uk.ATN.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [],
     "providerIds": {},
@@ -218454,6 +219149,25 @@
     "categories": [],
     "providerIds": {},
     "folder": "other/O/ORANGE IS THE NEW BLACK"
+  },
+  {
+    "key": "ce4fdedfebec5a9106bf",
+    "name": "Orchestre National de Lille, Joshua Weilerstein: Pépin, Dutilleux, Franck",
+    "type": "other",
+    "year": null,
+    "channels": [
+      "MezzoLive.ca",
+      "canada.MezzoLive.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Music"
+    ],
+    "providerIds": {},
+    "folder": "other/O/Orchestre National de Lille, Joshua Weilerstein  Pépin, Dutilleux, Franck"
   },
   {
     "key": "a8030611bcc2c5b0f1d4",
@@ -218980,10 +219694,12 @@
     "type": "other",
     "year": null,
     "channels": [
+      "EmanChannel.uk",
       "uk.EmanChannel.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [],
     "providerIds": {},
@@ -219029,10 +219745,12 @@
     "type": "other",
     "year": null,
     "channels": [
+      "BabesandBrazzers.uk",
       "uk.BabesandBrazzers.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [
       "Adult"
@@ -223149,10 +223867,12 @@
     "type": "other",
     "year": null,
     "channels": [
+      "TelevisionX.uk",
       "uk.TelevisionX.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [
       "Adult"
@@ -228257,10 +228977,13 @@
     "type": "other",
     "year": null,
     "channels": [
-      "ABCWKBW.ca"
+      "ABCWKBW.ca",
+      "canada.ABCWKBW.ca"
     ],
     "sources": [
-      "guides/canada.xml"
+      "guides/Master.xml.gz",
+      "guides/canada.xml",
+      "guides/canada.xml.gz"
     ],
     "categories": [],
     "providerIds": {},
@@ -228606,10 +229329,12 @@
     "type": "other",
     "year": null,
     "channels": [
+      "Pitaara.uk",
       "uk.Pitaara.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [],
     "providerIds": {},
@@ -229486,6 +230211,7 @@
       "SportsnetPacific.ca",
       "SportsnetWest.ca",
       "canada.Sportsnet360.ca",
+      "canada.SportsnetEast.ca",
       "canada.SportsnetOne.ca",
       "canada.SportsnetOntario.ca",
       "canada.SportsnetPacific.ca",
@@ -229757,10 +230483,12 @@
     "type": "other",
     "year": null,
     "channels": [
+      "BBCR4Ex.uk",
       "uk.BBCR4Ex.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [],
     "providerIds": {},
@@ -252261,6 +252989,25 @@
     "folder": "other/P/Programmation estivale"
   },
   {
+    "key": "a6c092ec427548b1e6f0",
+    "name": "Programmes divers",
+    "type": "other",
+    "year": null,
+    "channels": [
+      "EMCITV.ca",
+      "canada.EMCITV.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Religion"
+    ],
+    "providerIds": {},
+    "folder": "other/P/Programmes divers"
+  },
+  {
     "key": "78c324660e8ccdc94233",
     "name": "Programmes Start at 07:00",
     "type": "other",
@@ -252684,10 +253431,12 @@
     "type": "other",
     "year": null,
     "channels": [
+      "IslamChannel.uk",
       "uk.IslamChannel.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [],
     "providerIds": {},
@@ -254183,10 +254932,12 @@
     "type": "other",
     "year": null,
     "channels": [
+      "IslamChannel.uk",
       "uk.IslamChannel.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [],
     "providerIds": {},
@@ -254452,6 +255203,25 @@
     "folder": "other/Q/QUEER EYE"
   },
   {
+    "key": "68c3e90858f5773a460d",
+    "name": "Quelle époque!",
+    "type": "other",
+    "year": null,
+    "channels": [
+      "TV5.ca",
+      "canada.TV5.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Talk"
+    ],
+    "providerIds": {},
+    "folder": "other/Q/Quelle époque!"
+  },
+  {
     "key": "b33122abd107524f0b71",
     "name": "QUENTIN TARANTINO MOVIES",
     "type": "other",
@@ -254714,10 +255484,12 @@
     "type": "other",
     "year": null,
     "channels": [
+      "IslamChannel.uk",
       "uk.IslamChannel.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [],
     "providerIds": {},
@@ -255539,10 +256311,12 @@
     "type": "other",
     "year": null,
     "channels": [
+      "LBC.uk",
       "uk.LBC.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [],
     "providerIds": {},
@@ -256088,10 +256862,12 @@
     "type": "other",
     "year": null,
     "channels": [
+      "BBCR1.uk",
       "uk.BBCR1.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [],
     "providerIds": {},
@@ -256649,10 +257425,12 @@
     "type": "other",
     "year": null,
     "channels": [
+      "BBCRWales.uk",
       "uk.BBCRWales.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [],
     "providerIds": {},
@@ -256742,6 +257520,23 @@
     "categories": [],
     "providerIds": {},
     "folder": "other/R/Radio X Live Sessions"
+  },
+  {
+    "key": "64bd185eb83cf12b7ce4",
+    "name": "Radiolab",
+    "type": "other",
+    "year": null,
+    "channels": [
+      "DocumentaryCanada.ca",
+      "canada.DocumentaryCanada.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [],
+    "providerIds": {},
+    "folder": "other/R/Radiolab"
   },
   {
     "key": "84c4704af041d3e7d7d3",
@@ -258223,10 +259018,12 @@
     "type": "other",
     "year": null,
     "channels": [
+      "TelevisionX.uk",
       "uk.TelevisionX.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [
       "Adult"
@@ -259293,10 +260090,12 @@
     "type": "other",
     "year": null,
     "channels": [
+      "AkaalChannel.uk",
       "uk.AkaalChannel.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [],
     "providerIds": {},
@@ -259404,10 +260203,12 @@
     "type": "other",
     "year": null,
     "channels": [
+      "DAYSTAR.uk",
       "uk.DAYSTAR.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [],
     "providerIds": {},
@@ -261063,10 +261864,12 @@
     "type": "other",
     "year": null,
     "channels": [
+      "RadioX.uk",
       "uk.RadioX.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [],
     "providerIds": {},
@@ -261485,10 +262288,12 @@
     "type": "other",
     "year": null,
     "channels": [
+      "Pitaara.uk",
       "uk.Pitaara.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [],
     "providerIds": {},
@@ -274610,6 +275415,30 @@
     "folder": "other/R/Roshni Sab Kay Liye"
   },
   {
+    "key": "75387ede254c08b1bc53",
+    "name": "Rosie's Rules",
+    "type": "other",
+    "year": null,
+    "channels": [
+      "KnowledgeNetwork.ca",
+      "canada.KnowledgeNetwork.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Adventure",
+      "Animated",
+      "Children",
+      "Educational",
+      "Entertainment",
+      "Family"
+    ],
+    "providerIds": {},
+    "folder": "other/R/Rosie's Rules"
+  },
+  {
     "key": "abe92c52c7254f7e8c28",
     "name": "Rosy formations",
     "type": "other",
@@ -278016,6 +278845,25 @@
     "folder": "other/S/Sariling Atin"
   },
   {
+    "key": "b7a03df1df6b1e8cecd0",
+    "name": "Sarita Devji Upadhyay",
+    "type": "other",
+    "year": null,
+    "channels": [
+      "AASTHA.ca",
+      "canada.AASTHA.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Religious"
+    ],
+    "providerIds": {},
+    "folder": "other/S/Sarita Devji Upadhyay"
+  },
+  {
     "key": "df0a11a1cf5d5dfcfdd1",
     "name": "SARKAR",
     "type": "other",
@@ -278369,10 +279217,12 @@
     "type": "other",
     "year": null,
     "channels": [
+      "UtsavBharat.uk",
       "uk.UtsavBharat.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [
       "Crime",
@@ -278387,10 +279237,12 @@
     "type": "other",
     "year": null,
     "channels": [
+      "UtsavBharat.uk",
       "uk.UtsavBharat.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [
       "Community",
@@ -278552,10 +279404,12 @@
     "type": "other",
     "year": null,
     "channels": [
+      "EWTNCatholic.uk",
       "uk.EWTNCatholic.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [],
     "providerIds": {},
@@ -279728,6 +280582,23 @@
     "categories": [],
     "providerIds": {},
     "folder": "other/S/Science Online"
+  },
+  {
+    "key": "79d424e938497f0d733e",
+    "name": "Science Unscripted",
+    "type": "other",
+    "year": null,
+    "channels": [
+      "DocumentaryCanada.ca",
+      "canada.DocumentaryCanada.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [],
+    "providerIds": {},
+    "folder": "other/S/Science Unscripted"
   },
   {
     "key": "684ad11cbd40fca97707",
@@ -282522,10 +283393,12 @@
     "type": "other",
     "year": null,
     "channels": [
+      "AdultChannel.uk",
       "uk.AdultChannel.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [
       "Adult"
@@ -283903,10 +284776,12 @@
     "type": "other",
     "year": null,
     "channels": [
+      "GEOTV.uk",
       "uk.GEOTV.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [],
     "providerIds": {},
@@ -285628,6 +286503,8 @@
       "canada.TSN+02.ca",
       "canada.TSN+03.ca",
       "canada.TSN+04.ca",
+      "canada.TSN+05.ca",
+      "canada.TSN+06.ca",
       "canada.TSN4K.ca",
       "canada.Tri-CityAmericans.whl",
       "canada.VancouverGiants.whl",
@@ -286812,10 +287689,12 @@
     "type": "other",
     "year": null,
     "channels": [
+      "EmanChannel.uk",
       "uk.EmanChannel.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [],
     "providerIds": {},
@@ -291860,10 +292739,12 @@
     "type": "other",
     "year": null,
     "channels": [
+      "EmanChannel.uk",
       "uk.EmanChannel.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [],
     "providerIds": {},
@@ -295111,6 +295992,25 @@
     "folder": "other/S/Sport Fishing TV"
   },
   {
+    "key": "f2c41e57e531dd093b2b",
+    "name": "Sport Mediaset XXL",
+    "type": "other",
+    "year": null,
+    "channels": [
+      "MediaSetItalia.ca",
+      "canada.MediaSetItalia.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Newsmagazine"
+    ],
+    "providerIds": {},
+    "folder": "other/S/Sport Mediaset XXL"
+  },
+  {
     "key": "ab59240c560940959523",
     "name": "Sport's Strangest Crimes",
     "type": "other",
@@ -297722,10 +298622,12 @@
     "type": "other",
     "year": null,
     "channels": [
+      "RallyTV.uk",
       "uk.RallyTV.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [],
     "providerIds": {},
@@ -297754,10 +298656,12 @@
     "type": "other",
     "year": null,
     "channels": [
+      "RallyTV.uk",
       "uk.RallyTV.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [],
     "providerIds": {},
@@ -297786,10 +298690,12 @@
     "type": "other",
     "year": null,
     "channels": [
+      "RallyTV.uk",
       "uk.RallyTV.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [],
     "providerIds": {},
@@ -297988,10 +298894,12 @@
     "type": "other",
     "year": null,
     "channels": [
+      "RallyTV.uk",
       "uk.RallyTV.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [],
     "providerIds": {},
@@ -298037,10 +298945,12 @@
     "type": "other",
     "year": null,
     "channels": [
+      "RallyTV.uk",
       "uk.RallyTV.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [],
     "providerIds": {},
@@ -299783,10 +300693,12 @@
     "type": "other",
     "year": null,
     "channels": [
+      "BabesandBrazzers.uk",
       "uk.BabesandBrazzers.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [
       "Adult"
@@ -300445,10 +301357,12 @@
     "type": "other",
     "year": null,
     "channels": [
+      "revelation.uk",
       "uk.revelation.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [],
     "providerIds": {},
@@ -301335,10 +302249,12 @@
     "type": "other",
     "year": null,
     "channels": [
+      "BabesandBrazzers.uk",
       "uk.BabesandBrazzers.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [
       "Adult"
@@ -304238,10 +305154,12 @@
     "type": "other",
     "year": null,
     "channels": [
+      "AdultChannel.uk",
       "uk.AdultChannel.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [
       "Adult"
@@ -304778,10 +305696,13 @@
     "type": "other",
     "year": null,
     "channels": [
-      "MezzoLive.ca"
+      "MezzoLive.ca",
+      "canada.MezzoLive.ca"
     ],
     "sources": [
-      "guides/canada.xml"
+      "guides/Master.xml.gz",
+      "guides/canada.xml",
+      "guides/canada.xml.gz"
     ],
     "categories": [
       "Music"
@@ -304823,6 +305744,25 @@
     ],
     "providerIds": {},
     "folder": "other/S/Symphonie n° 1, un poco allegretto e grazioso"
+  },
+  {
+    "key": "70f1963b84de2754f475",
+    "name": "Symphony no. 7 ----- Scherzo",
+    "type": "other",
+    "year": null,
+    "channels": [
+      "MezzoLive.ca",
+      "canada.MezzoLive.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Music"
+    ],
+    "providerIds": {},
+    "folder": "other/S/Symphony no. 7 ----- Scherzo"
   },
   {
     "key": "f673a596c34c55e3c01e",
@@ -306064,10 +307004,12 @@
     "type": "other",
     "year": null,
     "channels": [
+      "BabesandBrazzers.uk",
       "uk.BabesandBrazzers.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [
       "Adult"
@@ -308609,10 +309551,12 @@
     "type": "other",
     "year": null,
     "channels": [
+      "AdultChannel.uk",
       "uk.AdultChannel.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [
       "Adult"
@@ -310047,10 +310991,12 @@
     "type": "other",
     "year": null,
     "channels": [
+      "BBC6Music.uk",
       "uk.BBC6Music.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [],
     "providerIds": {},
@@ -310336,10 +311282,12 @@
     "type": "other",
     "year": null,
     "channels": [
+      "AdultChannel.uk",
       "uk.AdultChannel.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [
       "Adult"
@@ -310385,6 +311333,7 @@
       "canada.CBSWIVB-EAST.ca",
       "canada.FoxBusinessNews.ca",
       "canada.GameShowNetwork.ca",
+      "canada.NBCWBTS-East.ca",
       "lifetime-movies-east/1333",
       "tvpassport.AANDE.us",
       "tvpassport.ABC.BOSTON.us",
@@ -310541,15 +311490,20 @@
     "type": "other",
     "year": null,
     "channels": [
+      "MGMPresentsHorror.us",
+      "combined-fast.MGMPresentsHorror.us",
       "mgm-presents-horror",
       "plex.mgm-presents-horror"
     ],
     "sources": [
       "guides/Master.xml.gz",
       "guides/Plex.xml",
-      "guides/Plex.xml.gz"
+      "guides/Plex.xml.gz",
+      "guides/combinedfast.xml.gz"
     ],
-    "categories": [],
+    "categories": [
+      "Horror"
+    ],
     "providerIds": {},
     "folder": "other/T/The Amityville Horror"
   },
@@ -311274,10 +312228,12 @@
     "type": "other",
     "year": null,
     "channels": [
+      "BBC6Music.uk",
       "uk.BBC6Music.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [],
     "providerIds": {},
@@ -311368,10 +312324,12 @@
     "type": "other",
     "year": null,
     "channels": [
+      "EmanChannel.uk",
       "uk.EmanChannel.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [],
     "providerIds": {},
@@ -311383,6 +312341,8 @@
     "type": "other",
     "year": null,
     "channels": [
+      "MGMPresentsHorror.us",
+      "combined-fast.MGMPresentsHorror.us",
       "mgm-presents-horror",
       "plex.mgm-presents-horror"
     ],
@@ -311390,9 +312350,12 @@
       "guides/Master.xml.gz",
       "guides/Plex.xml",
       "guides/Plex.xml.gz",
+      "guides/combinedfast.xml.gz",
       "guides/mgm-horror.xml.gz"
     ],
-    "categories": [],
+    "categories": [
+      "Horror"
+    ],
     "providerIds": {},
     "folder": "other/T/The Believers"
   },
@@ -312177,10 +313140,12 @@
     "type": "other",
     "year": null,
     "channels": [
+      "TelevisionX.uk",
       "uk.TelevisionX.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [
       "Adult"
@@ -312823,15 +313788,20 @@
     "type": "other",
     "year": null,
     "channels": [
+      "MGMPresentsAction.us",
+      "combined-fast.MGMPresentsAction.us",
       "mgm-presents-action",
       "plex.mgm-presents-action"
     ],
     "sources": [
       "guides/Master.xml.gz",
       "guides/Plex.xml",
-      "guides/Plex.xml.gz"
+      "guides/Plex.xml.gz",
+      "guides/combinedfast.xml.gz"
     ],
-    "categories": [],
+    "categories": [
+      "Movies"
+    ],
     "providerIds": {},
     "folder": "other/T/The Bounty"
   },
@@ -312995,10 +313965,13 @@
     "type": "other",
     "year": null,
     "channels": [
-      "FILIPINOTv.ca"
+      "FILIPINOTv.ca",
+      "canada.FILIPINOTv.ca"
     ],
     "sources": [
-      "guides/canada.xml"
+      "guides/Master.xml.gz",
+      "guides/canada.xml",
+      "guides/canada.xml.gz"
     ],
     "categories": [
       "Bus./financial",
@@ -313902,6 +314875,7 @@
     "type": "other",
     "year": null,
     "channels": [
+      "BBCR4Ex.uk",
       "GREAT!romance+1.uk",
       "GREAT!romance.uk",
       "uk.BBCR4Ex.uk",
@@ -316716,10 +317690,12 @@
     "type": "other",
     "year": null,
     "channels": [
+      "BabesandBrazzers.uk",
       "uk.BabesandBrazzers.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [
       "Adult"
@@ -316893,10 +317869,12 @@
     "type": "other",
     "year": null,
     "channels": [
+      "revelation.uk",
       "uk.revelation.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [],
     "providerIds": {},
@@ -317829,10 +318807,12 @@
     "type": "other",
     "year": null,
     "channels": [
+      "PBSAmerica+1.uk",
       "uk.PBSAmerica+1.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [
       "Documentary",
@@ -318775,10 +319755,12 @@
     "type": "other",
     "year": null,
     "channels": [
+      "EWTNCatholic.uk",
       "uk.EWTNCatholic.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [],
     "providerIds": {},
@@ -319139,10 +320121,12 @@
     "type": "other",
     "year": null,
     "channels": [
+      "AdultChannel.uk",
       "uk.AdultChannel.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [
       "Adult"
@@ -319905,6 +320889,25 @@
     "folder": "other/T/The Jewish Jesus"
   },
   {
+    "key": "8391397a6ef294a0bb32",
+    "name": "The Jewish Story Explained",
+    "type": "other",
+    "year": null,
+    "channels": [
+      "JLTV.ca",
+      "canada.JLTV.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Religious"
+    ],
+    "providerIds": {},
+    "folder": "other/T/The Jewish Story Explained"
+  },
+  {
     "key": "bb4b5a1faefb102241f9",
     "name": "THE JIM GAFFIGAN SHOW",
     "type": "other",
@@ -320084,10 +321087,12 @@
     "type": "other",
     "year": null,
     "channels": [
+      "EWTNCatholic.uk",
       "uk.EWTNCatholic.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [],
     "providerIds": {},
@@ -321539,10 +322544,12 @@
     "type": "other",
     "year": null,
     "channels": [
+      "WorldWarTV.uk",
       "uk.WorldWarTV.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [
       "Explore"
@@ -324797,10 +325804,12 @@
     "type": "other",
     "year": null,
     "channels": [
+      "DAYSTAR.uk",
       "uk.DAYSTAR.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [],
     "providerIds": {},
@@ -324978,10 +325987,12 @@
     "type": "other",
     "year": null,
     "channels": [
+      "BabesandBrazzers.uk",
       "uk.BabesandBrazzers.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [
       "Adult"
@@ -325796,10 +326807,12 @@
     "type": "other",
     "year": null,
     "channels": [
+      "NOW70s.uk",
       "uk.NOW70s.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [
       "Entertainment",
@@ -326199,10 +327212,12 @@
     "type": "other",
     "year": null,
     "channels": [
+      "NHKWorld.uk",
       "uk.NHKWorld.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [],
     "providerIds": {},
@@ -328051,10 +329066,12 @@
     "type": "other",
     "year": null,
     "channels": [
+      "BabyTV.uk",
       "uk.BabyTV.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [
       "Animation",
@@ -328062,6 +329079,29 @@
     ],
     "providerIds": {},
     "folder": "other/T/The Tiny Bunch"
+  },
+  {
+    "key": "50425d1f09ad5bf97633",
+    "name": "The Tiny Chef Show",
+    "type": "other",
+    "year": null,
+    "channels": [
+      "KnowledgeNetwork.ca",
+      "canada.KnowledgeNetwork.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Animated",
+      "Children",
+      "Cooking",
+      "Educational",
+      "Family"
+    ],
+    "providerIds": {},
+    "folder": "other/T/The Tiny Chef Show"
   },
   {
     "key": "114e3b1c68272e83f166",
@@ -328816,10 +329856,12 @@
     "type": "other",
     "year": null,
     "channels": [
+      "PBSHistory.uk",
       "uk.PBSHistory.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [
       "Explore"
@@ -329058,10 +330100,12 @@
     "type": "other",
     "year": null,
     "channels": [
+      "talkSPORT.uk",
       "uk.talkSPORT.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [],
     "providerIds": {},
@@ -329798,10 +330842,13 @@
     "type": "other",
     "year": null,
     "channels": [
-      "FILIPINOTv.ca"
+      "FILIPINOTv.ca",
+      "canada.FILIPINOTv.ca"
     ],
     "sources": [
-      "guides/canada.xml"
+      "guides/Master.xml.gz",
+      "guides/canada.xml",
+      "guides/canada.xml.gz"
     ],
     "categories": [
       "Community"
@@ -330374,10 +331421,12 @@
     "type": "other",
     "year": null,
     "channels": [
+      "BabesandBrazzers.uk",
       "uk.BabesandBrazzers.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [
       "Adult"
@@ -330447,6 +331496,23 @@
     ],
     "providerIds": {},
     "folder": "other/T/Think You Know Tokyo"
+  },
+  {
+    "key": "adcf2e1467ee75fe83e3",
+    "name": "This American Life",
+    "type": "other",
+    "year": null,
+    "channels": [
+      "DocumentaryCanada.ca",
+      "canada.DocumentaryCanada.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [],
+    "providerIds": {},
+    "folder": "other/T/This American Life"
   },
   {
     "key": "6addeeb72ab901de195d",
@@ -330610,6 +331676,23 @@
     ],
     "providerIds": {},
     "folder": "other/T/This Is BBC TWO"
+  },
+  {
+    "key": "5b35b8a1a8639d995a0d",
+    "name": "This is Canada",
+    "type": "other",
+    "year": null,
+    "channels": [
+      "DocumentaryCanada.ca",
+      "canada.DocumentaryCanada.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [],
+    "providerIds": {},
+    "folder": "other/T/This is Canada"
   },
   {
     "key": "3e2210bcaec63a5454ac",
@@ -331763,10 +332846,12 @@
     "type": "other",
     "year": null,
     "channels": [
+      "AdultChannel.uk",
       "uk.AdultChannel.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [
       "Adult"
@@ -333685,6 +334770,8 @@
     "type": "other",
     "year": null,
     "channels": [
+      "SkySportsUltraHD.uk",
+      "SkySportsUltraHD2.uk",
       "metal-rocks",
       "plex.metal-rocks",
       "uk.SkySportsUltraHD.uk",
@@ -333693,7 +334780,8 @@
     "sources": [
       "guides/Master.xml.gz",
       "guides/Plex.xml",
-      "guides/Plex.xml.gz"
+      "guides/Plex.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [
       "Entertainment"
@@ -333707,6 +334795,12 @@
     "type": "other",
     "year": null,
     "channels": [
+      "BirminghamTV.uk",
+      "BristolTV.uk",
+      "LeedsTV.uk",
+      "LiverpoolTV.uk",
+      "NorthWalesTV.uk",
+      "TyneandWearTV.uk",
       "uk.BirminghamTV.uk",
       "uk.BristolTV.uk",
       "uk.LeedsTV.uk",
@@ -333715,7 +334809,8 @@
       "uk.TyneandWearTV.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [
       "Documentary"
@@ -335795,10 +336890,13 @@
     "year": null,
     "channels": [
       "CJON-NTV.ca",
-      "NTVPlus.ca"
+      "NTVPlus.ca",
+      "canada.NTVPlus.ca"
     ],
     "sources": [
-      "guides/canada.xml"
+      "guides/Master.xml.gz",
+      "guides/canada.xml",
+      "guides/canada.xml.gz"
     ],
     "categories": [
       "Documentary"
@@ -336013,10 +337111,12 @@
     "type": "other",
     "year": null,
     "channels": [
+      "NHKWorld.uk",
       "uk.NHKWorld.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [
       "Documentary",
@@ -343197,10 +344297,12 @@
     "type": "other",
     "year": null,
     "channels": [
+      "NOWRock.uk",
       "uk.NOWRock.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [
       "Music"
@@ -355791,14 +356893,35 @@
     "type": "other",
     "year": null,
     "channels": [
+      "VirginRadio.uk",
       "uk.VirginRadio.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [],
     "providerIds": {},
     "folder": "other/V/Vicki Blight"
+  },
+  {
+    "key": "8a147add461389809694",
+    "name": "Victoria Symphony - Messiah by Candlelight",
+    "type": "other",
+    "year": null,
+    "channels": [
+      "CHEK.ca",
+      "canada.CHEK.ca"
+    ],
+    "sources": [
+      "guides/Master.xml.gz",
+      "guides/canada.xml.gz"
+    ],
+    "categories": [
+      "Music"
+    ],
+    "providerIds": {},
+    "folder": "other/V/Victoria Symphony - Messiah by Candlelight"
   },
   {
     "key": "12120d5fca06bb61ce65",
@@ -356404,10 +357527,12 @@
     "type": "other",
     "year": null,
     "channels": [
+      "TelevisionX.uk",
       "uk.TelevisionX.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [
       "Adult"
@@ -359424,10 +360549,12 @@
     "type": "other",
     "year": null,
     "channels": [
+      "BabesandBrazzers.uk",
       "uk.BabesandBrazzers.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [
       "Adult"
@@ -360050,10 +361177,12 @@
     "type": "other",
     "year": null,
     "channels": [
+      "BBCR4.uk",
       "uk.BBCR4.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [],
     "providerIds": {},
@@ -360884,10 +362013,12 @@
     "type": "other",
     "year": null,
     "channels": [
+      "BBCParliament.uk",
       "uk.BBCParliament.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [
       "Politics",
@@ -360921,10 +362052,12 @@
     "type": "other",
     "year": null,
     "channels": [
+      "BBCR4Ex.uk",
       "uk.BBCR4Ex.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [],
     "providerIds": {},
@@ -361995,10 +363128,12 @@
     "type": "other",
     "year": null,
     "channels": [
+      "IslamChannel.uk",
       "uk.IslamChannel.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [],
     "providerIds": {},
@@ -363628,10 +364763,12 @@
     "type": "other",
     "year": null,
     "channels": [
+      "GodChannel.uk",
       "uk.GodChannel.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [
       "Religious"
@@ -364256,10 +365393,13 @@
     "type": "other",
     "year": null,
     "channels": [
-      "JLTV.ca"
+      "JLTV.ca",
+      "canada.JLTV.ca"
     ],
     "sources": [
-      "guides/canada.xml"
+      "guides/Master.xml.gz",
+      "guides/canada.xml",
+      "guides/canada.xml.gz"
     ],
     "categories": [
       "Community"
@@ -364660,10 +365800,12 @@
     "type": "other",
     "year": null,
     "channels": [
+      "BabesandBrazzers.uk",
       "uk.BabesandBrazzers.uk"
     ],
     "sources": [
-      "guides/Master.xml.gz"
+      "guides/Master.xml.gz",
+      "guides/uk.xml.gz"
     ],
     "categories": [
       "Adult"
