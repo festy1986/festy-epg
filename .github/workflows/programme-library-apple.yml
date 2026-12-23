@@ -58,7 +58,9 @@ jobs:
            text=' '.join(text.split()).strip()
            return text if complete(text) else None
           SOURCE={'tmdb':'TMDB','tvdb':'TheTVDB','trakt':'Trakt','tvmaze':'TVMaze','apple':'Apple'}[P]
-          changed=set(); write_lock=threading.Lock()
+          changed=set(); write_lock=threading.RLock(); stats_lock=threading.Lock(); stats={}
+          def bump(k,n=1):
+           with stats_lock:stats[k]=stats.get(k,0)+n
           def emit(base,typ,row,season=None,episode=None):
            if not isinstance(row,dict):return
            name=row.get('name') or row.get('title') or row.get('trackName') or row.get('collectionName')
@@ -75,9 +77,9 @@ jobs:
              if not text:continue
              entries=item.setdefault('synopsisCandidates',[]); entry=next((x for x in entries if x['description']==text),None)
              if entry is None:
-              entry={'description':text,'characterCount':len(text),'truncationStatus':'apparently-complete','eligible':True,'metadataVariants':[]};entries.append(entry)
+              entry={'description':text,'characterCount':len(text),'truncationStatus':'apparently-complete','eligible':True,'metadataVariants':[]};entries.append(entry);bump('new_synopses')
              if v not in entry['metadataVariants']:entry['metadataVariants'].append(v)
-            save(path,obj);changed.add(path)
+            save(path,obj);changed.add(path);bump('records_written')
           def emit_episode(folder,n,row):
            e=row.get('episode_number',row.get('number',row.get('episodeNumber',row.get('trackNumber'))))
            if not isinstance(e,int):return
@@ -89,19 +91,24 @@ jobs:
             if stop.is_set() or time.monotonic()>deadline: raise RuntimeError('deferred')
             with lock:
              wait=max(0,next_call-time.monotonic()); next_call=max(next_call,time.monotonic())+1/rate
-            time.sleep(wait)
+            if wait>5: bump('rate_waits')
+            if stop.wait(wait):raise RuntimeError('deferred')
+            bump('requests')
             try:
              req=urllib.request.Request(url,data=json.dumps(body).encode() if body is not None else None,headers={'User-Agent':'ProgrammeLibrary/1.0','Content-Type':'application/json',**(headers or {})})
-             with urllib.request.urlopen(req,timeout=30) as r: return json.load(r)
+             with urllib.request.urlopen(req,timeout=30) as r:
+              result=json.load(r);bump('responses');return result
             except urllib.error.HTTPError as e:
+             bump('http_'+str(e.code))
              if e.code==404: return None
              if e.code in (401,403): stop.set(); raise RuntimeError('provider access denied')
              if e.code==429:
               try: delay=max(1,float(e.headers.get('Retry-After',60)))
               except ValueError: delay=60
               with lock: next_call=max(next_call,time.monotonic()+delay)
+              print(f"{P}: rate limited; cooldown {delay:.0f}s",flush=True)
              elif e.code<500: raise RuntimeError('HTTP '+str(e.code))
-            except (OSError,ValueError): pass
+            except (OSError,ValueError): bump('network_errors')
             time.sleep(min(30,2**attempt))
            raise RuntimeError('request failed after retries')
           def api(path,params=None):
@@ -175,13 +182,13 @@ jobs:
              overview.extend(data.get('results',[]))
             if not movie:
              for n in sorted({x.get('collectionId') for x in overview if x.get('kind')=='tv-episode' and x.get('collectionId')}):
-    
+          
                for x in overview:
                 if x.get('collectionId')!=n or x.get('kind')!='tv-episode':continue
                 m=re.search(r'(?:Season|Series)\s+(\d+)',x.get('collectionName',''),re.I)
                 if m:emit_episode(folder,int(m[1]),x)
            if overview is None:raise RuntimeError('missing overview')
- 
+          
            if P=='tvdb':overview=overview.get('data') or {}
            for row in (overview if isinstance(overview,list) else [overview]):
             if row.get('kind')=='tv-episode':continue
@@ -197,28 +204,41 @@ jobs:
             if P=='tvmaze' and movie:state='unsupported'
             elif not ids:state='unmatched'
             elif len(ids)>1 and not (P=='apple' and not movie):state='ambiguous'
-            else:collect(r,folder,movie,ids);state='available-catalogue' if P=='apple' else 'complete'
-            save(status,{'status':state,'time':time.time(),'providerIds':ids});
-            with write_lock:changed.add(status)
+            else:bump('matched');collect(r,folder,movie,ids);state='available-catalogue' if P=='apple' else 'complete'
+            with write_lock:
+             save(status,{'status':state,'time':time.time(),'providerIds':ids});changed.add(status)
             return state
            except Exception as e:
             print(P,r['name'],str(e),flush=True);return 'deferred'
           def git(*args):return sp.run(['git',*args],check=True)
           def checkpoint():
-           # stage only files owned by this provider; no discovery or other provider records
-           for p in sorted(changed):git('add',str(p))
-           if sp.run(['git','diff','--cached','--quiet']).returncode==0:return
-           git('commit','-m',f'Checkpoint {P} programme library [skip ci]')
-           for _ in range(8):
-            if sp.run(['git','push','origin','HEAD:'+os.environ['TARGET_BRANCH']]).returncode==0:changed.clear();return
-            git('pull','--rebase','--autostash','origin',os.environ['TARGET_BRANCH']);time.sleep(2)
-           raise RuntimeError('push failed')
+           # Pause file writes only during git operations, not while waiting for network workers.
+           with write_lock:
+            paths=sorted(changed)
+            if not paths:return
+            print(f'Checkpoint starting: {len(paths)} files',flush=True)
+            for j in range(0,len(paths),500):git('add','--',*[str(p) for p in paths[j:j+500]])
+            if sp.run(['git','diff','--cached','--quiet']).returncode==0:changed.clear();return
+            git('commit','-m',f'Checkpoint {P} programme library [skip ci]')
+            for _ in range(8):
+             if sp.run(['git','push','origin','HEAD:'+os.environ['TARGET_BRANCH']]).returncode==0:
+              changed.clear();print(f'Checkpoint saved: {len(paths)} files',flush=True);return
+             git('pull','--rebase','--autostash','origin',os.environ['TARGET_BRANCH']);time.sleep(2)
+            raise RuntimeError('push failed')
           manifest=ROOT/'index.json'
           if not manifest.exists():raise SystemExit('Waiting for partitioned discovery inventory')
           records={}
           for part in json.loads(manifest.read_text())['partitions']:records.update(json.loads((ROOT/part).read_text()))
           print('Inventory:',len(records),flush=True)
-          counts={}; last=time.monotonic()
+          counts={}; last=time.monotonic(); started=last; last_report=0
+          print(f'Workers: {workers}; request rate: {rate}/s',flush=True)
+          def report(active):
+           finished=sum(counts.values()); total=len(records); pct=100*finished/max(1,total); filled=int(pct/5)
+           with stats_lock:snapshot=dict(stats)
+           elapsed=max(1,time.monotonic()-started)
+           eta=(total-finished)*elapsed/finished if finished else None
+           print(f"[{ '#' * filled}{'-' * (20-filled)}] {pct:.2f}% | {finished}/{total} | active={active} | ETA={eta/3600:.1f}h" if eta is not None else f"[{'-'*20}] 0.00% | 0/{total} | active={active} | ETA pending",flush=True)
+           print(f'Outcomes: {counts} | API/storage: {snapshot}',flush=True)
           with cf.ThreadPoolExecutor(max_workers=workers) as pool:
            it=iter(records.items()); pending=set()
            def fill():
@@ -226,17 +246,14 @@ jobs:
              pair=next(it,None)
              if pair is None:break
              pending.add(pool.submit(work,pair))
-           fill()
+           fill();report(len(pending));last_report=time.monotonic()
            while pending:
-            done,pending=cf.wait(pending,timeout=10,return_when=cf.FIRST_COMPLETED)
+            done,pending=cf.wait(pending,timeout=5,return_when=cf.FIRST_COMPLETED)
             for f in done:
-             s=f.result();counts[s]=counts.get(s,0)+1
-            if time.monotonic()-last>=300:
-             # drain active writers before staging
-             for f in pending:
-              s=f.result();counts[s]=counts.get(s,0)+1
-             pending.clear();checkpoint();print(counts,flush=True);last=time.monotonic()
+             state=f.result();counts[state]=counts.get(state,0)+1
+            if time.monotonic()-last_report>=30:report(len(pending));last_report=time.monotonic()
+            if time.monotonic()-last>=300:checkpoint();last=time.monotonic()
             fill()
-          checkpoint();print('Receipt:',counts,flush=True)
+          checkpoint();report(0);print('Receipt:',counts,flush=True)
           PYTHON
           python -u /tmp/collect.py
