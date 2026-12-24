@@ -42,6 +42,31 @@
               }
             }
           ]
+        },
+        {
+          "description": "The Doctor and Sarah race to save the mortally wounded Eldrad. But they find that everything is not quite as she told them.",
+          "characterCount": 123,
+          "truncationStatus": "apparently-complete",
+          "eligible": true,
+          "metadataVariants": [
+            {
+              "type": "episode",
+              "name": "The Hand of Fear (4)",
+              "season": 14,
+              "episode": 24,
+              "originalAirDate": "1976-10-23",
+              "providerIds": {
+                "tvdb": 302848
+              },
+              "duration": 25,
+              "sourcePath": "TheTVDB",
+              "entertainmentProduct": {
+                "type": "episode",
+                "name": "The Hand of Fear (4)",
+                "id": 302848
+              }
+            }
+          ]
         }
       ],
       "metadataVariants": [
@@ -60,6 +85,23 @@
             "type": "episode",
             "name": "The Talons of Weng-Chiang (4)",
             "id": 297542
+          }
+        },
+        {
+          "type": "episode",
+          "name": "The Hand of Fear (4)",
+          "season": 14,
+          "episode": 24,
+          "originalAirDate": "1976-10-23",
+          "providerIds": {
+            "tvdb": 302848
+          },
+          "duration": 25,
+          "sourcePath": "TheTVDB",
+          "entertainmentProduct": {
+            "type": "episode",
+            "name": "The Hand of Fear (4)",
+            "id": 302848
           }
         }
       ]

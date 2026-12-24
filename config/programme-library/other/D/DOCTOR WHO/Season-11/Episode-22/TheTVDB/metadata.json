@@ -42,6 +42,31 @@
               }
             }
           ]
+        },
+        {
+          "description": "The Doctor attempts to solve the mystery of the monster invasion. His first move - the capture of a dinosaur.",
+          "characterCount": 109,
+          "truncationStatus": "apparently-complete",
+          "eligible": true,
+          "metadataVariants": [
+            {
+              "type": "episode",
+              "name": "Invasion of the Dinosaurs (2)",
+              "season": 11,
+              "episode": 22,
+              "originalAirDate": "1974-01-19",
+              "providerIds": {
+                "tvdb": 302833
+              },
+              "duration": 25,
+              "sourcePath": "TheTVDB",
+              "entertainmentProduct": {
+                "type": "episode",
+                "name": "Invasion of the Dinosaurs (2)",
+                "id": 302833
+              }
+            }
+          ]
         }
       ],
       "metadataVariants": [
@@ -60,6 +85,23 @@
             "type": "episode",
             "name": "Planet of the Spiders (2)",
             "id": 297468
+          }
+        },
+        {
+          "type": "episode",
+          "name": "Invasion of the Dinosaurs (2)",
+          "season": 11,
+          "episode": 22,
+          "originalAirDate": "1974-01-19",
+          "providerIds": {
+            "tvdb": 302833
+          },
+          "duration": 25,
+          "sourcePath": "TheTVDB",
+          "entertainmentProduct": {
+            "type": "episode",
+            "name": "Invasion of the Dinosaurs (2)",
+            "id": 302833
           }
         }
       ]
