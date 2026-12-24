@@ -42,6 +42,31 @@
               }
             }
           ]
+        },
+        {
+          "description": "The Gummies find a gummiscope but have to destroy it to prevent Igthorn from getting it to destroy Castle Dunwyn.",
+          "characterCount": 113,
+          "truncationStatus": "apparently-complete",
+          "eligible": true,
+          "metadataVariants": [
+            {
+              "type": "episode",
+              "name": "Light Makes Right",
+              "season": 1,
+              "episode": 13,
+              "originalAirDate": "1985-12-21",
+              "providerIds": {
+                "tvdb": 394346
+              },
+              "duration": 25,
+              "sourcePath": "TheTVDB",
+              "entertainmentProduct": {
+                "type": "episode",
+                "name": "Light Makes Right",
+                "id": 394346
+              }
+            }
+          ]
         }
       ],
       "metadataVariants": [
@@ -60,6 +85,23 @@
             "type": "episode",
             "name": "Night of the Gargoyle",
             "id": 331237
+          }
+        },
+        {
+          "type": "episode",
+          "name": "Light Makes Right",
+          "season": 1,
+          "episode": 13,
+          "originalAirDate": "1985-12-21",
+          "providerIds": {
+            "tvdb": 394346
+          },
+          "duration": 25,
+          "sourcePath": "TheTVDB",
+          "entertainmentProduct": {
+            "type": "episode",
+            "name": "Light Makes Right",
+            "id": 394346
           }
         }
       ]

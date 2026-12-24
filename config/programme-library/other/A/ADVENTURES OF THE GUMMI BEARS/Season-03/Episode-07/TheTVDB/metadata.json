@@ -42,6 +42,31 @@
               }
             }
           ]
+        },
+        {
+          "description": "The Gummi Bears rediscover the ancient city of Gummadoon, which appears for one day every 100 years.",
+          "characterCount": 100,
+          "truncationStatus": "apparently-complete",
+          "eligible": true,
+          "metadataVariants": [
+            {
+              "type": "episode",
+              "name": "The Knights of Gummadoon",
+              "season": 3,
+              "episode": 7,
+              "originalAirDate": "1987-12-05",
+              "providerIds": {
+                "tvdb": 394689
+              },
+              "duration": 25,
+              "sourcePath": "TheTVDB",
+              "entertainmentProduct": {
+                "type": "episode",
+                "name": "The Knights of Gummadoon",
+                "id": 394689
+              }
+            }
+          ]
         }
       ],
       "metadataVariants": [
@@ -60,6 +85,23 @@
             "type": "episode",
             "name": "Day of the Beevilweevils",
             "id": 331276
+          }
+        },
+        {
+          "type": "episode",
+          "name": "The Knights of Gummadoon",
+          "season": 3,
+          "episode": 7,
+          "originalAirDate": "1987-12-05",
+          "providerIds": {
+            "tvdb": 394689
+          },
+          "duration": 25,
+          "sourcePath": "TheTVDB",
+          "entertainmentProduct": {
+            "type": "episode",
+            "name": "The Knights of Gummadoon",
+            "id": 394689
           }
         }
       ]

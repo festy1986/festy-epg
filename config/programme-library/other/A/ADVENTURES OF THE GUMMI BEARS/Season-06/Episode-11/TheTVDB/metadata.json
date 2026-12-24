@@ -42,6 +42,31 @@
               }
             }
           ]
+        },
+        {
+          "description": "The Carpies make Sunni their queen.",
+          "characterCount": 35,
+          "truncationStatus": "apparently-complete",
+          "eligible": true,
+          "metadataVariants": [
+            {
+              "type": "episode",
+              "name": "Queen of the Carpies",
+              "season": 6,
+              "episode": 11,
+              "originalAirDate": "1990-11-15",
+              "providerIds": {
+                "tvdb": 182597
+              },
+              "duration": 25,
+              "sourcePath": "TheTVDB",
+              "entertainmentProduct": {
+                "type": "episode",
+                "name": "Queen of the Carpies",
+                "id": 182597
+              }
+            }
+          ]
         }
       ],
       "metadataVariants": [
@@ -60,6 +85,23 @@
             "type": "episode",
             "name": "True Gritty",
             "id": 182601
+          }
+        },
+        {
+          "type": "episode",
+          "name": "Queen of the Carpies",
+          "season": 6,
+          "episode": 11,
+          "originalAirDate": "1990-11-15",
+          "providerIds": {
+            "tvdb": 182597
+          },
+          "duration": 25,
+          "sourcePath": "TheTVDB",
+          "entertainmentProduct": {
+            "type": "episode",
+            "name": "Queen of the Carpies",
+            "id": 182597
           }
         }
       ]

@@ -42,6 +42,31 @@
               }
             }
           ]
+        },
+        {
+          "description": "The Ogres kidnap Grammi and take her to Castle Drekmore, where Duke Igthorn attempts to coax the recipe for Gummiberry juice from her.",
+          "characterCount": 134,
+          "truncationStatus": "apparently-complete",
+          "eligible": true,
+          "metadataVariants": [
+            {
+              "type": "episode",
+              "name": "The Secret of the Juice",
+              "season": 1,
+              "episode": 9,
+              "originalAirDate": "1985-11-23",
+              "providerIds": {
+                "tvdb": 182549
+              },
+              "duration": 25,
+              "sourcePath": "TheTVDB",
+              "entertainmentProduct": {
+                "type": "episode",
+                "name": "The Secret of the Juice",
+                "id": 182549
+              }
+            }
+          ]
         }
       ],
       "metadataVariants": [
@@ -60,6 +85,23 @@
             "type": "episode",
             "name": "A Gummi by Any Other Name",
             "id": 182546
+          }
+        },
+        {
+          "type": "episode",
+          "name": "The Secret of the Juice",
+          "season": 1,
+          "episode": 9,
+          "originalAirDate": "1985-11-23",
+          "providerIds": {
+            "tvdb": 182549
+          },
+          "duration": 25,
+          "sourcePath": "TheTVDB",
+          "entertainmentProduct": {
+            "type": "episode",
+            "name": "The Secret of the Juice",
+            "id": 182549
           }
         }
       ]

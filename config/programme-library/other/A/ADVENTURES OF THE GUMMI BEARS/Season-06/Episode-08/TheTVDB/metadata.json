@@ -42,6 +42,56 @@
               }
             }
           ]
+        },
+        {
+          "description": "Grammi tries to become a better cook. She uses new ingredients that lead to trouble.",
+          "characterCount": 84,
+          "truncationStatus": "apparently-complete",
+          "eligible": true,
+          "metadataVariants": [
+            {
+              "type": "episode",
+              "name": "A Recipe for Trouble",
+              "season": 6,
+              "episode": 8,
+              "originalAirDate": "1990-11-06",
+              "providerIds": {
+                "tvdb": 877861
+              },
+              "duration": 11,
+              "sourcePath": "TheTVDB",
+              "entertainmentProduct": {
+                "type": "episode",
+                "name": "A Recipe for Trouble",
+                "id": 877861
+              }
+            }
+          ]
+        },
+        {
+          "description": "Lady Bane is getting old so she takes a piece of Sunni's hair to make her young again which leaves Sunni old.",
+          "characterCount": 109,
+          "truncationStatus": "apparently-complete",
+          "eligible": true,
+          "metadataVariants": [
+            {
+              "type": "episode",
+              "name": "Rocking Chair Bear",
+              "season": 6,
+              "episode": 8,
+              "originalAirDate": "1991-02-18",
+              "providerIds": {
+                "tvdb": 182598
+              },
+              "duration": 25,
+              "sourcePath": "TheTVDB",
+              "entertainmentProduct": {
+                "type": "episode",
+                "name": "Rocking Chair Bear",
+                "id": 182598
+              }
+            }
+          ]
         }
       ],
       "metadataVariants": [
@@ -60,6 +110,40 @@
             "type": "episode",
             "name": "Once More, the Crimson Avenger",
             "id": 182599
+          }
+        },
+        {
+          "type": "episode",
+          "name": "A Recipe for Trouble",
+          "season": 6,
+          "episode": 8,
+          "originalAirDate": "1990-11-06",
+          "providerIds": {
+            "tvdb": 877861
+          },
+          "duration": 11,
+          "sourcePath": "TheTVDB",
+          "entertainmentProduct": {
+            "type": "episode",
+            "name": "A Recipe for Trouble",
+            "id": 877861
+          }
+        },
+        {
+          "type": "episode",
+          "name": "Rocking Chair Bear",
+          "season": 6,
+          "episode": 8,
+          "originalAirDate": "1991-02-18",
+          "providerIds": {
+            "tvdb": 182598
+          },
+          "duration": 25,
+          "sourcePath": "TheTVDB",
+          "entertainmentProduct": {
+            "type": "episode",
+            "name": "Rocking Chair Bear",
+            "id": 182598
           }
         }
       ]

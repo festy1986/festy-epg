@@ -42,6 +42,56 @@
               }
             }
           ]
+        },
+        {
+          "description": "Zummi is talking and casting spells in his sleep.",
+          "characterCount": 49,
+          "truncationStatus": "apparently-complete",
+          "eligible": true,
+          "metadataVariants": [
+            {
+              "type": "episode",
+              "name": "Zummi in Slumberland",
+              "season": 6,
+              "episode": 7,
+              "originalAirDate": "1990-09-25",
+              "providerIds": {
+                "tvdb": 182595
+              },
+              "duration": 11,
+              "sourcePath": "TheTVDB",
+              "entertainmentProduct": {
+                "type": "episode",
+                "name": "Zummi in Slumberland",
+                "id": 182595
+              }
+            }
+          ]
+        },
+        {
+          "description": "The Carpies make Sunni their queen.",
+          "characterCount": 35,
+          "truncationStatus": "apparently-complete",
+          "eligible": true,
+          "metadataVariants": [
+            {
+              "type": "episode",
+              "name": "Queen of the Carpies",
+              "season": 6,
+              "episode": 7,
+              "originalAirDate": "1990-11-15",
+              "providerIds": {
+                "tvdb": 182597
+              },
+              "duration": 25,
+              "sourcePath": "TheTVDB",
+              "entertainmentProduct": {
+                "type": "episode",
+                "name": "Queen of the Carpies",
+                "id": 182597
+              }
+            }
+          ]
         }
       ],
       "metadataVariants": [
@@ -60,6 +110,40 @@
             "type": "episode",
             "name": "Thornberry to the Rescue",
             "id": 182592
+          }
+        },
+        {
+          "type": "episode",
+          "name": "Zummi in Slumberland",
+          "season": 6,
+          "episode": 7,
+          "originalAirDate": "1990-09-25",
+          "providerIds": {
+            "tvdb": 182595
+          },
+          "duration": 11,
+          "sourcePath": "TheTVDB",
+          "entertainmentProduct": {
+            "type": "episode",
+            "name": "Zummi in Slumberland",
+            "id": 182595
+          }
+        },
+        {
+          "type": "episode",
+          "name": "Queen of the Carpies",
+          "season": 6,
+          "episode": 7,
+          "originalAirDate": "1990-11-15",
+          "providerIds": {
+            "tvdb": 182597
+          },
+          "duration": 25,
+          "sourcePath": "TheTVDB",
+          "entertainmentProduct": {
+            "type": "episode",
+            "name": "Queen of the Carpies",
+            "id": 182597
           }
         }
       ]

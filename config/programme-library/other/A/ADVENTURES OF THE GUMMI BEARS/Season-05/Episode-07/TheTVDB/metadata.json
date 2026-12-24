@@ -42,6 +42,31 @@
               }
             }
           ]
+        },
+        {
+          "description": "Trolls are on the loose again, and this time they've hijacked an ancient Gummi digging machine.",
+          "characterCount": 95,
+          "truncationStatus": "apparently-complete",
+          "eligible": true,
+          "metadataVariants": [
+            {
+              "type": "episode",
+              "name": "Beg, Burrow and Steal",
+              "season": 5,
+              "episode": 7,
+              "originalAirDate": "1989-10-21",
+              "providerIds": {
+                "tvdb": 331314
+              },
+              "duration": 25,
+              "sourcePath": "TheTVDB",
+              "entertainmentProduct": {
+                "type": "episode",
+                "name": "Beg, Burrow and Steal",
+                "id": 331314
+              }
+            }
+          ]
         }
       ],
       "metadataVariants": [
@@ -60,6 +85,23 @@
             "type": "episode",
             "name": "The World According to Gusto",
             "id": 877651
+          }
+        },
+        {
+          "type": "episode",
+          "name": "Beg, Burrow and Steal",
+          "season": 5,
+          "episode": 7,
+          "originalAirDate": "1989-10-21",
+          "providerIds": {
+            "tvdb": 331314
+          },
+          "duration": 25,
+          "sourcePath": "TheTVDB",
+          "entertainmentProduct": {
+            "type": "episode",
+            "name": "Beg, Burrow and Steal",
+            "id": 331314
           }
         }
       ]

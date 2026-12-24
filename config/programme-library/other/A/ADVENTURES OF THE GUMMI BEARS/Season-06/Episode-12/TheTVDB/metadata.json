@@ -17,7 +17,58 @@
         "id": 382792
       },
       "description": null,
-      "synopsisCandidates": [],
+      "synopsisCandidates": [
+        {
+          "description": "Cubbi sees Gritty's true hatred for humans.",
+          "characterCount": 43,
+          "truncationStatus": "apparently-complete",
+          "eligible": true,
+          "metadataVariants": [
+            {
+              "type": "episode",
+              "name": "True Gritty",
+              "season": 6,
+              "episode": 12,
+              "originalAirDate": "1990-11-19",
+              "providerIds": {
+                "tvdb": 182601
+              },
+              "duration": 25,
+              "sourcePath": "TheTVDB",
+              "entertainmentProduct": {
+                "type": "episode",
+                "name": "True Gritty",
+                "id": 182601
+              }
+            }
+          ]
+        },
+        {
+          "description": "Igthorn switches places with his twin brother to get conrol over Dunwyn Castle and become king.",
+          "characterCount": 95,
+          "truncationStatus": "apparently-complete",
+          "eligible": true,
+          "metadataVariants": [
+            {
+              "type": "episode",
+              "name": "Trading Faces",
+              "season": 6,
+              "episode": 12,
+              "originalAirDate": "1991-02-19",
+              "providerIds": {
+                "tvdb": 182602
+              },
+              "duration": 25,
+              "sourcePath": "TheTVDB",
+              "entertainmentProduct": {
+                "type": "episode",
+                "name": "Trading Faces",
+                "id": 182602
+              }
+            }
+          ]
+        }
+      ],
       "metadataVariants": [
         {
           "type": "episode",
@@ -34,6 +85,40 @@
             "type": "episode",
             "name": "King Igthorn (1)",
             "id": 382792
+          }
+        },
+        {
+          "type": "episode",
+          "name": "True Gritty",
+          "season": 6,
+          "episode": 12,
+          "originalAirDate": "1990-11-19",
+          "providerIds": {
+            "tvdb": 182601
+          },
+          "duration": 25,
+          "sourcePath": "TheTVDB",
+          "entertainmentProduct": {
+            "type": "episode",
+            "name": "True Gritty",
+            "id": 182601
+          }
+        },
+        {
+          "type": "episode",
+          "name": "Trading Faces",
+          "season": 6,
+          "episode": 12,
+          "originalAirDate": "1991-02-19",
+          "providerIds": {
+            "tvdb": 182602
+          },
+          "duration": 25,
+          "sourcePath": "TheTVDB",
+          "entertainmentProduct": {
+            "type": "episode",
+            "name": "Trading Faces",
+            "id": 182602
           }
         }
       ]
