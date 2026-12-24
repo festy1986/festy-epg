@@ -1,0 +1,85 @@
+{
+  "data": {
+    "item": {
+      "type": "episode",
+      "name": "An Apple a Day",
+      "season": 5,
+      "episode": 6,
+      "originalAirDate": "2025-02-17",
+      "providerIds": {
+        "tvdb": 10957715
+      },
+      "duration": 5,
+      "sourcePath": "TheTVDB",
+      "entertainmentProduct": {
+        "type": "episode",
+        "name": "An Apple a Day",
+        "id": 10957715
+      },
+      "description": null,
+      "synopsisCandidates": [
+        {
+          "description": "The Alphablocks throw a surprise party.",
+          "characterCount": 39,
+          "truncationStatus": "apparently-complete",
+          "eligible": true,
+          "metadataVariants": [
+            {
+              "type": "episode",
+              "name": "Surprise",
+              "season": 5,
+              "episode": 6,
+              "originalAirDate": "2010-02-08",
+              "providerIds": {
+                "tvdb": 1687101
+              },
+              "duration": 3,
+              "sourcePath": "TheTVDB",
+              "entertainmentProduct": {
+                "type": "episode",
+                "name": "Surprise",
+                "id": 1687101
+              }
+            }
+          ]
+        }
+      ],
+      "metadataVariants": [
+        {
+          "type": "episode",
+          "name": "An Apple a Day",
+          "season": 5,
+          "episode": 6,
+          "originalAirDate": "2025-02-17",
+          "providerIds": {
+            "tvdb": 10957715
+          },
+          "duration": 5,
+          "sourcePath": "TheTVDB",
+          "entertainmentProduct": {
+            "type": "episode",
+            "name": "An Apple a Day",
+            "id": 10957715
+          }
+        },
+        {
+          "type": "episode",
+          "name": "Surprise",
+          "season": 5,
+          "episode": 6,
+          "originalAirDate": "2010-02-08",
+          "providerIds": {
+            "tvdb": 1687101
+          },
+          "duration": 3,
+          "sourcePath": "TheTVDB",
+          "entertainmentProduct": {
+            "type": "episode",
+            "name": "Surprise",
+            "id": 1687101
+          }
+        }
+      ]
+    }
+  }
+}
