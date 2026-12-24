@@ -42,6 +42,31 @@
               }
             }
           ]
+        },
+        {
+          "description": "Howie Mandel's hit game show is back after 10 years with a heartwarming holiday special and the ultimate $1 million present.",
+          "characterCount": 124,
+          "truncationStatus": "apparently-complete",
+          "eligible": true,
+          "metadataVariants": [
+            {
+              "type": "episode",
+              "name": "Happy Howie Days",
+              "season": 5,
+              "episode": 1,
+              "originalAirDate": "2018-12-19",
+              "providerIds": {
+                "tvdb": 6928111
+              },
+              "duration": 45,
+              "sourcePath": "TheTVDB",
+              "entertainmentProduct": {
+                "type": "episode",
+                "name": "Happy Howie Days",
+                "id": 6928111
+              }
+            }
+          ]
         }
       ],
       "metadataVariants": [
@@ -60,6 +85,23 @@
             "type": "episode",
             "name": "I'm Dancin' Here!",
             "id": 6839901
+          }
+        },
+        {
+          "type": "episode",
+          "name": "Happy Howie Days",
+          "season": 5,
+          "episode": 1,
+          "originalAirDate": "2018-12-19",
+          "providerIds": {
+            "tvdb": 6928111
+          },
+          "duration": 45,
+          "sourcePath": "TheTVDB",
+          "entertainmentProduct": {
+            "type": "episode",
+            "name": "Happy Howie Days",
+            "id": 6928111
           }
         }
       ]
