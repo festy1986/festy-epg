@@ -1,0 +1,85 @@
+{
+  "data": {
+    "item": {
+      "type": "episode",
+      "name": "Lost in the Jungle",
+      "season": 4,
+      "episode": 3,
+      "originalAirDate": "2000-02-03",
+      "providerIds": {
+        "tvdb": 7589171
+      },
+      "duration": null,
+      "sourcePath": "TheTVDB",
+      "entertainmentProduct": {
+        "type": "episode",
+        "name": "Lost in the Jungle",
+        "id": 7589171
+      },
+      "description": null,
+      "synopsisCandidates": [
+        {
+          "description": "Caillou goes round the block, plays in the sprinklers, plays hopscotch, holds a ladybug and nearly gets lost, but manages to get home with the help of a neighbour.",
+          "characterCount": 163,
+          "truncationStatus": "apparently-complete",
+          "eligible": true,
+          "metadataVariants": [
+            {
+              "type": "episode",
+              "name": "Caillou Goes Round the Block",
+              "season": 4,
+              "episode": 3,
+              "originalAirDate": null,
+              "providerIds": {
+                "tvdb": 265983
+              },
+              "duration": 10,
+              "sourcePath": "TheTVDB",
+              "entertainmentProduct": {
+                "type": "episode",
+                "name": "Caillou Goes Round the Block",
+                "id": 265983
+              }
+            }
+          ]
+        }
+      ],
+      "metadataVariants": [
+        {
+          "type": "episode",
+          "name": "Lost in the Jungle",
+          "season": 4,
+          "episode": 3,
+          "originalAirDate": "2000-02-03",
+          "providerIds": {
+            "tvdb": 7589171
+          },
+          "duration": null,
+          "sourcePath": "TheTVDB",
+          "entertainmentProduct": {
+            "type": "episode",
+            "name": "Lost in the Jungle",
+            "id": 7589171
+          }
+        },
+        {
+          "type": "episode",
+          "name": "Caillou Goes Round the Block",
+          "season": 4,
+          "episode": 3,
+          "originalAirDate": null,
+          "providerIds": {
+            "tvdb": 265983
+          },
+          "duration": 10,
+          "sourcePath": "TheTVDB",
+          "entertainmentProduct": {
+            "type": "episode",
+            "name": "Caillou Goes Round the Block",
+            "id": 265983
+          }
+        }
+      ]
+    }
+  }
+}
