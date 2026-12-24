@@ -42,6 +42,31 @@
               }
             }
           ]
+        },
+        {
+          "description": "Ray and Debra discover that they have nothing to talk about except the kids.",
+          "characterCount": 76,
+          "truncationStatus": "apparently-complete",
+          "eligible": true,
+          "metadataVariants": [
+            {
+              "type": "episode",
+              "name": "Silent Partners",
+              "season": 5,
+              "episode": 14,
+              "originalAirDate": "2001-02-12",
+              "providerIds": {
+                "tvdb": 123004
+              },
+              "duration": 25,
+              "sourcePath": "TheTVDB",
+              "entertainmentProduct": {
+                "type": "episode",
+                "name": "Silent Partners",
+                "id": 123004
+              }
+            }
+          ]
         }
       ],
       "metadataVariants": [
@@ -60,6 +85,23 @@
             "type": "episode",
             "name": "Ray's Journal",
             "id": 123003
+          }
+        },
+        {
+          "type": "episode",
+          "name": "Silent Partners",
+          "season": 5,
+          "episode": 14,
+          "originalAirDate": "2001-02-12",
+          "providerIds": {
+            "tvdb": 123004
+          },
+          "duration": 25,
+          "sourcePath": "TheTVDB",
+          "entertainmentProduct": {
+            "type": "episode",
+            "name": "Silent Partners",
+            "id": 123004
           }
         }
       ]

@@ -42,6 +42,31 @@
               }
             }
           ]
+        },
+        {
+          "description": "When Marie blurts out an embarrassing incident from Ray's past, he can't figure out how she came by that information. He is mortified when he realizes that she used to read the personal diary he kept as a teenager.",
+          "characterCount": 214,
+          "truncationStatus": "apparently-complete",
+          "eligible": true,
+          "metadataVariants": [
+            {
+              "type": "episode",
+              "name": "Ray's Journal",
+              "season": 5,
+              "episode": 13,
+              "originalAirDate": "2001-02-05",
+              "providerIds": {
+                "tvdb": 123003
+              },
+              "duration": 25,
+              "sourcePath": "TheTVDB",
+              "entertainmentProduct": {
+                "type": "episode",
+                "name": "Ray's Journal",
+                "id": 123003
+              }
+            }
+          ]
         }
       ],
       "metadataVariants": [
@@ -60,6 +85,23 @@
             "type": "episode",
             "name": "Super Bowl",
             "id": 123002
+          }
+        },
+        {
+          "type": "episode",
+          "name": "Ray's Journal",
+          "season": 5,
+          "episode": 13,
+          "originalAirDate": "2001-02-05",
+          "providerIds": {
+            "tvdb": 123003
+          },
+          "duration": 25,
+          "sourcePath": "TheTVDB",
+          "entertainmentProduct": {
+            "type": "episode",
+            "name": "Ray's Journal",
+            "id": 123003
           }
         }
       ]

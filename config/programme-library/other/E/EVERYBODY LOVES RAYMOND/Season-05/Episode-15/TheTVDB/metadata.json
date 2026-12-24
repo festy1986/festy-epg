@@ -42,6 +42,31 @@
               }
             }
           ]
+        },
+        {
+          "description": "Ray is upset when he finds out that Debra signed up Michael and Geoffery to play fairies in a school play.",
+          "characterCount": 106,
+          "truncationStatus": "apparently-complete",
+          "eligible": true,
+          "metadataVariants": [
+            {
+              "type": "episode",
+              "name": "Fairies",
+              "season": 5,
+              "episode": 15,
+              "originalAirDate": "2001-02-19",
+              "providerIds": {
+                "tvdb": 123005
+              },
+              "duration": 25,
+              "sourcePath": "TheTVDB",
+              "entertainmentProduct": {
+                "type": "episode",
+                "name": "Fairies",
+                "id": 123005
+              }
+            }
+          ]
         }
       ],
       "metadataVariants": [
@@ -60,6 +85,23 @@
             "type": "episode",
             "name": "Silent Partners",
             "id": 123004
+          }
+        },
+        {
+          "type": "episode",
+          "name": "Fairies",
+          "season": 5,
+          "episode": 15,
+          "originalAirDate": "2001-02-19",
+          "providerIds": {
+            "tvdb": 123005
+          },
+          "duration": 25,
+          "sourcePath": "TheTVDB",
+          "entertainmentProduct": {
+            "type": "episode",
+            "name": "Fairies",
+            "id": 123005
           }
         }
       ]

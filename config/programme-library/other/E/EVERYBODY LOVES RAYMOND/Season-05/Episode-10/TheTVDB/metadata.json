@@ -42,6 +42,31 @@
               }
             }
           ]
+        },
+        {
+          "description": "Ray buys Debra an elaborate Christmas gift in the hopes that she will be so impressed, she will let him go on a weekend golf trip with his buddies. Ray believes he has the whole scenario worked out. However, he doesn't figure on the even more extravagant gift that Debra has purchased for him.",
+          "characterCount": 293,
+          "truncationStatus": "apparently-complete",
+          "eligible": true,
+          "metadataVariants": [
+            {
+              "type": "episode",
+              "name": "Christmas Present",
+              "season": 5,
+              "episode": 10,
+              "originalAirDate": "2000-12-11",
+              "providerIds": {
+                "tvdb": 123000
+              },
+              "duration": 25,
+              "sourcePath": "TheTVDB",
+              "entertainmentProduct": {
+                "type": "episode",
+                "name": "Christmas Present",
+                "id": 123000
+              }
+            }
+          ]
         }
       ],
       "metadataVariants": [
@@ -60,6 +85,23 @@
             "type": "episode",
             "name": "The Sneeze",
             "id": 122999
+          }
+        },
+        {
+          "type": "episode",
+          "name": "Christmas Present",
+          "season": 5,
+          "episode": 10,
+          "originalAirDate": "2000-12-11",
+          "providerIds": {
+            "tvdb": 123000
+          },
+          "duration": 25,
+          "sourcePath": "TheTVDB",
+          "entertainmentProduct": {
+            "type": "episode",
+            "name": "Christmas Present",
+            "id": 123000
           }
         }
       ]
