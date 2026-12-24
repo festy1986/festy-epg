@@ -42,6 +42,31 @@
               }
             }
           ]
+        },
+        {
+          "description": "The Griffins move to a farm, where Peter starts a drug business.",
+          "characterCount": 64,
+          "truncationStatus": "apparently-complete",
+          "eligible": true,
+          "metadataVariants": [
+            {
+              "type": "episode",
+              "name": "Farmer Guy",
+              "season": 11,
+              "episode": 21,
+              "originalAirDate": "2013-05-12",
+              "providerIds": {
+                "tvdb": 4457894
+              },
+              "duration": 22,
+              "sourcePath": "TheTVDB",
+              "entertainmentProduct": {
+                "type": "episode",
+                "name": "Farmer Guy",
+                "id": 4457894
+              }
+            }
+          ]
         }
       ],
       "metadataVariants": [
@@ -60,6 +85,23 @@
             "type": "episode",
             "name": "Roads to Vegas",
             "id": 4457895
+          }
+        },
+        {
+          "type": "episode",
+          "name": "Farmer Guy",
+          "season": 11,
+          "episode": 21,
+          "originalAirDate": "2013-05-12",
+          "providerIds": {
+            "tvdb": 4457894
+          },
+          "duration": 22,
+          "sourcePath": "TheTVDB",
+          "entertainmentProduct": {
+            "type": "episode",
+            "name": "Farmer Guy",
+            "id": 4457894
           }
         }
       ]

@@ -42,6 +42,31 @@
               }
             }
           ]
+        },
+        {
+          "description": "The Griffins travel through Springfield, where they meet The Simpsons - who greet their new \"albino\" friends with open arms. Homer and Peter debate which is the better beer, Bart shows Stewie some classic pranks, Lisa attempts to find Meg's talent, while Marge and Lois become bosom buddies.",
+          "characterCount": 291,
+          "truncationStatus": "apparently-complete",
+          "eligible": true,
+          "metadataVariants": [
+            {
+              "type": "episode",
+              "name": "The Simpsons Guy (2)",
+              "season": 13,
+              "episode": 2,
+              "originalAirDate": "2014-09-28",
+              "providerIds": {
+                "tvdb": 10357455
+              },
+              "duration": 22,
+              "sourcePath": "TheTVDB",
+              "entertainmentProduct": {
+                "type": "episode",
+                "name": "The Simpsons Guy (2)",
+                "id": 10357455
+              }
+            }
+          ]
         }
       ],
       "metadataVariants": [
@@ -60,6 +85,23 @@
             "type": "episode",
             "name": "The Book of Joe",
             "id": 5000638
+          }
+        },
+        {
+          "type": "episode",
+          "name": "The Simpsons Guy (2)",
+          "season": 13,
+          "episode": 2,
+          "originalAirDate": "2014-09-28",
+          "providerIds": {
+            "tvdb": 10357455
+          },
+          "duration": 22,
+          "sourcePath": "TheTVDB",
+          "entertainmentProduct": {
+            "type": "episode",
+            "name": "The Simpsons Guy (2)",
+            "id": 10357455
           }
         }
       ]

@@ -42,6 +42,31 @@
               }
             }
           ]
+        },
+        {
+          "description": "Lois and Peter open a cookie store, but things take a bad turn when he devises an interesting way to scare up customers.",
+          "characterCount": 120,
+          "truncationStatus": "apparently-complete",
+          "eligible": true,
+          "metadataVariants": [
+            {
+              "type": "episode",
+              "name": "Baking Bad",
+              "season": 13,
+              "episode": 4,
+              "originalAirDate": "2014-10-19",
+              "providerIds": {
+                "tvdb": 5009539
+              },
+              "duration": 22,
+              "sourcePath": "TheTVDB",
+              "entertainmentProduct": {
+                "type": "episode",
+                "name": "Baking Bad",
+                "id": 5009539
+              }
+            }
+          ]
         }
       ],
       "metadataVariants": [
@@ -60,6 +85,23 @@
             "type": "episode",
             "name": "Brian the Closer",
             "id": 5018594
+          }
+        },
+        {
+          "type": "episode",
+          "name": "Baking Bad",
+          "season": 13,
+          "episode": 4,
+          "originalAirDate": "2014-10-19",
+          "providerIds": {
+            "tvdb": 5009539
+          },
+          "duration": 22,
+          "sourcePath": "TheTVDB",
+          "entertainmentProduct": {
+            "type": "episode",
+            "name": "Baking Bad",
+            "id": 5009539
           }
         }
       ]

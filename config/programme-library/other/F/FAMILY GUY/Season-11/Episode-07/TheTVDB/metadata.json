@@ -42,6 +42,31 @@
               }
             }
           ]
+        },
+        {
+          "description": "Peter tries to keep up with Lois as she goes through a midlife crisis; Stewie brings home a turtle from the park.",
+          "characterCount": 113,
+          "truncationStatus": "apparently-complete",
+          "eligible": true,
+          "metadataVariants": [
+            {
+              "type": "episode",
+              "name": "Lois Comes Out of Her Shell",
+              "season": 11,
+              "episode": 7,
+              "originalAirDate": "2012-11-25",
+              "providerIds": {
+                "tvdb": 4417796
+              },
+              "duration": 22,
+              "sourcePath": "TheTVDB",
+              "entertainmentProduct": {
+                "type": "episode",
+                "name": "Lois Comes Out of Her Shell",
+                "id": 4417796
+              }
+            }
+          ]
         }
       ],
       "metadataVariants": [
@@ -60,6 +85,23 @@
             "type": "episode",
             "name": "Friends Without Benefits",
             "id": 4417799
+          }
+        },
+        {
+          "type": "episode",
+          "name": "Lois Comes Out of Her Shell",
+          "season": 11,
+          "episode": 7,
+          "originalAirDate": "2012-11-25",
+          "providerIds": {
+            "tvdb": 4417796
+          },
+          "duration": 22,
+          "sourcePath": "TheTVDB",
+          "entertainmentProduct": {
+            "type": "episode",
+            "name": "Lois Comes Out of Her Shell",
+            "id": 4417796
           }
         }
       ]

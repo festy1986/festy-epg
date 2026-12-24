@@ -42,6 +42,31 @@
               }
             }
           ]
+        },
+        {
+          "description": "From the season 4 DVD box set.",
+          "characterCount": 30,
+          "truncationStatus": "apparently-complete",
+          "eligible": true,
+          "metadataVariants": [
+            {
+              "type": "episode",
+              "name": "A Director's Life - Debunking The Myth",
+              "season": 0,
+              "episode": 57,
+              "originalAirDate": "2005-11-29",
+              "providerIds": {
+                "tvdb": 9451150
+              },
+              "duration": 14,
+              "sourcePath": "TheTVDB",
+              "entertainmentProduct": {
+                "type": "episode",
+                "name": "A Director's Life - Debunking The Myth",
+                "id": 9451150
+              }
+            }
+          ]
         }
       ],
       "metadataVariants": [
@@ -60,6 +85,23 @@
             "type": "episode",
             "name": "Family Guy Series Overview",
             "id": 9451111
+          }
+        },
+        {
+          "type": "episode",
+          "name": "A Director's Life - Debunking The Myth",
+          "season": 0,
+          "episode": 57,
+          "originalAirDate": "2005-11-29",
+          "providerIds": {
+            "tvdb": 9451150
+          },
+          "duration": 14,
+          "sourcePath": "TheTVDB",
+          "entertainmentProduct": {
+            "type": "episode",
+            "name": "A Director's Life - Debunking The Myth",
+            "id": 9451150
           }
         }
       ]

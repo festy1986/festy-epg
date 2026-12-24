@@ -42,6 +42,31 @@
               }
             }
           ]
+        },
+        {
+          "description": "From the season 3 DVD box set, Seth MacFarlane talks about The Griffins, the voices, and the show itself.",
+          "characterCount": 105,
+          "truncationStatus": "apparently-complete",
+          "eligible": true,
+          "metadataVariants": [
+            {
+              "type": "episode",
+              "name": "Family Guy Series Overview",
+              "season": 0,
+              "episode": 56,
+              "originalAirDate": "2003-09-09",
+              "providerIds": {
+                "tvdb": 9451111
+              },
+              "duration": 17,
+              "sourcePath": "TheTVDB",
+              "entertainmentProduct": {
+                "type": "episode",
+                "name": "Family Guy Series Overview",
+                "id": 9451111
+              }
+            }
+          ]
         }
       ],
       "metadataVariants": [
@@ -60,6 +85,23 @@
             "type": "episode",
             "name": "Family Guy Uncensored",
             "id": 9451102
+          }
+        },
+        {
+          "type": "episode",
+          "name": "Family Guy Series Overview",
+          "season": 0,
+          "episode": 56,
+          "originalAirDate": "2003-09-09",
+          "providerIds": {
+            "tvdb": 9451111
+          },
+          "duration": 17,
+          "sourcePath": "TheTVDB",
+          "entertainmentProduct": {
+            "type": "episode",
+            "name": "Family Guy Series Overview",
+            "id": 9451111
           }
         }
       ]

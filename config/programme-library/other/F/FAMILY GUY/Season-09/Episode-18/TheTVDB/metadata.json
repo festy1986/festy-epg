@@ -42,6 +42,31 @@
               }
             }
           ]
+        },
+        {
+          "description": "Stewie and Brian go back in time to stop Bertram from killing Leonardo da Vinci.",
+          "characterCount": 80,
+          "truncationStatus": "apparently-complete",
+          "eligible": true,
+          "metadataVariants": [
+            {
+              "type": "episode",
+              "name": "The Big Bang Theory",
+              "season": 9,
+              "episode": 18,
+              "originalAirDate": "2011-05-08",
+              "providerIds": {
+                "tvdb": 2902351
+              },
+              "duration": 22,
+              "sourcePath": "TheTVDB",
+              "entertainmentProduct": {
+                "type": "episode",
+                "name": "The Big Bang Theory",
+                "id": 2902351
+              }
+            }
+          ]
         }
       ],
       "metadataVariants": [
@@ -60,6 +85,23 @@
             "type": "episode",
             "name": "It's a Trap!",
             "id": 2906631
+          }
+        },
+        {
+          "type": "episode",
+          "name": "The Big Bang Theory",
+          "season": 9,
+          "episode": 18,
+          "originalAirDate": "2011-05-08",
+          "providerIds": {
+            "tvdb": 2902351
+          },
+          "duration": 22,
+          "sourcePath": "TheTVDB",
+          "entertainmentProduct": {
+            "type": "episode",
+            "name": "The Big Bang Theory",
+            "id": 2902351
           }
         }
       ]

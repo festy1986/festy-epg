@@ -42,6 +42,31 @@
               }
             }
           ]
+        },
+        {
+          "description": "From the season 3 DVD box set, Seth MacFarlane and the rest of the cast talk about pushing the boundaries of the censors on network TV.",
+          "characterCount": 135,
+          "truncationStatus": "apparently-complete",
+          "eligible": true,
+          "metadataVariants": [
+            {
+              "type": "episode",
+              "name": "Family Guy Uncensored",
+              "season": 0,
+              "episode": 55,
+              "originalAirDate": "2003-09-09",
+              "providerIds": {
+                "tvdb": 9451102
+              },
+              "duration": 7,
+              "sourcePath": "TheTVDB",
+              "entertainmentProduct": {
+                "type": "episode",
+                "name": "Family Guy Uncensored",
+                "id": 9451102
+              }
+            }
+          ]
         }
       ],
       "metadataVariants": [
@@ -60,6 +85,23 @@
             "type": "episode",
             "name": " Family Guy: Something, Something, Something, Darkside ",
             "id": 9374818
+          }
+        },
+        {
+          "type": "episode",
+          "name": "Family Guy Uncensored",
+          "season": 0,
+          "episode": 55,
+          "originalAirDate": "2003-09-09",
+          "providerIds": {
+            "tvdb": 9451102
+          },
+          "duration": 7,
+          "sourcePath": "TheTVDB",
+          "entertainmentProduct": {
+            "type": "episode",
+            "name": "Family Guy Uncensored",
+            "id": 9451102
           }
         }
       ]
