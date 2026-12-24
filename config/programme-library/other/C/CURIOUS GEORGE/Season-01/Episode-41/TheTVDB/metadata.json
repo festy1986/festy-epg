@@ -42,6 +42,31 @@
               }
             }
           ]
+        },
+        {
+          "description": "George has to keep Mr. Quint entertained while everyone else prepares his surprise birthday party.",
+          "characterCount": 98,
+          "truncationStatus": "apparently-complete",
+          "eligible": true,
+          "metadataVariants": [
+            {
+              "type": "episode",
+              "name": "Surprise Quints",
+              "season": 1,
+              "episode": 41,
+              "originalAirDate": "2007-01-15",
+              "providerIds": {
+                "tvdb": 2316611
+              },
+              "duration": 10,
+              "sourcePath": "TheTVDB",
+              "entertainmentProduct": {
+                "type": "episode",
+                "name": "Surprise Quints",
+                "id": 2316611
+              }
+            }
+          ]
         }
       ],
       "metadataVariants": [
@@ -60,6 +85,23 @@
             "type": "episode",
             "name": "Muddy Monkey",
             "id": 2316621
+          }
+        },
+        {
+          "type": "episode",
+          "name": "Surprise Quints",
+          "season": 1,
+          "episode": 41,
+          "originalAirDate": "2007-01-15",
+          "providerIds": {
+            "tvdb": 2316611
+          },
+          "duration": 10,
+          "sourcePath": "TheTVDB",
+          "entertainmentProduct": {
+            "type": "episode",
+            "name": "Surprise Quints",
+            "id": 2316611
           }
         }
       ]

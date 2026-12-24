@@ -42,6 +42,31 @@
               }
             }
           ]
+        },
+        {
+          "description": "At the beach, George attempts to build a sandcastle, but has difficulty. Eventually George, Bill, and the man with the yellow hat build a successful sand castle together.",
+          "characterCount": 170,
+          "truncationStatus": "apparently-complete",
+          "eligible": true,
+          "metadataVariants": [
+            {
+              "type": "episode",
+              "name": "The Times Of Sand",
+              "season": 1,
+              "episode": 54,
+              "originalAirDate": "2007-02-20",
+              "providerIds": {
+                "tvdb": 2316741
+              },
+              "duration": 10,
+              "sourcePath": "TheTVDB",
+              "entertainmentProduct": {
+                "type": "episode",
+                "name": "The Times Of Sand",
+                "id": 2316741
+              }
+            }
+          ]
         }
       ],
       "metadataVariants": [
@@ -60,6 +85,23 @@
             "type": "episode",
             "name": "The All Animal Recycled Band",
             "id": 2316731
+          }
+        },
+        {
+          "type": "episode",
+          "name": "The Times Of Sand",
+          "season": 1,
+          "episode": 54,
+          "originalAirDate": "2007-02-20",
+          "providerIds": {
+            "tvdb": 2316741
+          },
+          "duration": 10,
+          "sourcePath": "TheTVDB",
+          "entertainmentProduct": {
+            "type": "episode",
+            "name": "The Times Of Sand",
+            "id": 2316741
           }
         }
       ]

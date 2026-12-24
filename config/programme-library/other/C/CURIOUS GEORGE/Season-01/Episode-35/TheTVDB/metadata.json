@@ -42,6 +42,31 @@
               }
             }
           ]
+        },
+        {
+          "description": "George takes charge for a friend in a candy shop.",
+          "characterCount": 49,
+          "truncationStatus": "apparently-complete",
+          "eligible": true,
+          "metadataVariants": [
+            {
+              "type": "episode",
+              "name": "Candy Counter",
+              "season": 1,
+              "episode": 35,
+              "originalAirDate": "2006-10-19",
+              "providerIds": {
+                "tvdb": 333394
+              },
+              "duration": 10,
+              "sourcePath": "TheTVDB",
+              "entertainmentProduct": {
+                "type": "episode",
+                "name": "Candy Counter",
+                "id": 333394
+              }
+            }
+          ]
         }
       ],
       "metadataVariants": [
@@ -60,6 +85,23 @@
             "type": "episode",
             "name": "Curious George Rescue Monkey",
             "id": 2316561
+          }
+        },
+        {
+          "type": "episode",
+          "name": "Candy Counter",
+          "season": 1,
+          "episode": 35,
+          "originalAirDate": "2006-10-19",
+          "providerIds": {
+            "tvdb": 333394
+          },
+          "duration": 10,
+          "sourcePath": "TheTVDB",
+          "entertainmentProduct": {
+            "type": "episode",
+            "name": "Candy Counter",
+            "id": 333394
           }
         }
       ]
