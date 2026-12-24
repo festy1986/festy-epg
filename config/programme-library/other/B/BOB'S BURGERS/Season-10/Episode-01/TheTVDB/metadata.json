@@ -42,6 +42,31 @@
               }
             }
           ]
+        },
+        {
+          "description": "Bob goes on an epic quest to find a misplaced lockbox key; Tina attempts to learn a hand-slapping song that everyone can do -- but her.",
+          "characterCount": 135,
+          "truncationStatus": "apparently-complete",
+          "eligible": true,
+          "metadataVariants": [
+            {
+              "type": "episode",
+              "name": "Dream a Little Bob of Bob",
+              "season": 10,
+              "episode": 1,
+              "originalAirDate": "2020-09-27",
+              "providerIds": {
+                "tvdb": 7812528
+              },
+              "duration": 22,
+              "sourcePath": "TheTVDB",
+              "entertainmentProduct": {
+                "type": "episode",
+                "name": "Dream a Little Bob of Bob",
+                "id": 7812528
+              }
+            }
+          ]
         }
       ],
       "metadataVariants": [
@@ -60,6 +85,23 @@
             "type": "episode",
             "name": "The Ring (But Not Scary)",
             "id": 7250152
+          }
+        },
+        {
+          "type": "episode",
+          "name": "Dream a Little Bob of Bob",
+          "season": 10,
+          "episode": 1,
+          "originalAirDate": "2020-09-27",
+          "providerIds": {
+            "tvdb": 7812528
+          },
+          "duration": 22,
+          "sourcePath": "TheTVDB",
+          "entertainmentProduct": {
+            "type": "episode",
+            "name": "Dream a Little Bob of Bob",
+            "id": 7812528
           }
         }
       ]

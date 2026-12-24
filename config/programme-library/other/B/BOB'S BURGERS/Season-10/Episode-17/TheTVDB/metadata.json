@@ -42,6 +42,31 @@
               }
             }
           ]
+        },
+        {
+          "description": "Bob gets into a four-car fender bender outside the restaurant and finding out who’s at fault proves to be harder than he thought.",
+          "characterCount": 129,
+          "truncationStatus": "apparently-complete",
+          "eligible": true,
+          "metadataVariants": [
+            {
+              "type": "episode",
+              "name": "Some Kind of Fender Benderful",
+              "season": 10,
+              "episode": 17,
+              "originalAirDate": "2021-04-18",
+              "providerIds": {
+                "tvdb": 8197929
+              },
+              "duration": 25,
+              "sourcePath": "TheTVDB",
+              "entertainmentProduct": {
+                "type": "episode",
+                "name": "Some Kind of Fender Benderful",
+                "id": 8197929
+              }
+            }
+          ]
         }
       ],
       "metadataVariants": [
@@ -60,6 +85,23 @@
             "type": "episode",
             "name": "Just the Trip",
             "id": 7622611
+          }
+        },
+        {
+          "type": "episode",
+          "name": "Some Kind of Fender Benderful",
+          "season": 10,
+          "episode": 17,
+          "originalAirDate": "2021-04-18",
+          "providerIds": {
+            "tvdb": 8197929
+          },
+          "duration": 25,
+          "sourcePath": "TheTVDB",
+          "entertainmentProduct": {
+            "type": "episode",
+            "name": "Some Kind of Fender Benderful",
+            "id": 8197929
           }
         }
       ]

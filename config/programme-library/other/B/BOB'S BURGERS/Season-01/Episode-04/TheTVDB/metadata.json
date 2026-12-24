@@ -42,6 +42,31 @@
               }
             }
           ]
+        },
+        {
+          "description": "Bob takes to a film maker's cow.",
+          "characterCount": 32,
+          "truncationStatus": "apparently-complete",
+          "eligible": true,
+          "metadataVariants": [
+            {
+              "type": "episode",
+              "name": "Sacred Cow",
+              "season": 1,
+              "episode": 4,
+              "originalAirDate": "2011-01-23",
+              "providerIds": {
+                "tvdb": 3381371
+              },
+              "duration": 22,
+              "sourcePath": "TheTVDB",
+              "entertainmentProduct": {
+                "type": "episode",
+                "name": "Sacred Cow",
+                "id": 3381371
+              }
+            }
+          ]
         }
       ],
       "metadataVariants": [
@@ -60,6 +85,23 @@
             "type": "episode",
             "name": "Sexy Dance Fighting",
             "id": 3381401
+          }
+        },
+        {
+          "type": "episode",
+          "name": "Sacred Cow",
+          "season": 1,
+          "episode": 4,
+          "originalAirDate": "2011-01-23",
+          "providerIds": {
+            "tvdb": 3381371
+          },
+          "duration": 22,
+          "sourcePath": "TheTVDB",
+          "entertainmentProduct": {
+            "type": "episode",
+            "name": "Sacred Cow",
+            "id": 3381371
           }
         }
       ]

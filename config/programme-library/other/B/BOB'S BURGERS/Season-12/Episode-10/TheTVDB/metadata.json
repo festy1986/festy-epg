@@ -42,6 +42,31 @@
               }
             }
           ]
+        },
+        {
+          "description": "Bob and Linda try to attend all three kids' holiday performances at the same time.",
+          "characterCount": 82,
+          "truncationStatus": "apparently-complete",
+          "eligible": true,
+          "metadataVariants": [
+            {
+              "type": "episode",
+              "name": "The Plight Before Christmas",
+              "season": 12,
+              "episode": 10,
+              "originalAirDate": "2022-12-11",
+              "providerIds": {
+                "tvdb": 9456820
+              },
+              "duration": 21,
+              "sourcePath": "TheTVDB",
+              "entertainmentProduct": {
+                "type": "episode",
+                "name": "The Plight Before Christmas",
+                "id": 9456820
+              }
+            }
+          ]
         }
       ],
       "metadataVariants": [
@@ -60,6 +85,23 @@
             "type": "episode",
             "name": "Gene's Christmas Break",
             "id": 8859614
+          }
+        },
+        {
+          "type": "episode",
+          "name": "The Plight Before Christmas",
+          "season": 12,
+          "episode": 10,
+          "originalAirDate": "2022-12-11",
+          "providerIds": {
+            "tvdb": 9456820
+          },
+          "duration": 21,
+          "sourcePath": "TheTVDB",
+          "entertainmentProduct": {
+            "type": "episode",
+            "name": "The Plight Before Christmas",
+            "id": 9456820
           }
         }
       ]

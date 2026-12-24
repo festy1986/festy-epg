@@ -42,6 +42,31 @@
               }
             }
           ]
+        },
+        {
+          "description": "The kids want to host an open mic night at the restaurant, but the hidden costs keep mounting and Bob worries that this night will ruin them.",
+          "characterCount": 141,
+          "truncationStatus": "apparently-complete",
+          "eligible": true,
+          "metadataVariants": [
+            {
+              "type": "episode",
+              "name": "Hope N' Mic Night",
+              "season": 13,
+              "episode": 22,
+              "originalAirDate": "2024-11-10",
+              "providerIds": {
+                "tvdb": 10655828
+              },
+              "duration": 21,
+              "sourcePath": "TheTVDB",
+              "entertainmentProduct": {
+                "type": "episode",
+                "name": "Hope N' Mic Night",
+                "id": 10655828
+              }
+            }
+          ]
         }
       ],
       "metadataVariants": [
@@ -60,6 +85,23 @@
             "type": "episode",
             "name": "Amelia",
             "id": 9715239
+          }
+        },
+        {
+          "type": "episode",
+          "name": "Hope N' Mic Night",
+          "season": 13,
+          "episode": 22,
+          "originalAirDate": "2024-11-10",
+          "providerIds": {
+            "tvdb": 10655828
+          },
+          "duration": 21,
+          "sourcePath": "TheTVDB",
+          "entertainmentProduct": {
+            "type": "episode",
+            "name": "Hope N' Mic Night",
+            "id": 10655828
           }
         }
       ]

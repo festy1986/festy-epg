@@ -42,6 +42,31 @@
               }
             }
           ]
+        },
+        {
+          "description": "Bob and Gene bond over spaghetti western movies, which makes Louise jealous.",
+          "characterCount": 76,
+          "truncationStatus": "apparently-complete",
+          "eligible": true,
+          "metadataVariants": [
+            {
+              "type": "episode",
+              "name": "Spaghetti Western and Meatballs",
+              "season": 1,
+              "episode": 10,
+              "originalAirDate": "2011-03-27",
+              "providerIds": {
+                "tvdb": 3381441
+              },
+              "duration": 22,
+              "sourcePath": "TheTVDB",
+              "entertainmentProduct": {
+                "type": "episode",
+                "name": "Spaghetti Western and Meatballs",
+                "id": 3381441
+              }
+            }
+          ]
         }
       ],
       "metadataVariants": [
@@ -60,6 +85,23 @@
             "type": "episode",
             "name": "Burger War",
             "id": 3381421
+          }
+        },
+        {
+          "type": "episode",
+          "name": "Spaghetti Western and Meatballs",
+          "season": 1,
+          "episode": 10,
+          "originalAirDate": "2011-03-27",
+          "providerIds": {
+            "tvdb": 3381441
+          },
+          "duration": 22,
+          "sourcePath": "TheTVDB",
+          "entertainmentProduct": {
+            "type": "episode",
+            "name": "Spaghetti Western and Meatballs",
+            "id": 3381441
           }
         }
       ]

@@ -42,6 +42,31 @@
               }
             }
           ]
+        },
+        {
+          "description": "When Linda and Bob suggest the kids do chores, the family ends up in a showdown.",
+          "characterCount": 80,
+          "truncationStatus": "apparently-complete",
+          "eligible": true,
+          "metadataVariants": [
+            {
+              "type": "episode",
+              "name": "Fight at the Not Okay Chore-ral",
+              "season": 12,
+              "episode": 22,
+              "originalAirDate": "2023-10-01",
+              "providerIds": {
+                "tvdb": 9892125
+              },
+              "duration": 22,
+              "sourcePath": "TheTVDB",
+              "entertainmentProduct": {
+                "type": "episode",
+                "name": "Fight at the Not Okay Chore-ral",
+                "id": 9892125
+              }
+            }
+          ]
         }
       ],
       "metadataVariants": [
@@ -60,6 +85,23 @@
             "type": "episode",
             "name": "Some Like It Bot Part 2: Judge-bot Day",
             "id": 9104809
+          }
+        },
+        {
+          "type": "episode",
+          "name": "Fight at the Not Okay Chore-ral",
+          "season": 12,
+          "episode": 22,
+          "originalAirDate": "2023-10-01",
+          "providerIds": {
+            "tvdb": 9892125
+          },
+          "duration": 22,
+          "sourcePath": "TheTVDB",
+          "entertainmentProduct": {
+            "type": "episode",
+            "name": "Fight at the Not Okay Chore-ral",
+            "id": 9892125
           }
         }
       ]

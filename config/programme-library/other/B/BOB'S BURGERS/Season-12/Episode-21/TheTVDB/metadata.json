@@ -42,6 +42,31 @@
               }
             }
           ]
+        },
+        {
+          "description": "Louise takes a class assignment - and a few unhelpful comments by Wayne - very personally. And Bob hires a masseur-in-training to give Linda a massage for Mother's Day.",
+          "characterCount": 168,
+          "truncationStatus": "apparently-complete",
+          "eligible": true,
+          "metadataVariants": [
+            {
+              "type": "episode",
+              "name": "Amelia",
+              "season": 12,
+              "episode": 21,
+              "originalAirDate": "2023-05-21",
+              "providerIds": {
+                "tvdb": 9715239
+              },
+              "duration": 22,
+              "sourcePath": "TheTVDB",
+              "entertainmentProduct": {
+                "type": "episode",
+                "name": "Amelia",
+                "id": 9715239
+              }
+            }
+          ]
         }
       ],
       "metadataVariants": [
@@ -60,6 +85,23 @@
             "type": "episode",
             "name": "Some Like It Bot Part 1: Eighth Grade Runner",
             "id": 9104808
+          }
+        },
+        {
+          "type": "episode",
+          "name": "Amelia",
+          "season": 12,
+          "episode": 21,
+          "originalAirDate": "2023-05-21",
+          "providerIds": {
+            "tvdb": 9715239
+          },
+          "duration": 22,
+          "sourcePath": "TheTVDB",
+          "entertainmentProduct": {
+            "type": "episode",
+            "name": "Amelia",
+            "id": 9715239
           }
         }
       ]

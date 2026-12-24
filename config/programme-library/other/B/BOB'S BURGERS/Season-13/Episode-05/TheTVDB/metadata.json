@@ -42,6 +42,31 @@
               }
             }
           ]
+        },
+        {
+          "description": "During a neighborhood block party, Linda makes a mistake that could threaten the life of her favorite alley raccoon.",
+          "characterCount": 116,
+          "truncationStatus": "apparently-complete",
+          "eligible": true,
+          "metadataVariants": [
+            {
+              "type": "episode",
+              "name": "The (Raccoon) King and I",
+              "season": 13,
+              "episode": 5,
+              "originalAirDate": "2023-11-19",
+              "providerIds": {
+                "tvdb": 10129231
+              },
+              "duration": 21,
+              "sourcePath": "TheTVDB",
+              "entertainmentProduct": {
+                "type": "episode",
+                "name": "The (Raccoon) King and I",
+                "id": 10129231
+              }
+            }
+          ]
         }
       ],
       "metadataVariants": [
@@ -60,6 +85,23 @@
             "type": "episode",
             "name": "So You Stink You Can Dance",
             "id": 9380364
+          }
+        },
+        {
+          "type": "episode",
+          "name": "The (Raccoon) King and I",
+          "season": 13,
+          "episode": 5,
+          "originalAirDate": "2023-11-19",
+          "providerIds": {
+            "tvdb": 10129231
+          },
+          "duration": 21,
+          "sourcePath": "TheTVDB",
+          "entertainmentProduct": {
+            "type": "episode",
+            "name": "The (Raccoon) King and I",
+            "id": 10129231
           }
         }
       ]

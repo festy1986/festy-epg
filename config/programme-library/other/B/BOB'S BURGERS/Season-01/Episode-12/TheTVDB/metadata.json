@@ -42,6 +42,31 @@
               }
             }
           ]
+        },
+        {
+          "description": "Bob's hero, a washed-up baseball player named Torpedo Jones, starts pitching for the local minor league team. Torpedo befriends Bob, but the dark underbelly of minor league baseball threatens to corrupt the Belchers.",
+          "characterCount": 216,
+          "truncationStatus": "apparently-complete",
+          "eligible": true,
+          "metadataVariants": [
+            {
+              "type": "episode",
+              "name": "Torpedo",
+              "season": 1,
+              "episode": 12,
+              "originalAirDate": "2011-05-22",
+              "providerIds": {
+                "tvdb": 3381481
+              },
+              "duration": 22,
+              "sourcePath": "TheTVDB",
+              "entertainmentProduct": {
+                "type": "episode",
+                "name": "Torpedo",
+                "id": 3381481
+              }
+            }
+          ]
         }
       ],
       "metadataVariants": [
@@ -60,6 +85,23 @@
             "type": "episode",
             "name": "Lobsterfest",
             "id": 3381471
+          }
+        },
+        {
+          "type": "episode",
+          "name": "Torpedo",
+          "season": 1,
+          "episode": 12,
+          "originalAirDate": "2011-05-22",
+          "providerIds": {
+            "tvdb": 3381481
+          },
+          "duration": 22,
+          "sourcePath": "TheTVDB",
+          "entertainmentProduct": {
+            "type": "episode",
+            "name": "Torpedo",
+            "id": 3381481
           }
         }
       ]

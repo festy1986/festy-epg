@@ -42,6 +42,31 @@
               }
             }
           ]
+        },
+        {
+          "description": "Gene has a freak-out about growing up and desperately tries to relive his youth.",
+          "characterCount": 80,
+          "truncationStatus": "apparently-complete",
+          "eligible": true,
+          "metadataVariants": [
+            {
+              "type": "episode",
+              "name": "Seven-tween Again",
+              "season": 11,
+              "episode": 4,
+              "originalAirDate": "2021-10-24",
+              "providerIds": {
+                "tvdb": 8787329
+              },
+              "duration": 22,
+              "sourcePath": "TheTVDB",
+              "entertainmentProduct": {
+                "type": "episode",
+                "name": "Seven-tween Again",
+                "id": 8787329
+              }
+            }
+          ]
         }
       ],
       "metadataVariants": [
@@ -60,6 +85,23 @@
             "type": "episode",
             "name": "Heartbreak Hotel-oween",
             "id": 7812531
+          }
+        },
+        {
+          "type": "episode",
+          "name": "Seven-tween Again",
+          "season": 11,
+          "episode": 4,
+          "originalAirDate": "2021-10-24",
+          "providerIds": {
+            "tvdb": 8787329
+          },
+          "duration": 22,
+          "sourcePath": "TheTVDB",
+          "entertainmentProduct": {
+            "type": "episode",
+            "name": "Seven-tween Again",
+            "id": 8787329
           }
         }
       ]

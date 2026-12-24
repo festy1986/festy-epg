@@ -42,6 +42,31 @@
               }
             }
           ]
+        },
+        {
+          "description": "Gene convinces Tina and Louise to help him save a misunderstood plankton blob from being destroyed by a yacht club.",
+          "characterCount": 115,
+          "truncationStatus": "apparently-complete",
+          "eligible": true,
+          "metadataVariants": [
+            {
+              "type": "episode",
+              "name": "What About Blob?",
+              "season": 8,
+              "episode": 21,
+              "originalAirDate": "2019-03-17",
+              "providerIds": {
+                "tvdb": 7074660
+              },
+              "duration": 21,
+              "sourcePath": "TheTVDB",
+              "entertainmentProduct": {
+                "type": "episode",
+                "name": "What About Blob?",
+                "id": 7074660
+              }
+            }
+          ]
         }
       ],
       "metadataVariants": [
@@ -60,6 +85,23 @@
             "type": "episode",
             "name": "Something Old, Something New, Something Bob Caters for You",
             "id": 6665351
+          }
+        },
+        {
+          "type": "episode",
+          "name": "What About Blob?",
+          "season": 8,
+          "episode": 21,
+          "originalAirDate": "2019-03-17",
+          "providerIds": {
+            "tvdb": 7074660
+          },
+          "duration": 21,
+          "sourcePath": "TheTVDB",
+          "entertainmentProduct": {
+            "type": "episode",
+            "name": "What About Blob?",
+            "id": 7074660
           }
         }
       ]

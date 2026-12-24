@@ -42,6 +42,31 @@
               }
             }
           ]
+        },
+        {
+          "description": "The kids explore a marine scrapyard in search of adventure, but the trip takes a dangerous turn.",
+          "characterCount": 96,
+          "truncationStatus": "apparently-complete",
+          "eligible": true,
+          "metadataVariants": [
+            {
+              "type": "episode",
+              "name": "The Dead Bo-ats Society",
+              "season": 14,
+              "episode": 12,
+              "originalAirDate": "2025-07-31",
+              "providerIds": {
+                "tvdb": 11190752
+              },
+              "duration": 21,
+              "sourcePath": "TheTVDB",
+              "entertainmentProduct": {
+                "type": "episode",
+                "name": "The Dead Bo-ats Society",
+                "id": 11190752
+              }
+            }
+          ]
         }
       ],
       "metadataVariants": [
@@ -60,6 +85,23 @@
             "type": "episode",
             "name": "Jade in the Shade",
             "id": 10329505
+          }
+        },
+        {
+          "type": "episode",
+          "name": "The Dead Bo-ats Society",
+          "season": 14,
+          "episode": 12,
+          "originalAirDate": "2025-07-31",
+          "providerIds": {
+            "tvdb": 11190752
+          },
+          "duration": 21,
+          "sourcePath": "TheTVDB",
+          "entertainmentProduct": {
+            "type": "episode",
+            "name": "The Dead Bo-ats Society",
+            "id": 11190752
           }
         }
       ]

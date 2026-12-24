@@ -42,6 +42,31 @@
               }
             }
           ]
+        },
+        {
+          "description": "A documentary film profiling world class archer Louise Belcher is interrupted by unexpected visitors.",
+          "characterCount": 101,
+          "truncationStatus": "apparently-complete",
+          "eligible": true,
+          "metadataVariants": [
+            {
+              "type": "episode",
+              "name": "Fraud of the Dead: Zombie-docu-pocalypse",
+              "season": 13,
+              "episode": 8,
+              "originalAirDate": "2023-12-03",
+              "providerIds": {
+                "tvdb": 10153753
+              },
+              "duration": 22,
+              "sourcePath": "TheTVDB",
+              "entertainmentProduct": {
+                "type": "episode",
+                "name": "Fraud of the Dead: Zombie-docu-pocalypse",
+                "id": 10153753
+              }
+            }
+          ]
         }
       ],
       "metadataVariants": [
@@ -60,6 +85,23 @@
             "type": "episode",
             "name": "Putts-giving",
             "id": 9425246
+          }
+        },
+        {
+          "type": "episode",
+          "name": "Fraud of the Dead: Zombie-docu-pocalypse",
+          "season": 13,
+          "episode": 8,
+          "originalAirDate": "2023-12-03",
+          "providerIds": {
+            "tvdb": 10153753
+          },
+          "duration": 22,
+          "sourcePath": "TheTVDB",
+          "entertainmentProduct": {
+            "type": "episode",
+            "name": "Fraud of the Dead: Zombie-docu-pocalypse",
+            "id": 10153753
           }
         }
       ]
