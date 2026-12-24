@@ -42,6 +42,31 @@
               }
             }
           ]
+        },
+        {
+          "description": "Grissom and his team discover several victims who have green blood, leading them to the conclusion that their deaths are somehow connected.",
+          "characterCount": 139,
+          "truncationStatus": "apparently-complete",
+          "eligible": true,
+          "metadataVariants": [
+            {
+              "type": "episode",
+              "name": "The Theory of Everything",
+              "season": 8,
+              "episode": 16,
+              "originalAirDate": "2008-05-01",
+              "providerIds": {
+                "tvdb": 360358
+              },
+              "duration": 45,
+              "sourcePath": "TheTVDB",
+              "entertainmentProduct": {
+                "type": "episode",
+                "name": "The Theory of Everything",
+                "id": 360358
+              }
+            }
+          ]
         }
       ],
       "metadataVariants": [
@@ -60,6 +85,23 @@
             "type": "episode",
             "name": "Two and a Half Deaths",
             "id": 360359
+          }
+        },
+        {
+          "type": "episode",
+          "name": "The Theory of Everything",
+          "season": 8,
+          "episode": 16,
+          "originalAirDate": "2008-05-01",
+          "providerIds": {
+            "tvdb": 360358
+          },
+          "duration": 45,
+          "sourcePath": "TheTVDB",
+          "entertainmentProduct": {
+            "type": "episode",
+            "name": "The Theory of Everything",
+            "id": 360358
           }
         }
       ]

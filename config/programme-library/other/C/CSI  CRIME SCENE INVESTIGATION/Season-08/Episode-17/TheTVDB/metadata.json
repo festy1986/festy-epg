@@ -42,6 +42,31 @@
               }
             }
           ]
+        },
+        {
+          "description": "Grissom, Catherine, Nick, Greg and Brass are investigating the death of a well known TV star called Annabelle.",
+          "characterCount": 110,
+          "truncationStatus": "apparently-complete",
+          "eligible": true,
+          "metadataVariants": [
+            {
+              "type": "episode",
+              "name": "Two and a Half Deaths",
+              "season": 8,
+              "episode": 17,
+              "originalAirDate": "2008-05-08",
+              "providerIds": {
+                "tvdb": 360359
+              },
+              "duration": 45,
+              "sourcePath": "TheTVDB",
+              "entertainmentProduct": {
+                "type": "episode",
+                "name": "Two and a Half Deaths",
+                "id": 360359
+              }
+            }
+          ]
         }
       ],
       "metadataVariants": [
@@ -60,6 +85,23 @@
             "type": "episode",
             "name": "For Gedda (1)",
             "id": 367308
+          }
+        },
+        {
+          "type": "episode",
+          "name": "Two and a Half Deaths",
+          "season": 8,
+          "episode": 17,
+          "originalAirDate": "2008-05-08",
+          "providerIds": {
+            "tvdb": 360359
+          },
+          "duration": 45,
+          "sourcePath": "TheTVDB",
+          "entertainmentProduct": {
+            "type": "episode",
+            "name": "Two and a Half Deaths",
+            "id": 360359
           }
         }
       ]

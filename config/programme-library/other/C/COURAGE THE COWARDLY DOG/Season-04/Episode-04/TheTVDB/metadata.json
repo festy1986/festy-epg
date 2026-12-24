@@ -17,7 +17,33 @@
         "id": 2584671
       },
       "description": null,
-      "synopsisCandidates": [],
+      "synopsisCandidates": [
+        {
+          "description": "\"The Uncommon Cold\"Muriel gets a terrible cold and starts sneezing uncontrollably. Courage notices that Muriel's sneezes produce a strange cloud in front of her face - and in each cloud is seen the image of an odd creature crying for help.",
+          "characterCount": 239,
+          "truncationStatus": "apparently-complete",
+          "eligible": true,
+          "metadataVariants": [
+            {
+              "type": "episode",
+              "name": "The Uncommon Cold / Farmer Hunter, Farmer Hunted",
+              "season": 4,
+              "episode": 4,
+              "originalAirDate": "2002-09-27",
+              "providerIds": {
+                "tvdb": 10794950
+              },
+              "duration": 23,
+              "sourcePath": "TheTVDB",
+              "entertainmentProduct": {
+                "type": "episode",
+                "name": "The Uncommon Cold / Farmer Hunter, Farmer Hunted",
+                "id": 10794950
+              }
+            }
+          ]
+        }
+      ],
       "metadataVariants": [
         {
           "type": "episode",
@@ -34,6 +60,23 @@
             "type": "episode",
             "name": "Housecalls",
             "id": 2584671
+          }
+        },
+        {
+          "type": "episode",
+          "name": "The Uncommon Cold / Farmer Hunter, Farmer Hunted",
+          "season": 4,
+          "episode": 4,
+          "originalAirDate": "2002-09-27",
+          "providerIds": {
+            "tvdb": 10794950
+          },
+          "duration": 23,
+          "sourcePath": "TheTVDB",
+          "entertainmentProduct": {
+            "type": "episode",
+            "name": "The Uncommon Cold / Farmer Hunter, Farmer Hunted",
+            "id": 10794950
           }
         }
       ]

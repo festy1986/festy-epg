@@ -42,6 +42,31 @@
               }
             }
           ]
+        },
+        {
+          "description": "\"A Night at the Katz Motel\" Muriel, Eustace and Courage check into a motel run by a sinister cat named Katz. It turns out to be a VERY long night when Katz turns his spiders lose on them.",
+          "characterCount": 187,
+          "truncationStatus": "apparently-complete",
+          "eligible": true,
+          "metadataVariants": [
+            {
+              "type": "episode",
+              "name": "Night At the Katz Hote / Cajun Granny Stew",
+              "season": 1,
+              "episode": 1,
+              "originalAirDate": "1999-11-12",
+              "providerIds": {
+                "tvdb": 10794856
+              },
+              "duration": 22,
+              "sourcePath": "TheTVDB",
+              "entertainmentProduct": {
+                "type": "episode",
+                "name": "Night At the Katz Hote / Cajun Granny Stew",
+                "id": 10794856
+              }
+            }
+          ]
         }
       ],
       "metadataVariants": [
@@ -60,6 +85,23 @@
             "type": "episode",
             "name": "A Night at the Katz Motel",
             "id": 242194
+          }
+        },
+        {
+          "type": "episode",
+          "name": "Night At the Katz Hote / Cajun Granny Stew",
+          "season": 1,
+          "episode": 1,
+          "originalAirDate": "1999-11-12",
+          "providerIds": {
+            "tvdb": 10794856
+          },
+          "duration": 22,
+          "sourcePath": "TheTVDB",
+          "entertainmentProduct": {
+            "type": "episode",
+            "name": "Night At the Katz Hote / Cajun Granny Stew",
+            "id": 10794856
           }
         }
       ]

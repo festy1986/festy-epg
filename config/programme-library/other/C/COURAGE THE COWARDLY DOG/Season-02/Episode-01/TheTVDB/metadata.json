@@ -42,6 +42,31 @@
               }
             }
           ]
+        },
+        {
+          "description": "\"The Magic Tree of Nowhere\" Muriel orders new kitchen curtains and receives free seeds as a bonus, which grow into a magic tree.",
+          "characterCount": 128,
+          "truncationStatus": "apparently-complete",
+          "eligible": true,
+          "metadataVariants": [
+            {
+              "type": "episode",
+              "name": "The Magic Tree of Nowhere / Robot Randy",
+              "season": 2,
+              "episode": 1,
+              "originalAirDate": "2000-10-31",
+              "providerIds": {
+                "tvdb": 10794870
+              },
+              "duration": 23,
+              "sourcePath": "TheTVDB",
+              "entertainmentProduct": {
+                "type": "episode",
+                "name": "The Magic Tree of Nowhere / Robot Randy",
+                "id": 10794870
+              }
+            }
+          ]
         }
       ],
       "metadataVariants": [
@@ -60,6 +85,23 @@
             "type": "episode",
             "name": "The Magic Tree of Nowhere",
             "id": 242207
+          }
+        },
+        {
+          "type": "episode",
+          "name": "The Magic Tree of Nowhere / Robot Randy",
+          "season": 2,
+          "episode": 1,
+          "originalAirDate": "2000-10-31",
+          "providerIds": {
+            "tvdb": 10794870
+          },
+          "duration": 23,
+          "sourcePath": "TheTVDB",
+          "entertainmentProduct": {
+            "type": "episode",
+            "name": "The Magic Tree of Nowhere / Robot Randy",
+            "id": 10794870
           }
         }
       ]
