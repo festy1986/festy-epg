@@ -42,6 +42,31 @@
               }
             }
           ]
+        },
+        {
+          "description": "Puffer Pete's firebox is completely worn out and he can't move without it.",
+          "characterCount": 74,
+          "truncationStatus": "apparently-complete",
+          "eligible": true,
+          "metadataVariants": [
+            {
+              "type": "episode",
+              "name": "Old Puffer Pete's Firebox",
+              "season": 1,
+              "episode": 50,
+              "originalAirDate": "2009-04-30",
+              "providerIds": {
+                "tvdb": 822021
+              },
+              "duration": 10,
+              "sourcePath": "TheTVDB",
+              "entertainmentProduct": {
+                "type": "episode",
+                "name": "Old Puffer Pete's Firebox",
+                "id": 822021
+              }
+            }
+          ]
         }
       ],
       "metadataVariants": [
@@ -60,6 +85,23 @@
             "type": "episode",
             "name": "Wilson's Paper Trail",
             "id": 822071
+          }
+        },
+        {
+          "type": "episode",
+          "name": "Old Puffer Pete's Firebox",
+          "season": 1,
+          "episode": 50,
+          "originalAirDate": "2009-04-30",
+          "providerIds": {
+            "tvdb": 822021
+          },
+          "duration": 10,
+          "sourcePath": "TheTVDB",
+          "entertainmentProduct": {
+            "type": "episode",
+            "name": "Old Puffer Pete's Firebox",
+            "id": 822021
           }
         }
       ]

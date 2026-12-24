@@ -42,6 +42,31 @@
               }
             }
           ]
+        },
+        {
+          "description": "Dunbar has a new weather training simulator, but Wilson messes with the controls and causes a massive storm which causes problems all over Chuggington.",
+          "characterCount": 151,
+          "truncationStatus": "apparently-complete",
+          "eligible": true,
+          "metadataVariants": [
+            {
+              "type": "episode",
+              "name": "Wilson & the Wild Wind",
+              "season": 1,
+              "episode": 15,
+              "originalAirDate": "2010-04-29",
+              "providerIds": {
+                "tvdb": 822011
+              },
+              "duration": 10,
+              "sourcePath": "TheTVDB",
+              "entertainmentProduct": {
+                "type": "episode",
+                "name": "Wilson & the Wild Wind",
+                "id": 822011
+              }
+            }
+          ]
         }
       ],
       "metadataVariants": [
@@ -60,6 +85,23 @@
             "type": "episode",
             "name": "Wilson's Smooth Moves",
             "id": 434238
+          }
+        },
+        {
+          "type": "episode",
+          "name": "Wilson & the Wild Wind",
+          "season": 1,
+          "episode": 15,
+          "originalAirDate": "2010-04-29",
+          "providerIds": {
+            "tvdb": 822011
+          },
+          "duration": 10,
+          "sourcePath": "TheTVDB",
+          "entertainmentProduct": {
+            "type": "episode",
+            "name": "Wilson & the Wild Wind",
+            "id": 822011
           }
         }
       ]
