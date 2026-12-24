@@ -42,6 +42,31 @@
               }
             }
           ]
+        },
+        {
+          "description": "Join the Bubble Guppies on an adventure to ancient Egypt, as they follow clues across the desert.",
+          "characterCount": 97,
+          "truncationStatus": "apparently-complete",
+          "eligible": true,
+          "metadataVariants": [
+            {
+              "type": "episode",
+              "name": "Only the Sphinx Nose!",
+              "season": 2,
+              "episode": 17,
+              "originalAirDate": "2013-03-11",
+              "providerIds": {
+                "tvdb": 4521077
+              },
+              "duration": 25,
+              "sourcePath": "TheTVDB",
+              "entertainmentProduct": {
+                "type": "episode",
+                "name": "Only the Sphinx Nose!",
+                "id": 4521077
+              }
+            }
+          ]
         }
       ],
       "metadataVariants": [
@@ -60,6 +85,23 @@
             "type": "episode",
             "name": "Sir Nonny the Nice!",
             "id": 4522614
+          }
+        },
+        {
+          "type": "episode",
+          "name": "Only the Sphinx Nose!",
+          "season": 2,
+          "episode": 17,
+          "originalAirDate": "2013-03-11",
+          "providerIds": {
+            "tvdb": 4521077
+          },
+          "duration": 25,
+          "sourcePath": "TheTVDB",
+          "entertainmentProduct": {
+            "type": "episode",
+            "name": "Only the Sphinx Nose!",
+            "id": 4521077
           }
         }
       ]

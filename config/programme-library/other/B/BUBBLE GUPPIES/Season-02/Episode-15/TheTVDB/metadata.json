@@ -42,6 +42,31 @@
               }
             }
           ]
+        },
+        {
+          "description": "Molly, Gil and a duckling named Beep help a family of ducks that are lost in a storm cloud.",
+          "characterCount": 91,
+          "truncationStatus": "apparently-complete",
+          "eligible": true,
+          "metadataVariants": [
+            {
+              "type": "episode",
+              "name": "Bubble Duckies",
+              "season": 2,
+              "episode": 15,
+              "originalAirDate": "2013-01-22",
+              "providerIds": {
+                "tvdb": 4483677
+              },
+              "duration": 25,
+              "sourcePath": "TheTVDB",
+              "entertainmentProduct": {
+                "type": "episode",
+                "name": "Bubble Duckies",
+                "id": 4483677
+              }
+            }
+          ]
         }
       ],
       "metadataVariants": [
@@ -60,6 +85,23 @@
             "type": "episode",
             "name": "Triple Track Train Race",
             "id": 4483678
+          }
+        },
+        {
+          "type": "episode",
+          "name": "Bubble Duckies",
+          "season": 2,
+          "episode": 15,
+          "originalAirDate": "2013-01-22",
+          "providerIds": {
+            "tvdb": 4483677
+          },
+          "duration": 25,
+          "sourcePath": "TheTVDB",
+          "entertainmentProduct": {
+            "type": "episode",
+            "name": "Bubble Duckies",
+            "id": 4483677
           }
         }
       ]

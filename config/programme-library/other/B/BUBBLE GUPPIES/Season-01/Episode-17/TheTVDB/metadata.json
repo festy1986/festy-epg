@@ -42,6 +42,31 @@
               }
             }
           ]
+        },
+        {
+          "description": "The Bubble Guppies are invited to a costume party at a haunted house.",
+          "characterCount": 69,
+          "truncationStatus": "apparently-complete",
+          "eligible": true,
+          "metadataVariants": [
+            {
+              "type": "episode",
+              "name": "Haunted House Party",
+              "season": 1,
+              "episode": 17,
+              "originalAirDate": "2011-10-24",
+              "providerIds": {
+                "tvdb": 4193298
+              },
+              "duration": 25,
+              "sourcePath": "TheTVDB",
+              "entertainmentProduct": {
+                "type": "episode",
+                "name": "Haunted House Party",
+                "id": 4193298
+              }
+            }
+          ]
         }
       ],
       "metadataVariants": [
@@ -60,6 +85,23 @@
             "type": "episode",
             "name": "Happy Clam Day!",
             "id": 4174942
+          }
+        },
+        {
+          "type": "episode",
+          "name": "Haunted House Party",
+          "season": 1,
+          "episode": 17,
+          "originalAirDate": "2011-10-24",
+          "providerIds": {
+            "tvdb": 4193298
+          },
+          "duration": 25,
+          "sourcePath": "TheTVDB",
+          "entertainmentProduct": {
+            "type": "episode",
+            "name": "Haunted House Party",
+            "id": 4193298
           }
         }
       ]

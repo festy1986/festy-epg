@@ -42,6 +42,31 @@
               }
             }
           ]
+        },
+        {
+          "description": "The Guppies stand in a for a magician and attempt to make an elephant disappear.",
+          "characterCount": 80,
+          "truncationStatus": "apparently-complete",
+          "eligible": true,
+          "metadataVariants": [
+            {
+              "type": "episode",
+              "name": "Bubble-Cadabra",
+              "season": 2,
+              "episode": 14,
+              "originalAirDate": "2012-09-20",
+              "providerIds": {
+                "tvdb": 4402055
+              },
+              "duration": 25,
+              "sourcePath": "TheTVDB",
+              "entertainmentProduct": {
+                "type": "episode",
+                "name": "Bubble-Cadabra",
+                "id": 4402055
+              }
+            }
+          ]
         }
       ],
       "metadataVariants": [
@@ -60,6 +85,23 @@
             "type": "episode",
             "name": "Bubble Duckies",
             "id": 4483677
+          }
+        },
+        {
+          "type": "episode",
+          "name": "Bubble-Cadabra",
+          "season": 2,
+          "episode": 14,
+          "originalAirDate": "2012-09-20",
+          "providerIds": {
+            "tvdb": 4402055
+          },
+          "duration": 25,
+          "sourcePath": "TheTVDB",
+          "entertainmentProduct": {
+            "type": "episode",
+            "name": "Bubble-Cadabra",
+            "id": 4402055
           }
         }
       ]

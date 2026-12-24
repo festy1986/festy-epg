@@ -17,7 +17,33 @@
         "id": 4560012
       },
       "description": null,
-      "synopsisCandidates": [],
+      "synopsisCandidates": [
+        {
+          "description": "Nonny is on a quest to become a real knight! He has a shield. He has a suit of armor.",
+          "characterCount": 85,
+          "truncationStatus": "apparently-complete",
+          "eligible": true,
+          "metadataVariants": [
+            {
+              "type": "episode",
+              "name": "Sir Nonny the Nice!",
+              "season": 2,
+              "episode": 18,
+              "originalAirDate": "2013-03-13",
+              "providerIds": {
+                "tvdb": 4522614
+              },
+              "duration": 25,
+              "sourcePath": "TheTVDB",
+              "entertainmentProduct": {
+                "type": "episode",
+                "name": "Sir Nonny the Nice!",
+                "id": 4522614
+              }
+            }
+          ]
+        }
+      ],
       "metadataVariants": [
         {
           "type": "episode",
@@ -34,6 +60,23 @@
             "type": "episode",
             "name": "Bring on the Bugs!",
             "id": 4560012
+          }
+        },
+        {
+          "type": "episode",
+          "name": "Sir Nonny the Nice!",
+          "season": 2,
+          "episode": 18,
+          "originalAirDate": "2013-03-13",
+          "providerIds": {
+            "tvdb": 4522614
+          },
+          "duration": 25,
+          "sourcePath": "TheTVDB",
+          "entertainmentProduct": {
+            "type": "episode",
+            "name": "Sir Nonny the Nice!",
+            "id": 4522614
           }
         }
       ]

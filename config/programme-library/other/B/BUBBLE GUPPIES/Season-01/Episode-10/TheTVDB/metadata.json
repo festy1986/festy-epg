@@ -42,6 +42,31 @@
               }
             }
           ]
+        },
+        {
+          "description": "A squirrel named Doug gives Nonny an acorn, making Nonny wonder if it can become an acorn tree. But the Guppies have to learn about trees (and recycling) first!",
+          "characterCount": 160,
+          "truncationStatus": "apparently-complete",
+          "eligible": true,
+          "metadataVariants": [
+            {
+              "type": "episode",
+              "name": "Boy Meets Squirrel",
+              "season": 1,
+              "episode": 10,
+              "originalAirDate": "2011-04-22",
+              "providerIds": {
+                "tvdb": 4085698
+              },
+              "duration": 25,
+              "sourcePath": "TheTVDB",
+              "entertainmentProduct": {
+                "type": "episode",
+                "name": "Boy Meets Squirrel",
+                "id": 4085698
+              }
+            }
+          ]
         }
       ],
       "metadataVariants": [
@@ -60,6 +85,23 @@
             "type": "episode",
             "name": "Fishketball!",
             "id": 3860421
+          }
+        },
+        {
+          "type": "episode",
+          "name": "Boy Meets Squirrel",
+          "season": 1,
+          "episode": 10,
+          "originalAirDate": "2011-04-22",
+          "providerIds": {
+            "tvdb": 4085698
+          },
+          "duration": 25,
+          "sourcePath": "TheTVDB",
+          "entertainmentProduct": {
+            "type": "episode",
+            "name": "Boy Meets Squirrel",
+            "id": 4085698
           }
         }
       ]

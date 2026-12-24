@@ -42,6 +42,31 @@
               }
             }
           ]
+        },
+        {
+          "description": "Gil and his friends dive into Gil's favorite books to find his missing library card.",
+          "characterCount": 84,
+          "truncationStatus": "apparently-complete",
+          "eligible": true,
+          "metadataVariants": [
+            {
+              "type": "episode",
+              "name": "Check It Out!",
+              "season": 2,
+              "episode": 10,
+              "originalAirDate": "2012-09-07",
+              "providerIds": {
+                "tvdb": 4393461
+              },
+              "duration": 25,
+              "sourcePath": "TheTVDB",
+              "entertainmentProduct": {
+                "type": "episode",
+                "name": "Check It Out!",
+                "id": 4393461
+              }
+            }
+          ]
         }
       ],
       "metadataVariants": [
@@ -60,6 +85,23 @@
             "type": "episode",
             "name": "The Beach Ball!",
             "id": 4402052
+          }
+        },
+        {
+          "type": "episode",
+          "name": "Check It Out!",
+          "season": 2,
+          "episode": 10,
+          "originalAirDate": "2012-09-07",
+          "providerIds": {
+            "tvdb": 4393461
+          },
+          "duration": 25,
+          "sourcePath": "TheTVDB",
+          "entertainmentProduct": {
+            "type": "episode",
+            "name": "Check It Out!",
+            "id": 4393461
           }
         }
       ]

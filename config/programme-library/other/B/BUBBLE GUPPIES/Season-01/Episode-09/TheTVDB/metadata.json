@@ -42,6 +42,31 @@
               }
             }
           ]
+        },
+        {
+          "description": "The Bubble Guppies are going on a camping trip! Grab your flashlights and gather around the campfire to make s'mores and hear about the spooky legend of Pinkfoot!",
+          "characterCount": 162,
+          "truncationStatus": "apparently-complete",
+          "eligible": true,
+          "metadataVariants": [
+            {
+              "type": "episode",
+              "name": "The Legend of Pinkfoot",
+              "season": 1,
+              "episode": 9,
+              "originalAirDate": "2011-03-02",
+              "providerIds": {
+                "tvdb": 3860431
+              },
+              "duration": 25,
+              "sourcePath": "TheTVDB",
+              "entertainmentProduct": {
+                "type": "episode",
+                "name": "The Legend of Pinkfoot",
+                "id": 3860431
+              }
+            }
+          ]
         }
       ],
       "metadataVariants": [
@@ -60,6 +85,23 @@
             "type": "episode",
             "name": "We Totally Rock!",
             "id": 3860411
+          }
+        },
+        {
+          "type": "episode",
+          "name": "The Legend of Pinkfoot",
+          "season": 1,
+          "episode": 9,
+          "originalAirDate": "2011-03-02",
+          "providerIds": {
+            "tvdb": 3860431
+          },
+          "duration": 25,
+          "sourcePath": "TheTVDB",
+          "entertainmentProduct": {
+            "type": "episode",
+            "name": "The Legend of Pinkfoot",
+            "id": 3860431
           }
         }
       ]
