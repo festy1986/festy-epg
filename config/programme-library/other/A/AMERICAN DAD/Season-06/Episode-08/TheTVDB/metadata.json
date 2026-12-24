@@ -42,6 +42,31 @@
               }
             }
           ]
+        },
+        {
+          "description": "Despite Francine's warning, Stan gives Steve a gun for Christmas; Steve accidentally shoots Santa.",
+          "characterCount": 98,
+          "truncationStatus": "apparently-complete",
+          "eligible": true,
+          "metadataVariants": [
+            {
+              "type": "episode",
+              "name": "For Whom the Sleigh Bell Tolls",
+              "season": 6,
+              "episode": 8,
+              "originalAirDate": "2010-12-12",
+              "providerIds": {
+                "tvdb": 3186191
+              },
+              "duration": 25,
+              "sourcePath": "TheTVDB",
+              "entertainmentProduct": {
+                "type": "episode",
+                "name": "For Whom the Sleigh Bell Tolls",
+                "id": 3186191
+              }
+            }
+          ]
         }
       ],
       "metadataVariants": [
@@ -60,6 +85,23 @@
             "type": "episode",
             "name": "G-String Circus",
             "id": 1354141
+          }
+        },
+        {
+          "type": "episode",
+          "name": "For Whom the Sleigh Bell Tolls",
+          "season": 6,
+          "episode": 8,
+          "originalAirDate": "2010-12-12",
+          "providerIds": {
+            "tvdb": 3186191
+          },
+          "duration": 25,
+          "sourcePath": "TheTVDB",
+          "entertainmentProduct": {
+            "type": "episode",
+            "name": "For Whom the Sleigh Bell Tolls",
+            "id": 3186191
           }
         }
       ]

@@ -42,6 +42,31 @@
               }
             }
           ]
+        },
+        {
+          "description": "Roger studies crime scene photography; Stan bullies Steve in hopes of toughening him up.",
+          "characterCount": 88,
+          "truncationStatus": "apparently-complete",
+          "eligible": true,
+          "metadataVariants": [
+            {
+              "type": "episode",
+              "name": "Bully for Steve",
+              "season": 5,
+              "episode": 16,
+              "originalAirDate": "2010-04-25",
+              "providerIds": {
+                "tvdb": 2052561
+              },
+              "duration": 25,
+              "sourcePath": "TheTVDB",
+              "entertainmentProduct": {
+                "type": "episode",
+                "name": "Bully for Steve",
+                "id": 2052561
+              }
+            }
+          ]
         }
       ],
       "metadataVariants": [
@@ -60,6 +85,23 @@
             "type": "episode",
             "name": "Delorean Story-An",
             "id": 560991
+          }
+        },
+        {
+          "type": "episode",
+          "name": "Bully for Steve",
+          "season": 5,
+          "episode": 16,
+          "originalAirDate": "2010-04-25",
+          "providerIds": {
+            "tvdb": 2052561
+          },
+          "duration": 25,
+          "sourcePath": "TheTVDB",
+          "entertainmentProduct": {
+            "type": "episode",
+            "name": "Bully for Steve",
+            "id": 2052561
           }
         }
       ]

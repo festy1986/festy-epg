@@ -42,6 +42,31 @@
               }
             }
           ]
+        },
+        {
+          "description": "Steve joins the high school water polo team to get girls. Meanwhile, Roger and Stan get a boat.",
+          "characterCount": 95,
+          "truncationStatus": "apparently-complete",
+          "eligible": true,
+          "metadataVariants": [
+            {
+              "type": "episode",
+              "name": "The Life Aquatic with Steve Smith",
+              "season": 11,
+              "episode": 2,
+              "originalAirDate": "2016-02-01",
+              "providerIds": {
+                "tvdb": 5493712
+              },
+              "duration": 25,
+              "sourcePath": "TheTVDB",
+              "entertainmentProduct": {
+                "type": "episode",
+                "name": "The Life Aquatic with Steve Smith",
+                "id": 5493712
+              }
+            }
+          ]
         }
       ],
       "metadataVariants": [
@@ -60,6 +85,23 @@
             "type": "episode",
             "name": "A Boy Named Michael",
             "id": 4993291
+          }
+        },
+        {
+          "type": "episode",
+          "name": "The Life Aquatic with Steve Smith",
+          "season": 11,
+          "episode": 2,
+          "originalAirDate": "2016-02-01",
+          "providerIds": {
+            "tvdb": 5493712
+          },
+          "duration": 25,
+          "sourcePath": "TheTVDB",
+          "entertainmentProduct": {
+            "type": "episode",
+            "name": "The Life Aquatic with Steve Smith",
+            "id": 5493712
           }
         }
       ]

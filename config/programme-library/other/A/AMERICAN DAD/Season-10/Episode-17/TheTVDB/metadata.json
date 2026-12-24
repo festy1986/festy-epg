@@ -42,6 +42,31 @@
               }
             }
           ]
+        },
+        {
+          "description": "\"American Dad\" is sold to a Chinese businessman. Meanwhile, Stan has Francine committed to an insane asylum when he forgets their anniversary.",
+          "characterCount": 142,
+          "truncationStatus": "apparently-complete",
+          "eligible": true,
+          "metadataVariants": [
+            {
+              "type": "episode",
+              "name": "American Fung",
+              "season": 10,
+              "episode": 17,
+              "originalAirDate": "2015-05-25",
+              "providerIds": {
+                "tvdb": 5225254
+              },
+              "duration": 25,
+              "sourcePath": "TheTVDB",
+              "entertainmentProduct": {
+                "type": "episode",
+                "name": "American Fung",
+                "id": 5225254
+              }
+            }
+          ]
         }
       ],
       "metadataVariants": [
@@ -60,6 +85,23 @@
             "type": "episode",
             "name": "Rubberneckers",
             "id": 4723738
+          }
+        },
+        {
+          "type": "episode",
+          "name": "American Fung",
+          "season": 10,
+          "episode": 17,
+          "originalAirDate": "2015-05-25",
+          "providerIds": {
+            "tvdb": 5225254
+          },
+          "duration": 25,
+          "sourcePath": "TheTVDB",
+          "entertainmentProduct": {
+            "type": "episode",
+            "name": "American Fung",
+            "id": 5225254
           }
         }
       ]

@@ -42,6 +42,31 @@
               }
             }
           ]
+        },
+        {
+          "description": "While on vacation in Los Angeles, Stan joins the world of old Hollywood. Meanwhile, Roger kennel-trains Steve and Hayley.",
+          "characterCount": 121,
+          "truncationStatus": "apparently-complete",
+          "eligible": true,
+          "metadataVariants": [
+            {
+              "type": "episode",
+              "name": "A Star is Reborn",
+              "season": 10,
+              "episode": 13,
+              "originalAirDate": "2015-03-16",
+              "providerIds": {
+                "tvdb": 5123248
+              },
+              "duration": 25,
+              "sourcePath": "TheTVDB",
+              "entertainmentProduct": {
+                "type": "episode",
+                "name": "A Star is Reborn",
+                "id": 5123248
+              }
+            }
+          ]
         }
       ],
       "metadataVariants": [
@@ -60,6 +85,23 @@
             "type": "episode",
             "name": "I Ain't No Holodeck Boy",
             "id": 4723739
+          }
+        },
+        {
+          "type": "episode",
+          "name": "A Star is Reborn",
+          "season": 10,
+          "episode": 13,
+          "originalAirDate": "2015-03-16",
+          "providerIds": {
+            "tvdb": 5123248
+          },
+          "duration": 25,
+          "sourcePath": "TheTVDB",
+          "entertainmentProduct": {
+            "type": "episode",
+            "name": "A Star is Reborn",
+            "id": 5123248
           }
         }
       ]

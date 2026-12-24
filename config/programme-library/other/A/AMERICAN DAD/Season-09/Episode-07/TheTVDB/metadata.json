@@ -42,6 +42,31 @@
               }
             }
           ]
+        },
+        {
+          "description": "When Hayley helps Steve expand his fake ID business they must deal with another fake ID distributor.",
+          "characterCount": 100,
+          "truncationStatus": "apparently-complete",
+          "eligible": true,
+          "metadataVariants": [
+            {
+              "type": "episode",
+              "name": "Faking Bad",
+              "season": 9,
+              "episode": 7,
+              "originalAirDate": "2013-12-08",
+              "providerIds": {
+                "tvdb": 4685788
+              },
+              "duration": 25,
+              "sourcePath": "TheTVDB",
+              "entertainmentProduct": {
+                "type": "episode",
+                "name": "Faking Bad",
+                "id": 4685788
+              }
+            }
+          ]
         }
       ],
       "metadataVariants": [
@@ -60,6 +85,23 @@
             "type": "episode",
             "name": "National Treasure 4: Baby Franny: She's Doing Well: The Hole Story",
             "id": 4457832
+          }
+        },
+        {
+          "type": "episode",
+          "name": "Faking Bad",
+          "season": 9,
+          "episode": 7,
+          "originalAirDate": "2013-12-08",
+          "providerIds": {
+            "tvdb": 4685788
+          },
+          "duration": 25,
+          "sourcePath": "TheTVDB",
+          "entertainmentProduct": {
+            "type": "episode",
+            "name": "Faking Bad",
+            "id": 4685788
           }
         }
       ]
