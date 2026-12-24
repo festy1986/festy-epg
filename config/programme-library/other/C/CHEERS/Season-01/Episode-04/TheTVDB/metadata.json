@@ -42,6 +42,31 @@
               }
             }
           ]
+        },
+        {
+          "description": "Carla's fiery temper almost costs Sam the bar when she attacks an obnoxious Yankees fan.",
+          "characterCount": 88,
+          "truncationStatus": "apparently-complete",
+          "eligible": true,
+          "metadataVariants": [
+            {
+              "type": "episode",
+              "name": "The Tortelli Tort",
+              "season": 1,
+              "episode": 4,
+              "originalAirDate": "1982-10-14",
+              "providerIds": {
+                "tvdb": 252358
+              },
+              "duration": 25,
+              "sourcePath": "TheTVDB",
+              "entertainmentProduct": {
+                "type": "episode",
+                "name": "The Tortelli Tort",
+                "id": 252358
+              }
+            }
+          ]
         }
       ],
       "metadataVariants": [
@@ -60,6 +85,23 @@
             "type": "episode",
             "name": "Sam at Eleven",
             "id": 252359
+          }
+        },
+        {
+          "type": "episode",
+          "name": "The Tortelli Tort",
+          "season": 1,
+          "episode": 4,
+          "originalAirDate": "1982-10-14",
+          "providerIds": {
+            "tvdb": 252358
+          },
+          "duration": 25,
+          "sourcePath": "TheTVDB",
+          "entertainmentProduct": {
+            "type": "episode",
+            "name": "The Tortelli Tort",
+            "id": 252358
           }
         }
       ]

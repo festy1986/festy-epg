@@ -17,7 +17,33 @@
         "id": 1080701
       },
       "description": null,
-      "synopsisCandidates": [],
+      "synopsisCandidates": [
+        {
+          "description": "Rebecca finds herself really attracted to a handsome plumber. Sam joins a help group for sexual compulsives.",
+          "characterCount": 108,
+          "truncationStatus": "apparently-complete",
+          "eligible": true,
+          "metadataVariants": [
+            {
+              "type": "episode",
+              "name": "The Guy Can't Help It",
+              "season": 11,
+              "episode": 24,
+              "originalAirDate": "1993-05-13",
+              "providerIds": {
+                "tvdb": 252625
+              },
+              "duration": 25,
+              "sourcePath": "TheTVDB",
+              "entertainmentProduct": {
+                "type": "episode",
+                "name": "The Guy Can't Help It",
+                "id": 252625
+              }
+            }
+          ]
+        }
+      ],
       "metadataVariants": [
         {
           "type": "episode",
@@ -34,6 +60,23 @@
             "type": "episode",
             "name": "Rebecca Gaines, Rebecca Loses (2)",
             "id": 1080701
+          }
+        },
+        {
+          "type": "episode",
+          "name": "The Guy Can't Help It",
+          "season": 11,
+          "episode": 24,
+          "originalAirDate": "1993-05-13",
+          "providerIds": {
+            "tvdb": 252625
+          },
+          "duration": 25,
+          "sourcePath": "TheTVDB",
+          "entertainmentProduct": {
+            "type": "episode",
+            "name": "The Guy Can't Help It",
+            "id": 252625
           }
         }
       ]
