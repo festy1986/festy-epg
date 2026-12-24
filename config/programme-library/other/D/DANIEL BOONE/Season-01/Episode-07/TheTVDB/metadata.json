@@ -1,0 +1,85 @@
+{
+  "data": {
+    "item": {
+      "type": "episode",
+      "name": "The Sound of Wings",
+      "season": 1,
+      "episode": 7,
+      "originalAirDate": "1964-11-12",
+      "providerIds": {
+        "tvdb": 115675
+      },
+      "duration": 45,
+      "sourcePath": "TheTVDB",
+      "entertainmentProduct": {
+        "type": "episode",
+        "name": "The Sound of Wings",
+        "id": 115675
+      },
+      "description": null,
+      "synopsisCandidates": [
+        {
+          "description": "Boone invites a widow and her hungry brood to town, but one of the children steals a telescope.",
+          "characterCount": 95,
+          "truncationStatus": "apparently-complete",
+          "eligible": true,
+          "metadataVariants": [
+            {
+              "type": "episode",
+              "name": "The Family Fluellen",
+              "season": 1,
+              "episode": 7,
+              "originalAirDate": "1964-10-22",
+              "providerIds": {
+                "tvdb": 115672
+              },
+              "duration": 45,
+              "sourcePath": "TheTVDB",
+              "entertainmentProduct": {
+                "type": "episode",
+                "name": "The Family Fluellen",
+                "id": 115672
+              }
+            }
+          ]
+        }
+      ],
+      "metadataVariants": [
+        {
+          "type": "episode",
+          "name": "The Sound of Wings",
+          "season": 1,
+          "episode": 7,
+          "originalAirDate": "1964-11-12",
+          "providerIds": {
+            "tvdb": 115675
+          },
+          "duration": 45,
+          "sourcePath": "TheTVDB",
+          "entertainmentProduct": {
+            "type": "episode",
+            "name": "The Sound of Wings",
+            "id": 115675
+          }
+        },
+        {
+          "type": "episode",
+          "name": "The Family Fluellen",
+          "season": 1,
+          "episode": 7,
+          "originalAirDate": "1964-10-22",
+          "providerIds": {
+            "tvdb": 115672
+          },
+          "duration": 45,
+          "sourcePath": "TheTVDB",
+          "entertainmentProduct": {
+            "type": "episode",
+            "name": "The Family Fluellen",
+            "id": 115672
+          }
+        }
+      ]
+    }
+  }
+}
