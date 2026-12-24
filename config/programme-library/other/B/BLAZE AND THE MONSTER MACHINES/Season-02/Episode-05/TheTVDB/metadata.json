@@ -17,7 +17,33 @@
         "id": 5588916
       },
       "description": null,
-      "synopsisCandidates": [],
+      "synopsisCandidates": [
+        {
+          "description": "Blaze and AJ help Santa load his presents, but Crusher unintentionally knocks over Santa's bag and the presents scatter far and wide.",
+          "characterCount": 133,
+          "truncationStatus": "apparently-complete",
+          "eligible": true,
+          "metadataVariants": [
+            {
+              "type": "episode",
+              "name": "Monster Machine Christmas",
+              "season": 2,
+              "episode": 5,
+              "originalAirDate": "2015-12-11",
+              "providerIds": {
+                "tvdb": 5436191
+              },
+              "duration": 25,
+              "sourcePath": "TheTVDB",
+              "entertainmentProduct": {
+                "type": "episode",
+                "name": "Monster Machine Christmas",
+                "id": 5436191
+              }
+            }
+          ]
+        }
+      ],
       "metadataVariants": [
         {
           "type": "episode",
@@ -34,6 +60,23 @@
             "type": "episode",
             "name": "Race to the Top of the World (2)",
             "id": 5588916
+          }
+        },
+        {
+          "type": "episode",
+          "name": "Monster Machine Christmas",
+          "season": 2,
+          "episode": 5,
+          "originalAirDate": "2015-12-11",
+          "providerIds": {
+            "tvdb": 5436191
+          },
+          "duration": 25,
+          "sourcePath": "TheTVDB",
+          "entertainmentProduct": {
+            "type": "episode",
+            "name": "Monster Machine Christmas",
+            "id": 5436191
           }
         }
       ]
