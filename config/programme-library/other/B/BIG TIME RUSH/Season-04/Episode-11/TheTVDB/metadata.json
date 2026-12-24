@@ -42,6 +42,31 @@
               }
             }
           ]
+        },
+        {
+          "description": "Big Time Rush is on the way to their concert to San Diego, in tour buses, but they get stuck in traffic.",
+          "characterCount": 104,
+          "truncationStatus": "apparently-complete",
+          "eligible": true,
+          "metadataVariants": [
+            {
+              "type": "episode",
+              "name": "Big Time Tour Bus",
+              "season": 4,
+              "episode": 11,
+              "originalAirDate": "2013-06-06",
+              "providerIds": {
+                "tvdb": 4589321
+              },
+              "duration": 25,
+              "sourcePath": "TheTVDB",
+              "entertainmentProduct": {
+                "type": "episode",
+                "name": "Big Time Tour Bus",
+                "id": 4589321
+              }
+            }
+          ]
         }
       ],
       "metadataVariants": [
@@ -60,6 +85,23 @@
             "type": "episode",
             "name": "Big Time Break Out",
             "id": 4609971
+          }
+        },
+        {
+          "type": "episode",
+          "name": "Big Time Tour Bus",
+          "season": 4,
+          "episode": 11,
+          "originalAirDate": "2013-06-06",
+          "providerIds": {
+            "tvdb": 4589321
+          },
+          "duration": 25,
+          "sourcePath": "TheTVDB",
+          "entertainmentProduct": {
+            "type": "episode",
+            "name": "Big Time Tour Bus",
+            "id": 4589321
           }
         }
       ]
