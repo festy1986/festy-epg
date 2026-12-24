@@ -67,6 +67,31 @@
               }
             }
           ]
+        },
+        {
+          "description": "Fry uses psychic powers in a poker tournament.",
+          "characterCount": 46,
+          "truncationStatus": "apparently-complete",
+          "eligible": true,
+          "metadataVariants": [
+            {
+              "type": "episode",
+              "name": "Into the Wild Green Yonder (1)",
+              "season": 6,
+              "episode": 13,
+              "originalAirDate": "2009-02-12",
+              "providerIds": {
+                "tvdb": 8234641
+              },
+              "duration": 22,
+              "sourcePath": "TheTVDB",
+              "entertainmentProduct": {
+                "type": "episode",
+                "name": "Into the Wild Green Yonder (1)",
+                "id": 8234641
+              }
+            }
+          ]
         }
       ],
       "metadataVariants": [
@@ -102,6 +127,23 @@
             "type": "episode",
             "name": "Reincarnation",
             "id": 4140535
+          }
+        },
+        {
+          "type": "episode",
+          "name": "Into the Wild Green Yonder (1)",
+          "season": 6,
+          "episode": 13,
+          "originalAirDate": "2009-02-12",
+          "providerIds": {
+            "tvdb": 8234641
+          },
+          "duration": 22,
+          "sourcePath": "TheTVDB",
+          "entertainmentProduct": {
+            "type": "episode",
+            "name": "Into the Wild Green Yonder (1)",
+            "id": 8234641
           }
         }
       ]

@@ -42,6 +42,31 @@
               }
             }
           ]
+        },
+        {
+          "description": "Leela becomes a Hollywood Big Shot after creating a hit children's television series.",
+          "characterCount": 85,
+          "truncationStatus": "apparently-complete",
+          "eligible": true,
+          "metadataVariants": [
+            {
+              "type": "episode",
+              "name": "Yo Leela Leela",
+              "season": 6,
+              "episode": 21,
+              "originalAirDate": "2011-07-21",
+              "providerIds": {
+                "tvdb": 4105085
+              },
+              "duration": 22,
+              "sourcePath": "TheTVDB",
+              "entertainmentProduct": {
+                "type": "episode",
+                "name": "Yo Leela Leela",
+                "id": 4105085
+              }
+            }
+          ]
         }
       ],
       "metadataVariants": [
@@ -60,6 +85,23 @@
             "type": "episode",
             "name": "Mobius Dick",
             "id": 4105087
+          }
+        },
+        {
+          "type": "episode",
+          "name": "Yo Leela Leela",
+          "season": 6,
+          "episode": 21,
+          "originalAirDate": "2011-07-21",
+          "providerIds": {
+            "tvdb": 4105085
+          },
+          "duration": 22,
+          "sourcePath": "TheTVDB",
+          "entertainmentProduct": {
+            "type": "episode",
+            "name": "Yo Leela Leela",
+            "id": 4105085
           }
         }
       ]

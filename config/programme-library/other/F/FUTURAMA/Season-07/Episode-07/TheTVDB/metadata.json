@@ -42,6 +42,31 @@
               }
             }
           ]
+        },
+        {
+          "description": "The Professor invents a one-way time machine. He, Fry and Bender go forward 1,000 years accidentally, and keep traveling forward in time until a backwards time machine has been invented.",
+          "characterCount": 186,
+          "truncationStatus": "apparently-complete",
+          "eligible": true,
+          "metadataVariants": [
+            {
+              "type": "episode",
+              "name": "The Late Philip J. Fry",
+              "season": 7,
+              "episode": 7,
+              "originalAirDate": "2010-07-29",
+              "providerIds": {
+                "tvdb": 2394101
+              },
+              "duration": 22,
+              "sourcePath": "TheTVDB",
+              "entertainmentProduct": {
+                "type": "episode",
+                "name": "The Late Philip J. Fry",
+                "id": 2394101
+              }
+            }
+          ]
         }
       ],
       "metadataVariants": [
@@ -60,6 +85,23 @@
             "type": "episode",
             "name": "The Six Million Dollar Mon",
             "id": 4336565
+          }
+        },
+        {
+          "type": "episode",
+          "name": "The Late Philip J. Fry",
+          "season": 7,
+          "episode": 7,
+          "originalAirDate": "2010-07-29",
+          "providerIds": {
+            "tvdb": 2394101
+          },
+          "duration": 22,
+          "sourcePath": "TheTVDB",
+          "entertainmentProduct": {
+            "type": "episode",
+            "name": "The Late Philip J. Fry",
+            "id": 2394101
           }
         }
       ]

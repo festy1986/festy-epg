@@ -42,6 +42,31 @@
               }
             }
           ]
+        },
+        {
+          "description": "After a devastating spaceship crash, Professor Farnsworth attempts to resuscitate the crew with his birth machine.",
+          "characterCount": 114,
+          "truncationStatus": "apparently-complete",
+          "eligible": true,
+          "metadataVariants": [
+            {
+              "type": "episode",
+              "name": "Rebirth",
+              "season": 7,
+              "episode": 1,
+              "originalAirDate": "2010-06-24",
+              "providerIds": {
+                "tvdb": 1051911
+              },
+              "duration": 22,
+              "sourcePath": "TheTVDB",
+              "entertainmentProduct": {
+                "type": "episode",
+                "name": "Rebirth",
+                "id": 1051911
+              }
+            }
+          ]
         }
       ],
       "metadataVariants": [
@@ -60,6 +85,23 @@
             "type": "episode",
             "name": "The Bots and the Bees",
             "id": 4319164
+          }
+        },
+        {
+          "type": "episode",
+          "name": "Rebirth",
+          "season": 7,
+          "episode": 1,
+          "originalAirDate": "2010-06-24",
+          "providerIds": {
+            "tvdb": 1051911
+          },
+          "duration": 22,
+          "sourcePath": "TheTVDB",
+          "entertainmentProduct": {
+            "type": "episode",
+            "name": "Rebirth",
+            "id": 1051911
           }
         }
       ]

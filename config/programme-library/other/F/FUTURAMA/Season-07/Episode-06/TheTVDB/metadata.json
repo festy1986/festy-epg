@@ -42,6 +42,31 @@
               }
             }
           ]
+        },
+        {
+          "description": "Bender learns that he suffers from a mortal manufacturing defect.",
+          "characterCount": 65,
+          "truncationStatus": "apparently-complete",
+          "eligible": true,
+          "metadataVariants": [
+            {
+              "type": "episode",
+              "name": "Lethal Inspection",
+              "season": 7,
+              "episode": 6,
+              "originalAirDate": "2010-07-22",
+              "providerIds": {
+                "tvdb": 2394091
+              },
+              "duration": 22,
+              "sourcePath": "TheTVDB",
+              "entertainmentProduct": {
+                "type": "episode",
+                "name": "Lethal Inspection",
+                "id": 2394091
+              }
+            }
+          ]
         }
       ],
       "metadataVariants": [
@@ -60,6 +85,23 @@
             "type": "episode",
             "name": "The Butterjunk Effect",
             "id": 4336564
+          }
+        },
+        {
+          "type": "episode",
+          "name": "Lethal Inspection",
+          "season": 7,
+          "episode": 6,
+          "originalAirDate": "2010-07-22",
+          "providerIds": {
+            "tvdb": 2394091
+          },
+          "duration": 22,
+          "sourcePath": "TheTVDB",
+          "entertainmentProduct": {
+            "type": "episode",
+            "name": "Lethal Inspection",
+            "id": 2394091
           }
         }
       ]

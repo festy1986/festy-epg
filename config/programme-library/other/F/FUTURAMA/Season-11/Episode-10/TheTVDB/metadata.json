@@ -42,6 +42,56 @@
               }
             }
           ]
+        },
+        {
+          "description": "The crew embarks on an epic 10-million-year journey to witness the birth of a new universe.",
+          "characterCount": 91,
+          "truncationStatus": "apparently-complete",
+          "eligible": true,
+          "metadataVariants": [
+            {
+              "type": "episode",
+              "name": "The White Hole",
+              "season": 11,
+              "episode": 10,
+              "originalAirDate": "2025-10-13",
+              "providerIds": {
+                "tvdb": 11254175
+              },
+              "duration": 26,
+              "sourcePath": "TheTVDB",
+              "entertainmentProduct": {
+                "type": "episode",
+                "name": "The White Hole",
+                "id": 11254175
+              }
+            }
+          ]
+        },
+        {
+          "description": "The crew investigates whether the universe is a simulation.",
+          "characterCount": 59,
+          "truncationStatus": "apparently-complete",
+          "eligible": true,
+          "metadataVariants": [
+            {
+              "type": "episode",
+              "name": "All The Way Down",
+              "season": 11,
+              "episode": 10,
+              "originalAirDate": "2023-09-25",
+              "providerIds": {
+                "tvdb": 9326361
+              },
+              "duration": 23,
+              "sourcePath": "TheTVDB",
+              "entertainmentProduct": {
+                "type": "episode",
+                "name": "All The Way Down",
+                "id": 9326361
+              }
+            }
+          ]
         }
       ],
       "metadataVariants": [
@@ -60,6 +110,40 @@
             "type": "episode",
             "name": "Final Ending: The Last Conclusion",
             "id": 11793069
+          }
+        },
+        {
+          "type": "episode",
+          "name": "The White Hole",
+          "season": 11,
+          "episode": 10,
+          "originalAirDate": "2025-10-13",
+          "providerIds": {
+            "tvdb": 11254175
+          },
+          "duration": 26,
+          "sourcePath": "TheTVDB",
+          "entertainmentProduct": {
+            "type": "episode",
+            "name": "The White Hole",
+            "id": 11254175
+          }
+        },
+        {
+          "type": "episode",
+          "name": "All The Way Down",
+          "season": 11,
+          "episode": 10,
+          "originalAirDate": "2023-09-25",
+          "providerIds": {
+            "tvdb": 9326361
+          },
+          "duration": 23,
+          "sourcePath": "TheTVDB",
+          "entertainmentProduct": {
+            "type": "episode",
+            "name": "All The Way Down",
+            "id": 9326361
           }
         }
       ]

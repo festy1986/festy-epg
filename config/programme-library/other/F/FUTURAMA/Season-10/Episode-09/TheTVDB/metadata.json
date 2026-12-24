@@ -42,6 +42,56 @@
               }
             }
           ]
+        },
+        {
+          "description": "Futurama is reimagined in the form of classic children's mystery books.",
+          "characterCount": 71,
+          "truncationStatus": "apparently-complete",
+          "eligible": true,
+          "metadataVariants": [
+            {
+              "type": "episode",
+              "name": "The Futurama Mystery Liberry",
+              "season": 10,
+              "episode": 9,
+              "originalAirDate": "2024-09-23",
+              "providerIds": {
+                "tvdb": 10425413
+              },
+              "duration": 24,
+              "sourcePath": "TheTVDB",
+              "entertainmentProduct": {
+                "type": "episode",
+                "name": "The Futurama Mystery Liberry",
+                "id": 10425413
+              }
+            }
+          ]
+        },
+        {
+          "description": "Leela grows tentacles due to a rare condition, and stumbles upon a secret genetic engineering lab.",
+          "characterCount": 98,
+          "truncationStatus": "apparently-complete",
+          "eligible": true,
+          "metadataVariants": [
+            {
+              "type": "episode",
+              "name": "Leela and the Genestalk",
+              "season": 10,
+              "episode": 9,
+              "originalAirDate": "2013-08-07",
+              "providerIds": {
+                "tvdb": 4515505
+              },
+              "duration": 22,
+              "sourcePath": "TheTVDB",
+              "entertainmentProduct": {
+                "type": "episode",
+                "name": "Leela and the Genestalk",
+                "id": 4515505
+              }
+            }
+          ]
         }
       ],
       "metadataVariants": [
@@ -60,6 +110,40 @@
             "type": "episode",
             "name": "The Trouble with Truffles",
             "id": 11254174
+          }
+        },
+        {
+          "type": "episode",
+          "name": "The Futurama Mystery Liberry",
+          "season": 10,
+          "episode": 9,
+          "originalAirDate": "2024-09-23",
+          "providerIds": {
+            "tvdb": 10425413
+          },
+          "duration": 24,
+          "sourcePath": "TheTVDB",
+          "entertainmentProduct": {
+            "type": "episode",
+            "name": "The Futurama Mystery Liberry",
+            "id": 10425413
+          }
+        },
+        {
+          "type": "episode",
+          "name": "Leela and the Genestalk",
+          "season": 10,
+          "episode": 9,
+          "originalAirDate": "2013-08-07",
+          "providerIds": {
+            "tvdb": 4515505
+          },
+          "duration": 22,
+          "sourcePath": "TheTVDB",
+          "entertainmentProduct": {
+            "type": "episode",
+            "name": "Leela and the Genestalk",
+            "id": 4515505
           }
         }
       ]

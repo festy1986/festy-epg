@@ -67,6 +67,31 @@
               }
             }
           ]
+        },
+        {
+          "description": "The crew looks for a dark-matter mine, but finds a medieval land of dragons.",
+          "characterCount": 76,
+          "truncationStatus": "apparently-complete",
+          "eligible": true,
+          "metadataVariants": [
+            {
+              "type": "episode",
+              "name": "Bender's Game (1)",
+              "season": 6,
+              "episode": 9,
+              "originalAirDate": "2008-11-04",
+              "providerIds": {
+                "tvdb": 8234628
+              },
+              "duration": 22,
+              "sourcePath": "TheTVDB",
+              "entertainmentProduct": {
+                "type": "episode",
+                "name": "Bender's Game (1)",
+                "id": 8234628
+              }
+            }
+          ]
         }
       ],
       "metadataVariants": [
@@ -102,6 +127,23 @@
             "type": "episode",
             "name": "Fry Am the Egg Man",
             "id": 4140531
+          }
+        },
+        {
+          "type": "episode",
+          "name": "Bender's Game (1)",
+          "season": 6,
+          "episode": 9,
+          "originalAirDate": "2008-11-04",
+          "providerIds": {
+            "tvdb": 8234628
+          },
+          "duration": 22,
+          "sourcePath": "TheTVDB",
+          "entertainmentProduct": {
+            "type": "episode",
+            "name": "Bender's Game (1)",
+            "id": 8234628
           }
         }
       ]

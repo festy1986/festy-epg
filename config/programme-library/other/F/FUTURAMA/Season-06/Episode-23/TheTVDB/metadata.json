@@ -42,6 +42,31 @@
               }
             }
           ]
+        },
+        {
+          "description": "Professor Farnsworth licks George Washington's head and it sends him on a trip to the Revolutionary War.",
+          "characterCount": 104,
+          "truncationStatus": "apparently-complete",
+          "eligible": true,
+          "metadataVariants": [
+            {
+              "type": "episode",
+              "name": "All the Presidents' Heads",
+              "season": 6,
+              "episode": 23,
+              "originalAirDate": "2011-07-28",
+              "providerIds": {
+                "tvdb": 4105086
+              },
+              "duration": 22,
+              "sourcePath": "TheTVDB",
+              "entertainmentProduct": {
+                "type": "episode",
+                "name": "All the Presidents' Heads",
+                "id": 4105086
+              }
+            }
+          ]
         }
       ],
       "metadataVariants": [
@@ -60,6 +85,23 @@
             "type": "episode",
             "name": "The Tip of the Zoidberg",
             "id": 4140532
+          }
+        },
+        {
+          "type": "episode",
+          "name": "All the Presidents' Heads",
+          "season": 6,
+          "episode": 23,
+          "originalAirDate": "2011-07-28",
+          "providerIds": {
+            "tvdb": 4105086
+          },
+          "duration": 22,
+          "sourcePath": "TheTVDB",
+          "entertainmentProduct": {
+            "type": "episode",
+            "name": "All the Presidents' Heads",
+            "id": 4105086
           }
         }
       ]

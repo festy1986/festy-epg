@@ -42,6 +42,56 @@
               }
             }
           ]
+        },
+        {
+          "description": "Amy and Kif’s children emerge from an alien swamp.",
+          "characterCount": 50,
+          "truncationStatus": "apparently-complete",
+          "eligible": true,
+          "metadataVariants": [
+            {
+              "type": "episode",
+              "name": "Children of a Lesser Bog",
+              "season": 9,
+              "episode": 2,
+              "originalAirDate": "2023-07-31",
+              "providerIds": {
+                "tvdb": 9326357
+              },
+              "duration": 25,
+              "sourcePath": "TheTVDB",
+              "entertainmentProduct": {
+                "type": "episode",
+                "name": "Children of a Lesser Bog",
+                "id": 9326357
+              }
+            }
+          ]
+        },
+        {
+          "description": "An ancient prophecy predicts the world will end in 3012.",
+          "characterCount": 56,
+          "truncationStatus": "apparently-complete",
+          "eligible": true,
+          "metadataVariants": [
+            {
+              "type": "episode",
+              "name": "A Farewell to Arms",
+              "season": 9,
+              "episode": 2,
+              "originalAirDate": "2012-06-20",
+              "providerIds": {
+                "tvdb": 4319163
+              },
+              "duration": 22,
+              "sourcePath": "TheTVDB",
+              "entertainmentProduct": {
+                "type": "episode",
+                "name": "A Farewell to Arms",
+                "id": 4319163
+              }
+            }
+          ]
         }
       ],
       "metadataVariants": [
@@ -60,6 +110,40 @@
             "type": "episode",
             "name": "Quids Game",
             "id": 10425406
+          }
+        },
+        {
+          "type": "episode",
+          "name": "Children of a Lesser Bog",
+          "season": 9,
+          "episode": 2,
+          "originalAirDate": "2023-07-31",
+          "providerIds": {
+            "tvdb": 9326357
+          },
+          "duration": 25,
+          "sourcePath": "TheTVDB",
+          "entertainmentProduct": {
+            "type": "episode",
+            "name": "Children of a Lesser Bog",
+            "id": 9326357
+          }
+        },
+        {
+          "type": "episode",
+          "name": "A Farewell to Arms",
+          "season": 9,
+          "episode": 2,
+          "originalAirDate": "2012-06-20",
+          "providerIds": {
+            "tvdb": 4319163
+          },
+          "duration": 22,
+          "sourcePath": "TheTVDB",
+          "entertainmentProduct": {
+            "type": "episode",
+            "name": "A Farewell to Arms",
+            "id": 4319163
           }
         }
       ]

@@ -67,6 +67,31 @@
               }
             }
           ]
+        },
+        {
+          "description": "Everybody and Yivo live together happily, except for a skeptical Leela.",
+          "characterCount": 71,
+          "truncationStatus": "apparently-complete",
+          "eligible": true,
+          "metadataVariants": [
+            {
+              "type": "episode",
+              "name": "The Beast With A Billion Backs (4)",
+              "season": 5,
+              "episode": 8,
+              "originalAirDate": "2008-06-24",
+              "providerIds": {
+                "tvdb": 8234618
+              },
+              "duration": 22,
+              "sourcePath": "TheTVDB",
+              "entertainmentProduct": {
+                "type": "episode",
+                "name": "The Beast With A Billion Backs (4)",
+                "id": 8234618
+              }
+            }
+          ]
         }
       ],
       "metadataVariants": [
@@ -102,6 +127,23 @@
             "type": "episode",
             "name": "That Darn Katz!",
             "id": 2419591
+          }
+        },
+        {
+          "type": "episode",
+          "name": "The Beast With A Billion Backs (4)",
+          "season": 5,
+          "episode": 8,
+          "originalAirDate": "2008-06-24",
+          "providerIds": {
+            "tvdb": 8234618
+          },
+          "duration": 22,
+          "sourcePath": "TheTVDB",
+          "entertainmentProduct": {
+            "type": "episode",
+            "name": "The Beast With A Billion Backs (4)",
+            "id": 8234618
           }
         }
       ]

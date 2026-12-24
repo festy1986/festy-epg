@@ -67,6 +67,31 @@
               }
             }
           ]
+        },
+        {
+          "description": "Bender gets a robotomy.",
+          "characterCount": 23,
+          "truncationStatus": "apparently-complete",
+          "eligible": true,
+          "metadataVariants": [
+            {
+              "type": "episode",
+              "name": "Bender's Game (2)",
+              "season": 5,
+              "episode": 10,
+              "originalAirDate": "2008-11-04",
+              "providerIds": {
+                "tvdb": 8234629
+              },
+              "duration": 22,
+              "sourcePath": "TheTVDB",
+              "entertainmentProduct": {
+                "type": "episode",
+                "name": "Bender's Game (2)",
+                "id": 8234629
+              }
+            }
+          ]
         }
       ],
       "metadataVariants": [
@@ -102,6 +127,23 @@
             "type": "episode",
             "name": "The Prisoner of Benda",
             "id": 2419631
+          }
+        },
+        {
+          "type": "episode",
+          "name": "Bender's Game (2)",
+          "season": 5,
+          "episode": 10,
+          "originalAirDate": "2008-11-04",
+          "providerIds": {
+            "tvdb": 8234629
+          },
+          "duration": 22,
+          "sourcePath": "TheTVDB",
+          "entertainmentProduct": {
+            "type": "episode",
+            "name": "Bender's Game (2)",
+            "id": 8234629
           }
         }
       ]

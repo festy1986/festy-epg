@@ -42,6 +42,56 @@
               }
             }
           ]
+        },
+        {
+          "description": "Bender undergoes a risky treatment to make himself gigantic.",
+          "characterCount": 60,
+          "truncationStatus": "apparently-complete",
+          "eligible": true,
+          "metadataVariants": [
+            {
+              "type": "episode",
+              "name": "Destroy Tall Monsters",
+              "season": 11,
+              "episode": 1,
+              "originalAirDate": "2025-09-15",
+              "providerIds": {
+                "tvdb": 11254166
+              },
+              "duration": 26,
+              "sourcePath": "TheTVDB",
+              "entertainmentProduct": {
+                "type": "episode",
+                "name": "Destroy Tall Monsters",
+                "id": 11254166
+              }
+            }
+          ]
+        },
+        {
+          "description": "Fry risks permanent insanity when he attempts to binge-watch every TV show ever made.",
+          "characterCount": 85,
+          "truncationStatus": "apparently-complete",
+          "eligible": true,
+          "metadataVariants": [
+            {
+              "type": "episode",
+              "name": "The Impossible Stream",
+              "season": 11,
+              "episode": 1,
+              "originalAirDate": "2023-07-24",
+              "providerIds": {
+                "tvdb": 9326352
+              },
+              "duration": 25,
+              "sourcePath": "TheTVDB",
+              "entertainmentProduct": {
+                "type": "episode",
+                "name": "The Impossible Stream",
+                "id": 9326352
+              }
+            }
+          ]
         }
       ],
       "metadataVariants": [
@@ -60,6 +110,40 @@
             "type": "episode",
             "name": "Beef",
             "id": 11793062
+          }
+        },
+        {
+          "type": "episode",
+          "name": "Destroy Tall Monsters",
+          "season": 11,
+          "episode": 1,
+          "originalAirDate": "2025-09-15",
+          "providerIds": {
+            "tvdb": 11254166
+          },
+          "duration": 26,
+          "sourcePath": "TheTVDB",
+          "entertainmentProduct": {
+            "type": "episode",
+            "name": "Destroy Tall Monsters",
+            "id": 11254166
+          }
+        },
+        {
+          "type": "episode",
+          "name": "The Impossible Stream",
+          "season": 11,
+          "episode": 1,
+          "originalAirDate": "2023-07-24",
+          "providerIds": {
+            "tvdb": 9326352
+          },
+          "duration": 25,
+          "sourcePath": "TheTVDB",
+          "entertainmentProduct": {
+            "type": "episode",
+            "name": "The Impossible Stream",
+            "id": 9326352
           }
         }
       ]

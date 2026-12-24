@@ -42,6 +42,56 @@
               }
             }
           ]
+        },
+        {
+          "description": "Leela’s parents adopt Dr. Zoidberg.",
+          "characterCount": 35,
+          "truncationStatus": "apparently-complete",
+          "eligible": true,
+          "metadataVariants": [
+            {
+              "type": "episode",
+              "name": "Crab Splatter",
+              "season": 11,
+              "episode": 8,
+              "originalAirDate": "2025-10-06",
+              "providerIds": {
+                "tvdb": 11254173
+              },
+              "duration": 25,
+              "sourcePath": "TheTVDB",
+              "entertainmentProduct": {
+                "type": "episode",
+                "name": "Crab Splatter",
+                "id": 11254173
+              }
+            }
+          ]
+        },
+        {
+          "description": "When Zapp Brannigan is canceled for crude behavior, Leela takes over as captain of the Nimbus on a critical mission.",
+          "characterCount": 116,
+          "truncationStatus": "apparently-complete",
+          "eligible": true,
+          "metadataVariants": [
+            {
+              "type": "episode",
+              "name": "Zapp Gets Canceled",
+              "season": 11,
+              "episode": 8,
+              "originalAirDate": "2023-09-11",
+              "providerIds": {
+                "tvdb": 9326354
+              },
+              "duration": 24,
+              "sourcePath": "TheTVDB",
+              "entertainmentProduct": {
+                "type": "episode",
+                "name": "Zapp Gets Canceled",
+                "id": 9326354
+              }
+            }
+          ]
         }
       ],
       "metadataVariants": [
@@ -60,6 +110,40 @@
             "type": "episode",
             "name": "Oceans Three",
             "id": 11793066
+          }
+        },
+        {
+          "type": "episode",
+          "name": "Crab Splatter",
+          "season": 11,
+          "episode": 8,
+          "originalAirDate": "2025-10-06",
+          "providerIds": {
+            "tvdb": 11254173
+          },
+          "duration": 25,
+          "sourcePath": "TheTVDB",
+          "entertainmentProduct": {
+            "type": "episode",
+            "name": "Crab Splatter",
+            "id": 11254173
+          }
+        },
+        {
+          "type": "episode",
+          "name": "Zapp Gets Canceled",
+          "season": 11,
+          "episode": 8,
+          "originalAirDate": "2023-09-11",
+          "providerIds": {
+            "tvdb": 9326354
+          },
+          "duration": 24,
+          "sourcePath": "TheTVDB",
+          "entertainmentProduct": {
+            "type": "episode",
+            "name": "Zapp Gets Canceled",
+            "id": 9326354
           }
         }
       ]

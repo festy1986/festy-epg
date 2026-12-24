@@ -42,6 +42,56 @@
               }
             }
           ]
+        },
+        {
+          "description": "Bender and his trusty pig set off to hunt space truffles in the truffle belt.",
+          "characterCount": 77,
+          "truncationStatus": "apparently-complete",
+          "eligible": true,
+          "metadataVariants": [
+            {
+              "type": "episode",
+              "name": "The Trouble with Truffles",
+              "season": 11,
+              "episode": 9,
+              "originalAirDate": "2025-10-13",
+              "providerIds": {
+                "tvdb": 11254174
+              },
+              "duration": 26,
+              "sourcePath": "TheTVDB",
+              "entertainmentProduct": {
+                "type": "episode",
+                "name": "The Trouble with Truffles",
+                "id": 11254174
+              }
+            }
+          ]
+        },
+        {
+          "description": "The crew members are reborn as toys.",
+          "characterCount": 36,
+          "truncationStatus": "apparently-complete",
+          "eligible": true,
+          "metadataVariants": [
+            {
+              "type": "episode",
+              "name": "The Prince and the Product",
+              "season": 11,
+              "episode": 9,
+              "originalAirDate": "2023-09-18",
+              "providerIds": {
+                "tvdb": 9326355
+              },
+              "duration": 25,
+              "sourcePath": "TheTVDB",
+              "entertainmentProduct": {
+                "type": "episode",
+                "name": "The Prince and the Product",
+                "id": 9326355
+              }
+            }
+          ]
         }
       ],
       "metadataVariants": [
@@ -60,6 +110,40 @@
             "type": "episode",
             "name": "A New New York Yankee in King Elfo's Court",
             "id": 11793068
+          }
+        },
+        {
+          "type": "episode",
+          "name": "The Trouble with Truffles",
+          "season": 11,
+          "episode": 9,
+          "originalAirDate": "2025-10-13",
+          "providerIds": {
+            "tvdb": 11254174
+          },
+          "duration": 26,
+          "sourcePath": "TheTVDB",
+          "entertainmentProduct": {
+            "type": "episode",
+            "name": "The Trouble with Truffles",
+            "id": 11254174
+          }
+        },
+        {
+          "type": "episode",
+          "name": "The Prince and the Product",
+          "season": 11,
+          "episode": 9,
+          "originalAirDate": "2023-09-18",
+          "providerIds": {
+            "tvdb": 9326355
+          },
+          "duration": 25,
+          "sourcePath": "TheTVDB",
+          "entertainmentProduct": {
+            "type": "episode",
+            "name": "The Prince and the Product",
+            "id": 9326355
           }
         }
       ]

@@ -67,6 +67,31 @@
               }
             }
           ]
+        },
+        {
+          "description": "Zapp Brannigan leads an attack on the anomaly.",
+          "characterCount": 46,
+          "truncationStatus": "apparently-complete",
+          "eligible": true,
+          "metadataVariants": [
+            {
+              "type": "episode",
+              "name": "The Beast With A Billion Backs (2)",
+              "season": 5,
+              "episode": 6,
+              "originalAirDate": "2008-06-24",
+              "providerIds": {
+                "tvdb": 8234616
+              },
+              "duration": 22,
+              "sourcePath": "TheTVDB",
+              "entertainmentProduct": {
+                "type": "episode",
+                "name": "The Beast With A Billion Backs (2)",
+                "id": 8234616
+              }
+            }
+          ]
         }
       ],
       "metadataVariants": [
@@ -102,6 +127,23 @@
             "type": "episode",
             "name": "Lethal Inspection",
             "id": 2394091
+          }
+        },
+        {
+          "type": "episode",
+          "name": "The Beast With A Billion Backs (2)",
+          "season": 5,
+          "episode": 6,
+          "originalAirDate": "2008-06-24",
+          "providerIds": {
+            "tvdb": 8234616
+          },
+          "duration": 22,
+          "sourcePath": "TheTVDB",
+          "entertainmentProduct": {
+            "type": "episode",
+            "name": "The Beast With A Billion Backs (2)",
+            "id": 8234616
           }
         }
       ]

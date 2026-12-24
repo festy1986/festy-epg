@@ -42,6 +42,31 @@
               }
             }
           ]
+        },
+        {
+          "description": "Earth is invaded by a race of intelligent cats.",
+          "characterCount": 47,
+          "truncationStatus": "apparently-complete",
+          "eligible": true,
+          "metadataVariants": [
+            {
+              "type": "episode",
+              "name": "That Darn Katz!",
+              "season": 7,
+              "episode": 8,
+              "originalAirDate": "2010-08-05",
+              "providerIds": {
+                "tvdb": 2419591
+              },
+              "duration": 22,
+              "sourcePath": "TheTVDB",
+              "entertainmentProduct": {
+                "type": "episode",
+                "name": "That Darn Katz!",
+                "id": 2419591
+              }
+            }
+          ]
         }
       ],
       "metadataVariants": [
@@ -60,6 +85,23 @@
             "type": "episode",
             "name": "Fun on a Bun",
             "id": 4336566
+          }
+        },
+        {
+          "type": "episode",
+          "name": "That Darn Katz!",
+          "season": 7,
+          "episode": 8,
+          "originalAirDate": "2010-08-05",
+          "providerIds": {
+            "tvdb": 2419591
+          },
+          "duration": 22,
+          "sourcePath": "TheTVDB",
+          "entertainmentProduct": {
+            "type": "episode",
+            "name": "That Darn Katz!",
+            "id": 2419591
           }
         }
       ]

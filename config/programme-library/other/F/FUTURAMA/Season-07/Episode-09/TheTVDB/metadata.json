@@ -42,6 +42,31 @@
               }
             }
           ]
+        },
+        {
+          "description": "The theory of evolution is put to the test on a planet inhabited by robots.",
+          "characterCount": 75,
+          "truncationStatus": "apparently-complete",
+          "eligible": true,
+          "metadataVariants": [
+            {
+              "type": "episode",
+              "name": "A Clockwork Origin",
+              "season": 7,
+              "episode": 9,
+              "originalAirDate": "2010-08-12",
+              "providerIds": {
+                "tvdb": 2419611
+              },
+              "duration": 22,
+              "sourcePath": "TheTVDB",
+              "entertainmentProduct": {
+                "type": "episode",
+                "name": "A Clockwork Origin",
+                "id": 2419611
+              }
+            }
+          ]
         }
       ],
       "metadataVariants": [
@@ -60,6 +85,23 @@
             "type": "episode",
             "name": "Free Will Hunting",
             "id": 4336567
+          }
+        },
+        {
+          "type": "episode",
+          "name": "A Clockwork Origin",
+          "season": 7,
+          "episode": 9,
+          "originalAirDate": "2010-08-12",
+          "providerIds": {
+            "tvdb": 2419611
+          },
+          "duration": 22,
+          "sourcePath": "TheTVDB",
+          "entertainmentProduct": {
+            "type": "episode",
+            "name": "A Clockwork Origin",
+            "id": 2419611
           }
         }
       ]
