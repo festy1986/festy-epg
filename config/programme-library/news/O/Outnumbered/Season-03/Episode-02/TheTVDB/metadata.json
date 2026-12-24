@@ -42,6 +42,31 @@
               }
             }
           ]
+        },
+        {
+          "description": "Gran takes the Brockman family for a day's sightseeing in London. Karen is unimpressed with modern art, Jake suffers serious trauma when he is unable to text, and one of the family uses a visit to HMS Belfast for a brief re-enactment of World War II.",
+          "characterCount": 250,
+          "truncationStatus": "apparently-complete",
+          "eligible": true,
+          "metadataVariants": [
+            {
+              "type": "episode",
+              "name": "The Family Outing",
+              "season": 3,
+              "episode": 2,
+              "originalAirDate": "2010-04-08",
+              "providerIds": {
+                "tvdb": 2037901
+              },
+              "duration": 29,
+              "sourcePath": "TheTVDB",
+              "entertainmentProduct": {
+                "type": "episode",
+                "name": "The Family Outing",
+                "id": 2037901
+              }
+            }
+          ]
         }
       ],
       "metadataVariants": [
@@ -60,6 +85,23 @@
             "type": "episode",
             "name": "The Internet",
             "id": 2037911
+          }
+        },
+        {
+          "type": "episode",
+          "name": "The Family Outing",
+          "season": 3,
+          "episode": 2,
+          "originalAirDate": "2010-04-08",
+          "providerIds": {
+            "tvdb": 2037901
+          },
+          "duration": 29,
+          "sourcePath": "TheTVDB",
+          "entertainmentProduct": {
+            "type": "episode",
+            "name": "The Family Outing",
+            "id": 2037901
           }
         }
       ]
