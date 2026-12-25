@@ -273,6 +273,13 @@ jobs:
               )
 
               const schedules = match?.programSchedules || []
+              // Retain complete successful grid metadata; never substitute old schedules.
+              if (schedules.length) {
+                const gridKey = detailCrypto.createHash('sha256').update(String(channel.site_id) + '|' + date.format('YYYY-MM-DD')).digest('hex')
+                writeDetailCache(detailPath.join(detailDir, 'grid-' + gridKey + '.json'), {
+                  savedAt: Date.now(), usedAt: Date.now(), value: data
+                })
+              }
 
               console.log(`[PULL] ${channel.name} | ${date.format('YYYY-MM-DD')} | programs=${schedules.length}`)
 
@@ -436,6 +443,14 @@ jobs:
           const detailDir = detailPath.join(process.env.RUNNER_TEMP || '/tmp', 'tivimate-detail-cache')
           const detailPending = new Map()
           const detailTTL = 90 * 86400000
+          const detailAttempted = new Set()
+          function writeDetailCache(file, entry) {
+            try {
+              const temp = file + '.' + process.pid + '.tmp'
+              detailFs.writeFileSync(temp, JSON.stringify(entry))
+              detailFs.renameSync(temp, file)
+            } catch (err) { console.warn('[DETAIL CACHE WRITE]', err.message) }
+          }
           detailFs.mkdirSync(detailDir, { recursive: true })
 
           async function loadProgramDetails(item, channel) {
@@ -445,20 +460,21 @@ jobs:
             let stale
             try {
               const entry = JSON.parse(detailFs.readFileSync(file, 'utf8'))
-              if (entry.value && Object.keys(entry.value).length) {
+              if (entry.value && Object.keys(entry.value).length && Date.now() - (entry.usedAt || entry.savedAt) < detailTTL) {
                 stale = entry.value
-                if (Date.now() - entry.savedAt < detailTTL) return stale
+                entry.usedAt = Date.now()
+                writeDetailCache(file, entry)
+                const refresh = (stale.episodeNumber || stale.episodeId || stale.seasonNumber ? 7 : 30) * 86400000
+                if (Date.now() - entry.savedAt < refresh) return stale
               }
             } catch {}
             if (detailPending.has(key)) return detailPending.get(key)
+            if (detailAttempted.has(key)) return stale || {}
+            detailAttempted.add(key)
             const pending = (async () => {
               const value = await fetchUncachedProgramDetails(item, channel)
               if (value && Object.keys(value).length) {
-                try {
-                  const temp = file + '.' + process.pid + '.tmp'
-                  detailFs.writeFileSync(temp, JSON.stringify({ savedAt: Date.now(), value }))
-                  detailFs.renameSync(temp, file)
-                } catch (err) { console.warn('[DETAIL CACHE WRITE]', err.message) }
+                writeDetailCache(file, { savedAt: Date.now(), usedAt: Date.now(), value })
                 return value
               }
               return stale || value
@@ -928,9 +944,21 @@ jobs:
           }
 
           const cacheTimes = cache.__savedAt || (cache.__savedAt = {})
+          const cacheUsed = cache.__usedAt || (cache.__usedAt = {})
+          const cacheAttempted = new Set()
+          const day = 86400000
+          for (const key of Object.keys(cache)) {
+            if (key.startsWith('__')) continue
+            if (Date.now() - (cacheUsed[key] || cacheTimes[key] || Date.now()) >= 90 * day) {
+              delete cache[key]; delete cacheTimes[key]; delete cacheUsed[key]
+            } else if (!cacheUsed[key]) cacheUsed[key] = cacheTimes[key] || Date.now()
+          }
           function cachedFresh(key) {
-            return Object.prototype.hasOwnProperty.call(cache, key) &&
-              Date.now() - (cacheTimes[key] || 0) < (cache[key] && (!Array.isArray(cache[key]) || cache[key].length) ? 90 : 1) * 86400000
+            if (!Object.prototype.hasOwnProperty.call(cache, key)) return false
+            cacheUsed[key] = Date.now()
+            const positive = cache[key] && (!Array.isArray(cache[key]) || cache[key].length)
+            const ttl = positive ? (key.startsWith('episodes:') ? 7 : 30) : 1
+            return Date.now() - (cacheTimes[key] || 0) < ttl * day
           }
 
           const stats = {
@@ -1069,6 +1097,8 @@ jobs:
           async function tvmazeSearchShow(title) {
             const key = `show:${normalize(title)}`
             if (cachedFresh(key)) return cache[key]
+            if (cacheAttempted.has(key)) return cache[key] || null
+            cacheAttempted.add(key)
 
             const url = `https://api.tvmaze.com/search/shows?q=${encodeURIComponent(title)}`
             const result = await fetchJsonWithRetries(url, `search ${title}`)
@@ -1092,6 +1122,7 @@ jobs:
             if (!Array.isArray(result)) return cache[key] || null
             cache[key] = best
             cacheTimes[key] = Date.now()
+            cacheUsed[key] = Date.now()
             await sleep(250)
             return best
           }
@@ -1099,12 +1130,15 @@ jobs:
           async function tvmazeEpisodes(showId) {
             const key = `episodes:${showId}`
             if (cachedFresh(key)) return cache[key]
+            if (cacheAttempted.has(key)) return cache[key] || []
+            cacheAttempted.add(key)
 
             const url = `https://api.tvmaze.com/shows/${showId}/episodes`
             const episodes = await fetchJsonWithRetries(url, `episodes ${showId}`)
             if (!Array.isArray(episodes)) return cache[key] || []
             cache[key] = episodes
             cacheTimes[key] = Date.now()
+            cacheUsed[key] = Date.now()
             await sleep(250)
             return cache[key]
           }
@@ -1520,6 +1554,12 @@ jobs:
             process.exit(1)
           })
           EOF
+
+      - name: Prune expired TVGuide cache entries
+        if: ${{ always() }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/tivimate-detail-cache"
+          find "$RUNNER_TEMP/tivimate-detail-cache" -type f -name '*.json' -mtime +90 -delete
 
       - name: Save TVGuide and TVMaze response caches
         if: ${{ always() }}
