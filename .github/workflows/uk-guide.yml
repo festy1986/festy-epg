@@ -73,6 +73,14 @@ jobs:
           test -s uk/source/gb.xml
           ls -lh uk/source/gb.xml
 
+      - name: Restore UK metadata cache
+        uses: actions/cache/restore@v4
+        with:
+          path: uk/metadata-cache
+          key: uk-metadata-v1-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            uk-metadata-v1-
+
       - name: Rebuild and enrich UK guide
         env:
           TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
@@ -507,7 +515,58 @@ jobs:
             }
           }
 
+          const cacheDir = 'uk/metadata-cache'
+          const crypto = require('crypto')
+          const DAY = 86400000
+          fs.mkdirSync(cacheDir, { recursive: true })
+          const pendingRequests = new Map()
+          const cacheStats = { hits: 0, refreshes: 0, staleFallbacks: 0, writes: 0 }
           async function fetchJson(url, label, limiter, retries = 7) {
+            const identity = new URL(url)
+            identity.searchParams.delete('api_key')
+            const key = crypto.createHash('sha256').update(identity.toString()).digest('hex')
+            if (pendingRequests.has(key)) return pendingRequests.get(key)
+            const task = (async () => {
+              const file = cacheDir + '/' + key + '.json'
+              const now = Date.now()
+              const ttl = /\/episodes$|\/season\/\d+$/.test(identity.pathname) ? 7 * DAY : 30 * DAY
+              let old = null
+              try {
+                const entry = JSON.parse(fs.readFileSync(file, 'utf8'))
+                if (entry.data != null && now - entry.usedAt < 90 * DAY) old = entry
+              } catch (_) {}
+              function save(entry) {
+                try {
+                  fs.writeFileSync(file + '.tmp', JSON.stringify(entry))
+                  fs.renameSync(file + '.tmp', file)
+                  cacheStats.writes++
+                } catch (error) { console.warn('[CACHE WRITE] ' + error.message) }
+              }
+              if (old && now - old.fetchedAt < ttl) {
+                cacheStats.hits++
+                save({ ...old, usedAt: now })
+                return old.data
+              }
+              cacheStats.refreshes++
+              try {
+                const data = await fetchJsonUncached(url, label, limiter, retries)
+                if (data != null) {
+                  save({ data, fetchedAt: Date.now(), usedAt: Date.now() })
+                  return data
+                }
+                if (!old) return data
+              } catch (error) {
+                if (!old) throw error
+              }
+              cacheStats.staleFallbacks++
+              save({ ...old, usedAt: Date.now() })
+              return old.data
+            })()
+            pendingRequests.set(key, task)
+            try { return await task } finally { pendingRequests.delete(key) }
+          }
+
+          async function fetchJsonUncached(url, label, limiter, retries = 7) {
             let transient = false
             for (let attempt = 1; attempt <= retries; attempt++) {
               await limiter.waitForRequestStart()
@@ -1199,6 +1258,7 @@ jobs:
 
             const output = tvStart + '\n' + channels.join('\n') + '\n' + finalProgrammes.join('\n') + '\n</tv>\n'
             fs.writeFileSync(OUTPUT, output)
+            console.log('[METADATA CACHE] ' + JSON.stringify(cacheStats))
             console.log('[COMPLETE] ' + JSON.stringify(stats, null, 2))
           }
 
@@ -1210,6 +1270,20 @@ jobs:
 
           node --check /tmp/build_uk_guide.js
           node /tmp/build_uk_guide.js
+
+      - name: Prune unused UK metadata cache
+        if: always()
+        run: |
+          mkdir -p uk/metadata-cache
+          find uk/metadata-cache -type f -name '*.json' -mtime +90 -delete
+          find uk/metadata-cache -type f -name '*.tmp' -delete
+
+      - name: Save UK metadata cache
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: uk/metadata-cache
+          key: uk-metadata-v1-${{ github.run_id }}-${{ github.run_attempt }}
 
       - name: Compress final guide
         run: |
@@ -1235,7 +1309,7 @@ jobs:
           for attempt in 1 2 3 4 5 6 7 8 9 10; do
             echo "Publish attempt $attempt"
 
-            git fetch origin main
+            git fetch --depth=1 origin main:refs/remotes/origin/main
             git reset --hard origin/main
             tar -xzf "$PACKAGE" -C .
 
