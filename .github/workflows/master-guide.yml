@@ -1,4 +1,3 @@
-
 name: Master Combined TV Guide
 
 on:
@@ -101,20 +100,130 @@ jobs:
                           yield elem
                           elem.clear()
 
-          missing = [
-              path for _, path in SOURCES
-              if not os.path.isfile(path)
-          ]
+          # Validate every source guide before combining.
+          # Continue checking remaining guides even if one fails.
+          failures = []
+          valid_sources = []
 
-          if missing:
-              raise SystemExit(
-                  "Missing source guide(s): " + ", ".join(missing)
+          print("=" * 70, flush=True)
+          print("VALIDATING ALL SOURCE GUIDES", flush=True)
+          print("=" * 70, flush=True)
+
+          for source_label, path in SOURCES:
+
+              print(
+                  f"Validating {source_label}: {path}",
+                  flush=True
               )
+
+              try:
+                  source_channel_count = 0
+                  source_programme_count = 0
+
+                  with open_xml(path) as stream:
+                      root = None
+
+                      for event, elem in ET.iterparse(
+                          stream,
+                          events=("start", "end")
+                      ):
+
+                          if root is None:
+                              root = elem
+
+                              if local_name(root.tag) != "tv":
+                                  raise ValueError(
+                                      "Expected XMLTV root <tv>"
+                                  )
+
+                          if event == "end":
+
+                              kind = local_name(elem.tag)
+
+                              if kind == "channel":
+                                  source_channel_count += 1
+                                  elem.clear()
+                                  root.clear()
+
+                              elif kind == "programme":
+                                  source_programme_count += 1
+                                  elem.clear()
+                                  root.clear()
+
+                  valid_sources.append(source_label)
+
+                  print(
+                      f"VALID: {source_label} | "
+                      f"{source_channel_count} channels | "
+                      f"{source_programme_count} programmes",
+                      flush=True
+                  )
+
+              except (
+                  ET.ParseError,
+                  OSError,
+                  EOFError,
+                  ValueError
+              ) as exc:
+
+                  message = f"{source_label}: {path}: {exc}"
+
+                  failures.append(message)
+
+                  print(
+                      f"::error::{message}",
+                      flush=True
+                  )
+
+          print("=" * 70, flush=True)
+          print("SOURCE VALIDATION RESULTS", flush=True)
+          print("=" * 70, flush=True)
+
+          print(f"Total sources: {len(SOURCES)}", flush=True)
+          print(f"Valid sources: {len(valid_sources)}", flush=True)
+          print(f"Failed sources: {len(failures)}", flush=True)
+
+          for source_label in valid_sources:
+              print(f"PASS: {source_label}", flush=True)
+
+          if failures:
+
+              print("", flush=True)
+              print("FAILED SOURCE GUIDES:", flush=True)
+
+              for failure in failures:
+                  print(f"FAIL: {failure}", flush=True)
+
+              print("", flush=True)
+              print(
+                  "Master guide publication cancelled.",
+                  flush=True
+              )
+              print(
+                  "Existing published master guide preserved.",
+                  flush=True
+              )
+
+              raise SystemExit(
+                  f"{len(failures)} source guide(s) "
+                  "failed validation."
+              )
+
+          print(
+              "All source guides passed validation.",
+              flush=True
+          )
 
           name_sources = defaultdict(set)
           source_channels = []
 
           for source_label, path in SOURCES:
+
+              print(
+                  f"Reading channels: {source_label} ({path})",
+                  flush=True
+              )
+
               records = list(channel_records(path))
               source_channels.append((source_label, path, records))
 
@@ -187,6 +296,11 @@ jobs:
                   id_maps[path] = id_map
 
               for source_label, path in SOURCES:
+
+                  print(
+                      f"Combining programmes: {source_label} ({path})",
+                      flush=True
+                  )
 
                   id_map = id_maps[path]
 
