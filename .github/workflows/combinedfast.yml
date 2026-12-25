@@ -27,32 +27,6 @@ jobs:
           echo "Waiting before starting Combined FAST processing..."
           sleep 60
 
-      - name: Download fresh Jessman FAST guide
-        run: |
-          mkdir -p combinedfast/source
-          mkdir -p combinedfast/work
-          mkdir -p guides
-
-          curl -L --fail --retry 5 --retry-all-errors --retry-delay 15 \
-            https://epg.guru/7daygracenote/USFast.xml \
-            -o combinedfast/source/jessman.xml
-
-          test -s combinedfast/source/jessman.xml
-
-          echo "Fresh Jessman FAST guide downloaded"
-          ls -lh combinedfast/source/jessman.xml
-
-      - name: Download fresh IPTV-org guide
-        run: |
-          curl -L --fail --retry 5 --retry-all-errors --retry-delay 15 \
-            https://iptv-epg.org/files/epg-us.xml.gz \
-            -o combinedfast/source/iptvorg.xml.gz
-
-          test -s combinedfast/source/iptvorg.xml.gz
-
-          echo "Fresh IPTV-org FAST guide downloaded"
-          ls -lh combinedfast/source/iptvorg.xml.gz
-
       - name: Restore persistent metadata cache
         uses: actions/cache/restore@v4
         with:
@@ -60,6 +34,78 @@ jobs:
           key: combinedfast-metadata-v1-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: |
             combinedfast-metadata-v1-
+
+      - name: Download fresh Jessman FAST guide
+        run: |
+          set -euo pipefail
+          mkdir -p combinedfast/source combinedfast/work guides
+          CACHE="$RUNNER_TEMP/combinedfast-metadata-cache/source"
+          mkdir -p "$CACHE"
+          FILE="jessman.xml"
+          rm -f "$CACHE/$FILE.next" "$CACHE/$FILE.next.etag"
+          args=()
+          if [ -s "$CACHE/$FILE" ] && [ -s "$CACHE/$FILE.etag" ]; then
+            args+=(--etag-compare "$CACHE/$FILE.etag")
+          fi
+          status=$(curl -L --fail --retry 5 --retry-all-errors --retry-delay 15 \
+            "${args[@]}" --etag-save "$CACHE/$FILE.next.etag" \
+            --write-out '%{http_code}' \
+            https://epg.guru/7daygracenote/USFast.xml \
+            -o "$CACHE/$FILE.next")
+          if [ "$status" = 304 ] && [ -s "$CACHE/$FILE" ]; then
+            echo '[SOURCE CACHE HIT] Server confirmed unchanged guide'
+          elif [ "$status" = 200 ] && [ -s "$CACHE/$FILE.next" ]; then
+            mv "$CACHE/$FILE.next" "$CACHE/$FILE"
+            rm -f "$CACHE/$FILE.etag"
+            if [ -s "$CACHE/$FILE.next.etag" ]; then
+              mv "$CACHE/$FILE.next.etag" "$CACHE/$FILE.etag"
+            fi
+            echo '[SOURCE CACHE REFRESH] Fresh schedule and metadata'
+          else
+            echo "Unexpected source response: $status" >&2
+            exit 1
+          fi
+          cp "$CACHE/$FILE" "combinedfast/source/$FILE"
+          rm -f "$CACHE/$FILE.next" "$CACHE/$FILE.next.etag"
+          test -s "combinedfast/source/$FILE"
+          ls -lh "combinedfast/source/$FILE"
+
+      - name: Download fresh IPTV-org guide
+        run: |
+          set -euo pipefail
+          mkdir -p combinedfast/source combinedfast/work guides
+          CACHE="$RUNNER_TEMP/combinedfast-metadata-cache/source"
+          mkdir -p "$CACHE"
+          FILE="iptvorg.xml.gz"
+          rm -f "$CACHE/$FILE.next" "$CACHE/$FILE.next.etag"
+          args=()
+          if [ -s "$CACHE/$FILE" ] && [ -s "$CACHE/$FILE.etag" ]; then
+            args+=(--etag-compare "$CACHE/$FILE.etag")
+          fi
+          status=$(curl -L --fail --retry 5 --retry-all-errors --retry-delay 15 \
+            "${args[@]}" --etag-save "$CACHE/$FILE.next.etag" \
+            --write-out '%{http_code}' \
+            https://iptv-epg.org/files/epg-us.xml.gz \
+            -o "$CACHE/$FILE.next")
+          if [ "$status" = 304 ] && [ -s "$CACHE/$FILE" ]; then
+            echo '[SOURCE CACHE HIT] Server confirmed unchanged guide'
+          elif [ "$status" = 200 ] && [ -s "$CACHE/$FILE.next" ]; then
+            gzip -t "$CACHE/$FILE.next"
+            mv "$CACHE/$FILE.next" "$CACHE/$FILE"
+            rm -f "$CACHE/$FILE.etag"
+            if [ -s "$CACHE/$FILE.next.etag" ]; then
+              mv "$CACHE/$FILE.next.etag" "$CACHE/$FILE.etag"
+            fi
+            echo '[SOURCE CACHE REFRESH] Fresh schedule and metadata'
+          else
+            echo "Unexpected source response: $status" >&2
+            exit 1
+          fi
+          cp "$CACHE/$FILE" "combinedfast/source/$FILE"
+          rm -f "$CACHE/$FILE.next" "$CACHE/$FILE.next.etag"
+          test -s "combinedfast/source/$FILE"
+          gzip -t "combinedfast/source/$FILE"
+          ls -lh "combinedfast/source/$FILE"
 
       - name: Process and rebuild Combined FAST guide
         env:
@@ -1867,10 +1913,12 @@ jobs:
           const metadataDir = metadataPath.join(process.env.RUNNER_TEMP || '/tmp', 'combinedfast-metadata-cache')
           metadataFs.mkdirSync(metadataDir, { recursive: true })
           const metadataPending = new Map()
+          const metadataAttempted = new Map()
           const metadataDay = 86400000
           async function fetchJson(url, ...args) {
             const key = metadataCrypto.createHash('sha256').update(String(url)).digest('hex')
             if (metadataPending.has(key)) return metadataPending.get(key)
+            if (metadataAttempted.has(key)) return metadataAttempted.get(key)
             const task = (async () => {
               const file = metadataPath.join(metadataDir, key + '.json')
               const now = Date.now()
@@ -1885,7 +1933,7 @@ jobs:
                   metadataFs.renameSync(file + '.tmp', file)
                 } catch (error) { console.warn('Metadata cache write failed: ' + error.code) }
               }
-              const ttl = /\/episodes(?:[/?]|$)|\/season\//.test(String(url)) ? 7 : 30
+              const ttl = cached && (Array.isArray(cached.value) && !cached.value.length || Array.isArray(cached.value?.results) && !cached.value.results.length) ? 1 : /\/episodes(?:[/?]|$)|\/season\//.test(String(url)) ? 7 : 30
               if (cached && now - cached.fetchedAt < ttl * metadataDay) {
                 save({ ...cached, usedAt: now })
                 return cached.value
@@ -1904,7 +1952,11 @@ jobs:
               return cached.value
             })()
             metadataPending.set(key, task)
-            try { return await task } finally { metadataPending.delete(key) }
+            try {
+              const value = await task
+              metadataAttempted.set(key, value)
+              return value
+            } finally { metadataPending.delete(key) }
           }
 
 
