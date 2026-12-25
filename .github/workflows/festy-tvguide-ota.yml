@@ -195,6 +195,13 @@ jobs:
               )
 
               const schedules = match?.programSchedules || []
+              if (schedules.length) {
+                const gridKey = detailCrypto.createHash('sha256').update(String(channel.site_id) + '|' + date.format('YYYY-MM-DD')).digest('hex')
+                const gridFile = detailPath.join(detailDir, 'grid-' + gridKey + '.json')
+                const tmp = gridFile + '.' + process.pid + '.tmp'
+                detailFs.writeFileSync(tmp, JSON.stringify({ value: data, fetchedAt: Date.now(), usedAt: Date.now() }))
+                detailFs.renameSync(tmp, gridFile)
+              }
 
               console.log(`[PULL] ${channel.name} | ${date.format('YYYY-MM-DD')} | programs=${schedules.length}`)
 
@@ -356,6 +363,7 @@ jobs:
           const detailCrypto = require('crypto')
           const detailDir = detailPath.resolve(__dirname, '../../../config/.tvguide-ota-details')
           const detailPending = new Map()
+          const detailAttempted = new Map()
           const detailDay = 86400000
           detailFs.mkdirSync(detailDir, { recursive: true })
 
@@ -363,6 +371,7 @@ jobs:
             if (!item.programDetails) return {}
             const key = detailCrypto.createHash('sha256').update(String(item.programDetails)).digest('hex')
             if (detailPending.has(key)) return detailPending.get(key)
+            if (detailAttempted.has(key)) return detailAttempted.get(key)
             const task = (async () => {
               const file = detailPath.join(detailDir, key + '.json')
               let old = null
@@ -375,14 +384,15 @@ jobs:
                 detailFs.renameSync(tmp, file)
                 return value
               }
-              if (valid && now - old.fetchedAt < 30 * detailDay) return save(old.value, old.fetchedAt)
+              const episode = old?.value && (old.value.episodeId || old.value.episodeNumber || old.value.episodeTitle || old.value.seasonNumber)
+              if (valid && now - old.fetchedAt < (episode ? 7 : 30) * detailDay) return save(old.value, old.fetchedAt)
               const fresh = await loadProgramDetailsUncached(item)
               if (fresh && Object.keys(fresh).length) return save(fresh, Date.now())
               if (valid) return save(old.value, old.fetchedAt)
               return fresh
             })()
             detailPending.set(key, task)
-            try { return await task } finally { detailPending.delete(key) }
+            try { const value = await task; detailAttempted.set(key, value); return value } finally { detailPending.delete(key) }
           }
 
           async function loadProgramDetailsUncached(item) {
@@ -845,18 +855,46 @@ jobs:
           }
 
           const xml = fs.readFileSync(guidePath, 'utf8')
-          let cache = {}
-          if (!fs.existsSync(cachePath) && fs.existsSync('guides/.tvmaze-ota-cache.json')) {
-            fs.copyFileSync('guides/.tvmaze-ota-cache.json', cachePath)
+          const legacyCachePath = 'guides/.tvmaze-ota-cache.json'
+          const DAY = 86400000
+          let cache = Object.create(null)
+          for (const path of [fs.existsSync(cachePath) ? cachePath : legacyCachePath]) {
+            try {
+              const raw = JSON.parse(fs.readFileSync(path, 'utf8'))
+              for (const [key, value] of Object.entries(raw)) {
+                if (!/^(show:|episodes:)/.test(key)) continue
+                cache[key] = value && value.cacheVersion === 1 ? value : {
+                  cacheVersion: 1, value, fetchedAt: 0, usedAt: Date.now()
+                }
+              }
+            } catch {}
+          }
+          const attempted = new Set()
+          let cacheHits = 0
+          let cacheRefreshes = 0
+          function cachedValue(key) {
+            const entry = cache[key]
+            if (!entry || Date.now() - entry.usedAt > 90 * DAY) return undefined
+            const negative = entry.value === null || (Array.isArray(entry.value) && !entry.value.length)
+            const ttl = (negative ? 1 : key.startsWith('episodes:') ? 7 : 30) * DAY
+            if (!attempted.has(key) && Date.now() - entry.fetchedAt >= ttl) return undefined
+            entry.usedAt = Date.now()
+            cacheHits++
+            return entry.value
+          }
+          function remember(key, value) {
+            cache[key] = { cacheVersion: 1, value, fetchedAt: Date.now(), usedAt: Date.now() }
+            return value
+          }
+          function fallback(key, empty) {
+            const entry = cache[key]
+            if (entry && Date.now() - entry.usedAt <= 90 * DAY) {
+              entry.usedAt = Date.now()
+              return entry.value
+            }
+            return empty
           }
 
-          if (fs.existsSync(cachePath)) {
-            try {
-              cache = JSON.parse(fs.readFileSync(cachePath, 'utf8'))
-            } catch {
-              cache = {}
-            }
-          }
 
           const stats = {
             programmes: 0,
@@ -993,10 +1031,15 @@ jobs:
 
           async function tvmazeSearchShow(title) {
             const key = `show:${normalize(title)}`
-            if (Object.prototype.hasOwnProperty.call(cache, key)) return cache[key]
+            const hit = cachedValue(key)
+            if (hit !== undefined) return hit
+            if (attempted.has(key)) return fallback(key, key.startsWith('episodes:') ? [] : null)
+            attempted.add(key)
+            cacheRefreshes++
 
             const url = `https://api.tvmaze.com/search/shows?q=${encodeURIComponent(title)}`
             const result = await fetchJsonWithRetries(url, `search ${title}`)
+            if (result === undefined) return fallback(key, null)
             const candidates = Array.isArray(result) ? result.map(x => x.show).filter(Boolean) : []
 
             let best = null
@@ -1014,20 +1057,25 @@ jobs:
 
             if (bestScore < 80) best = null
 
-            cache[key] = best
+            remember(key, best)
             await sleep(250)
             return best
           }
 
           async function tvmazeEpisodes(showId) {
             const key = `episodes:${showId}`
-            if (Object.prototype.hasOwnProperty.call(cache, key)) return cache[key]
+            const hit = cachedValue(key)
+            if (hit !== undefined) return hit
+            if (attempted.has(key)) return fallback(key, key.startsWith('episodes:') ? [] : null)
+            attempted.add(key)
+            cacheRefreshes++
 
             const url = `https://api.tvmaze.com/shows/${showId}/episodes`
             const episodes = await fetchJsonWithRetries(url, `episodes ${showId}`)
-            cache[key] = Array.isArray(episodes) ? episodes : []
+            if (episodes === undefined) return fallback(key, [])
+            const value = remember(key, Array.isArray(episodes) ? episodes : [])
             await sleep(250)
-            return cache[key]
+            return value
           }
 
           async function fetchJsonWithRetries(url, label) {
@@ -1046,13 +1094,13 @@ jobs:
                   throw new Error(`HTTP ${response.status}`)
                 }
 
-                if (!response.ok) return null
+                if (!response.ok) return undefined
 
                 return await response.json()
               } catch (err) {
                 if (attempt === attempts) {
                   console.log(`[TVMAZE FAIL] ${label} | ${err.message}`)
-                  return null
+                  return undefined
                 }
 
                 const delay = 1000 * attempt + Math.floor(Math.random() * 500)
@@ -1420,7 +1468,11 @@ jobs:
             }
 
             fs.writeFileSync(guidePath, out.join(''))
-            fs.writeFileSync(cachePath, JSON.stringify(cache, null, 2))
+            for (const [key, entry] of Object.entries(cache)) {
+              if (Date.now() - entry.usedAt > 90 * DAY) delete cache[key]
+            }
+            fs.writeFileSync(cachePath, JSON.stringify(cache))
+            console.log(`[TVMAZE CACHE] hits=${cacheHits} refreshes=${cacheRefreshes}`)
 
             console.log('[TVMAZE] missing-only enrichment complete')
             console.log(`[TVMAZE] programmes scanned: ${stats.programmes}`)
