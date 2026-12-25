@@ -549,7 +549,59 @@ jobs:
             exit 1
           fi
 
+      - name: Restore Plex metadata cache
+        uses: actions/cache/restore@v4
+        with:
+          path: plex-metadata-cache
+          key: plex-metadata-v1-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            plex-metadata-v1-
+
+      - name: Install conditional source cache
+        run: |
+          cat > epg/plex-source-cache.cjs <<'CACHEJS'
+          const fs = require('fs')
+          const path = require('path')
+          const crypto = require('crypto')
+          const dir = path.resolve(__dirname, '../plex-metadata-cache/source')
+          fs.mkdirSync(dir, {recursive:true})
+          const keyFor = url => crypto.createHash('sha256').update(url).digest('hex')
+          function read(key) { try { return JSON.parse(fs.readFileSync(path.join(dir,key+'.json'),'utf8')) } catch { return null } }
+          function save(key,value) { const f=path.join(dir,key+'.json'); const tmp=f+'.'+process.pid+'.tmp'; fs.writeFileSync(tmp,JSON.stringify(value)); fs.renameSync(tmp,f) }
+          const pending = new Map()
+          async function conditional(url, load) {
+            const key=keyFor(url)
+            if(pending.has(key)) return pending.get(key)
+            const task=(async()=>{
+              const old=read(key)
+              const headers={}
+              if(old?.etag) headers['If-None-Match']=old.etag
+              if(old?.modified) headers['If-Modified-Since']=old.modified
+              const response=await load(headers)
+              if(response.status===304 && old) { save(key,old); console.log('[SOURCE CACHE HIT]'); return {...response,status:200,data:old.data} }
+              if(response.status===200 && response.data!=null) save(key,{data:response.data,etag:response.headers?.etag||'',modified:response.headers?.['last-modified']||''})
+              return response
+            })()
+            pending.set(key,task)
+            try{return await task}finally{pending.delete(key)}
+          }
+          module.exports={conditional}
+          // The EPG engine uses axios; leave non-source requests untouched.
+          if(process.env.PLEX_SOURCE_CACHE==='1') {
+            const axios=require('axios')
+            const original=axios.getAdapter(axios.defaults.adapter)
+            axios.defaults.adapter=async config=>{
+              const url=axios.getUri(config)
+              if(!/^https:\/\/[^/]*(?:plex\.tv|xumo\.tv|xumo\.com)(?:\/|$)/i.test(url)||String(config.method||'get').toLowerCase()!=='get') return original(config)
+              return conditional(url,async headers=>original({...config,headers:{...config.headers,...headers},validateStatus:status=>status===304||(config.validateStatus?config.validateStatus(status):status>=200&&status<300)}))
+            }
+          }
+          CACHEJS
+
       - name: Grab Plex guide with schedule recovery
+        env:
+          PLEX_SOURCE_CACHE: "1"
+          NODE_OPTIONS: --require=${{ github.workspace }}/epg/plex-source-cache.cjs
         run: |
           cd epg
 
@@ -738,9 +790,13 @@ jobs:
           }
 
           async function main() {
-            const response = await fetch(combinedUrl, { headers: { Accept: 'application/gzip' } })
-            if (!response.ok) throw new Error(`Combined Fast download failed: HTTP ${response.status}`)
-            const combinedXml = zlib.gunzipSync(Buffer.from(await response.arrayBuffer())).toString('utf8')
+            const { conditional } = require('./epg/plex-source-cache.cjs')
+            const response = await conditional(combinedUrl, async headers => {
+              const r = await fetch(combinedUrl, { headers: { Accept: 'application/gzip', ...headers } })
+              if (!r.ok && r.status !== 304) throw new Error(`Combined Fast download failed: HTTP ${r.status}`)
+              return { status: r.status, headers: Object.fromEntries(r.headers), data: r.status === 304 ? null : Buffer.from(await r.arrayBuffer()).toString('base64') }
+            })
+            const combinedXml = zlib.gunzipSync(Buffer.from(response.data, 'base64')).toString('utf8')
             const plexXml = fs.readFileSync(guidePath, 'utf8')
             const plexChannels = [...plexXml.matchAll(/<channel\b[\s\S]*?<\/channel>/gi)].map(match => ({
               id: attr(match[0], 'id'),
@@ -811,14 +867,6 @@ jobs:
           main().catch(error => { console.error(error); process.exit(1) })
           EOF
 
-      - name: Restore Plex metadata cache
-        uses: actions/cache/restore@v4
-        with:
-          path: plex-metadata-cache
-          key: plex-metadata-v1-${{ github.run_id }}-${{ github.run_attempt }}
-          restore-keys: |
-            plex-metadata-v1-
-
       - name: Fill missing Plex metadata from TVMaze
         run: |
           node <<'EOF'
@@ -853,7 +901,7 @@ jobs:
               fs.writeFileSync(file + '.tmp', JSON.stringify({ value, fetchedAt, usedAt: now }))
               fs.renameSync(file + '.tmp', file)
             }
-            if (old && now - old.fetchedAt < ttl * day) {
+            if (old && now - old.fetchedAt < ((Array.isArray(old.value) && !old.value.length) || (Array.isArray(old.value?.results) && !old.value.results.length) ? 1 : ttl) * day) {
               metadataStats.hits++
               save(old.value, old.fetchedAt)
               return old.value
@@ -1867,6 +1915,44 @@ jobs:
             }
           }
 
+          const metadataDir = 'plex-metadata-cache'
+          fs.mkdirSync(metadataDir, { recursive: true })
+          const metadataStats = { hits: 0, refreshes: 0, staleFallbacks: 0 }
+          process.on('exit', () => console.log('[METADATA CACHE] ' + JSON.stringify(metadataStats)))
+          async function persistentMetadata(url, loader) {
+            const identity = new URL(url)
+            identity.searchParams.delete('api_key')
+            const key = require('crypto').createHash('sha256').update(identity.toString()).digest('hex')
+            const file = `${metadataDir}/${key}.json`
+            const now = Date.now()
+            const day = 86400000
+            const ttl = /\/(episodes|season)(\/|$)/.test(identity.pathname) ? 7 : 30
+            let old = null
+            try { old = JSON.parse(fs.readFileSync(file, 'utf8')) } catch {}
+            if (!old || now - old.usedAt >= 90 * day || old.value == null) old = null
+            function save(value, fetchedAt) {
+              fs.writeFileSync(file + '.tmp', JSON.stringify({ value, fetchedAt, usedAt: now }))
+              fs.renameSync(file + '.tmp', file)
+            }
+            if (old && now - old.fetchedAt < ((Array.isArray(old.value) && !old.value.length) || (Array.isArray(old.value?.results) && !old.value.results.length) ? 1 : ttl) * day) {
+              metadataStats.hits++
+              save(old.value, old.fetchedAt)
+              return old.value
+            }
+            metadataStats.refreshes++
+            let value
+            try { value = await loader() } catch (error) {
+              if (!old) throw error
+            }
+            if (value != null) { save(value, now); return value }
+            if (old) {
+              metadataStats.staleFallbacks++
+              save(old.value, old.fetchedAt)
+              return old.value
+            }
+            return value ?? null
+          }
+
           async function movieDetails(title, year) {
             if (!process.env.TMDB_API_KEY || !title) return null
             const key = `${normalize(title)}|${year || ''}`
@@ -1874,8 +1960,8 @@ jobs:
             try {
               const wanted = normalize(title)
               const search = async suffix => {
-                const response = await fetch(`https://api.themoviedb.org/3/search/movie?api_key=${encodeURIComponent(process.env.TMDB_API_KEY)}&query=${encodeURIComponent(title)}${suffix}&include_adult=false&language=en-US&page=1`)
-                const data = response.ok ? await response.json() : null
+                const url = (`https://api.themoviedb.org/3/search/movie?api_key=${encodeURIComponent(process.env.TMDB_API_KEY)}&query=${encodeURIComponent(title)}${suffix}&include_adult=false&language=en-US&page=1`)
+                const data = await persistentMetadata(url, async () => { const response = await fetch(url); return response.ok ? await response.json() : null })
                 return (data?.results || []).find(item => normalize(item.title || item.original_title) === wanted) || null
               }
               const result = (year ? await search(`&year=${encodeURIComponent(year)}`) : null) || await search('')
@@ -1973,7 +2059,7 @@ jobs:
               fs.writeFileSync(file + '.tmp', JSON.stringify({ value, fetchedAt, usedAt: now }))
               fs.renameSync(file + '.tmp', file)
             }
-            if (old && now - old.fetchedAt < ttl * day) {
+            if (old && now - old.fetchedAt < ((Array.isArray(old.value) && !old.value.length) || (Array.isArray(old.value?.results) && !old.value.results.length) ? 1 : ttl) * day) {
               metadataStats.hits++
               save(old.value, old.fetchedAt)
               return old.value
@@ -2149,7 +2235,7 @@ jobs:
               fs.writeFileSync(file + '.tmp', JSON.stringify({ value, fetchedAt, usedAt: now }))
               fs.renameSync(file + '.tmp', file)
             }
-            if (old && now - old.fetchedAt < ttl * day) {
+            if (old && now - old.fetchedAt < ((Array.isArray(old.value) && !old.value.length) || (Array.isArray(old.value?.results) && !old.value.results.length) ? 1 : ttl) * day) {
               metadataStats.hits++
               save(old.value, old.fetchedAt)
               return old.value
