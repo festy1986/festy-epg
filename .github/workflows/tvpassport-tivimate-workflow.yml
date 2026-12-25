@@ -20,7 +20,7 @@ jobs:
       - name: Checkout repo
         uses: actions/checkout@v4
         with:
-          fetch-depth: 0
+          fetch-depth: 1
 
       - name: Clone IPTV-org EPG engine
         run: |
@@ -174,6 +174,33 @@ jobs:
             return siteId
           }
 
+          const slugCachePath = '../config/.tvpassport-slugs-cache.json'
+          const DAY = 86400000
+          let slugCache = Object.create(null)
+          try { Object.assign(slugCache, JSON.parse(fs.readFileSync(slugCachePath, 'utf8'))) } catch {}
+          let slugHits = 0
+
+          async function cachedCanonical(siteId) {
+            const old = slugCache[siteId]
+            const valid = old && numericStationId(siteId) && numericStationId(old.value) === numericStationId(siteId)
+            const now = Date.now()
+            if (valid && now - old.usedAt <= 90 * DAY && now - old.fetchedAt < 30 * DAY) {
+              old.usedAt = now
+              slugHits++
+              return old.value
+            }
+            try {
+              const value = await resolveCanonical(siteId)
+              slugCache[siteId] = { value, fetchedAt: now, usedAt: now }
+              return value
+            } catch (err) {
+              if (!valid || now - old.usedAt > 90 * DAY) throw err
+              old.usedAt = now
+              console.log(`[SLUG CACHE FALLBACK] ${siteId}`)
+              return old.value
+            }
+          }
+
           async function main() {
             const replacements = new Map()
             const failures = []
@@ -187,7 +214,7 @@ jobs:
                 const original = siteIds[index]
 
                 try {
-                  const canonical = await resolveCanonical(original)
+                  const canonical = await cachedCanonical(original)
                   replacements.set(original, canonical)
 
                   if (canonical !== original) {
@@ -215,6 +242,13 @@ jobs:
             }
 
             fs.writeFileSync(channelsPath, xml)
+
+            for (const key of Object.keys(slugCache)) {
+              if (!slugCache[key] || Date.now() - slugCache[key].usedAt > 90 * DAY) delete slugCache[key]
+            }
+            fs.mkdirSync('../config', { recursive: true })
+            fs.writeFileSync(slugCachePath, JSON.stringify(slugCache))
+            console.log(`[SLUG CACHE] hits=${slugHits}`)
 
             const changed = [...replacements].filter(([a, b]) => a !== b).length
             const unchanged = [...replacements].filter(([a, b]) => a === b).length
@@ -251,7 +285,7 @@ jobs:
 
           module.exports = {
             site: 'tvpassport.com',
-            days: 24,
+            days: 14,
 
             url({ channel, date }) {
               return `https://www.tvpassport.com/tv-listings/stations/${channel.site_id}/${date.format('YYYY-MM-DD')}`
@@ -341,7 +375,22 @@ jobs:
             }
           }
 
+          let cookieValue = ''
+          let cookieUntil = 0
+          let cookiePending = null
           async function getCookie() {
+            if (Date.now() < cookieUntil) return cookieValue
+            if (!cookiePending) {
+              cookiePending = fetchCookie().then(value => {
+                cookieValue = value
+                cookieUntil = Date.now() + (value ? 5 * 60000 : 0)
+                return value
+              }).finally(() => { cookiePending = null })
+            }
+            return cookiePending
+          }
+
+          async function fetchCookie() {
             const res = await axios.get('https://www.tvpassport.com/tv-listings')
             const setCookie = res.headers['set-cookie']
             if (!setCookie || setCookie.length === 0) return ''
@@ -567,7 +616,7 @@ jobs:
             npm run grab -- \
               --channels=sites/tvpassport.com/festy-tvpassport.channels.xml \
               --output="../guides/TVPassport.${PASS_NAME}.xml" \
-              --days=24 \
+              --days=15 \
               --maxConnections="$MAX_CONNECTIONS" \
               2>&1 | tee "../guides/TVPassport.${PASS_NAME}.log"
 
@@ -768,7 +817,9 @@ jobs:
           const fs = require('fs')
 
           const guidePath = 'guides/TVPassport.xml'
-          const cachePath = 'guides/.tvmaze-tvpassport-cache.json'
+          const cachePath = 'config/.tvmaze-tvpassport-cache.json'
+          const legacyCachePath = 'guides/.tvmaze-tvpassport-cache.json'
+          const DAY = 86400000
 
           if (!fs.existsSync(guidePath)) {
             console.error(`Missing ${guidePath}`)
@@ -776,14 +827,42 @@ jobs:
           }
 
           const xml = fs.readFileSync(guidePath, 'utf8')
-          let cache = {}
-
-          if (fs.existsSync(cachePath)) {
+          let cache = Object.create(null)
+          for (const path of [legacyCachePath, cachePath]) {
             try {
-              cache = JSON.parse(fs.readFileSync(cachePath, 'utf8'))
-            } catch {
-              cache = {}
+              const raw = JSON.parse(fs.readFileSync(path, 'utf8'))
+              for (const [key, value] of Object.entries(raw)) {
+                if (!/^(show:|episodes:)/.test(key)) continue
+                cache[key] = value && value.cacheVersion === 1 ? value : {
+                  cacheVersion: 1, value, fetchedAt: 0, usedAt: Date.now()
+                }
+              }
+            } catch {}
+          }
+          const attempted = new Set()
+          let cacheHits = 0
+          let cacheRefreshes = 0
+          function cachedValue(key) {
+            const entry = cache[key]
+            if (!entry || Date.now() - entry.usedAt > 90 * DAY) return undefined
+            const negative = entry.value === null || (Array.isArray(entry.value) && !entry.value.length)
+            const ttl = (negative ? 1 : key.startsWith('episodes:') ? 7 : 30) * DAY
+            if (!attempted.has(key) && Date.now() - entry.fetchedAt >= ttl) return undefined
+            entry.usedAt = Date.now()
+            cacheHits++
+            return entry.value
+          }
+          function remember(key, value) {
+            cache[key] = { cacheVersion: 1, value, fetchedAt: Date.now(), usedAt: Date.now() }
+            return value
+          }
+          function fallback(key, empty) {
+            const entry = cache[key]
+            if (entry && Date.now() - entry.usedAt <= 90 * DAY) {
+              entry.usedAt = Date.now()
+              return entry.value
             }
+            return empty
           }
 
           const stats = {
@@ -913,10 +992,15 @@ jobs:
 
           async function tvmazeSearchShow(title) {
             const key = `show:${normalize(title)}`
-            if (Object.prototype.hasOwnProperty.call(cache, key)) return cache[key]
+            const hit = cachedValue(key)
+            if (hit !== undefined) return hit
+            if (attempted.has(key)) return fallback(key, key.startsWith('episodes:') ? [] : null)
+            attempted.add(key)
+            cacheRefreshes++
 
             const url = `https://api.tvmaze.com/search/shows?q=${encodeURIComponent(title)}`
             const result = await fetchJsonWithRetries(url, `search ${title}`)
+            if (result === undefined) return fallback(key, null)
             const candidates = Array.isArray(result) ? result.map(x => x.show).filter(Boolean) : []
 
             let best = null
@@ -934,20 +1018,25 @@ jobs:
 
             if (bestScore < 80) best = null
 
-            cache[key] = best
+            remember(key, best)
             await sleep(250)
             return best
           }
 
           async function tvmazeEpisodes(showId) {
             const key = `episodes:${showId}`
-            if (Object.prototype.hasOwnProperty.call(cache, key)) return cache[key]
+            const hit = cachedValue(key)
+            if (hit !== undefined) return hit
+            if (attempted.has(key)) return fallback(key, key.startsWith('episodes:') ? [] : null)
+            attempted.add(key)
+            cacheRefreshes++
 
             const url = `https://api.tvmaze.com/shows/${showId}/episodes`
             const episodes = await fetchJsonWithRetries(url, `episodes ${showId}`)
-            cache[key] = Array.isArray(episodes) ? episodes : []
+            if (episodes === undefined) return fallback(key, [])
+            const value = remember(key, Array.isArray(episodes) ? episodes : [])
             await sleep(250)
-            return cache[key]
+            return value
           }
 
           async function fetchJsonWithRetries(url, label) {
@@ -966,13 +1055,13 @@ jobs:
                   throw new Error(`HTTP ${response.status}`)
                 }
 
-                if (!response.ok) return null
+                if (!response.ok) return undefined
 
                 return await response.json()
               } catch (err) {
                 if (attempt === attempts) {
                   console.log(`[TVMAZE FAIL] ${label} | ${err.message}`)
-                  return null
+                  return undefined
                 }
 
                 const delay = 1000 * attempt + Math.floor(Math.random() * 500)
@@ -1306,7 +1395,12 @@ jobs:
             }
 
             fs.writeFileSync(guidePath, out.join(''))
-            fs.writeFileSync(cachePath, JSON.stringify(cache, null, 2))
+            for (const [key, entry] of Object.entries(cache)) {
+              if (Date.now() - entry.usedAt > 90 * DAY) delete cache[key]
+            }
+            fs.mkdirSync('config', { recursive: true })
+            fs.writeFileSync(cachePath, JSON.stringify(cache))
+            console.log(`[TVMAZE CACHE] hits=${cacheHits} refreshes=${cacheRefreshes}`)
 
             console.log('[TVMAZE] missing-only enrichment complete')
             console.log(`[TVMAZE] programmes scanned: ${stats.programmes}`)
@@ -1505,7 +1599,7 @@ jobs:
 
       - name: Package generated files for publishing
         run: |
-          tar -czf /tmp/tvpassport-publish.tar.gz guides/TVPassport.xml guides/TVPassport.xml.gz
+          tar -czf /tmp/tvpassport-publish.tar.gz guides/TVPassport.xml guides/TVPassport.xml.gz config/.tvpassport-slugs-cache.json config/.tvmaze-tvpassport-cache.json
 
       - name: Publish with retry protection
         run: |
@@ -1519,11 +1613,11 @@ jobs:
           for attempt in 1 2 3 4 5 6 7 8 9 10; do
             echo "Publish attempt $attempt"
 
-            git fetch origin main
-            git reset --hard origin/main
+            git fetch --depth=1 origin main
+            git reset --hard FETCH_HEAD
             tar -xzf "$PACKAGE" -C .
 
-            git add guides/TVPassport.xml guides/TVPassport.xml.gz
+            git add guides/TVPassport.xml guides/TVPassport.xml.gz config/.tvpassport-slugs-cache.json config/.tvmaze-tvpassport-cache.json
 
             if git diff --cached --quiet; then
               echo "No changes to publish"
