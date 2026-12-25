@@ -39,16 +39,6 @@ jobs:
           cd epg
           npm ci
 
-      - name: Restore TVGuide and TVMaze response caches
-        uses: actions/cache/restore@v4
-        with:
-          path: |
-            ${{ runner.temp }}/tvguide-original-details
-            ${{ runner.temp }}/tvmaze-original-cache.json
-          key: tvguide-original-v1-${{ github.run_id }}-${{ github.run_attempt }}
-          restore-keys: |
-            tvguide-original-v1-
-
       - name: Build TiviMate channel source from curated list plus raw IDs
         run: |
           mkdir -p epg/sites/tvguide.com
@@ -248,21 +238,6 @@ jobs:
           cat > epg/sites/tvguide.com/tvguide.com.config.js <<'EOF'
           const axios = require('axios')
           const dayjs = require('dayjs')
-          const fs = require('fs')
-          const path = require('path')
-          const crypto = require('crypto')
-          const detailCacheDir = path.join(process.env.RUNNER_TEMP, 'tvguide-original-details')
-          const detailPending = new Map()
-          const detailTTL = 90 * 86400000
-          const detailRefresh = 30 * 86400000
-          fs.mkdirSync(detailCacheDir, { recursive: true })
-          for (const name of fs.readdirSync(detailCacheDir)) {
-            try {
-              const file = path.join(detailCacheDir, name)
-              const entry = JSON.parse(fs.readFileSync(file, 'utf8'))
-              if (Date.now() - (entry.lastUsed || entry.savedAt || 0) > detailTTL) fs.unlinkSync(file)
-            } catch {}
-          }
 
           const SCHEDULE_TIMEOUT = Number(process.env.TVGUIDE_SCHEDULE_TIMEOUT || 8000)
 
@@ -454,39 +429,45 @@ jobs:
             return null
           }
 
+          // Cache only successful nonempty detail responses; never cache transient failures.
+          const detailFs = require('fs')
+          const detailPath = require('path')
+          const detailCrypto = require('crypto')
+          const detailDir = detailPath.join(process.env.RUNNER_TEMP || '/tmp', 'tivimate-detail-cache')
+          const detailPending = new Map()
+          const detailTTL = 90 * 86400000
+          detailFs.mkdirSync(detailDir, { recursive: true })
+
           async function loadProgramDetails(item, channel) {
             if (!item.programDetails) return {}
-            const key = crypto.createHash('sha256').update(String(item.programDetails)).digest('hex')
-            const file = path.join(detailCacheDir, `${key}.json`)
-            let stale = null
+            const key = detailCrypto.createHash('sha256').update(String(item.programDetails)).digest('hex')
+            const file = detailPath.join(detailDir, key + '.json')
+            let stale
             try {
-              const entry = JSON.parse(fs.readFileSync(file, 'utf8'))
-              if (Date.now() - (entry.lastUsed || entry.savedAt) < detailTTL && entry.value && Object.keys(entry.value).length) {
+              const entry = JSON.parse(detailFs.readFileSync(file, 'utf8'))
+              if (entry.value && Object.keys(entry.value).length) {
                 stale = entry.value
-                entry.lastUsed = Date.now()
-                const temp = `${file}.${process.pid}.${crypto.randomUUID()}.tmp`
-                fs.writeFileSync(temp, JSON.stringify(entry))
-                fs.renameSync(temp, file)
-                if (Date.now() - entry.savedAt < detailRefresh) return entry.value
+                if (Date.now() - entry.savedAt < detailTTL) return stale
               }
             } catch {}
             if (detailPending.has(key)) return detailPending.get(key)
             const pending = (async () => {
-              const value = await loadProgramDetailsUncached(item, channel)
+              const value = await fetchUncachedProgramDetails(item, channel)
               if (value && Object.keys(value).length) {
                 try {
-                  const temp = `${file}.${process.pid}.${crypto.randomUUID()}.tmp`
-                  fs.writeFileSync(temp, JSON.stringify({ savedAt: Date.now(), lastUsed: Date.now(), value }))
-                  fs.renameSync(temp, file)
-                } catch (err) { console.log(`[CACHE WRITE] ${err.message}`) }
+                  const temp = file + '.' + process.pid + '.tmp'
+                  detailFs.writeFileSync(temp, JSON.stringify({ savedAt: Date.now(), value }))
+                  detailFs.renameSync(temp, file)
+                } catch (err) { console.warn('[DETAIL CACHE WRITE]', err.message) }
+                return value
               }
-              return value && Object.keys(value).length ? value : (stale || value)
+              return stale || value
             })()
             detailPending.set(key, pending)
             try { return await pending } finally { detailPending.delete(key) }
           }
 
-          async function loadProgramDetailsUncached(item, channel) {
+          async function fetchUncachedProgramDetails(item, channel) {
             if (!item.programDetails) return {}
 
             const url = item.programDetails.includes('?')
@@ -748,6 +729,16 @@ jobs:
           }
           EOF
 
+      - name: Restore TVGuide and TVMaze response caches
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            ${{ runner.temp }}/tivimate-detail-cache
+            ${{ runner.temp }}/tivimate-tvmaze-cache.json
+          key: tivimate-responses-v1-${{ runner.os }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            tivimate-responses-v1-${{ runner.os }}-
+
       - name: Grab TiviMate guide with schedule recovery
         run: |
           cd epg
@@ -917,7 +908,7 @@ jobs:
           const fs = require('fs')
 
           const guidePath = 'guides/tvguidetivimateguide.xml'
-          const cachePath = require('path').join(process.env.RUNNER_TEMP, 'tvmaze-original-cache.json')
+          const cachePath = require('path').join(process.env.RUNNER_TEMP || '/tmp', 'tivimate-tvmaze-cache.json')
           const legacyCachePath = 'config/.tvmaze-tivimate-cache.json'
 
           if (!fs.existsSync(guidePath)) {
@@ -936,26 +927,11 @@ jobs:
             }
           }
 
-          const mazeTTL = 90 * 86400000
-          const mazeRefresh = 7 * 86400000
-          for (const key of Object.keys(cache)) {
-            let entry = cache[key]
-            if (!entry) { delete cache[key]; continue }
-            if (!Object.prototype.hasOwnProperty.call(entry, 'lastUsed')) {
-              entry = cache[key] = { value: entry, savedAt: 0, lastUsed: Date.now() }
-            }
-            if (!entry.value || (Array.isArray(entry.value) && !entry.value.length) || Date.now() - entry.lastUsed > mazeTTL) delete cache[key]
+          const cacheTimes = cache.__savedAt || (cache.__savedAt = {})
+          function cachedFresh(key) {
+            return Object.prototype.hasOwnProperty.call(cache, key) &&
+              Date.now() - (cacheTimes[key] || 0) < (cache[key] && (!Array.isArray(cache[key]) || cache[key].length) ? 90 : 1) * 86400000
           }
-          function mazeCached(key) {
-            const entry = cache[key]
-            if (!entry) return null
-            entry.lastUsed = Date.now()
-            return entry
-          }
-          function mazeStore(key, value) {
-            cache[key] = { value, savedAt: Date.now(), lastUsed: Date.now() }
-          }
-          const runMisses = new Set()
 
           const stats = {
             programmes: 0,
@@ -1092,10 +1068,8 @@ jobs:
 
           async function tvmazeSearchShow(title) {
             const key = `show:${normalize(title)}`
-            const prior = mazeCached(key)
-            if (prior && Date.now() - prior.savedAt < mazeRefresh) return prior.value
+            if (cachedFresh(key)) return cache[key]
 
-            if (runMisses.has(key)) return prior?.value || null
             const url = `https://api.tvmaze.com/search/shows?q=${encodeURIComponent(title)}`
             const result = await fetchJsonWithRetries(url, `search ${title}`)
             const candidates = Array.isArray(result) ? result.map(x => x.show).filter(Boolean) : []
@@ -1115,24 +1089,24 @@ jobs:
 
             if (bestScore < 80) best = null
 
-            if (best) mazeStore(key, best)
-            else runMisses.add(key)
+            if (!Array.isArray(result)) return cache[key] || null
+            cache[key] = best
+            cacheTimes[key] = Date.now()
             await sleep(250)
-            return best || prior?.value || null
+            return best
           }
 
           async function tvmazeEpisodes(showId) {
             const key = `episodes:${showId}`
-            const prior = mazeCached(key)
-            if (prior && Date.now() - prior.savedAt < mazeRefresh) return prior.value
+            if (cachedFresh(key)) return cache[key]
 
-            if (runMisses.has(key)) return prior?.value || []
             const url = `https://api.tvmaze.com/shows/${showId}/episodes`
             const episodes = await fetchJsonWithRetries(url, `episodes ${showId}`)
-            if (Array.isArray(episodes) && episodes.length) mazeStore(key, episodes)
-            else runMisses.add(key)
+            if (!Array.isArray(episodes)) return cache[key] || []
+            cache[key] = episodes
+            cacheTimes[key] = Date.now()
             await sleep(250)
-            return Array.isArray(episodes) && episodes.length ? episodes : (prior?.value || [])
+            return cache[key]
           }
 
           async function fetchJsonWithRetries(url, label) {
@@ -1548,13 +1522,13 @@ jobs:
           EOF
 
       - name: Save TVGuide and TVMaze response caches
-        if: ${{ always() && !cancelled() }}
+        if: ${{ always() }}
         uses: actions/cache/save@v4
         with:
           path: |
-            ${{ runner.temp }}/tvguide-original-details
-            ${{ runner.temp }}/tvmaze-original-cache.json
-          key: tvguide-original-v1-${{ github.run_id }}-${{ github.run_attempt }}
+            ${{ runner.temp }}/tivimate-detail-cache
+            ${{ runner.temp }}/tivimate-tvmaze-cache.json
+          key: tivimate-responses-v1-${{ runner.os }}-${{ github.run_id }}-${{ github.run_attempt }}
 
       - name: Validate TiviMate output
         run: |
