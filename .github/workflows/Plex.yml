@@ -20,7 +20,7 @@ jobs:
       - name: Checkout repo
         uses: actions/checkout@v4
         with:
-          fetch-depth: 0
+          fetch-depth: 1
 
       - name: Clone IPTV-org EPG engine
         run: |
@@ -811,6 +811,14 @@ jobs:
           main().catch(error => { console.error(error); process.exit(1) })
           EOF
 
+      - name: Restore Plex metadata cache
+        uses: actions/cache/restore@v4
+        with:
+          path: plex-metadata-cache
+          key: plex-metadata-v1-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            plex-metadata-v1-
+
       - name: Fill missing Plex metadata from TVMaze
         run: |
           node <<'EOF'
@@ -826,14 +834,44 @@ jobs:
 
           const xml = fs.readFileSync(guidePath, 'utf8')
           let cache = {}
-
-          if (fs.existsSync(cachePath)) {
-            try {
-              cache = JSON.parse(fs.readFileSync(cachePath, 'utf8'))
-            } catch {
-              cache = {}
+          const metadataDir = 'plex-metadata-cache'
+          fs.mkdirSync(metadataDir, { recursive: true })
+          const metadataStats = { hits: 0, refreshes: 0, staleFallbacks: 0 }
+          process.on('exit', () => console.log('[METADATA CACHE] ' + JSON.stringify(metadataStats)))
+          async function persistentMetadata(url, loader) {
+            const identity = new URL(url)
+            identity.searchParams.delete('api_key')
+            const key = require('crypto').createHash('sha256').update(identity.toString()).digest('hex')
+            const file = `${metadataDir}/${key}.json`
+            const now = Date.now()
+            const day = 86400000
+            const ttl = /\/(episodes|season)(\/|$)/.test(identity.pathname) ? 7 : 30
+            let old = null
+            try { old = JSON.parse(fs.readFileSync(file, 'utf8')) } catch {}
+            if (!old || now - old.usedAt >= 90 * day || old.value == null) old = null
+            function save(value, fetchedAt) {
+              fs.writeFileSync(file + '.tmp', JSON.stringify({ value, fetchedAt, usedAt: now }))
+              fs.renameSync(file + '.tmp', file)
             }
+            if (old && now - old.fetchedAt < ttl * day) {
+              metadataStats.hits++
+              save(old.value, old.fetchedAt)
+              return old.value
+            }
+            metadataStats.refreshes++
+            let value
+            try { value = await loader() } catch (error) {
+              if (!old) throw error
+            }
+            if (value != null) { save(value, now); return value }
+            if (old) {
+              metadataStats.staleFallbacks++
+              save(old.value, old.fetchedAt)
+              return old.value
+            }
+            return value ?? null
           }
+
 
           const stats = {
             programmes: 0,
@@ -1005,6 +1043,10 @@ jobs:
           }
 
           async function fetchJsonWithRetries(url, label) {
+            return persistentMetadata(url, () => fetchJsonWithRetriesUncached(url, label))
+          }
+
+          async function fetchJsonWithRetriesUncached(url, label) {
             const attempts = 4
 
             for (let attempt = 1; attempt <= attempts; attempt++) {
@@ -1912,6 +1954,44 @@ jobs:
           const combinedTrustPath = 'guides/.combined-fast-plex.json'
           const apiKey = process.env.TMDB_API_KEY || ''
           const cache = new Map()
+          const metadataDir = 'plex-metadata-cache'
+          fs.mkdirSync(metadataDir, { recursive: true })
+          const metadataStats = { hits: 0, refreshes: 0, staleFallbacks: 0 }
+          process.on('exit', () => console.log('[METADATA CACHE] ' + JSON.stringify(metadataStats)))
+          async function persistentMetadata(url, loader) {
+            const identity = new URL(url)
+            identity.searchParams.delete('api_key')
+            const key = require('crypto').createHash('sha256').update(identity.toString()).digest('hex')
+            const file = `${metadataDir}/${key}.json`
+            const now = Date.now()
+            const day = 86400000
+            const ttl = /\/(episodes|season)(\/|$)/.test(identity.pathname) ? 7 : 30
+            let old = null
+            try { old = JSON.parse(fs.readFileSync(file, 'utf8')) } catch {}
+            if (!old || now - old.usedAt >= 90 * day || old.value == null) old = null
+            function save(value, fetchedAt) {
+              fs.writeFileSync(file + '.tmp', JSON.stringify({ value, fetchedAt, usedAt: now }))
+              fs.renameSync(file + '.tmp', file)
+            }
+            if (old && now - old.fetchedAt < ttl * day) {
+              metadataStats.hits++
+              save(old.value, old.fetchedAt)
+              return old.value
+            }
+            metadataStats.refreshes++
+            let value
+            try { value = await loader() } catch (error) {
+              if (!old) throw error
+            }
+            if (value != null) { save(value, now); return value }
+            if (old) {
+              metadataStats.staleFallbacks++
+              save(old.value, old.fetchedAt)
+              return old.value
+            }
+            return value ?? null
+          }
+
           const stats = { scanned: 0, episodicSkipped: 0, noMatch: 0, lowConfidence: 0, enriched: 0 }
 
           const decodeXml = value => String(value || '')
@@ -1984,6 +2064,13 @@ jobs:
 
           async function fetchJson(url) {
             if (cache.has(url)) return cache.get(url)
+            const result = await persistentMetadata(url, () => fetchJsonUncached(url))
+            cache.set(url, result)
+            return result
+          }
+
+          async function fetchJsonUncached(url) {
+            if (cache.has(url)) return cache.get(url)
             const response = await fetch(url)
             const result = response.ok ? await response.json() : null
             cache.set(url, result)
@@ -2043,6 +2130,44 @@ jobs:
           const combinedYearsPath = 'guides/.combined-fast-movie-years.json'
           const apiKey = process.env.TMDB_API_KEY || ''
           const cache = new Map()
+          const metadataDir = 'plex-metadata-cache'
+          fs.mkdirSync(metadataDir, { recursive: true })
+          const metadataStats = { hits: 0, refreshes: 0, staleFallbacks: 0 }
+          process.on('exit', () => console.log('[METADATA CACHE] ' + JSON.stringify(metadataStats)))
+          async function persistentMetadata(url, loader) {
+            const identity = new URL(url)
+            identity.searchParams.delete('api_key')
+            const key = require('crypto').createHash('sha256').update(identity.toString()).digest('hex')
+            const file = `${metadataDir}/${key}.json`
+            const now = Date.now()
+            const day = 86400000
+            const ttl = /\/(episodes|season)(\/|$)/.test(identity.pathname) ? 7 : 30
+            let old = null
+            try { old = JSON.parse(fs.readFileSync(file, 'utf8')) } catch {}
+            if (!old || now - old.usedAt >= 90 * day || old.value == null) old = null
+            function save(value, fetchedAt) {
+              fs.writeFileSync(file + '.tmp', JSON.stringify({ value, fetchedAt, usedAt: now }))
+              fs.renameSync(file + '.tmp', file)
+            }
+            if (old && now - old.fetchedAt < ttl * day) {
+              metadataStats.hits++
+              save(old.value, old.fetchedAt)
+              return old.value
+            }
+            metadataStats.refreshes++
+            let value
+            try { value = await loader() } catch (error) {
+              if (!old) throw error
+            }
+            if (value != null) { save(value, now); return value }
+            if (old) {
+              metadataStats.staleFallbacks++
+              save(old.value, old.fetchedAt)
+              return old.value
+            }
+            return value ?? null
+          }
+
           let nextApiRequestAt = 0
           const forcedMovieIds = new Map([
             ['puppet master', 26953],
@@ -2149,6 +2274,13 @@ jobs:
           }
           const sleep = milliseconds => new Promise(resolve => setTimeout(resolve, milliseconds))
           async function json(url) {
+            if (cache.has(url)) return cache.get(url)
+            const result = await persistentMetadata(url, () => jsonUncached(url))
+            cache.set(url, result)
+            return result
+          }
+
+          async function jsonUncached(url) {
             if (cache.has(url)) return cache.get(url)
             for (let attempt = 0; attempt < 5; attempt++) {
               const wait = Math.max(0, nextApiRequestAt - Date.now())
@@ -2258,6 +2390,20 @@ jobs:
           main().catch(error => { console.error(error); process.exit(1) })
           EOF
 
+      - name: Prune unused Plex metadata cache
+        if: always()
+        run: |
+          mkdir -p plex-metadata-cache
+          find plex-metadata-cache -type f -name '*.json' -mtime +90 -delete
+          find plex-metadata-cache -type f -name '*.tmp' -delete
+
+      - name: Save Plex metadata cache
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: plex-metadata-cache
+          key: plex-metadata-v1-${{ github.run_id }}-${{ github.run_attempt }}
+
       - name: Validate Plex output
         run: |
           CH=$(grep -c '<channel ' guides/Plex.xml || true)
@@ -2354,7 +2500,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
-          git fetch origin main
+          git fetch --depth=1 origin main:refs/remotes/origin/main
 
           # Preserve compressed guides created by the other workflows.
           # This workflow should only update its own XML/GZ output.
@@ -2380,7 +2526,12 @@ jobs:
 
             echo "Push failed, retrying after fresh fetch/rebase..."
 
-            git fetch origin main
+            git fetch --depth=1 origin main:refs/remotes/origin/main
+            # A shallow checkout may need the common ancestor for a rebase.
+            while ! git merge-base HEAD origin/main >/dev/null 2>&1; do
+              if [ "$(git rev-parse --is-shallow-repository)" != true ]; then break; fi
+              git fetch --deepen=32 origin main
+            done
             git rebase origin/main
 
             git checkout origin/main -- guides/TVPassport.xml.gz guides/OTALocalsguide.xml.gz guides/tvguidetivimateguide.xml.gz guides/Horror.xml.gz guides/FASTGuide.xml.gz 2>/dev/null || true
