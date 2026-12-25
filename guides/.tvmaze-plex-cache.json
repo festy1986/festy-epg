@@ -554650,5 +554650,114 @@
         }
       }
     }
+  ],
+  "show:best of 2026": null,
+  "show:nye party": {
+    "id": 96632,
+    "url": "https://www.tvmaze.com/shows/96632/the-big-nye-party-with-steps-blue",
+    "name": "The Big NYE Party with Steps & Blue",
+    "type": "Variety",
+    "language": "English",
+    "genres": [],
+    "status": "In Development",
+    "runtime": null,
+    "averageRuntime": 30,
+    "premiered": "2026-12-31",
+    "ended": null,
+    "officialSite": null,
+    "schedule": {
+      "time": "",
+      "days": []
+    },
+    "rating": {
+      "average": null
+    },
+    "weight": 65,
+    "network": {
+      "id": 12,
+      "name": "BBC One",
+      "country": {
+        "name": "United Kingdom",
+        "code": "GB",
+        "timezone": "Europe/London"
+      },
+      "officialSite": "https://www.bbc.co.uk/bbcone"
+    },
+    "webChannel": null,
+    "dvdCountry": null,
+    "externals": {
+      "tvrage": null,
+      "thetvdb": null,
+      "imdb": null
+    },
+    "image": {
+      "medium": "https://static.tvmaze.com/uploads/images/medium_portrait/658/1646595.jpg",
+      "original": "https://static.tvmaze.com/uploads/images/original_untouched/658/1646595.jpg"
+    },
+    "summary": "<p>It's a Step-tacular Blue Year's Eve! Get ready to sing and dance into 2027 with the ultimate pop party.</p>",
+    "updated": 1797638345,
+    "_links": {
+      "self": {
+        "href": "https://api.tvmaze.com/shows/96632"
+      },
+      "nextepisode": {
+        "href": "https://api.tvmaze.com/episodes/3868391",
+        "name": "Part 1"
+      }
+    }
+  },
+  "episodes:96632": [
+    {
+      "id": 3868391,
+      "url": "https://www.tvmaze.com/episodes/3868391/the-big-nye-party-with-steps-blue-1x01-part-1",
+      "name": "Part 1",
+      "season": 1,
+      "number": 1,
+      "type": "regular",
+      "airdate": "2026-12-31",
+      "airtime": "23:30",
+      "airstamp": "2026-12-31T23:30:00+00:00",
+      "runtime": 30,
+      "rating": {
+        "average": null
+      },
+      "image": null,
+      "summary": "<p>Join pop legends Steps and Blue as they see out 2026 and welcome 2027 in spectacular style!</p>",
+      "_links": {
+        "self": {
+          "href": "https://api.tvmaze.com/episodes/3868391"
+        },
+        "show": {
+          "href": "https://api.tvmaze.com/shows/96632",
+          "name": "The Big NYE Party with Steps & Blue"
+        }
+      }
+    },
+    {
+      "id": 3868392,
+      "url": "https://www.tvmaze.com/episodes/3868392/the-big-nye-party-with-steps-blue-1x02-part-2",
+      "name": "Part 2",
+      "season": 1,
+      "number": 2,
+      "type": "regular",
+      "airdate": "2026-12-31",
+      "airtime": "00:15",
+      "airstamp": "2027-01-01T00:15:00+00:00",
+      "runtime": 30,
+      "rating": {
+        "average": null
+      },
+      "image": null,
+      "summary": "<p>Join pop legends Steps and Blue as they see out 2026 and welcome 2027 in spectacular style!</p>",
+      "_links": {
+        "self": {
+          "href": "https://api.tvmaze.com/episodes/3868392"
+        },
+        "show": {
+          "href": "https://api.tvmaze.com/shows/96632",
+          "name": "The Big NYE Party with Steps & Blue"
+        }
+      }
+    }
   ]
 }
