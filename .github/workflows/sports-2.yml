@@ -31,13 +31,21 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: sports-2
+  cancel-in-progress: false
+  queue: max
+
 jobs:
   sports-2:
     runs-on: ubuntu-latest
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
+        with:
+          ref: main
+          fetch-depth: 1
 
       - name: Verify MEGA provider credentials
         env:
@@ -76,39 +84,6 @@ jobs:
         run: |
           python config/generate_sports2.py
 
-      - name: Package generated files for publishing
-        run: |
-          tar -czf /tmp/sports-2-publish.tar.gz guides/sports2.xml
-
-      - name: Upload publish package
-        uses: actions/upload-artifact@v4
-        with:
-          name: sports-2-publish-${{ github.run_id }}
-          path: /tmp/sports-2-publish.tar.gz
-          retention-days: 1
-
-  publish-sports-2:
-    needs: sports-2
-    runs-on: ubuntu-latest
-
-    concurrency:
-      group: festy-epg-push-queue
-      cancel-in-progress: false
-      queue: max
-
-    steps:
-      - name: Checkout latest main
-        uses: actions/checkout@v5
-        with:
-          ref: main
-          fetch-depth: 0
-
-      - name: Download generated files
-        uses: actions/download-artifact@v4
-        with:
-          name: sports-2-publish-${{ github.run_id }}
-          path: /tmp/sports-2-publish
-
       - name: Publish with retry protection
         run: |
           set -euo pipefail
@@ -116,15 +91,22 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
-          PACKAGE="/tmp/sports-2-publish/sports-2-publish.tar.gz"
+          # Preserve the generated guide outside the repository.
+          cp guides/sports2.xml "$RUNNER_TEMP/sports2.xml"
 
           for attempt in 1 2 3 4 5; do
-            echo "Publish attempt $attempt"
+            echo "Publish attempt $attempt of 5"
 
-            git fetch origin main
-            git reset --hard origin/main
-            tar -xzf "$PACKAGE" -C .
+            # Fetch only the latest repository state.
+            git fetch --depth=1 origin main
 
+            # Reset to the latest main.
+            git reset --hard FETCH_HEAD
+
+            # Restore the generated Sports 2 guide.
+            cp "$RUNNER_TEMP/sports2.xml" guides/sports2.xml
+
+            # Stage only the Sports 2 guide.
             git add guides/sports2.xml
 
             if git diff --cached --quiet; then
