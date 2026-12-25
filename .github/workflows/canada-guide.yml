@@ -59,21 +59,6 @@ jobs:
         with:
           fetch-depth: 1
 
-      - name: Download fresh Canadian IPTV-org guide
-        run: |
-          set -euo pipefail
-          mkdir -p canada/source canada/work guides
-
-          echo "Downloading fresh IPTV-org Canada guide..."
-          curl -L --fail --retry 5 --retry-delay 10 \
-            --progress-bar \
-            https://iptv-epg.org/files/epg-ca.xml.gz \
-            -o canada/source/ca.xml.gz
-
-          test -s canada/source/ca.xml.gz
-          gzip -t canada/source/ca.xml.gz
-          ls -lh canada/source/ca.xml.gz
-
       - name: Restore persistent metadata cache
         uses: actions/cache/restore@v4
         with:
@@ -81,6 +66,42 @@ jobs:
           key: canada-metadata-v1-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: |
             canada-metadata-v1-
+
+      - name: Download fresh Canadian IPTV-org guide
+        run: |
+          set -euo pipefail
+          mkdir -p canada/source canada/work guides
+          CACHE="$RUNNER_TEMP/canada-metadata-cache/source"
+          mkdir -p "$CACHE"
+          rm -f "$CACHE/next.gz" "$CACHE/next.etag"
+          args=()
+          if [ -s "$CACHE/ca.xml.gz" ] && [ -s "$CACHE/ca.etag" ] && gzip -t "$CACHE/ca.xml.gz"; then
+            args+=(--etag-compare "$CACHE/ca.etag")
+          fi
+          status=$(curl -L --fail --retry 5 --retry-delay 10 \
+            --progress-bar "${args[@]}" --etag-save "$CACHE/next.etag" \
+            --write-out '%{http_code}' \
+            https://iptv-epg.org/files/epg-ca.xml.gz \
+            -o "$CACHE/next.gz")
+          if [ "$status" = 304 ] && [ -s "$CACHE/ca.xml.gz" ]; then
+            echo '[SOURCE CACHE HIT] Server confirmed unchanged guide'
+          elif [ "$status" = 200 ] && [ -s "$CACHE/next.gz" ]; then
+            gzip -t "$CACHE/next.gz"
+            mv "$CACHE/next.gz" "$CACHE/ca.xml.gz"
+            rm -f "$CACHE/ca.etag"
+            if [ -s "$CACHE/next.etag" ]; then
+              mv "$CACHE/next.etag" "$CACHE/ca.etag"
+            fi
+            echo '[SOURCE CACHE REFRESH] Fresh schedule and metadata'
+          else
+            echo "Unexpected source response: $status" >&2
+            exit 1
+          fi
+          cp "$CACHE/ca.xml.gz" canada/source/ca.xml.gz
+          rm -f "$CACHE/next.gz" "$CACHE/next.etag"
+          test -s canada/source/ca.xml.gz
+          gzip -t canada/source/ca.xml.gz
+          ls -lh canada/source/ca.xml.gz
 
       - name: Rebuild and enrich Canada guide
         env:
@@ -582,10 +603,12 @@ jobs:
           const metadataDir = metadataPath.join(process.env.RUNNER_TEMP || '/tmp', 'canada-metadata-cache')
           metadataFs.mkdirSync(metadataDir, { recursive: true })
           const metadataPending = new Map()
+          const metadataFallbacks = new Map()
           const metadataDay = 86400000
           async function fetchJson(url, ...args) {
             const key = metadataCrypto.createHash('sha256').update(String(url)).digest('hex')
             if (metadataPending.has(key)) return metadataPending.get(key)
+            if (metadataFallbacks.has(key)) return metadataFallbacks.get(key)
             const task = (async () => {
               const file = metadataPath.join(metadataDir, key + '.json')
               const now = Date.now()
@@ -600,7 +623,7 @@ jobs:
                   metadataFs.renameSync(file + '.tmp', file)
                 } catch (error) { console.warn('Metadata cache write failed: ' + error.code) }
               }
-              const ttl = /\/episodes(?:[/?]|$)|\/season\//.test(String(url)) ? 7 : 30
+              const ttl = (Array.isArray(cached?.value) && !cached.value.length) || (Array.isArray(cached?.value?.results) && !cached.value.results.length) ? 1 : /\/episodes(?:[/?]|$)|\/season\//.test(String(url)) ? 7 : 30
               if (cached && now - cached.fetchedAt < ttl * metadataDay) {
                 save({ ...cached, usedAt: now })
                 return cached.value
@@ -616,6 +639,7 @@ jobs:
                 if (!cached) throw error
               }
               save({ ...cached, usedAt: now })
+              metadataFallbacks.set(key, cached.value)
               return cached.value
             })()
             metadataPending.set(key, task)
