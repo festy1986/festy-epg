@@ -59,20 +59,6 @@ jobs:
         with:
           fetch-depth: 1
 
-      - name: Download fresh UK IPTV-EPG guide
-        run: |
-          set -euo pipefail
-          mkdir -p uk/source uk/work guides
-
-          echo "Downloading fresh IPTV-EPG UK guide..."
-          curl -L --fail --retry 5 --retry-delay 10 \
-            --progress-bar \
-            https://iptv-epg.org/files/epg-gb.xml \
-            -o uk/source/gb.xml
-
-          test -s uk/source/gb.xml
-          ls -lh uk/source/gb.xml
-
       - name: Restore UK metadata cache
         uses: actions/cache/restore@v4
         with:
@@ -80,6 +66,44 @@ jobs:
           key: uk-metadata-v1-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: |
             uk-metadata-v1-
+
+      - name: Download fresh UK IPTV-EPG guide
+        run: |
+          set -euo pipefail
+          mkdir -p uk/source uk/work guides
+
+          # The source delivers schedule and metadata together in one XML file.
+          # Revalidate on every run; reuse the entire response only on HTTP 304.
+          CACHE=uk/metadata-cache/source
+          mkdir -p "$CACHE"
+          rm -f "$CACHE/next.xml" "$CACHE/next.etag"
+          args=()
+          if [ -s "$CACHE/gb.xml" ] && [ -s "$CACHE/gb.etag" ]; then
+            args+=(--etag-compare "$CACHE/gb.etag")
+          fi
+          status=$(curl -L --fail --retry 5 --retry-delay 10 \
+            --progress-bar "${args[@]}" --etag-save "$CACHE/next.etag" \
+            --write-out '%{http_code}' \
+            https://iptv-epg.org/files/epg-gb.xml \
+            -o "$CACHE/next.xml")
+          if [ "$status" = 304 ] && [ -s "$CACHE/gb.xml" ]; then
+            echo '[SOURCE CACHE HIT] Server confirmed unchanged guide'
+          elif [ "$status" = 200 ] && [ -s "$CACHE/next.xml" ]; then
+            mv "$CACHE/next.xml" "$CACHE/gb.xml"
+            rm -f "$CACHE/gb.etag"
+            if [ -s "$CACHE/next.etag" ]; then
+              mv "$CACHE/next.etag" "$CACHE/gb.etag"
+            fi
+            echo '[SOURCE CACHE REFRESH] Fresh schedule and metadata'
+          else
+            echo "Unexpected source response: $status" >&2
+            exit 1
+          fi
+          cp "$CACHE/gb.xml" uk/source/gb.xml
+          rm -f "$CACHE/next.xml" "$CACHE/next.etag"
+
+          test -s uk/source/gb.xml
+          ls -lh uk/source/gb.xml
 
       - name: Rebuild and enrich UK guide
         env:
@@ -542,7 +566,8 @@ jobs:
                   cacheStats.writes++
                 } catch (error) { console.warn('[CACHE WRITE] ' + error.message) }
               }
-              if (old && now - old.fetchedAt < ttl) {
+              const empty = old && (Array.isArray(old.data) && old.data.length === 0 || Array.isArray(old.data.results) && old.data.results.length === 0 || Array.isArray(old.data.episodes) && old.data.episodes.length === 0)
+              if (old && now - old.fetchedAt < (empty ? DAY : ttl)) {
                 cacheStats.hits++
                 save({ ...old, usedAt: now })
                 return old.data
