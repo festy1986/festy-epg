@@ -20,7 +20,7 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
         with:
-          fetch-depth: 0
+          fetch-depth: 1
 
       - name: Wait for other repository workflows
         run: |
@@ -52,6 +52,14 @@ jobs:
 
           echo "Fresh IPTV-org FAST guide downloaded"
           ls -lh combinedfast/source/iptvorg.xml.gz
+
+      - name: Restore persistent metadata cache
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ runner.temp }}/combinedfast-metadata-cache
+          key: combinedfast-metadata-v1-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            combinedfast-metadata-v1-
 
       - name: Process and rebuild Combined FAST guide
         env:
@@ -1826,7 +1834,7 @@ jobs:
             )
           }
 
-          async function fetchJson(
+          async function fetchJsonUncached(
             url,
             headers = {}
           ) {
@@ -1852,6 +1860,53 @@ jobs:
               return null
             }
           }
+
+          const metadataFs = require('fs')
+          const metadataPath = require('path')
+          const metadataCrypto = require('crypto')
+          const metadataDir = metadataPath.join(process.env.RUNNER_TEMP || '/tmp', 'combinedfast-metadata-cache')
+          metadataFs.mkdirSync(metadataDir, { recursive: true })
+          const metadataPending = new Map()
+          const metadataDay = 86400000
+          async function fetchJson(url, ...args) {
+            const key = metadataCrypto.createHash('sha256').update(String(url)).digest('hex')
+            if (metadataPending.has(key)) return metadataPending.get(key)
+            const task = (async () => {
+              const file = metadataPath.join(metadataDir, key + '.json')
+              const now = Date.now()
+              let cached = null
+              try {
+                const record = JSON.parse(metadataFs.readFileSync(file, 'utf8'))
+                if (record.value != null && now - record.usedAt < 90 * metadataDay) cached = record
+              } catch (_) {}
+              function save(record) {
+                try {
+                  metadataFs.writeFileSync(file + '.tmp', JSON.stringify(record))
+                  metadataFs.renameSync(file + '.tmp', file)
+                } catch (error) { console.warn('Metadata cache write failed: ' + error.code) }
+              }
+              const ttl = /\/episodes(?:[/?]|$)|\/season\//.test(String(url)) ? 7 : 30
+              if (cached && now - cached.fetchedAt < ttl * metadataDay) {
+                save({ ...cached, usedAt: now })
+                return cached.value
+              }
+              try {
+                const value = await fetchJsonUncached(url, ...args)
+                if (value != null) {
+                  save({ value, fetchedAt: now, usedAt: now })
+                  return value
+                }
+                if (!cached) return value
+              } catch (error) {
+                if (!cached) throw error
+              }
+              save({ ...cached, usedAt: now })
+              return cached.value
+            })()
+            metadataPending.set(key, task)
+            try { return await task } finally { metadataPending.delete(key) }
+          }
+
 
           async function getTvmazeShow(
             title
@@ -2667,6 +2722,40 @@ jobs:
 
           node /tmp/build_combinedfast.js
 
+      - name: Prune expired metadata cache
+        if: always()
+        run: |
+          mkdir -p "$RUNNER_TEMP/combinedfast-metadata-cache"
+          find "$RUNNER_TEMP/combinedfast-metadata-cache" -type f -name '*.json' -mmin +129600 -delete
+
+      - name: Save persistent metadata cache
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ runner.temp }}/combinedfast-metadata-cache
+          key: combinedfast-metadata-v1-${{ github.run_id }}-${{ github.run_attempt }}
+
+      - name: Repair and validate XML before publishing
+        run: |
+          python3 <<'PYXML'
+          import pathlib
+          import re
+          import xml.etree.ElementTree as ET
+
+          path = pathlib.Path('combinedfast/work/combinedfast.xml')
+          original = path.read_text(encoding='utf-8')
+          repaired, count = re.subn(r'&(?!amp;|lt;|gt;|quot;|apos;|#[0-9]+;|#x[0-9a-fA-F]+;)', '&amp;', original)
+          try:
+              root = ET.fromstring(repaired)
+          except ET.ParseError as error:
+              raise SystemExit(f'Invalid XML in {path}: {error}; publication cancelled')
+          if root.tag != 'tv' or not root.findall('channel') or not root.findall('programme'):
+              raise SystemExit(f'Invalid or empty XMLTV guide: {path}')
+          if count:
+              path.write_text(repaired, encoding='utf-8')
+          print(f'XML validated: {len(root.findall("channel"))} channels, {len(root.findall("programme"))} programmes; {count} bare ampersands repaired')
+          PYXML
+
       - name: Validate Combined FAST guide
         run: |
           CHANNELS=$(grep -c '<channel ' combinedfast/work/combinedfast.xml || true)
@@ -2720,7 +2809,7 @@ jobs:
           for attempt in 1 2 3 4 5 6 7 8 9 10; do
             echo "Publish attempt $attempt"
 
-            git fetch origin main
+            git fetch --depth=1 origin main:refs/remotes/origin/main
             git reset --hard origin/main
             tar -xzf "$PACKAGE" -C .
 
