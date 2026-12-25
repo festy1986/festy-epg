@@ -20,7 +20,7 @@ jobs:
       - name: Checkout repo
         uses: actions/checkout@v4
         with:
-          fetch-depth: 0
+          fetch-depth: 1
 
       - name: Clone IPTV-org EPG engine
         run: |
@@ -351,7 +351,41 @@ jobs:
             return null
           }
 
+          const detailFs = require('fs')
+          const detailPath = require('path')
+          const detailCrypto = require('crypto')
+          const detailDir = detailPath.resolve(__dirname, '../../../config/.tvguide-ota-details')
+          const detailPending = new Map()
+          const detailDay = 86400000
+          detailFs.mkdirSync(detailDir, { recursive: true })
+
           async function loadProgramDetails(item) {
+            if (!item.programDetails) return {}
+            const key = detailCrypto.createHash('sha256').update(String(item.programDetails)).digest('hex')
+            if (detailPending.has(key)) return detailPending.get(key)
+            const task = (async () => {
+              const file = detailPath.join(detailDir, key + '.json')
+              let old = null
+              try { old = JSON.parse(detailFs.readFileSync(file, 'utf8')) } catch {}
+              const now = Date.now()
+              const valid = old && old.value && Object.keys(old.value).length && now - old.usedAt < 90 * detailDay
+              function save(value, fetchedAt) {
+                const tmp = file + '.' + process.pid + '.tmp'
+                detailFs.writeFileSync(tmp, JSON.stringify({ value, fetchedAt, usedAt: Date.now() }))
+                detailFs.renameSync(tmp, file)
+                return value
+              }
+              if (valid && now - old.fetchedAt < 30 * detailDay) return save(old.value, old.fetchedAt)
+              const fresh = await loadProgramDetailsUncached(item)
+              if (fresh && Object.keys(fresh).length) return save(fresh, Date.now())
+              if (valid) return save(old.value, old.fetchedAt)
+              return fresh
+            })()
+            detailPending.set(key, task)
+            try { return await task } finally { detailPending.delete(key) }
+          }
+
+          async function loadProgramDetailsUncached(item) {
             if (!item.programDetails) return {}
 
             const url = item.programDetails.includes('?')
@@ -612,6 +646,14 @@ jobs:
           }
           EOF
 
+      - name: Restore TVGuide OTA programme details cache
+        uses: actions/cache/restore@v4
+        with:
+          path: config/.tvguide-ota-details
+          key: ota-details-v1-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            ota-details-v1-
+
       - name: Grab TVGuide OTA guide with schedule recovery
         run: |
           cd epg
@@ -775,13 +817,27 @@ jobs:
 
           cd ..
 
+      - name: Save TVGuide OTA programme details cache
+        if: always()
+        run: |
+          mkdir -p config/.tvguide-ota-details
+          find config/.tvguide-ota-details -type f -name '*.json' -mtime +90 -delete
+
+      - name: Persist TVGuide OTA programme details cache
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: config/.tvguide-ota-details
+          key: ota-details-v1-${{ github.run_id }}-${{ github.run_attempt }}
+
       - name: Fill missing OTA metadata from TVMaze
         run: |
           node <<'EOF'
           const fs = require('fs')
 
           const guidePath = 'guides/OTALocalsguide.build.xml'
-          const cachePath = 'guides/.tvmaze-ota-cache.json'
+          const cachePath = 'config/.tvmaze-ota-cache.json'
+          fs.mkdirSync('config', { recursive: true })
 
           if (!fs.existsSync(guidePath)) {
             console.error(`Missing ${guidePath}`)
@@ -790,6 +846,9 @@ jobs:
 
           const xml = fs.readFileSync(guidePath, 'utf8')
           let cache = {}
+          if (!fs.existsSync(cachePath) && fs.existsSync('guides/.tvmaze-ota-cache.json')) {
+            fs.copyFileSync('guides/.tvmaze-ota-cache.json', cachePath)
+          }
 
           if (fs.existsSync(cachePath)) {
             try {
@@ -1586,7 +1645,7 @@ jobs:
           for attempt in 1 2 3 4 5 6 7 8 9 10; do
             echo "Publish attempt $attempt"
 
-            git fetch origin main
+            git fetch --depth=1 origin main:refs/remotes/origin/main
             git reset --hard origin/main
             tar -xzf "$PACKAGE" -C .
 
