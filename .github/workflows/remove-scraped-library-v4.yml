@@ -1,0 +1,68 @@
+name: Remove scraped programme library V4
+on:
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: Type DELETE SCRAPED LIBRARY
+        required: true
+        type: string
+permissions:
+  contents: write
+concurrency:
+  group: programme-library-migration
+  cancel-in-progress: false
+jobs:
+  remove:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Remove only programme library from main without checkout
+        env:
+          CONFIRM: ${{ inputs.confirm }}
+          TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$CONFIRM" = 'DELETE SCRAPED LIBRARY'
+          test "$GITHUB_REPOSITORY" = 'festy1986/festy-epg'
+          export GIT_CONFIG_COUNT=1
+          export GIT_CONFIG_KEY_0=http.https://github.com/.extraheader
+          export GIT_CONFIG_VALUE_0="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)"
+          echo "::add-mask::$GIT_CONFIG_VALUE_0"
+          git init --bare source.git
+          git -C source.git remote add origin https://github.com/festy1986/festy-epg.git
+          git -C source.git config remote.origin.promisor true
+          git -C source.git config remote.origin.partialclonefilter blob:none
+          git -C source.git fetch --depth=1 --filter=blob:none origin refs/heads/main:refs/heads/main
+          python - <<'PY'
+          import subprocess
+          def git(*args, data=None):
+              return subprocess.check_output(['git','-C','source.git',*args],input=data).strip(b'\n')
+          head=git('rev-parse','refs/heads/main').decode()
+          def entries(tree):
+              return [r for r in git('ls-tree','-z',tree).split(b'\0') if r]
+          root=entries(head)
+          config=next((r for r in root if r.split(b'\t',1)[1]==b'config'),None)
+          if config is None:
+              print('No config directory; nothing to remove.'); raise SystemExit(0)
+          meta,_=config.split(b'\t',1)
+          mode,typ,oid=meta.split()
+          if typ!=b'tree': raise RuntimeError('config is not a tree')
+          old=entries(oid.decode())
+          kept=[r for r in old if r.split(b'\t',1)[1]!=b'programme-library']
+          if len(old)==len(kept):
+              print('Programme library already absent.'); raise SystemExit(0)
+          def tree(rows):
+              return git('mktree','-z','--missing',data=b''.join(r+b'\0' for r in rows))
+          new_config=tree(kept)
+          new_root=tree([b' '.join((mode,typ,new_config))+b'\tconfig' if r==config else r for r in root])
+          git('config','user.name','github-actions[bot]')
+          git('config','user.email','41898282+github-actions[bot]@users.noreply.github.com')
+          commit=git('commit-tree',new_root.decode(),'-p',head,'-m','Remove scraped programme library from current tree').decode()
+          if git('ls-remote','origin','refs/heads/main').split()[0]!=head.encode():
+              raise RuntimeError('Main changed; rerun cleanup')
+          git('push','origin',commit+':refs/heads/main')
+          if git('ls-remote','origin','refs/heads/main').split()[0]!=commit.encode():
+              raise RuntimeError('Could not confirm remote tip; inspect main')
+          print('DONE: config/programme-library removed from main. Other paths unchanged.')
+          PY
