@@ -22,6 +22,17 @@ jobs:
         with:
           fetch-depth: 0
 
+      - name: Restore persistent TVPassport metadata cache
+        uses: actions/cache/restore@v4
+        continue-on-error: true
+        with:
+          path: |
+            config/.tvpassport-slugs-cache.json
+            config/.tvmaze-tvpassport-cache.json
+          key: tvpassport-metadata-v1-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            tvpassport-metadata-v1-
+
       - name: Clone IPTV-org EPG engine
         run: |
           rm -rf epg
@@ -1509,6 +1520,15 @@ jobs:
           })
           EOFJS
 
+      - name: Save persistent TVPassport metadata cache
+        uses: actions/cache/save@v4
+        continue-on-error: true
+        with:
+          path: |
+            config/.tvpassport-slugs-cache.json
+            config/.tvmaze-tvpassport-cache.json
+          key: tvpassport-metadata-v1-${{ github.run_id }}-${{ github.run_attempt }}
+
       - name: Validate TVPassport output
         run: |
           CH=$(grep -c '<channel ' guides/TVPassport.xml || true)
@@ -1691,11 +1711,7 @@ jobs:
       - name: Package generated files for publishing
         run: |
           set -euo pipefail
-          files=(guides/TVPassport.xml guides/TVPassport.xml.gz)
-          for cache in config/.tvpassport-slugs-cache.json config/.tvmaze-tvpassport-cache.json; do
-            if [ -f "$cache" ]; then files+=("$cache"); fi
-          done
-          tar -czf /tmp/tvpassport-publish.tar.gz "${files[@]}"
+          tar -czf /tmp/tvpassport-publish.tar.gz guides/TVPassport.xml guides/TVPassport.xml.gz
 
       - name: Publish with retry protection
         run: |
@@ -1714,9 +1730,6 @@ jobs:
             tar -xzf "$PACKAGE" -C .
 
             git add guides/TVPassport.xml guides/TVPassport.xml.gz
-            for cache in config/.tvpassport-slugs-cache.json config/.tvmaze-tvpassport-cache.json; do
-              if [ -f "$cache" ]; then git add "$cache"; fi
-            done
 
             if git diff --cached --quiet; then
               echo "No changes to publish"
