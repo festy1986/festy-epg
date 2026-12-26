@@ -37,16 +37,47 @@ jobs:
 
       - name: Commit updated MEGA master lists
         run: |
+          set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
-          git add config/mega_sports_master.txt \
-                  config/mega_sports_master.csv \
-                  config/mega_sports_master.json
+          files=(
+            config/mega_sports_master.txt
+            config/mega_sports_master.csv
+            config/mega_sports_master.json
+          )
+          # Keep the scanner results safe before refreshing main.
+          backup=$(mktemp -d "${RUNNER_TEMP:-/tmp}/mega-publish.XXXXXX")
+          trap 'rm -rf "$backup"' EXIT
+          tar -cf "$backup/lists.tar" "${files[@]}"
 
-          if git diff --cached --quiet; then
-            echo "MEGA master lists have not changed."
-          else
-            git commit -m "Update MEGA sports master lists"
-            git push
-          fi
+          for attempt in {1..10}; do
+            echo "MEGA publish attempt $attempt of 10"
+
+            if git fetch --no-tags origin +refs/heads/main:refs/remotes/origin/main; then
+              git reset --hard origin/main
+              tar -xf "$backup/lists.tar" -C .
+              git add -- "${files[@]}"
+
+              if git diff --cached --quiet; then
+                echo "MEGA master lists have not changed."
+                exit 0
+              fi
+
+              git commit -m "Update MEGA sports master lists"
+              if git push origin HEAD:main; then
+                echo "MEGA master lists published successfully."
+                exit 0
+              fi
+              echo "Push rejected; another commit may have reached main."
+            else
+              echo "Fetch failed; will retry."
+            fi
+
+            if [ "$attempt" -lt 10 ]; then
+              sleep 10
+            fi
+          done
+
+          echo "Failed to publish MEGA master lists after 10 attempts."
+          exit 1
