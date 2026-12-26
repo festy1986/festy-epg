@@ -203,6 +203,11 @@ jobs:
                 const entry = JSON.parse(detailFs.readFileSync(file, 'utf8'))
                 if (typeof entry.body === 'string' && Date.now() - entry.usedAt < 90 * detailDay) old = entry
               } catch {}
+              if (old && Date.now() - old.fetchedAt < 60 * 60 * 1000) {
+                saveGrid(file, { ...old, usedAt: Date.now() })
+                console.log('[GRID CACHE HIT] ' + identity.pathname)
+                return { data: old.body, status: 200, statusText: 'OK', headers: axios.AxiosHeaders.from({'content-type':'application/json'}), config, request: null }
+              }
               const headers = axios.AxiosHeaders.from(config.headers)
               if (old?.etag) headers.set('If-None-Match', old.etag)
               if (old?.modified) headers.set('If-Modified-Since', old.modified)
@@ -329,7 +334,7 @@ jobs:
                       description: finalDescription,
                       start: dayjs.unix(item.startTime),
                       stop: dayjs.unix(item.endTime),
-                      category: buildCategories(programType)
+                      category: buildCategories(programType, item, details, title)
                     }
 
                     // Keep display metadata packed in <desc> only.
@@ -462,7 +467,9 @@ jobs:
               return fresh
             })()
             detailPending.set(key, task)
-            try { const value = await task; if (value && Object.keys(value).length) detailAttempted.set(key, value); return value } finally { detailPending.delete(key) }
+            // Failed lookups remain in-memory only to avoid repeating the entire retry
+            // sequence for every airing of the same programme; never persist failures.
+            try { const value = await task; detailAttempted.set(key, value); return value } finally { detailPending.delete(key) }
           }
 
           async function loadProgramDetailsUncached(item) {
@@ -567,11 +574,27 @@ jobs:
             return Math.round((end - start) / 60)
           }
 
-          function buildCategories(programType) {
-            if (programType === 'movie') return ['Movie']
-            if (programType === 'miniseries') return ['Miniseries', 'Series']
-            if (programType === 'series') return ['Series']
-            return ['Program']
+          function buildCategories(programType, item = {}, details = {}, title = '') {
+            const categories = programType === 'movie' ? ['Movie'] :
+              programType === 'miniseries' ? ['Miniseries', 'Series'] :
+              programType === 'series' ? ['Series'] : ['Program']
+            // Preserve the original classification and retain otherwise lost source
+            // category evidence so intentionally date-suppressed broadcasts are not queried.
+            if (programType === 'movie') return categories
+            const evidence = [item.type, item.programType, item.category, item.subcategory, item.genres,
+              details.type, details.programType, details.category, details.subcategory, details.genres]
+                .flat(Infinity).filter(Boolean).map(value => typeof value === 'object' ? [value.name, value.title, value.type, value.label].filter(Boolean).join(' ') : String(value))
+                .join(' ').toLowerCase()
+            const labels = [
+              ['News', /\b(?:news|newscast|current affairs)\b/],
+              ['Sports', /\b(?:sports?|sporting event|football|basketball|baseball|hockey|soccer|golf|tennis|boxing|racing)\b/],
+              ['Weather', /\bweather\b/],
+              ['Paid Programming', /\b(?:paid programming|infomercial|teleshopping|shopping)\b/],
+              ['Religion', /\b(?:religious|religion)\b/],
+              ['Radio', /\bradio\b/]
+            ]
+            for (const [label, pattern] of labels) if (pattern.test(evidence)) categories.push(label)
+            return [...new Set(categories)]
           }
 
           function shouldSuppressDisplayDate({ title, description, programType, item, details, airDate }) {
@@ -824,7 +847,7 @@ jobs:
         if: always()
         run: |
           mkdir -p config/.tvguide-ota-details
-          find config/.tvguide-ota-details -type f -name '*.json' -mtime +90 -delete
+          find config/.tvguide-ota-details -type f -name '*.json' -mmin +129600 -delete
 
       - name: Persist TVGuide OTA programme details cache
         if: always()
@@ -834,8 +857,8 @@ jobs:
           path: config/.tvguide-ota-details
           key: ota-details-v1-${{ github.run_id }}-${{ github.run_attempt }}
 
-      - name: Restore and save TMDB missing-only metadata cache
-        uses: actions/cache@v4
+      - name: Restore TMDB missing-only metadata cache
+        uses: actions/cache/restore@v4
         continue-on-error: true
         with:
           path: ${{ runner.temp }}/festy-tmdb-missing-v1
@@ -863,7 +886,8 @@ jobs:
           const legacyCachePath = 'guides/.tvmaze-ota-cache.json'
           const DAY = 86400000
           let cache = Object.create(null)
-          for (const path of [legacyCachePath, cachePath]) {
+          // The current cache is authoritative; migrate the legacy path only when needed.
+          for (const path of (fs.existsSync(cachePath) ? [cachePath] : [legacyCachePath])) {
             try {
               const raw = JSON.parse(fs.readFileSync(path, 'utf8'))
               for (const [key, value] of Object.entries(raw)) {
@@ -983,7 +1007,17 @@ jobs:
             return false
           }
 
+          function excludedMetadataProgramme(block) {
+            const categories = getTags(block, 'category')
+            if (categories.some(c => /\b(?:news|sports?|weather|shopping|infomercial|paid programming|religion|religious|radio|lottery|current affairs)\b/i.test(c))) return true
+            const title = getTag(block, 'title')
+            return /^(?:news|breaking news|national news|local news|weather|paid programming|infomercial|live sports?)\b/i.test(title) ||
+              /\b(?:CBS|NBC|ABC|FOX|WCSH|WMTW|WGME|WPFO)\s*(?:\d{1,3}\s*)?(?:(?:evening|nightly|morning|local|world)\s+)?news\b/i.test(title) ||
+              /\b(?:news center maine|good day maine|news at \d{1,2}|news \d{1,2}|\d{1,2}\s+o'clock news|sportscenter|sports central)\b/i.test(title)
+          }
+
           function needsTvmaze(block) {
+            if (excludedMetadataProgramme(block)) return false
             if (!hasAnyCategory(block)) return true
 
             const desc = getTag(block, 'desc')
@@ -1596,14 +1630,16 @@ jobs:
           const tmMazeHints = new Map()
           async function tmCompatibleShow(show, maze) {
             if(!maze)return true
-            if(maze.premiered && show.first_air_date && maze.premiered.slice(0,4)!==show.first_air_date.slice(0,4))return false
+            const yearConflict=Boolean(maze.premiered && show.first_air_date && maze.premiered.slice(0,4)!==show.first_air_date.slice(0,4))
             const known=maze.externals||{}
-            if(!known.imdb&&!known.thetvdb)return true
+            if(!known.imdb&&!known.thetvdb)return !yearConflict
             const external=await tmGet('/tv/'+show.id+'/external_ids')
-            if(!external)return false
+            if(!external)return !yearConflict
             if(known.imdb&&external.imdb_id&&String(known.imdb)!==String(external.imdb_id))return false
             if(known.thetvdb&&external.tvdb_id&&String(known.thetvdb)!==String(external.tvdb_id))return false
-            return true
+            const confirmed=Boolean((known.imdb&&external.imdb_id&&String(known.imdb)===String(external.imdb_id)) ||
+              (known.thetvdb&&external.tvdb_id&&String(known.thetvdb)===String(external.tvdb_id)))
+            return confirmed || !yearConflict
           }
           const tmNorm = s => String(s || '').normalize('NFKD').replace(/\p{M}/gu,'').toLowerCase().replace(/&/g,'and').replace(/[^a-z0-9]/g,'')
           const tmDecode = s => String(s || '').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&apos;/g,"'").replace(/&amp;/g,'&').trim()
@@ -1630,7 +1666,7 @@ jobs:
               const now = Date.now()
               function save(value,fetchedAt) {try {tmFs.writeFileSync(file+'.tmp',JSON.stringify({value,fetchedAt,usedAt:now}));tmFs.renameSync(file+'.tmp',file)}catch{}}
               const ttl = old?.value?.results?.length === 0 ? 1 : /\/season\//.test(path) ? 7 : 30
-              if(old?.value && now-old.fetchedAt<ttl*86400000) {
+              if(old?.value && now-old.usedAt<90*86400000 && now-old.fetchedAt<ttl*86400000) {
                 tmStats.cacheHits++;save(old.value,old.fetchedAt);return old.value
               }
               let value=null
@@ -1654,7 +1690,7 @@ jobs:
             const desc=tmTag(block,'desc')
             const cats=[...block.matchAll(/<category\b[^>]*>([\s\S]*?)<\/category>/gi)].map(x=>tmDecode(x[1]))
             const movie=cats.some(c=>/^(?:movie|film|cinema)$/i.test(c))
-            const excluded=cats.some(c=>/\b(?:news|sports?|weather|shopping|infomercial|paid programming|religion|religious|radio|lottery|current affairs)\b/i.test(c)) || /^(?:news|breaking news|national news|local news|weather|paid programming|infomercial|live sports?)\b/i.test(title)
+            const excluded=excludedMetadataProgramme(block)
             const dateSuffix=desc.match(/\s*\((\d{1,2}\/\d{1,2}\/\d{4}|\d{4})\)\s*$/)
             const text=dateSuffix?desc.slice(0,dateSuffix.index).trim():desc
             const prefix=text.match(/^(?:(.*?)\s+-\s+)?(S\d+\s*E\d+)\s*(?:\.\s*|$)/i)
@@ -1672,11 +1708,11 @@ jobs:
             return {title,desc,cats,movie,excluded,dateSuffix,text,prefix,code,episodeTitle,body,date,iso,year,tagDate}
           }
           function tmDisplay(iso){return /^\d{4}-\d{2}-\d{2}$/.test(iso||'')?iso.slice(5,7)+'/'+iso.slice(8,10)+'/'+iso.slice(0,4):''}
-          function tmCompleteSynopsis(text){return typeof text==='string'&&/[.!?][”"’')\]]*$/.test(text.trim())&&!/\b(?:read more|continue reading)\b/i.test(text)}
+          function tmCompleteSynopsis(text){return typeof text==='string'&&Boolean(text.trim())&&!/(?:\.\.\.|…)[”"’')\]]*$/.test(text.trim())&&!/\b(?:read more|continue reading)\b/i.test(text)}
           async function tmSeries(block, i) {
             if(!i.title||i.movie||i.excluded)return block
             // The same missing-only policy as TVMaze, plus explicit detection of metadata-only descriptions.
-            const needCategory=!i.cats.length, needBody=!i.body, needDate=!i.dateSuffix && !i.iso
+            const needCategory=!i.cats.length, needBody=!i.body, needDate=!i.iso
             const needTitle=!!i.code&&!i.episodeTitle, needCode=!!i.episodeTitle&&!i.code
             if(!needCategory&&!needBody&&!needDate&&!needTitle&&!needCode)return block
             // No schedule-day approximation: a rerun date is not an original airdate.
@@ -1707,7 +1743,13 @@ jobs:
               if(matches.length===1)ep=matches[0];else if(matches.length>1){tmStats.conflicts++;return block}
             }
             if((i.code||i.episodeTitle)&&!ep){tmStats.unmatched++;return block}
-            if(ep&&((i.episodeTitle&&tmNorm(i.episodeTitle)!==tmNorm(ep.name))||(i.iso&&ep.air_date&&i.iso!==ep.air_date)||(i.year&&ep.air_date&&!i.iso&&i.year!==ep.air_date.slice(0,4)))){tmStats.conflicts++;return block}
+            if(ep) {
+              const titleAgrees=Boolean(i.episodeTitle && tmNorm(i.episodeTitle)===tmNorm(ep.name))
+              const dateConflict=Boolean((i.iso&&ep.air_date&&i.iso!==ep.air_date)||(i.year&&ep.air_date&&!i.iso&&i.year!==ep.air_date.slice(0,4)))
+              // Same episode title and S/E corroborate identity despite provider airdate discrepancies.
+              // Never replace a source date; uncertain identities continue to be rejected.
+              if((i.episodeTitle&&!titleAgrees)||(dateConflict&&!(i.code&&titleAgrees))){tmStats.conflicts++;return block}
+            }
             let updated=block
             if(needCategory)updated=tmSet(updated,'category','Series')
             let desc=i.desc
@@ -1723,28 +1765,39 @@ jobs:
               // Existing packed code is authoritative; add only the missing title.
               desc=ep.name+' - '+desc
             } else if(ep&&needCode&&i.episodeTitle&&Number.isInteger(ep.season_number)&&Number.isInteger(ep.episode_number)){
-              const code='S'+String(ep.season_number).padStart(2,'0')+'E'+String(ep.episode_number).padStart(2,'0')
+              const code='S'+String(ep.season_number)+'E'+String(ep.episode_number)
               if(!/\bS\d+E\d+\b/i.test(desc)){
                 const suffix=desc.match(/\s*\((\d{1,2}\/\d{1,2}\/\d{4}|\d{4})\)\s*$/)
                 const body=suffix?desc.slice(0,suffix.index).trim():desc
                 desc=i.episodeTitle+' - '+code+(body?'. '+body:'')+(suffix?' ('+suffix[1]+')':'')
               }
             }
-            if(ep&&needDate&&tmDisplay(ep.air_date))desc=(desc?desc+' ':'')+'('+tmDisplay(ep.air_date)+')'
+            if(ep&&needDate&&tmDisplay(ep.air_date)&&(!i.year||ep.air_date.startsWith(i.year))) {
+              desc=desc.replace(/\s*\(\d{4}\)\s*$/,'').trim()
+              desc=(desc?desc+' ':'')+'('+tmDisplay(ep.air_date)+')'
+            }
             if(desc!==i.desc)updated=tmSet(updated,'desc',desc)
             if(updated!==block)tmStats.changed++
             return updated
           }
           async function tmMovie(block,i) {
             if(!i.title||!i.movie||i.excluded||i.code||i.episodeTitle)return block
-            if(i.body&&i.iso)return block
+            if(i.body&&i.iso) {
+              if(!i.dateSuffix) return tmSet(block,'desc',i.body+' ('+tmDisplay(i.iso)+')')
+              return block
+            }
             // Preserve movie data already supplied by the guide. A verified date may complete a year.
             tmStats.queued++
             const title=i.title.replace(/\s*\(\d{4}\)\s*$/,'')
             const result=await tmGet('/search/movie',{query:title,...(i.year?{year:i.year}:{})})
             const matches=(result?.results||[]).filter(x=>(tmNorm(x.title)===tmNorm(title)||tmNorm(x.original_title)===tmNorm(title))&&(!i.year||String(x.release_date||'').startsWith(i.year)))
             if(matches.length!==1){if(matches.length)tmStats.conflicts++;else tmStats.unmatched++;return block}
-            const movie=matches[0]
+            let movie=matches[0]
+            if(i.iso&&movie.release_date&&i.iso!==movie.release_date){tmStats.conflicts++;return block}
+            if(!i.body&&!tmCompleteSynopsis(movie.overview)){
+              const details=await tmGet('/movie/'+movie.id)
+              if(details)movie={...movie,...details}
+            }
             if(i.iso&&movie.release_date&&i.iso!==movie.release_date){tmStats.conflicts++;return block}
             let body=i.body
             if(!body&&tmCompleteSynopsis(movie.overview))body=movie.overview.trim()
@@ -1787,7 +1840,7 @@ jobs:
                 continue
               }
 
-              if (!needsTvmaze(block)) {
+              if (excludedMetadataProgramme(block) || !needsTvmaze(block)) {
                 out.push(block)
                 continue
               }
@@ -1849,6 +1902,20 @@ jobs:
           })
           EOF
 
+      - name: Prune expired TMDB cache
+        if: always()
+        run: |
+          mkdir -p "$RUNNER_TEMP/festy-tmdb-missing-v1"
+          find "$RUNNER_TEMP/festy-tmdb-missing-v1" -type f -name '*.json' -mmin +129600 -delete
+
+      - name: Save TMDB missing-only metadata cache
+        if: always()
+        uses: actions/cache/save@v4
+        continue-on-error: true
+        with:
+          path: ${{ runner.temp }}/festy-tmdb-missing-v1
+          key: tmdb-missing-v1-festy-tvguide-ota-${{ runner.os }}-${{ github.run_id }}-${{ github.run_attempt }}
+
       - name: Merge previous 48 hours of guide listings
         shell: bash
         env:
@@ -1856,97 +1923,104 @@ jobs:
         run: |
           set -euo pipefail
           python3 <<'PYRETENTION'
-          import gzip, os, re, time
+          import datetime as dt
+          import gzip
+          import os
+          import re
+          import time
+          import xml.etree.ElementTree as ET
           from pathlib import Path
 
-          old_gz = Path(os.environ['RUNNER_TEMP']) / 'guide-retention' / 'previous-guide.gz'
-          old_xml = Path(os.environ['RUNNER_TEMP']) / 'guide-retention' / 'previous-guide.xml'
-          new_path = Path(os.environ['NEW_GUIDE'])
-          if not new_path.is_file() or new_path.stat().st_size == 0:
-              raise SystemExit(f"Missing or empty newly generated guide: {new_path}")
-          if old_gz.is_file():
-              raw = old_gz.read_bytes()
-              previous = gzip.decompress(raw).decode('utf-8', errors='replace') if raw[:2] == b'\x1f\x8b' else raw.decode('utf-8', errors='replace')
-          elif old_xml.is_file():
-              previous = old_xml.read_text(encoding='utf-8', errors='replace')
+          root = Path(os.environ['RUNNER_TEMP']) / 'guide-retention'
+          path = Path(os.environ['NEW_GUIDE'])
+          previous_gz, previous_xml = root/'previous-guide.gz', root/'previous-guide.xml'
+          if not path.is_file() or not path.stat().st_size:
+              raise SystemExit('Fresh OTA guide is missing or empty')
+          if previous_gz.is_file():
+              raw = previous_gz.read_bytes()
+              previous = gzip.decompress(raw).decode('utf-8') if raw.startswith(b'\x1f\x8b') else raw.decode('utf-8')
+          elif previous_xml.is_file():
+              previous = previous_xml.read_text(encoding='utf-8')
           else:
-              print('[48H RETENTION] No previous guide snapshot; keeping new guide unchanged')
+              print('[48H RETENTION] No previous OTA guide; keeping the fresh guide')
               raise SystemExit(0)
-          current = new_path.read_text(encoding='utf-8', errors='replace')
-
-          programme_re = re.compile(r'<programme\b[\s\S]*?</programme>', re.I)
+          current = path.read_text(encoding='utf-8')
+          programme_re = re.compile(r'<programme\b[^>]*>[\s\S]*?</programme>', re.I)
           channel_re = re.compile(r'<channel\b[^>]*>[\s\S]*?</channel>', re.I)
-          attr_re = lambda tag, name: re.search(r'\b' + re.escape(name) + r'="([^"]*)"', tag, re.I)
-          def attrs(block):
-              m = re.match(r'<programme\b([^>]*)>', block, re.I)
-              return m.group(1) if m else ''
-          def get_attr(block, name):
-              m = attr_re(attrs(block), name)
-              return m.group(1) if m else ''
-          def parse_ts(value):
-              m = re.match(r'^(\d{4})(\d{2})(\d{2})(\d{2})(\d{2})(\d{2})\s*([+-])(\d{2})(\d{2})$', value or '')
-              if not m: return None
-              y,mo,d,h,mi,s,sign,oh,om = m.groups()
-              import datetime
-              dt = datetime.datetime(int(y),int(mo),int(d),int(h),int(mi),int(s),tzinfo=datetime.timezone.utc)
-              offset = (int(oh)*60+int(om)) * (1 if sign == '+' else -1)
-              return dt.timestamp() - offset*60
 
-          def key(block):
-              return (get_attr(block,'channel'),get_attr(block,'start'),get_attr(block,'stop'))
+          def attribute(block, name):
+              opening = block.split('>', 1)[0]
+              match = re.search(r'\b' + re.escape(name) + r'\s*=\s*(["\'])(.*?)\1', opening, re.I)
+              return match.group(2) if match else ''
 
-          now = time.time()
-          cutoff = now - 48*60*60
-          current_blocks = list(programme_re.finditer(current))
-          old_blocks = list(programme_re.finditer(previous))
-          current_keys = {key(m.group(0)) for m in current_blocks}
-          retained=[]; expired=0; duplicates=0; malformed=0
-          needed_channels=set()
-          for m in old_blocks:
-              block=m.group(0)
-              start=parse_ts(get_attr(block,'start')); stop=parse_ts(get_attr(block,'stop'))
-              if start is None or stop is None:
-                  malformed += 1; continue
-              # Keep only genuinely past/current listings from the previous 48 hours.
+          def timestamp(value):
+              try:
+                  match = re.fullmatch(r'(\d{14})(?:\s*([+-]\d{4}|Z))?', value)
+                  if not match:
+                      return None
+                  zone = match.group(2) or '+0000'
+                  return dt.datetime.strptime(match.group(1) + ('+0000' if zone == 'Z' else zone),
+                                              '%Y%m%d%H%M%S%z').timestamp()
+              except ValueError:
+                  return None
+
+          def slot(block):
+              return (attribute(block, 'channel'), timestamp(attribute(block, 'start')),
+                      timestamp(attribute(block, 'stop')))
+
+          now, cutoff = time.time(), time.time() - 48*60*60
+          current_matches = list(programme_re.finditer(current))
+          old_matches = list(programme_re.finditer(previous))
+          current_channels = {attribute(m.group(), 'id') for m in channel_re.finditer(current)}
+          current_keys = {slot(m.group()) for m in current_matches}
+          # Current RAW channel list is authoritative. Never reintroduce removed channels.
+          # A fresh schedule wins overlapping slots, including changed start/stop boundaries.
+          spans = {}
+          for channel, start, stop in current_keys:
+              if channel and start is not None and stop is not None and stop > start:
+                  spans.setdefault(channel, []).append((start, stop))
+          retained, expired, duplicate, overlap, removed, malformed = [], 0, 0, 0, 0, 0
+          for match in old_matches:
+              block = match.group()
+              key = slot(block)
+              channel, start, stop = key
+              if not channel or start is None or stop is None or stop <= start:
+                  malformed += 1
+                  continue
               if not (start < now and stop > cutoff):
-                  expired += 1; continue
-              k=key(block)
-              if not all(k) or k in current_keys:
-                  duplicates += 1; continue
-              current_keys.add(k); retained.append(block); needed_channels.add(k[0])
+                  expired += 1
+                  continue
+              if channel not in current_channels:
+                  removed += 1
+                  continue
+              if key in current_keys:
+                  duplicate += 1
+                  continue
+              if any(start < other_stop and stop > other_start for other_start, other_stop in spans.get(channel, ())):
+                  overlap += 1
+                  continue
+              current_keys.add(key)
+              spans.setdefault(channel, []).append((start, stop))
+              retained.append(block)
 
-          if not retained:
-              print(f'[48H RETENTION] previous={len(old_blocks)} retained=0 expired={expired} duplicates={duplicates} malformed={malformed}')
-              raise SystemExit(0)
-
-          current_channel_ids=set()
-          for m in channel_re.finditer(current):
-              idm=re.search(r'\bid="([^"]+)"',m.group(0),re.I)
-              if idm: current_channel_ids.add(idm.group(1))
-          old_channel_map={}
-          for m in channel_re.finditer(previous):
-              idm=re.search(r'\bid="([^"]+)"',m.group(0),re.I)
-              if idm: old_channel_map[idm.group(1)]=m.group(0)
-          missing_channels=[old_channel_map[c] for c in sorted(needed_channels-current_channel_ids) if c in old_channel_map]
-
-          # Preserve all original XML/channel/programme blocks. Add only missing channel definitions
-          # and sort programme blocks by their original start attribute for a valid chronological guide.
-          all_blocks=[m.group(0) for m in current_blocks]+retained
-          all_blocks.sort(key=lambda b: parse_ts(get_attr(b,'start')) or 0)
-          if current_blocks:
-              prefix=current[:current_blocks[0].start()]
-              suffix=current[current_blocks[-1].end():]
-          else:
-              close=re.search(r'</tv\s*>',current,re.I)
-              if not close: raise SystemExit('New guide has no closing </tv> element')
-              prefix=current[:close.start()]; suffix=current[close.start():]
-          if missing_channels:
-              channel_insert='\n'+'\n'.join(missing_channels)+'\n'
-              # Channel declarations belong before the first programme.
-              prefix=prefix.rstrip()+channel_insert
-          merged=prefix+'\n'.join(all_blocks)+'\n'+suffix.lstrip()
-          new_path.write_text(merged,encoding='utf-8')
-          print(f'[48H RETENTION] previous={len(old_blocks)} retained={len(retained)} expired={expired} duplicates={duplicates} malformed={malformed} restored_channels={len(missing_channels)} total_programmes={len(all_blocks)}')
+          if retained:
+              blocks = [m.group() for m in current_matches] + retained
+              blocks.sort(key=lambda b: (slot(b)[1] is None, slot(b)[1] or 0, slot(b)[0]))
+              if not current_matches:
+                  raise SystemExit('Fresh OTA guide has no programme blocks')
+              prefix = current[:current_matches[0].start()]
+              suffix = current[current_matches[-1].end():]
+              merged = prefix + '\n'.join(blocks) + '\n' + suffix.lstrip()
+              # Validate merged XML before replacing the fresh guide. Preserve original blocks verbatim.
+              parsed = ET.fromstring(merged)
+              if parsed.tag != 'tv' or not parsed.findall('channel') or not parsed.findall('programme'):
+                  raise SystemExit('Merged OTA guide failed XMLTV validation')
+              tmp = path.with_suffix('.retention.tmp')
+              tmp.write_text(merged, encoding='utf-8')
+              tmp.replace(path)
+          print(f'[48H RETENTION] previous={len(old_matches)} retained={len(retained)} expired={expired} '
+                f'duplicates={duplicate} overlaps_with_fresh={overlap} removed_channels={removed} malformed={malformed} '
+                f'total_programmes={len(current_matches)+len(retained)}')
           PYRETENTION
 
       - name: Validate OTA output
