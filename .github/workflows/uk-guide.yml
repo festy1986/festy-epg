@@ -115,7 +115,7 @@ jobs:
 
           const INPUT = 'uk/source/gb.xml'
           const OUTPUT = 'uk/work/uk.xml'
-          const TVMAZE_WORKERS = 16
+          const TVMAZE_WORKERS = 6
           const TMDB_WORKERS = 3
 
           const stats = {
@@ -130,13 +130,11 @@ jobs:
             tvmazeShowsMatched: 0,
             tvmazeEpisodeListsDownloaded: 0,
             tvmaze429s: 0,
+            tmdb429s: 0,
+            tmdbProviderStopped: false,
             programmesEnriched: 0,
             tvmazeNoEpisodeMatch: 0,
             tvmazeTransientFailuresQueued: 0,
-            tvmazeSecondPassQueued: 0,
-            tvmazeSecondPassCompleted: 0,
-            tvmazeSecondPassRecovered: 0,
-            tvmazeSecondPassFailed: 0,
             matchedTitleAndCode: 0,
             matchedTitleOnly: 0,
             matchedCodeOnly: 0,
@@ -190,8 +188,6 @@ jobs:
           const movieCache = new Map()
           const tmdbTvShowCache = new Map()
           const tmdbTvSeasonCache = new Map()
-          const tvmazeRetryGroups = new Map()
-          let tvmazePass = 1
           let stage = 'starting'
           let rebuildDone = 0
           let writeDone = 0
@@ -530,8 +526,9 @@ jobs:
             }
           }
 
-          const tvmazeLimiter = new RequestStartLimiter('TVMaze', { initialDelay: 150, minDelay: 150, maxDelay: 2500 })
-          const tmdbLimiter = new RequestStartLimiter('TMDB', { initialDelay: 220, minDelay: 100, maxDelay: 10000 })
+          const tvmazeLimiter = new RequestStartLimiter('TVMaze', { initialDelay: 650, minDelay: 650, maxDelay: 10000 })
+          const tmdbLimiter = new RequestStartLimiter('TMDB', { initialDelay: 300, minDelay: 300, maxDelay: 10000 })
+          let tmdbProviderStopped = false
 
           class TransientFetchError extends Error {
             constructor(message) {
@@ -595,9 +592,18 @@ jobs:
           async function fetchJsonUncached(url, label, limiter, retries = 7) {
             let transient = false
             for (let attempt = 1; attempt <= retries; attempt++) {
+              if (limiter === tmdbLimiter && tmdbProviderStopped) return null
               await limiter.waitForRequestStart()
+              if (limiter === tmdbLimiter && tmdbProviderStopped) return null
               try {
-                const response = await fetch(url, { headers: { 'User-Agent': 'festy-uk-guide/7.0' } })
+                const response = await fetch(url, { signal: AbortSignal.timeout(20000), headers: { 'User-Agent': 'festy-uk-guide/7.0' } })
+                if (limiter === tmdbLimiter && [401, 403, 429].includes(response.status)) {
+                  if (response.status === 429) stats.tmdb429s++
+                  tmdbProviderStopped = true
+                  stats.tmdbProviderStopped = true
+                  console.warn('[TMDB] provider stopped for this run: HTTP ' + response.status)
+                  return null
+                }
                 if (response.status === 404) {
                   limiter.success()
                   return null
@@ -762,7 +768,7 @@ jobs:
           function needsFinalTvEnrichment(programme) {
             if (excludedFromSeriesEnrichment(programme)) return false
             return !programme.episodeTitle || isNumberedEpisodeTitle(programme.episodeTitle) ||
-              !programme.episodeCode || !hasFullAirDate(programme.airDate) || !programme.description
+              !programme.episodeCode || !hasFullAirDate(programme.airDate) || !stripPackedEpisodeMetadata(programme.description || "", programme).trim()
           }
 
           function formatFinalSeriesDescription(programme) {
@@ -839,7 +845,7 @@ jobs:
               for (const programme of group) {
                 if (excludedFromSeriesEnrichment(programme)) continue
                 const needsAnything =
-                  !programme.episodeTitle ||
+                  !programme.description || !programme.episodeTitle ||
                   !programme.episodeCode ||
                   !hasFullAirDate(programme.airDate) ||
                   !hasDescriptionTitle(programme.description, programme.episodeTitle) ||
@@ -854,18 +860,10 @@ jobs:
                 }
                 enrichProgramme(programme, matched)
               }
-              if (tvmazePass === 2) stats.tvmazeSecondPassRecovered++
             } catch (error) {
               if (!error || !error.transient) throw error
-              const retryKey = compactKey(group[0].title)
-              if (tvmazePass === 1) {
-                if (!tvmazeRetryGroups.has(retryKey)) tvmazeRetryGroups.set(retryKey, group)
-                stats.tvmazeTransientFailuresQueued++
-                console.log('[TVMAZE QUEUED FOR SECOND PASS] ' + group[0].title)
-              } else {
-                stats.tvmazeSecondPassFailed++
-                console.log('[TVMAZE SECOND PASS FAILED] ' + group[0].title)
-              }
+              stats.noConfidentMatch += group.filter(programme => !excludedFromSeriesEnrichment(programme)).length
+              console.log('[TVMAZE] transient failure; no repeated provider sweep: ' + group[0].title)
             }
           }
 
@@ -887,13 +885,17 @@ jobs:
             const url = 'https://api.themoviedb.org/3/search/tv?api_key=' +
               encodeURIComponent(process.env.TMDB_API_KEY) + '&query=' + encodeURIComponent(title)
             const data = await fetchJson(url, 'tv ' + title, tmdbLimiter)
-            let best = null
-            let bestScore = 0
-            for (const show of data && Array.isArray(data.results) ? data.results : []) {
-              const score = tmdbTvShowScore(title, show)
-              if (score > bestScore) { best = show; bestScore = score }
+            const maze = showSearchCache.get(key)?.show
+            const year = String(maze?.premiered || '').slice(0, 4)
+            const matches = (data?.results || []).filter(show =>
+              tmdbTvShowScore(title, show) === 100 && (!year || String(show.first_air_date || '').slice(0, 4) === year))
+            let best = matches.length === 1 ? matches[0] : null
+            if (best && (maze?.externals?.imdb || maze?.externals?.thetvdb)) {
+              const ids = await fetchJson('https://api.themoviedb.org/3/tv/'+best.id+'/external_ids?api_key='+encodeURIComponent(process.env.TMDB_API_KEY), 'external ids '+best.id, tmdbLimiter)
+              if (!ids || (maze.externals.imdb && ids.imdb_id && String(maze.externals.imdb)!==String(ids.imdb_id)) ||
+                (maze.externals.thetvdb && ids.tvdb_id && String(maze.externals.thetvdb)!==String(ids.tvdb_id))) best = null
             }
-            if (!best || bestScore < 80) best = null
+            if (matches.length > 1) console.log('[TMDB] ambiguous show: ' + title)
             if (best) stats.tmdbTvShowsMatched++
             tmdbTvShowCache.set(key, best)
             return best
@@ -927,7 +929,11 @@ jobs:
               return
             }
 
-            const seasonsNeeded = [...new Set(candidates.map(programme => parseCodeParts(programme.episodeCode)?.season).filter(Number.isFinite))]
+            const seasonsNeeded = new Set(candidates.map(programme => parseCodeParts(programme.episodeCode)?.season).filter(Number.isFinite))
+            if (candidates.some(p => !parseCodeParts(p.episodeCode) && p.episodeTitle && !isNumberedEpisodeTitle(p.episodeTitle))) {
+              const detail = await fetchJson('https://api.themoviedb.org/3/tv/' + show.id + '?api_key=' + encodeURIComponent(process.env.TMDB_API_KEY), 'tv details ' + show.id, tmdbLimiter)
+              for (const season of detail?.seasons || []) seasonsNeeded.add(season.season_number)
+            }
             const seasonMaps = new Map()
             for (const seasonNumber of seasonsNeeded) {
               const episodes = await getTmdbTvSeason(show.id, seasonNumber)
@@ -937,14 +943,18 @@ jobs:
             for (const programme of candidates) {
               restoreOriginalMetadata(programme)
               const parts = parseCodeParts(programme.episodeCode)
-              if (!parts) {
-                stats.tmdbTvProgrammesUnresolved++
-                continue
+              const knownTitle = clean(programme.episodeTitle)
+              let episode = null
+              if (parts) {
+                episode = (seasonMaps.get(parts.season) || []).find(item => Number(item.episode_number) === parts.episode)
+              } else if (knownTitle && !isNumberedEpisodeTitle(knownTitle)) {
+                const exact = [...seasonMaps.values()].flat().filter(item => compactKey(item.name) === compactKey(knownTitle) &&
+                  (!hasFullAirDate(programme.airDate) || !item.air_date || item.air_date === programme.airDate))
+                if (exact.length === 1) episode = exact[0]
               }
-
-              const episodes = seasonMaps.get(parts.season) || []
-              const episode = episodes.find(item => Number(item.episode_number) === parts.episode)
-              if (!episode) {
+              // Do not inject any TMDB fields if existing episode identity conflicts.
+              if (!episode || (knownTitle && !isNumberedEpisodeTitle(knownTitle) && compactKey(knownTitle) !== compactKey(episode.name)) ||
+                (hasFullAirDate(programme.airDate) && episode.air_date && programme.airDate !== episode.air_date)) {
                 stats.tmdbTvProgrammesUnresolved++
                 continue
               }
@@ -968,8 +978,8 @@ jobs:
                 }
               }
 
-              if (!programme.episodeCode) {
-                programme.episodeCode = 'S' + String(parts.season).padStart(2, '0') + 'E' + String(parts.episode).padStart(2, '0')
+              if (!programme.episodeCode && Number.isInteger(episode.season_number) && Number.isInteger(episode.episode_number)) {
+                programme.episodeCode = 'S' + String(episode.season_number).padStart(2, '0') + 'E' + String(episode.episode_number).padStart(2, '0')
                 stats.tmdbTvNumbersAdded++
                 changed = true
               }
@@ -978,7 +988,7 @@ jobs:
                 stats.tmdbTvDatesAdded++
                 changed = true
               }
-              if (!programme.description && episode.overview) {
+              if (!stripPackedEpisodeMetadata(programme.description || '', programme).trim() && episode.overview && /[.!?]$/.test(clean(episode.overview))) {
                 programme.description = clean(episode.overview)
                 stats.tmdbTvDescriptionsAdded++
                 changed = true
@@ -1017,9 +1027,10 @@ jobs:
 
             let movie = null
             if (yearHint) {
-              movie = matches.find(item => String(item.release_date || '').slice(0, 4) === yearHint) || null
+              const exact = matches.filter(item => String(item.release_date || '').slice(0, 4) === yearHint)
+              movie = exact.length === 1 ? exact[0] : null
             }
-            if (!movie) movie = matches[0] || null
+            if (!yearHint && matches.length === 1) movie = matches[0]
 
             const releaseDate = movie && /^\d{4}-\d{2}-\d{2}$/.test(movie.release_date || '')
               ? movie.release_date
@@ -1057,7 +1068,10 @@ jobs:
               while (true) {
                 const current = index++
                 if (current >= items.length) return
-                await handler(items[current])
+                try { await handler(items[current]) } catch (error) {
+                  if (!label.startsWith('TMDB')) throw error
+                  console.warn('[TMDB] lookup unavailable; source metadata retained')
+                }
                 stats[counter]++
                 if (stats[counter] % 100 === 0 || stats[counter] === items.length) {
                   console.log('[' + label + '] ' + stats[counter] + ' / ' + items.length)
@@ -1082,7 +1096,6 @@ jobs:
             console.log('Episode numbers added: ' + stats.filledEpisodeNumbers)
             console.log('Air dates added: ' + stats.filledAirDates)
             console.log('429 retries: ' + stats.tvmaze429s)
-            console.log('Second pass queue: ' + stats.tvmazeSecondPassQueued)
             console.log('===================================')
             console.log('')
           }
@@ -1174,17 +1187,6 @@ jobs:
             heartbeat()
             await runWorkers(seriesQueue, TVMAZE_WORKERS, enrichSeriesGroup, 'tvmazeShowsCompleted', 'TVMAZE')
 
-            const secondPassQueue = [...tvmazeRetryGroups.values()]
-            stats.tvmazeSecondPassQueued = secondPassQueue.length
-            if (secondPassQueue.length) {
-              tvmazePass = 2
-              tvmazeRetryGroups.clear()
-              stage = 'TVMaze transient-failure second pass'
-              heartbeat()
-              await new Promise(resolve => setTimeout(resolve, Math.max(1000, Math.min(15000, tvmazeLimiter.delay * 2))))
-              await runWorkers(secondPassQueue, TVMAZE_WORKERS, enrichSeriesGroup, 'tvmazeSecondPassCompleted', 'TVMAZE SECOND PASS')
-            }
-
             // Mandatory second-source sweep. Every non-movie programme is validated;
             // incomplete programmes are grouped by series and checked against TMDB TV.
             const tmdbTvQueue = [...seriesGroups.values()].filter(group =>
@@ -1206,7 +1208,7 @@ jobs:
 
             stage = 'TMDB TV fallback enrichment'
             console.log('')
-            console.log('========== TMDB TV SECOND PASS: QUEUE ==========')
+            console.log('========== TMDB TV MISSING-ONLY FALLBACK: QUEUE ==========')
             console.log('Series groups needing TMDB check: ' + stats.tmdbTvShowsQueued)
             console.log('Programmes needing TMDB check: ' + stats.tmdbTvProgrammesQueued)
             console.log('Numbered titles being verified: ' + stats.tmdbTvNumberedTitlesQueued)
@@ -1222,7 +1224,7 @@ jobs:
             }
 
             console.log('')
-            console.log('========== TMDB TV SECOND PASS: RESULTS ==========')
+            console.log('========== TMDB TV MISSING-ONLY FALLBACK: RESULTS ==========')
             console.log('Series groups processed: ' + stats.tmdbTvShowsCompleted + '/' + stats.tmdbTvShowsQueued)
             console.log('Series found in TMDB: ' + stats.tmdbTvShowsMatched)
             console.log('Programmes checked: ' + stats.tmdbTvProgrammesChecked + '/' + stats.tmdbTvProgrammesQueued)
@@ -1239,9 +1241,8 @@ jobs:
             console.log('==================================================')
             console.log('')
 
-            // Every detected movie goes through TMDB because IPTV-EPG usually supplies only a year,
-            // while the guide requires the complete theatrical release date.
-            const movieQueue = [...movieGroups.values()]
+            // TMDB movies: missing full release dates only (TVMaze excludes movies).
+            const movieQueue = [...movieGroups.values()].map(group => group.filter(programme => !hasFullAirDate(programme.airDate) && !/\(\d{2}\/\d{2}\/\d{4}\)\s*$/.test(programme.description || ''))).filter(group => group.length)
             stats.tmdbMoviesQueued = movieQueue.length
             stage = 'TMDB movie enrichment'
             if (process.env.TMDB_API_KEY) {
