@@ -351,6 +351,8 @@ jobs:
           let sourceConsecutiveLimits = 0
           let sourceCircuitOpen = false
           let sourceRetrySuccesses = 0
+          let sourceCooldownSpent = 0
+          const sourceCooldownBudget = 15 * 60 * 1000
           let sourceRequestsPerSecond = 4
 
           function sourceRetryAfter(headers) {
@@ -362,9 +364,24 @@ jobs:
             return Number.isFinite(stamp) ? Math.max(0, stamp - Date.now()) : 0
           }
 
+          // The grabber defaults to responseType=arraybuffer. Normalize HTML only
+          // for cache validation/storage and empty-page detection, not for the parser.
+          function sourceHtml(data) {
+            if (typeof data === 'string') return data
+            if (Buffer.isBuffer(data)) return data.toString('utf8')
+            if (ArrayBuffer.isView(data)) return Buffer.from(data.buffer, data.byteOffset, data.byteLength).toString('utf8')
+            if (data instanceof ArrayBuffer) return Buffer.from(data).toString('utf8')
+            return null
+          }
+
+          function sourceCachedData(html, config) {
+            return config.responseType === 'arraybuffer' ? Buffer.from(html, 'utf8') : html
+          }
+
           function sourceNoteRateLimit(headers, url, sentAt) {
             const now = Date.now()
             const retryAfter = sourceRetryAfter(headers)
+            const previousPause = sourcePauseUntil
             // Several in-flight failures from one burst are one cooldown wave.
             if (!sourcePauseUntil || sentAt >= sourcePauseUntil) {
               sourceConsecutiveLimits++
@@ -378,7 +395,10 @@ jobs:
             }
             // Respect a lengthy Retry-After rather than sending requests sooner.
             // A sustained refusal ends live attempts; cached and retained data can still be used.
-            if (sourceConsecutiveLimits >= 3 || sourcePauseUntil - now > 120000) {
+            // Honour the observed five-minute Retry-After. Limit total waiting,
+            // not an individual legitimate five-minute pause; accuracy comes first.
+            sourceCooldownSpent += Math.max(0, sourcePauseUntil - Math.max(previousPause, now))
+            if (sourceConsecutiveLimits >= 3 || sourceCooldownSpent > sourceCooldownBudget) {
               sourceCircuitOpen = true
               console.warn('[SOURCE RATE LIMIT] sustained restriction; stopping remaining live schedule requests for this run')
             }
@@ -421,14 +441,15 @@ jobs:
                 }
                 // A successful HTTP response may still contain no schedule rows.
                 // Retry that specific station/date once, without caching an empty page.
-                if (response.status === 200 && typeof response.data === 'string' &&
-                    !parseItems(response.data).length && !emptyRetryUsed && attempt < 3) {
+                const html = response.status === 200 ? sourceHtml(response.data) : null
+                const emptySchedule = response.status === 200 && html !== null && !parseItems(html).length
+                if (emptySchedule && !emptyRetryUsed && attempt < 3) {
                   emptyRetryUsed = true
                   console.warn('[SOURCE RETRY] empty schedule attempt=' + attempt + '/3 ' + url)
                   await sourceRetrySleep(750)
                   continue
                 }
-                if (response.status === 200 && typeof response.data === 'string' && !parseItems(response.data).length) {
+                if (emptySchedule) {
                   console.warn('[SOURCE RETRY FAILED] empty schedule ' + url)
                 } else if (attempt > 1) console.log('[SOURCE RETRY RECOVERED] ' + url)
                 return response
@@ -464,7 +485,7 @@ jobs:
               if (old && now - (old.checkedAt || old.fetchedAt) < freshness) {
                 saveSource(url, { ...old, usedAt: now })
                 console.log('[SOURCE CACHE HIT] ' + url)
-                return { data: old.html, status: 200, statusText: 'OK', headers: axios.AxiosHeaders.from({'content-type':'text/html'}), config, request: null }
+                return { data: sourceCachedData(old.html, config), status: 200, statusText: 'OK', headers: axios.AxiosHeaders.from({'content-type':'text/html'}), config, request: null }
               }
               const headers = axios.AxiosHeaders.from(config.headers)
               if (old?.etag) headers.set('If-None-Match', old.etag)
@@ -478,20 +499,21 @@ jobs:
                 if (!old || !parseItems(old.html).length) throw err
                 saveSource(url, { ...old, usedAt: Date.now() })
                 console.warn('[SOURCE CACHE FALLBACK] failed refresh ' + url)
-                return { data: old.html, status: 200, statusText: 'OK', headers: axios.AxiosHeaders.from({'content-type':'text/html'}), config, request: null }
+                return { data: sourceCachedData(old.html, config), status: 200, statusText: 'OK', headers: axios.AxiosHeaders.from({'content-type':'text/html'}), config, request: null }
               }
               if (response.status === 304 && old) {
                 old.usedAt = Date.now()
                 old.checkedAt = Date.now()
                 saveSource(url, old)
                 console.log('[SOURCE CACHE HIT] ' + url)
-                return { ...response, status: 200, statusText: 'OK', data: old.html }
+                return { ...response, status: 200, statusText: 'OK', data: sourceCachedData(old.html, config) }
               }
               if (response.status === 304) return sourceRequestWithRetry(config, url)
-              if (response.status === 200 && typeof response.data === 'string') {
+              const html = response.status === 200 ? sourceHtml(response.data) : null
+              if (html !== null) {
                 try {
-                  if (parseItems(response.data).length) {
-                    saveSource(url, { url, html: response.data, etag: response.headers?.etag || '', modified: response.headers?.['last-modified'] || '', fetchedAt: Date.now(), usedAt: Date.now() })
+                  if (parseItems(html).length) {
+                    saveSource(url, { url, html, etag: response.headers?.etag || '', modified: response.headers?.['last-modified'] || '', fetchedAt: Date.now(), usedAt: Date.now() })
                   }
                 } catch (err) { console.warn('[SOURCE CACHE VALIDATION] ' + err.message) }
               }
