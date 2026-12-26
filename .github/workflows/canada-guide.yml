@@ -174,6 +174,8 @@ jobs:
             tmdbMoviesMatched: 0,
             tmdbYearsAdded: 0,
             tmdbFullReleaseDatesAdded: 0,
+            tmdbMovieDescriptionsAdded: 0,
+            movieSourceDatesFormatted: 0,
             tmdbTvShowsQueued: 0,
             tmdbTvShowsCompleted: 0,
             tmdbTvShowsSearched: 0,
@@ -1082,15 +1084,39 @@ jobs:
             const data = await fetchJson(url, 'tv ' + title, tmdbLimiter)
             const maze = showSearchCache.get(key)?.show
             const year = String(maze?.premiered || '').slice(0, 4)
-            const matches = (data?.results || []).filter(show =>
-              tmdbTvShowScore(title, show) === 100 && (!year || String(show.first_air_date || '').slice(0, 4) === year))
-            let best = matches.length === 1 ? matches[0] : null
-            if (best && (maze?.externals?.imdb || maze?.externals?.thetvdb)) {
-              const ids = await fetchJson('https://api.themoviedb.org/3/tv/'+best.id+'/external_ids?api_key='+encodeURIComponent(process.env.TMDB_API_KEY), 'external ids '+best.id, tmdbLimiter)
-              if (!ids || (maze.externals.imdb && ids.imdb_id && String(maze.externals.imdb)!==String(ids.imdb_id)) ||
-                (maze.externals.thetvdb && ids.tvdb_id && String(maze.externals.thetvdb)!==String(ids.tvdb_id))) best = null
+            const exact = (data?.results || []).filter(show => tmdbTvShowScore(title, show) === 100)
+            const yearMatches = exact.filter(show => !year || String(show.first_air_date || '').slice(0, 4) === year)
+            let best = yearMatches.length === 1 ? yearMatches[0] : null
+            const external = maze?.externals || {}
+            if (external.imdb || external.thetvdb) {
+              // External identifiers can distinguish remakes, aliases and premiere-year discrepancies.
+              // A fuzzy title by itself never qualifies. Only examine plausible search results.
+              const candidates = (data?.results || []).filter(show => tmdbTvShowScore(title, show) >= 85)
+                .sort((a, b) => Number(b.id === best?.id) - Number(a.id === best?.id))
+              const verified = []
+              let defaultConflict = false
+              for (const candidate of candidates) {
+                const ids = await fetchJson('https://api.themoviedb.org/3/tv/'+candidate.id+'/external_ids?api_key='+encodeURIComponent(process.env.TMDB_API_KEY), 'external ids '+candidate.id, tmdbLimiter)
+                if (!ids) {
+                  if (best?.id === candidate.id) break
+                  continue
+                }
+                const conflict = Boolean((external.imdb && ids.imdb_id && String(external.imdb) !== String(ids.imdb_id)) ||
+                  (external.thetvdb && ids.tvdb_id && String(external.thetvdb) !== String(ids.tvdb_id)))
+                const confirmed = Boolean((external.imdb && ids.imdb_id && String(external.imdb) === String(ids.imdb_id)) ||
+                  (external.thetvdb && ids.tvdb_id && String(external.thetvdb) === String(ids.tvdb_id)))
+                if (best?.id === candidate.id && conflict) defaultConflict = true
+                if (confirmed && !conflict) verified.push(candidate)
+                // A unique exact, year-consistent candidate with no contradictory
+                // identifiers needs no further requests. Search other candidates only on ambiguity/conflict.
+                if (best?.id === candidate.id && !conflict) break
+              }
+              if (verified.length === 1) best = verified[0]
+              else if (verified.length > 1 || defaultConflict) best = null
+              // A temporary external-ID lookup failure does not invalidate a unique
+              // exact-title/premiere-year match; an explicit ID conflict still does.
             }
-            if (matches.length > 1) console.log('[TMDB] ambiguous show: ' + title)
+            if (!best && exact.length > 1) console.log('[TMDB] ambiguous show: ' + title)
             if (best) stats.tmdbTvShowsMatched++
             tmdbTvShowCache.set(key, best)
             return best
@@ -1147,9 +1173,12 @@ jobs:
                   (!hasFullAirDate(programme.airDate) || !item.air_date || item.air_date === programme.airDate))
                 if (exact.length === 1) episode = exact[0]
               }
-              // Do not inject any TMDB fields if existing episode identity conflicts.
-              if (!episode || (knownTitle && !isNumberedEpisodeTitle(knownTitle) && compactKey(knownTitle) !== compactKey(episode.name)) ||
-                (hasFullAirDate(programme.airDate) && episode.air_date && programme.airDate !== episode.air_date)) {
+              // Source metadata is authoritative. A matching real episode title plus
+              // SxxExx may corroborate identity even when providers disagree on original airdate.
+              const specificTitle = knownTitle && !isNumberedEpisodeTitle(knownTitle)
+              const titleAgrees = specificTitle && episode && compactKey(knownTitle) === compactKey(episode.name)
+              const dateConflicts = episode && hasFullAirDate(programme.airDate) && episode.air_date && programme.airDate !== episode.air_date
+              if (!episode || (specificTitle && !titleAgrees) || (dateConflicts && !(parts && titleAgrees))) {
                 stats.tmdbTvProgrammesUnresolved++
                 continue
               }
@@ -1183,7 +1212,7 @@ jobs:
                 stats.tmdbTvDatesAdded++
                 changed = true
               }
-              if (!stripPackedEpisodeMetadata(programme.description || '', programme).trim() && episode.overview && /[.!?]$/.test(clean(episode.overview))) {
+              if (!stripPackedEpisodeMetadata(programme.description || '', programme).trim() && usableTmdbSynopsis(episode.overview)) {
                 programme.description = clean(episode.overview)
                 stats.tmdbTvDescriptionsAdded++
                 changed = true
@@ -1200,14 +1229,44 @@ jobs:
             if (/^(18|19|20)\d{2}-\d{2}-\d{2}$/.test(dateValue)) return dateValue.slice(0, 4)
             const titleMatch = programme.title.match(/\(((?:18|19|20)\d{2})\)\s*$/)
             if (titleMatch) return titleMatch[1]
+            const sourceDate = movieSourceDate(programme)
+            if (sourceDate) return sourceDate.slice(0, 4)
             const descMatch = programme.description.match(/\(((?:18|19|20)\d{2})\)\s*$/)
             return descMatch ? descMatch[1] : ''
           }
 
-          async function getMovieReleaseDate(title, yearHint) {
+          function movieSourceDate(programme) {
+            if (hasFullAirDate(programme.airDate)) return programme.airDate
+            const xmlDate = parseDateTag(programme.block)
+            if (hasFullAirDate(xmlDate)) return xmlDate
+            const existingDate = clean(programme.description).match(/\((\d{2})\/(\d{2})\/(\d{4})\)\s*$/)
+            return existingDate ? existingDate[3] + '-' + existingDate[1] + '-' + existingDate[2] : ''
+          }
+
+          function movieSynopsis(programme) {
+            return clean(programme.description)
+              .replace(/(?:\s*\((?:(?:18|19|20)\d{2}|\d{2}\/\d{2}\/\d{4})\)\s*)+$/i, '')
+              .trim()
+          }
+
+          function usableTmdbSynopsis(value) {
+            const text = clean(value)
+            return Boolean(text && !/(?:\.\.\.|…)\s*$/.test(text))
+          }
+
+          function formatMovieDescription(programme) {
+            const date = programme.movieReleaseDate || movieSourceDate(programme)
+            if (!date) return cleanActorParentheticals(programme.description)
+            const body = cleanActorParentheticals(movieSynopsis(programme)).replace(/[.\s]+$/, '')
+            const result = body ? body + '. (' + displayDate(date) + ')' : '(' + displayDate(date) + ')'
+            if (result !== programme.description && !programme.movieReleaseDate) stats.movieSourceDatesFormatted++
+            return result
+          }
+
+          async function getMovieMetadata(title, yearHint, needSynopsis) {
             const key = compactKey(title) + '|' + (yearHint || '')
             if (movieCache.has(key)) return movieCache.get(key)
-            if (!process.env.TMDB_API_KEY) return ''
+            if (!process.env.TMDB_API_KEY) return null
 
             stats.tmdbMoviesSearched++
             let url = 'https://api.themoviedb.org/3/search/movie?api_key=' +
@@ -1227,33 +1286,44 @@ jobs:
             }
             if (!yearHint && matches.length === 1) movie = matches[0]
 
-            const releaseDate = movie && /^\d{4}-\d{2}-\d{2}$/.test(movie.release_date || '')
-              ? movie.release_date
-              : ''
-            if (movie) stats.tmdbMoviesMatched++
-            movieCache.set(key, releaseDate)
-            return releaseDate
+            if (movie) {
+              stats.tmdbMoviesMatched++
+              // Search results normally include an overview. Fetch movie details only
+              // if the group needs a synopsis and the search result lacks a usable one.
+              if (needSynopsis && !usableTmdbSynopsis(movie.overview)) {
+                const detail = await fetchJson('https://api.themoviedb.org/3/movie/' + movie.id + '?api_key=' + encodeURIComponent(process.env.TMDB_API_KEY), 'movie detail ' + movie.id, tmdbLimiter)
+                if (detail) movie = { ...movie, ...detail }
+              }
+            }
+            const metadata = movie ? {
+              releaseDate: hasFullAirDate(movie.release_date) ? movie.release_date : '',
+              synopsis: usableTmdbSynopsis(movie.overview) ? clean(movie.overview) : ''
+            } : null
+            movieCache.set(key, metadata)
+            return metadata
           }
 
           async function enrichMovieGroup(group) {
             const yearHint = movieYear(group[0])
-            const releaseDate = await getMovieReleaseDate(group[0].title, yearHint)
-            if (!releaseDate) return
-
-            const visibleDate = displayDate(releaseDate)
+            const metadata = await getMovieMetadata(group[0].title, yearHint, group.some(p => !movieSynopsis(p)))
+            if (!metadata) return
             for (const programme of group) {
-              programme.movieReleaseDate = releaseDate
-              programme.movieYear = releaseDate.slice(0, 4)
-
-              let description = clean(programme.description)
-                .replace(/\s*\((?:18|19|20)\d{2}\)\s*$/, '')
-                .replace(/\s*\(\d{2}\/\d{2}\/\d{4}\)\s*$/, '')
-                .replace(/[.\s]+$/, '')
-              description += (description ? '. ' : '') + '(' + visibleDate + ')'
-              programme.description = description
-
-              stats.tmdbYearsAdded++
-              stats.tmdbFullReleaseDatesAdded++
+              const knownDate = movieSourceDate(programme)
+              if (!knownDate && metadata.releaseDate) {
+                programme.movieReleaseDate = metadata.releaseDate
+                programme.movieYear = metadata.releaseDate.slice(0, 4)
+                stats.tmdbYearsAdded++
+                stats.tmdbFullReleaseDatesAdded++
+              }
+              if (!movieSynopsis(programme) && metadata.synopsis) {
+                const sourceYear = movieYear(programme)
+                programme.description = metadata.synopsis
+                // Preserve original date evidence, including year-only records when
+                // TMDB supplies no full date. Never replace an existing source date.
+                if (knownDate) programme.airDate = knownDate
+                else if (!metadata.releaseDate && sourceYear) programme.description += ' (' + sourceYear + ')'
+                stats.tmdbMovieDescriptionsAdded++
+              }
             }
           }
 
@@ -1450,21 +1520,22 @@ jobs:
             console.log('==================================================')
             console.log('')
 
-            // TMDB movies: missing full release dates only (TVMaze excludes movies).
-            const movieQueue = [...movieGroups.values()].map(group => group.filter(programme => !hasFullAirDate(programme.airDate) && !/\(\d{2}\/\d{2}\/\d{4}\)\s*$/.test(programme.description || ''))).filter(group => group.length)
+            // TMDB movies: only those missing a synopsis or a full release date.
+            // Existing source dates can be formatted locally without a provider request.
+            const movieQueue = [...movieGroups.values()].map(group => group.filter(programme => !movieSourceDate(programme) || !movieSynopsis(programme))).filter(group => group.length)
             stats.tmdbMoviesQueued = movieQueue.length
             stage = 'TMDB movie enrichment'
             if (process.env.TMDB_API_KEY) {
               await runWorkers(movieQueue, TMDB_WORKERS, enrichMovieGroup, 'tmdbMoviesCompleted', 'TMDB')
             } else {
-              console.log('[TMDB] TMDB_API_KEY is missing; movie release-date enrichment skipped.')
+              console.log('[TMDB] TMDB_API_KEY is missing; movie missing-only enrichment skipped.')
             }
 
             stage = 'final metadata validation'
             for (const programme of programmes) {
               restoreOriginalMetadata(programme)
               if (!programme.movie) programme.description = formatFinalSeriesDescription(programme)
-              else programme.description = cleanActorParentheticals(programme.description)
+              else programme.description = formatMovieDescription(programme)
               stats.programmesFinalValidated++
             }
 
