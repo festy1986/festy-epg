@@ -2010,7 +2010,6 @@ jobs:
             return value ?? null
           }
 
-          let nextApiRequestAt = 0
           const forcedMovieIds = new Map([
             ['puppet master', 26953],
             ['puppet master 5', 26958],
@@ -2115,36 +2114,19 @@ jobs:
             return 0
           }
           const sleep = milliseconds => new Promise(resolve => setTimeout(resolve, milliseconds))
+          const moviePending = new Map()
           async function json(url) {
             if (cache.has(url)) return cache.get(url)
-            const result = await persistentMetadata(url, () => jsonUncached(url))
-            cache.set(url, result)
-            return result
+            if (moviePending.has(url)) return moviePending.get(url)
+            const task = persistentMetadata(url, () => tmRate.getJson(url))
+            moviePending.set(url,task)
+            try {
+              const result=await task
+              cache.set(url,result)
+              return result
+            } finally { moviePending.delete(url) }
           }
 
-          async function jsonUncached(url) {
-            if (cache.has(url)) return cache.get(url)
-            if (tmBlocked) return null
-            for (let attempt = 0; attempt < 5; attempt++) {
-              const wait = Math.max(0, nextApiRequestAt - Date.now())
-              if (wait) await sleep(wait)
-              nextApiRequestAt = Date.now() + 300
-              const response = await fetch(url, { signal: AbortSignal.timeout(20000) })
-              if ([401,403,429].includes(response.status)) { tmBlocked = true; return null }
-              if (response.ok) {
-                const data = await response.json()
-                cache.set(url, data)
-                return data
-              }
-              if (response.status !== 429 && response.status < 500) {
-                cache.set(url, null)
-                return null
-              }
-              const retryAfter = Number(response.headers.get('retry-after'))
-              await sleep(Number.isFinite(retryAfter) && retryAfter > 0 ? retryAfter * 1000 : 1000 * (attempt + 1))
-            }
-            return null
-          }
           async function matchMovie(title, guideMinutes, targetYear) {
             const forcedMovieId = forcedMovieIds.get(canonicalKey(title))
             if (forcedMovieId) {
@@ -2179,6 +2161,171 @@ jobs:
             return leader
           }
 
+          // TMDB only: one shared request-start scheduler per guide, including movie and TV endpoints.
+          // 38/s cold start, 40/s ceiling, up to 40 independent workers. Cached responses bypass it.
+          class AdaptiveTmdbLimiter {
+            constructor(directory, hooks = {}) {
+              this.name = 'TMDB'
+              this.fs = require('fs')
+              this.path = require('path').join(directory, 'adaptive-tmdb-rate-v1.json')
+              this.hooks = hooks
+              this.rate = 38
+              this.stopped = false
+              this.cooldownUntil = 0
+              this.nextAllowed = 0
+              this.window = []
+              this.windowLimit = null
+              this.windowMs = 30000
+              this.generation = 0
+              this.successes = 0
+              this.lastAdjust = Date.now()
+              this.lock = Promise.resolve()
+              this.counts = { requests: 0, responses: 0, rateLimited: 0, transient: 0 }
+              try {
+                this.fs.mkdirSync(directory, { recursive: true })
+                const saved = JSON.parse(this.fs.readFileSync(this.path, 'utf8'))
+                if (Number.isFinite(saved.rate)) this.rate = Math.min(40, Math.max(1, saved.rate))
+              } catch {}
+              console.log('[TMDB ADAPTIVE] restored/start rate=' + this.rate.toFixed(2) + '/s; ceiling=40/s; workers=40')
+              process.on('exit', () => {
+                this.save()
+                console.log('[TMDB ADAPTIVE] ' + JSON.stringify({...this.counts, rate:this.rate, stopped:this.stopped}))
+              })
+            }
+            save() {
+              try {
+                this.fs.writeFileSync(this.path+'.tmp', JSON.stringify({rate:this.rate, time:Date.now()}))
+                this.fs.renameSync(this.path+'.tmp', this.path)
+              } catch {}
+            }
+            delay(ms) { return new Promise(resolve => setTimeout(resolve, Math.max(0, ms))) }
+            retryAfter(headers) {
+              const raw = headers.get('retry-after')
+              if (!raw) return 0
+              const n = Number(raw)
+              if (Number.isFinite(n) && n >= 0) return n*1000
+              const date = Date.parse(raw)
+              return Number.isFinite(date) ? Math.max(0,date-Date.now()) : 0
+            }
+            resetDelay(raw) {
+              if (raw == null || raw === '') return 0
+              const n = Number(raw)
+              if (Number.isFinite(n) && n >= 0) {
+                if (n > 1e12) return Math.max(0,n-Date.now())
+                if (n > 1e9) return Math.max(0,n*1000-Date.now())
+                return n*1000
+              }
+              const date = Date.parse(raw)
+              return Number.isFinite(date) ? Math.max(0,date-Date.now()) : 0
+            }
+            stop(reason) {
+              if (!this.stopped) {
+                this.stopped = true
+                if (this.hooks.onStop) this.hooks.onStop()
+                console.warn('[TMDB ADAPTIVE] provider deferred for this run: '+reason)
+              }
+            }
+            pause(ms) {
+              if (ms > 300000) { this.stop('provider requested cooldown exceeding five minutes'); return }
+              this.cooldownUntil = Math.max(this.cooldownUntil, Date.now()+ms)
+            }
+            observe(headers, status, generation) {
+              const now = Date.now()
+              let limit=0, period=0, remaining=-1, reset=0
+              try {
+                const info=JSON.parse(headers.get('x-ratelimit')||'{}')
+                limit=Number(info.limit)||0; period=Number(info.period)||0
+                if (info.remaining != null) remaining=Number(info.remaining)
+                reset=this.resetDelay(info.reset)
+              } catch {}
+              if (!limit) limit=Number(headers.get('x-ratelimit-limit'))||0
+              if (remaining < 0 && headers.get('x-ratelimit-remaining') != null) remaining=Number(headers.get('x-ratelimit-remaining'))
+              if (!reset) reset=this.resetDelay(headers.get('x-ratelimit-reset'))
+              if (limit>0 && period>0) {
+                this.windowLimit=Math.floor(limit); this.windowMs=period*1000
+              }
+              if (status===429) {
+                this.counts.rateLimited++
+                if (this.hooks.on429) this.hooks.on429()
+                // Several in-flight requests may receive the same limit response. Reduce once
+                // per congestion generation, not forty times for the same event.
+                if (generation===this.generation) {
+                  this.rate=Math.max(1,Math.floor(this.rate*0.8))
+                  this.generation++; this.successes=0; this.lastAdjust=now; this.save()
+                }
+                const requested=Math.max(this.retryAfter(headers),reset)
+                const cooldown=requested||Math.max(30000,this.windowMs)
+                this.pause(cooldown)
+                console.warn('[TMDB ADAPTIVE] HTTP 429; rate='+this.rate.toFixed(2)+'/s; cooldown='+Math.ceil(cooldown/1000)+'s')
+                return
+              }
+              if (remaining===0) this.pause(Math.max(reset,this.retryAfter(headers))||this.windowMs)
+              if (status>=200 && status<300 && generation===this.generation && !this.stopped && now>=this.cooldownUntil) {
+                this.successes++
+                if (this.rate<40 && this.successes>=100 && now-this.lastAdjust>=30000) {
+                  this.rate=Math.min(40,this.rate+1); this.successes=0; this.lastAdjust=now; this.save()
+                  console.log('[TMDB ADAPTIVE] increased rate='+this.rate.toFixed(2)+'/s')
+                }
+              }
+            }
+            async acquire() {
+              let release
+              const previous=this.lock
+              this.lock=new Promise(resolve=>{release=resolve})
+              await previous
+              try {
+                while(!this.stopped) {
+                  const now=Date.now()
+                  while(this.window.length && now-this.window[0]>=this.windowMs)this.window.shift()
+                  let wait=Math.max(0,this.nextAllowed-now,this.cooldownUntil-now)
+                  if(this.windowLimit && this.window.length>=this.windowLimit) {
+                    wait=Math.max(wait,this.window[this.window.length-this.windowLimit]+this.windowMs-now)
+                  }
+                  if(wait>0){await this.delay(Math.min(wait,1000));continue}
+                  this.window.push(now)
+                  this.nextAllowed=now+1000/this.rate
+                  return this.generation
+                }
+                return null
+              } finally { release() }
+            }
+            async getJson(url, options={}) {
+              for(let attempt=0;attempt<3;attempt++) {
+                const generation=await this.acquire()
+                if(generation===null)return null
+                this.counts.requests++
+                if(this.hooks.onAttempt)this.hooks.onAttempt()
+                try {
+                  const response=await fetch(url,{...options,signal:AbortSignal.timeout(20000)})
+                  this.counts.responses++
+                  this.observe(response.headers,response.status,generation)
+                  if(response.ok)return await response.json()
+                  if(response.status===401||response.status===403){this.stop('HTTP '+response.status);return null}
+                  if(response.status===429)continue
+                  if(response.status<500)return null
+                }catch{
+                  // Only retry this failed HTTP request; never repeat a whole guide/enrichment pass.
+                }
+                this.counts.transient++
+                if(attempt<2)await this.delay(500*2**attempt)
+              }
+              return null
+            }
+          }
+          async function tmParallel(items, handler) {
+            let next=0, finished=0
+            const total=items.length
+            await Promise.all(Array.from({length:Math.min(40,total)},async()=>{
+              while(true){
+                const index=next++
+                if(index>=total)return
+                await handler(items[index],index)
+                finished++
+                if(finished%1000===0||finished===total)console.log('[TMDB] checked '+finished+' / '+total)
+              }
+            }))
+          }
+
           const tmStats = { queued: 0, changed: 0, conflicts: 0, unmatched: 0, requests: 0, cacheHits: 0 }
           const tmKey = process.env.TMDB_API_KEY || ''
           const tmToken = process.env.TMDB_API_TOKEN || ''
@@ -2187,6 +2334,8 @@ jobs:
           const tmCrypto = require('crypto')
           tmFs.mkdirSync(tmDir, { recursive: true })
           const tmAttempted = new Map()
+          const tmPending = new Map()
+          const tmRate = new AdaptiveTmdbLimiter(tmDir, {onAttempt:()=>tmStats.requests++})
           const tmMazeHints = new Map()
           try { for (const [title, show] of JSON.parse(tmFs.readFileSync(require('path').join(process.env.RUNNER_TEMP || '/tmp','plex-maze-hints.json'),'utf8'))) tmMazeHints.set(String(title).normalize('NFKD').replace(/\p{M}/gu,'').toLowerCase().replace(/&/g,'and').replace(/[^a-z0-9]/g,''),show) } catch {}
           async function tmCompatibleShow(show, maze) {
@@ -2200,7 +2349,6 @@ jobs:
             if(known.thetvdb&&external.tvdb_id&&String(known.thetvdb)!==String(external.tvdb_id))return false
             return true
           }
-          let tmBlocked = false
           const tmNorm = s => String(s || '').normalize('NFKD').replace(/\p{M}/gu,'').toLowerCase().replace(/&/g,'and').replace(/[^a-z0-9]/g,'')
           const tmDecode = s => String(s || '').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&apos;/g,"'").replace(/&amp;/g,'&').trim()
           const tmEscape = s => String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
@@ -2218,31 +2366,32 @@ jobs:
             const query = new URLSearchParams({language:'en-US', ...params})
             const identity = path+'?'+query.toString()
             if (tmAttempted.has(identity)) return tmAttempted.get(identity)
-            const file = require('path').join(tmDir,tmCrypto.createHash('sha256').update(identity).digest('hex')+'.json')
-            let old
-            try { old = JSON.parse(tmFs.readFileSync(file,'utf8')) } catch {}
-            const now = Date.now()
-            function save(value,fetchedAt) {try {tmFs.writeFileSync(file+'.tmp',JSON.stringify({value,fetchedAt,usedAt:now}));tmFs.renameSync(file+'.tmp',file)}catch{}}
-            const ttl = old?.value?.results?.length === 0 ? 1 : /\/season\//.test(path) ? 7 : 30
-            if(old?.value && now-old.fetchedAt<ttl*86400000) {
-              tmStats.cacheHits++;save(old.value,old.fetchedAt);tmAttempted.set(identity,old.value);return old.value
-            }
-            let value=null
-            if(!tmBlocked) {
-              if(tmKey) query.set('api_key',tmKey)
-              const wait = Math.max(0, nextApiRequestAt - Date.now())
-              if (wait) await sleep(wait)
-              nextApiRequestAt = Date.now() + 300
-              try {
-                tmStats.requests++
-                const res=await fetch('https://api.themoviedb.org/3'+path+'?'+query,{headers:tmToken&&!tmKey?{Authorization:'Bearer '+tmToken}:{},signal:AbortSignal.timeout(20000)})
-                if([401,403,429].includes(res.status)){tmBlocked=true;console.warn('[TMDB] provider stopped for this run: HTTP '+res.status)}
-                if(res.ok){value=await res.json();save(value,now)}
-              } catch { console.warn('[TMDB] request failed; leaving source metadata intact') }
-            }
-            if(!value&&old?.value&&now-old.usedAt<90*86400000){value=old.value;save(value,old.fetchedAt)}
-            tmAttempted.set(identity,value)
-            return value
+            if (tmPending.has(identity)) return tmPending.get(identity)
+            const task = (async()=>{
+              const file = require('path').join(tmDir,tmCrypto.createHash('sha256').update(identity).digest('hex')+'.json')
+              let old
+              try { old = JSON.parse(tmFs.readFileSync(file,'utf8')) } catch {}
+              const now = Date.now()
+              function save(value,fetchedAt) {try {tmFs.writeFileSync(file+'.tmp',JSON.stringify({value,fetchedAt,usedAt:now}));tmFs.renameSync(file+'.tmp',file)}catch{}}
+              const ttl = old?.value?.results?.length === 0 ? 1 : /\/season\//.test(path) ? 7 : 30
+              if(old?.value && now-old.fetchedAt<ttl*86400000) {
+                tmStats.cacheHits++;save(old.value,old.fetchedAt);return old.value
+              }
+              let value=null
+              if(!tmRate.stopped) {
+                if(tmKey)query.set('api_key',tmKey)
+                value=await tmRate.getJson('https://api.themoviedb.org/3'+path+'?'+query,{headers:tmToken&&!tmKey?{Authorization:'Bearer '+tmToken}:{}})
+                if(value)save(value,Date.now())
+              }
+              if(!value&&old?.value&&now-old.usedAt<90*86400000){value=old.value;save(value,old.fetchedAt)}
+              return value
+            })()
+            tmPending.set(identity,task)
+            try {
+              const value=await task
+              tmAttempted.set(identity,value)
+              return value
+            } finally { tmPending.delete(identity) }
           }
           function tmInfo(block) {
             const title=tmTag(block,'title')
@@ -2295,7 +2444,7 @@ jobs:
               const details=await tmGet('/tv/'+show.id)
               const matches=[]
               for(const season of details?.seasons||[]) {
-                if(tmBlocked)break
+                if(tmRate.stopped)break
                 const data=await tmGet('/tv/'+show.id+'/season/'+season.season_number)
                 for(const e of data?.episodes||[]) if(tmNorm(e.name)===tmNorm(i.episodeTitle))matches.push(e)
               }
@@ -2364,9 +2513,9 @@ jobs:
               combinedYears = JSON.parse(fs.readFileSync(combinedYearsPath, 'utf8'))
             }
             const parts = xml.split(/(<programme\b[\s\S]*?<\/programme>)/gi)
-            for (let index = 0; index < parts.length; index++) {
-              if (!/^<programme\b/i.test(parts[index])) continue
-              let block = parts[index]
+            await tmParallel(parts, async (sourceBlock,index) => {
+              if (!/^<programme\b/i.test(sourceBlock)) return
+              let block = sourceBlock
               const title = tag(block, 'title')
               const originalDescription = tag(block, 'desc')
               const evidence = tmInfo(block)
@@ -2417,7 +2566,7 @@ jobs:
                 stats.categoriesRemoved++
               }
               parts[index] = block
-            }
+            })
             fs.writeFileSync(guidePath, parts.join(''))
             console.log(`[MOVIE TMDB] candidates=${stats.candidates} episodic=${stats.episodic} tmdbMatched=${stats.tmdbMatched} plexSynopsisPreserved=${stats.plexSynopsisPreserved} combinedYearUsed=${stats.combinedYearUsed} ambiguous=${stats.ambiguous} noMatch=${stats.noMatch} categoriesRemoved=${stats.categoriesRemoved}`)
             console.log('[TMDB MISSING ONLY] ' + JSON.stringify(tmStats))

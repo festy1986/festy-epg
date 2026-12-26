@@ -116,7 +116,7 @@ jobs:
           const INPUT = 'uk/source/gb.xml'
           const OUTPUT = 'uk/work/uk.xml'
           const TVMAZE_WORKERS = 6
-          const TMDB_WORKERS = 3
+          const TMDB_WORKERS = 40
 
           const stats = {
             channelsFound: 0,
@@ -527,8 +527,174 @@ jobs:
           }
 
           const tvmazeLimiter = new RequestStartLimiter('TVMaze', { initialDelay: 650, minDelay: 650, maxDelay: 10000 })
-          const tmdbLimiter = new RequestStartLimiter('TMDB', { initialDelay: 300, minDelay: 300, maxDelay: 10000 })
-          let tmdbProviderStopped = false
+          // TMDB only: one shared request-start scheduler per guide, including movie and TV endpoints.
+          // 38/s cold start, 40/s ceiling, up to 40 independent workers. Cached responses bypass it.
+          class AdaptiveTmdbLimiter {
+            constructor(directory, hooks = {}) {
+              this.name = 'TMDB'
+              this.fs = require('fs')
+              this.path = require('path').join(directory, 'adaptive-tmdb-rate-v1.json')
+              this.hooks = hooks
+              this.rate = 38
+              this.stopped = false
+              this.cooldownUntil = 0
+              this.nextAllowed = 0
+              this.window = []
+              this.windowLimit = null
+              this.windowMs = 30000
+              this.generation = 0
+              this.successes = 0
+              this.lastAdjust = Date.now()
+              this.lock = Promise.resolve()
+              this.counts = { requests: 0, responses: 0, rateLimited: 0, transient: 0 }
+              try {
+                this.fs.mkdirSync(directory, { recursive: true })
+                const saved = JSON.parse(this.fs.readFileSync(this.path, 'utf8'))
+                if (Number.isFinite(saved.rate)) this.rate = Math.min(40, Math.max(1, saved.rate))
+              } catch {}
+              console.log('[TMDB ADAPTIVE] restored/start rate=' + this.rate.toFixed(2) + '/s; ceiling=40/s; workers=40')
+              process.on('exit', () => {
+                this.save()
+                console.log('[TMDB ADAPTIVE] ' + JSON.stringify({...this.counts, rate:this.rate, stopped:this.stopped}))
+              })
+            }
+            save() {
+              try {
+                this.fs.writeFileSync(this.path+'.tmp', JSON.stringify({rate:this.rate, time:Date.now()}))
+                this.fs.renameSync(this.path+'.tmp', this.path)
+              } catch {}
+            }
+            delay(ms) { return new Promise(resolve => setTimeout(resolve, Math.max(0, ms))) }
+            retryAfter(headers) {
+              const raw = headers.get('retry-after')
+              if (!raw) return 0
+              const n = Number(raw)
+              if (Number.isFinite(n) && n >= 0) return n*1000
+              const date = Date.parse(raw)
+              return Number.isFinite(date) ? Math.max(0,date-Date.now()) : 0
+            }
+            resetDelay(raw) {
+              if (raw == null || raw === '') return 0
+              const n = Number(raw)
+              if (Number.isFinite(n) && n >= 0) {
+                if (n > 1e12) return Math.max(0,n-Date.now())
+                if (n > 1e9) return Math.max(0,n*1000-Date.now())
+                return n*1000
+              }
+              const date = Date.parse(raw)
+              return Number.isFinite(date) ? Math.max(0,date-Date.now()) : 0
+            }
+            stop(reason) {
+              if (!this.stopped) {
+                this.stopped = true
+                if (this.hooks.onStop) this.hooks.onStop()
+                console.warn('[TMDB ADAPTIVE] provider deferred for this run: '+reason)
+              }
+            }
+            pause(ms) {
+              if (ms > 300000) { this.stop('provider requested cooldown exceeding five minutes'); return }
+              this.cooldownUntil = Math.max(this.cooldownUntil, Date.now()+ms)
+            }
+            observe(headers, status, generation) {
+              const now = Date.now()
+              let limit=0, period=0, remaining=-1, reset=0
+              try {
+                const info=JSON.parse(headers.get('x-ratelimit')||'{}')
+                limit=Number(info.limit)||0; period=Number(info.period)||0
+                if (info.remaining != null) remaining=Number(info.remaining)
+                reset=this.resetDelay(info.reset)
+              } catch {}
+              if (!limit) limit=Number(headers.get('x-ratelimit-limit'))||0
+              if (remaining < 0 && headers.get('x-ratelimit-remaining') != null) remaining=Number(headers.get('x-ratelimit-remaining'))
+              if (!reset) reset=this.resetDelay(headers.get('x-ratelimit-reset'))
+              if (limit>0 && period>0) {
+                this.windowLimit=Math.floor(limit); this.windowMs=period*1000
+              }
+              if (status===429) {
+                this.counts.rateLimited++
+                if (this.hooks.on429) this.hooks.on429()
+                // Several in-flight requests may receive the same limit response. Reduce once
+                // per congestion generation, not forty times for the same event.
+                if (generation===this.generation) {
+                  this.rate=Math.max(1,Math.floor(this.rate*0.8))
+                  this.generation++; this.successes=0; this.lastAdjust=now; this.save()
+                }
+                const requested=Math.max(this.retryAfter(headers),reset)
+                const cooldown=requested||Math.max(30000,this.windowMs)
+                this.pause(cooldown)
+                console.warn('[TMDB ADAPTIVE] HTTP 429; rate='+this.rate.toFixed(2)+'/s; cooldown='+Math.ceil(cooldown/1000)+'s')
+                return
+              }
+              if (remaining===0) this.pause(Math.max(reset,this.retryAfter(headers))||this.windowMs)
+              if (status>=200 && status<300 && generation===this.generation && !this.stopped && now>=this.cooldownUntil) {
+                this.successes++
+                if (this.rate<40 && this.successes>=100 && now-this.lastAdjust>=30000) {
+                  this.rate=Math.min(40,this.rate+1); this.successes=0; this.lastAdjust=now; this.save()
+                  console.log('[TMDB ADAPTIVE] increased rate='+this.rate.toFixed(2)+'/s')
+                }
+              }
+            }
+            async acquire() {
+              let release
+              const previous=this.lock
+              this.lock=new Promise(resolve=>{release=resolve})
+              await previous
+              try {
+                while(!this.stopped) {
+                  const now=Date.now()
+                  while(this.window.length && now-this.window[0]>=this.windowMs)this.window.shift()
+                  let wait=Math.max(0,this.nextAllowed-now,this.cooldownUntil-now)
+                  if(this.windowLimit && this.window.length>=this.windowLimit) {
+                    wait=Math.max(wait,this.window[this.window.length-this.windowLimit]+this.windowMs-now)
+                  }
+                  if(wait>0){await this.delay(Math.min(wait,1000));continue}
+                  this.window.push(now)
+                  this.nextAllowed=now+1000/this.rate
+                  return this.generation
+                }
+                return null
+              } finally { release() }
+            }
+            async getJson(url, options={}) {
+              for(let attempt=0;attempt<3;attempt++) {
+                const generation=await this.acquire()
+                if(generation===null)return null
+                this.counts.requests++
+                if(this.hooks.onAttempt)this.hooks.onAttempt()
+                try {
+                  const response=await fetch(url,{...options,signal:AbortSignal.timeout(20000)})
+                  this.counts.responses++
+                  this.observe(response.headers,response.status,generation)
+                  if(response.ok)return await response.json()
+                  if(response.status===401||response.status===403){this.stop('HTTP '+response.status);return null}
+                  if(response.status===429)continue
+                  if(response.status<500)return null
+                }catch{
+                  // Only retry this failed HTTP request; never repeat a whole guide/enrichment pass.
+                }
+                this.counts.transient++
+                if(attempt<2)await this.delay(500*2**attempt)
+              }
+              return null
+            }
+          }
+          async function tmParallel(items, handler) {
+            let next=0, finished=0
+            const total=items.length
+            await Promise.all(Array.from({length:Math.min(40,total)},async()=>{
+              while(true){
+                const index=next++
+                if(index>=total)return
+                await handler(items[index],index)
+                finished++
+                if(finished%1000===0||finished===total)console.log('[TMDB] checked '+finished+' / '+total)
+              }
+            }))
+          }
+          const tmdbLimiter = new AdaptiveTmdbLimiter('uk/metadata-cache', {
+            on429:()=>stats.tmdb429s++,
+            onStop:()=>{stats.tmdbProviderStopped=true}
+          })
 
           class TransientFetchError extends Error {
             constructor(message) {
@@ -590,20 +756,12 @@ jobs:
           }
 
           async function fetchJsonUncached(url, label, limiter, retries = 7) {
+            if (limiter === tmdbLimiter) return tmdbLimiter.getJson(url)
             let transient = false
             for (let attempt = 1; attempt <= retries; attempt++) {
-              if (limiter === tmdbLimiter && tmdbProviderStopped) return null
               await limiter.waitForRequestStart()
-              if (limiter === tmdbLimiter && tmdbProviderStopped) return null
               try {
                 const response = await fetch(url, { signal: AbortSignal.timeout(20000), headers: { 'User-Agent': 'festy-uk-guide/7.0' } })
-                if (limiter === tmdbLimiter && [401, 403, 429].includes(response.status)) {
-                  if (response.status === 429) stats.tmdb429s++
-                  tmdbProviderStopped = true
-                  stats.tmdbProviderStopped = true
-                  console.warn('[TMDB] provider stopped for this run: HTTP ' + response.status)
-                  return null
-                }
                 if (response.status === 404) {
                   limiter.success()
                   return null
