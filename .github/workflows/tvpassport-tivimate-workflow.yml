@@ -20,7 +20,7 @@ jobs:
       - name: Checkout repo
         uses: actions/checkout@v4
         with:
-          fetch-depth: 1
+          fetch-depth: 0
 
       - name: Clone IPTV-org EPG engine
         run: |
@@ -246,8 +246,11 @@ jobs:
             for (const key of Object.keys(slugCache)) {
               if (!slugCache[key] || Date.now() - slugCache[key].usedAt > 90 * DAY) delete slugCache[key]
             }
-            fs.mkdirSync('../config', { recursive: true })
-            fs.writeFileSync(slugCachePath, JSON.stringify(slugCache))
+            try {
+              fs.mkdirSync('../config', { recursive: true })
+              fs.writeFileSync(slugCachePath + '.tmp', JSON.stringify(slugCache))
+              fs.renameSync(slugCachePath + '.tmp', slugCachePath)
+            } catch (err) { console.warn('[SLUG CACHE WRITE] ' + err.message) }
             console.log(`[SLUG CACHE] hits=${slugHits}`)
 
             const changed = [...replacements].filter(([a, b]) => a !== b).length
@@ -305,7 +308,11 @@ jobs:
               sourceFs.renameSync(tmp, file)
             } catch (err) { console.log(`[SOURCE CACHE WRITE] ${err.message}`) }
           }
-          const originalAdapter = axios.getAdapter(axios.defaults.adapter)
+          let originalAdapter = null
+          try {
+            const adapter = typeof axios.getAdapter === 'function' ? axios.getAdapter(axios.defaults.adapter) : axios.defaults.adapter
+            if (typeof adapter === 'function' && axios.AxiosHeaders?.from) originalAdapter = adapter
+          } catch (err) { console.warn('[SOURCE CACHE DISABLED] ' + err.message) }
           async function scheduleAdapter(config) {
             const url = axios.getUri(config)
             if (!/^https:\/\/www\.tvpassport\.com\/tv-listings\/stations\/[^?#]+\/\d{4}-\d{2}-\d{2}(?:[?#]|$)/i.test(url) || (config.method || 'get').toLowerCase() !== 'get') return originalAdapter(config)
@@ -319,10 +326,16 @@ jobs:
               if (response.status === 304 && old) {
                 old.usedAt = Date.now()
                 saveSource(url, old)
+                console.log('[SOURCE CACHE HIT] ' + url)
                 return { ...response, status: 200, statusText: 'OK', data: old.html }
               }
-              if (response.status === 200 && typeof response.data === 'string' && parseItems(response.data).length) {
-                saveSource(url, { url, html: response.data, etag: response.headers?.etag || '', modified: response.headers?.['last-modified'] || '', fetchedAt: Date.now(), usedAt: Date.now() })
+              if (response.status === 304) return originalAdapter(config)
+              if (response.status === 200 && typeof response.data === 'string') {
+                try {
+                  if (parseItems(response.data).length) {
+                    saveSource(url, { url, html: response.data, etag: response.headers?.etag || '', modified: response.headers?.['last-modified'] || '', fetchedAt: Date.now(), usedAt: Date.now() })
+                  }
+                } catch (err) { console.warn('[SOURCE CACHE VALIDATION] ' + err.message) }
               }
               return response
             })()
@@ -344,7 +357,7 @@ jobs:
 
             async request() {
               return {
-                adapter: scheduleAdapter,
+                ...(originalAdapter ? { adapter: scheduleAdapter } : {}),
                 timeout: Number(process.env.TVPASSPORT_SCHEDULE_TIMEOUT || 30000),
                 headers: {
                   Cookie: await getCookie(),
@@ -357,11 +370,6 @@ jobs:
               const programs = []
               const currentTimezone = parseCurrentTimezone(content)
               const items = parseItems(content)
-              if (items.length && typeof content === 'string') {
-                const url = `https://www.tvpassport.com/tv-listings/stations/${channel.site_id}/${date.format('YYYY-MM-DD')}`
-                const old = readSource(url)
-                saveSource(url, old?.html === content ? { ...old, usedAt: Date.now() } : { url, html: content, fetchedAt: Date.now(), usedAt: Date.now() })
-              }
 
               console.log(`[PULL] ${channel.name} | ${date.format('YYYY-MM-DD')} | programs=${items.length}`)
 
@@ -639,6 +647,7 @@ jobs:
 
       - name: Restore TVPassport primary source cache
         uses: actions/cache/restore@v4
+        continue-on-error: true
         with:
           path: ${{ runner.temp }}/tvpassport-source-cache
           key: tvpassport-source-v1-${{ github.run_id }}-${{ github.run_attempt }}
@@ -776,6 +785,7 @@ jobs:
       - name: Save TVPassport primary source cache
         if: always()
         uses: actions/cache/save@v4
+        continue-on-error: true
         with:
           path: ${{ runner.temp }}/tvpassport-source-cache
           key: tvpassport-source-v1-${{ github.run_id }}-${{ github.run_attempt }}
@@ -906,7 +916,7 @@ jobs:
 
           const xml = fs.readFileSync(guidePath, 'utf8')
           let cache = Object.create(null)
-          for (const path of (fs.existsSync(cachePath) ? [cachePath] : [legacyCachePath])) {
+          for (const path of [legacyCachePath, cachePath]) {
             try {
               const raw = JSON.parse(fs.readFileSync(path, 'utf8'))
               for (const [key, value] of Object.entries(raw)) {
@@ -1476,8 +1486,11 @@ jobs:
             for (const [key, entry] of Object.entries(cache)) {
               if (Date.now() - entry.usedAt > 90 * DAY) delete cache[key]
             }
-            fs.mkdirSync('config', { recursive: true })
-            fs.writeFileSync(cachePath, JSON.stringify(cache))
+            try {
+              fs.mkdirSync('config', { recursive: true })
+              fs.writeFileSync(cachePath + '.tmp', JSON.stringify(cache))
+              fs.renameSync(cachePath + '.tmp', cachePath)
+            } catch (err) { console.warn('[TVMAZE CACHE WRITE] ' + err.message) }
             console.log(`[TVMAZE CACHE] hits=${cacheHits} refreshes=${cacheRefreshes}`)
 
             console.log('[TVMAZE] missing-only enrichment complete')
@@ -1677,7 +1690,12 @@ jobs:
 
       - name: Package generated files for publishing
         run: |
-          tar -czf /tmp/tvpassport-publish.tar.gz guides/TVPassport.xml guides/TVPassport.xml.gz config/.tvpassport-slugs-cache.json config/.tvmaze-tvpassport-cache.json
+          set -euo pipefail
+          files=(guides/TVPassport.xml guides/TVPassport.xml.gz)
+          for cache in config/.tvpassport-slugs-cache.json config/.tvmaze-tvpassport-cache.json; do
+            if [ -f "$cache" ]; then files+=("$cache"); fi
+          done
+          tar -czf /tmp/tvpassport-publish.tar.gz "${files[@]}"
 
       - name: Publish with retry protection
         run: |
@@ -1691,11 +1709,14 @@ jobs:
           for attempt in 1 2 3 4 5 6 7 8 9 10; do
             echo "Publish attempt $attempt"
 
-            git fetch --depth=1 origin main
-            git reset --hard FETCH_HEAD
+            git fetch origin main
+            git reset --hard origin/main
             tar -xzf "$PACKAGE" -C .
 
-            git add guides/TVPassport.xml guides/TVPassport.xml.gz config/.tvpassport-slugs-cache.json config/.tvmaze-tvpassport-cache.json
+            git add guides/TVPassport.xml guides/TVPassport.xml.gz
+            for cache in config/.tvpassport-slugs-cache.json config/.tvmaze-tvpassport-cache.json; do
+              if [ -f "$cache" ]; then git add "$cache"; fi
+            done
 
             if git diff --cached --quiet; then
               echo "No changes to publish"

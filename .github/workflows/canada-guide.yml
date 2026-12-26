@@ -61,6 +61,7 @@ jobs:
 
       - name: Restore persistent metadata cache
         uses: actions/cache/restore@v4
+        continue-on-error: true
         with:
           path: ${{ runner.temp }}/canada-metadata-cache
           key: canada-metadata-v1-${{ github.run_id }}-${{ github.run_attempt }}
@@ -601,10 +602,12 @@ jobs:
           const metadataPath = require('path')
           const metadataCrypto = require('crypto')
           const metadataDir = metadataPath.join(process.env.RUNNER_TEMP || '/tmp', 'canada-metadata-cache')
-          metadataFs.mkdirSync(metadataDir, { recursive: true })
+          try { metadataFs.mkdirSync(metadataDir, { recursive: true }) } catch (error) { console.warn('[METADATA CACHE DIRECTORY] ' + error.message) }
           const metadataPending = new Map()
           const metadataFallbacks = new Map()
           const metadataDay = 86400000
+          const metadataStats = { hits: 0, refreshes: 0, staleFallbacks: 0 }
+          process.on("exit", () => console.log("[METADATA CACHE] " + JSON.stringify(metadataStats)))
           async function fetchJson(url, ...args) {
             const key = metadataCrypto.createHash('sha256').update(String(url)).digest('hex')
             if (metadataPending.has(key)) return metadataPending.get(key)
@@ -623,12 +626,14 @@ jobs:
                   metadataFs.renameSync(file + '.tmp', file)
                 } catch (error) { console.warn('Metadata cache write failed: ' + error.code) }
               }
-              const ttl = (Array.isArray(cached?.value) && !cached.value.length) || (Array.isArray(cached?.value?.results) && !cached.value.results.length) ? 1 : /\/episodes(?:[/?]|$)|\/season\//.test(String(url)) ? 7 : 30
+              const ttl = (Array.isArray(cached?.value) && !cached.value.length) || (Array.isArray(cached?.value?.results) && !cached.value.results.length) || (Array.isArray(cached?.value?.episodes) && !cached.value.episodes.length) ? 1 : /\/episodes(?:[/?]|$)|\/season\//.test(String(url)) ? 7 : 30
               if (cached && now - cached.fetchedAt < ttl * metadataDay) {
+                metadataStats.hits++
                 save({ ...cached, usedAt: now })
                 return cached.value
               }
               try {
+                metadataStats.refreshes++
                 const value = await fetchJsonUncached(url, ...args)
                 if (value != null) {
                   save({ value, fetchedAt: now, usedAt: now })
@@ -639,6 +644,7 @@ jobs:
                 if (!cached) throw error
               }
               save({ ...cached, usedAt: now })
+              metadataStats.staleFallbacks++
               metadataFallbacks.set(key, cached.value)
               return cached.value
             })()
@@ -1332,6 +1338,7 @@ jobs:
       - name: Save persistent metadata cache
         if: always()
         uses: actions/cache/save@v4
+        continue-on-error: true
         with:
           path: ${{ runner.temp }}/canada-metadata-cache
           key: canada-metadata-v1-${{ github.run_id }}-${{ github.run_attempt }}
@@ -1344,17 +1351,40 @@ jobs:
           import xml.etree.ElementTree as ET
 
           path = pathlib.Path('canada/work/canada.xml')
-          original = path.read_text(encoding='utf-8')
-          repaired, count = re.subn(r'&(?!amp;|lt;|gt;|quot;|apos;|#[0-9]+;|#x[0-9a-fA-F]+;)', '&amp;', original)
+          temp = path.with_suffix('.xml.repair.tmp')
+          pattern = re.compile(r'&(?!amp;|lt;|gt;|quot;|apos;|#[0-9]+;|#x[0-9a-fA-F]+;)')
+          count = 0
           try:
-              root = ET.fromstring(repaired)
-          except ET.ParseError as error:
+              with path.open('r', encoding='utf-8', newline='') as source, temp.open('w', encoding='utf-8', newline='') as target:
+                  for line in source:
+                      repaired, changed = pattern.subn('&amp;', line)
+                      count += changed
+                      target.write(repaired)
+              channels = programmes = 0
+              root = None
+              for event, elem in ET.iterparse(temp, events=('start', 'end')):
+                  if root is None:
+                      root = elem
+                      if root.tag != 'tv':
+                          raise ValueError('Expected XMLTV root <tv>')
+                  if event == 'end':
+                      if elem.tag == 'channel':
+                          channels += 1
+                          elem.clear()
+                          root.clear()
+                      elif elem.tag == 'programme':
+                          programmes += 1
+                          elem.clear()
+                          root.clear()
+              if not channels or not programmes:
+                  raise ValueError('Guide contains no channels or programmes')
+              if count:
+                  temp.replace(path)
+              print(f'XML validated: {channels} channels, {programmes} programmes; {count} bare ampersands repaired')
+          except (ET.ParseError, ValueError, OSError) as error:
               raise SystemExit(f'Invalid XML in {path}: {error}; publication cancelled')
-          if root.tag != 'tv' or not root.findall('channel') or not root.findall('programme'):
-              raise SystemExit(f'Invalid or empty XMLTV guide: {path}')
-          if count:
-              path.write_text(repaired, encoding='utf-8')
-          print(f'XML validated: {len(root.findall("channel"))} channels, {len(root.findall("programme"))} programmes; {count} bare ampersands repaired')
+          finally:
+              temp.unlink(missing_ok=True)
           PYXML
 
       - name: Compress final guide
@@ -1381,7 +1411,7 @@ jobs:
           for attempt in 1 2 3 4 5 6 7 8 9 10; do
             echo "Publish attempt $attempt"
 
-            git fetch --depth=1 origin main:refs/remotes/origin/main
+            git fetch origin main
             git reset --hard origin/main
             tar -xzf "$PACKAGE" -C .
 

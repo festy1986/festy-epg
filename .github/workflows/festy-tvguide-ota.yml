@@ -20,7 +20,7 @@ jobs:
       - name: Checkout repo
         uses: actions/checkout@v4
         with:
-          fetch-depth: 1
+          fetch-depth: 0
 
       - name: Clone IPTV-org EPG engine
         run: |
@@ -163,6 +163,62 @@ jobs:
 
           const SCHEDULE_TIMEOUT = Number(process.env.TVGUIDE_SCHEDULE_TIMEOUT || 8000)
 
+          let originalGridAdapter = null
+          try {
+            const adapter = typeof axios.getAdapter === 'function' ? axios.getAdapter(axios.defaults.adapter) : axios.defaults.adapter
+            if (typeof adapter === 'function' && axios.AxiosHeaders?.from) originalGridAdapter = adapter
+          } catch (error) { console.warn('[GRID CACHE DISABLED] ' + error.message) }
+
+          const gridPending = new Map()
+          async function gridAdapter(config) {
+            const url = axios.getUri(config)
+            let identity
+            try { identity = new URL(url) } catch { return originalGridAdapter(config) }
+            if (identity.hostname !== 'backend.tvguide.com' || !/^\/tvschedules\/tvguide\/[^/]+\/web$/.test(identity.pathname) || (config.method || 'get').toLowerCase() !== 'get') return originalGridAdapter(config)
+            for (const name of [...identity.searchParams.keys()]) if (name.toLowerCase() === 'apikey') identity.searchParams.delete(name)
+            const key = detailCrypto.createHash('sha256').update(identity.toString()).digest('hex')
+            if (gridPending.has(key)) return gridPending.get(key)
+            const task = (async () => {
+              const file = detailPath.join(detailDir, 'grid-http-' + key + '.json')
+              let old = null
+              try {
+                const entry = JSON.parse(detailFs.readFileSync(file, 'utf8'))
+                if (typeof entry.body === 'string' && Date.now() - entry.usedAt < 90 * detailDay) old = entry
+              } catch {}
+              const headers = axios.AxiosHeaders.from(config.headers)
+              if (old?.etag) headers.set('If-None-Match', old.etag)
+              if (old?.modified) headers.set('If-Modified-Since', old.modified)
+              const response = await originalGridAdapter({ ...config, headers, validateStatus: status => status === 304 || (config.validateStatus ? config.validateStatus(status) : status >= 200 && status < 300) })
+              if (response.status === 304 && old) {
+                saveGrid(file, { ...old, usedAt: Date.now() })
+                console.log('[GRID CACHE HIT] ' + identity.pathname)
+                return { ...response, status: 200, statusText: 'OK', data: old.body }
+              }
+              if (response.status === 304) return originalGridAdapter(config)
+              if (response.status === 200 && typeof response.data === 'string') {
+                try {
+                  const data = JSON.parse(response.data)
+                  const items = data?.data?.items || []
+                  if (items.some(item => Array.isArray(item.programSchedules) && item.programSchedules.length)) {
+                    saveGrid(file, { body: response.data, etag: response.headers?.etag || '', modified: response.headers?.['last-modified'] || '', fetchedAt: Date.now(), usedAt: Date.now() })
+                    console.log('[GRID CACHE REFRESH] ' + identity.pathname)
+                  }
+                } catch (error) { console.warn('[GRID CACHE VALIDATION] ' + error.message) }
+              }
+              return response
+            })()
+            gridPending.set(key, task)
+            try { return await task } finally { gridPending.delete(key) }
+          }
+          function saveGrid(file, value) {
+            try {
+              detailFs.mkdirSync(detailDir, { recursive: true })
+              const tmp = file + '.' + process.pid + '.tmp'
+              detailFs.writeFileSync(tmp, JSON.stringify(value))
+              detailFs.renameSync(tmp, file)
+            } catch (error) { console.warn('[GRID CACHE WRITE] ' + error.message) }
+          }
+
           module.exports = {
             site: 'tvguide.com',
             delay: 200,
@@ -175,6 +231,7 @@ jobs:
 
             request: {
               method: 'GET',
+              ...(originalGridAdapter ? { adapter: gridAdapter } : {}),
               timeout: SCHEDULE_TIMEOUT,
               cache: { ttl: 60 * 60 * 1000 },
               headers() {
@@ -195,14 +252,6 @@ jobs:
               )
 
               const schedules = match?.programSchedules || []
-              if (schedules.length) {
-                const gridKey = detailCrypto.createHash('sha256').update(String(channel.site_id) + '|' + date.format('YYYY-MM-DD')).digest('hex')
-                const gridFile = detailPath.join(detailDir, 'grid-' + gridKey + '.json')
-                const tmp = gridFile + '.' + process.pid + '.tmp'
-                detailFs.writeFileSync(tmp, JSON.stringify({ value: data, fetchedAt: Date.now(), usedAt: Date.now() }))
-                detailFs.renameSync(tmp, gridFile)
-              }
-
               console.log(`[PULL] ${channel.name} | ${date.format('YYYY-MM-DD')} | programs=${schedules.length}`)
 
               const programs = []
@@ -365,7 +414,7 @@ jobs:
           const detailPending = new Map()
           const detailAttempted = new Map()
           const detailDay = 86400000
-          detailFs.mkdirSync(detailDir, { recursive: true })
+          try { detailFs.mkdirSync(detailDir, { recursive: true }) } catch (error) { console.warn('[DETAIL CACHE DIRECTORY] ' + error.message) }
 
           async function loadProgramDetails(item) {
             if (!item.programDetails) return {}
@@ -379,20 +428,23 @@ jobs:
               const now = Date.now()
               const valid = old && old.value && Object.keys(old.value).length && now - old.usedAt < 90 * detailDay
               function save(value, fetchedAt) {
-                const tmp = file + '.' + process.pid + '.tmp'
-                detailFs.writeFileSync(tmp, JSON.stringify({ value, fetchedAt, usedAt: Date.now() }))
-                detailFs.renameSync(tmp, file)
+                try {
+                  detailFs.mkdirSync(detailDir, { recursive: true })
+                  const tmp = file + '.' + process.pid + '.tmp'
+                  detailFs.writeFileSync(tmp, JSON.stringify({ value, fetchedAt, usedAt: Date.now() }))
+                  detailFs.renameSync(tmp, file)
+                } catch (error) { console.warn('[DETAIL CACHE WRITE] ' + error.message) }
                 return value
               }
               const episode = old?.value && (old.value.episodeId || old.value.episodeNumber || old.value.episodeTitle || old.value.seasonNumber)
-              if (valid && now - old.fetchedAt < (episode ? 7 : 30) * detailDay) return save(old.value, old.fetchedAt)
+              if (valid && now - old.fetchedAt < (episode ? 7 : 30) * detailDay) { console.log('[DETAIL CACHE HIT] ' + (item.title || 'Programme')); return save(old.value, old.fetchedAt) }
               const fresh = await loadProgramDetailsUncached(item)
               if (fresh && Object.keys(fresh).length) return save(fresh, Date.now())
               if (valid) return save(old.value, old.fetchedAt)
               return fresh
             })()
             detailPending.set(key, task)
-            try { const value = await task; detailAttempted.set(key, value); return value } finally { detailPending.delete(key) }
+            try { const value = await task; if (value && Object.keys(value).length) detailAttempted.set(key, value); return value } finally { detailPending.delete(key) }
           }
 
           async function loadProgramDetailsUncached(item) {
@@ -658,6 +710,7 @@ jobs:
 
       - name: Restore TVGuide OTA programme details cache
         uses: actions/cache/restore@v4
+        continue-on-error: true
         with:
           path: config/.tvguide-ota-details
           key: ota-details-v1-${{ github.run_id }}-${{ github.run_attempt }}
@@ -836,6 +889,7 @@ jobs:
       - name: Persist TVGuide OTA programme details cache
         if: always()
         uses: actions/cache/save@v4
+        continue-on-error: true
         with:
           path: config/.tvguide-ota-details
           key: ota-details-v1-${{ github.run_id }}-${{ github.run_attempt }}
@@ -847,7 +901,6 @@ jobs:
 
           const guidePath = 'guides/OTALocalsguide.build.xml'
           const cachePath = 'config/.tvmaze-ota-cache.json'
-          fs.mkdirSync('config', { recursive: true })
 
           if (!fs.existsSync(guidePath)) {
             console.error(`Missing ${guidePath}`)
@@ -858,7 +911,7 @@ jobs:
           const legacyCachePath = 'guides/.tvmaze-ota-cache.json'
           const DAY = 86400000
           let cache = Object.create(null)
-          for (const path of [fs.existsSync(cachePath) ? cachePath : legacyCachePath]) {
+          for (const path of [legacyCachePath, cachePath]) {
             try {
               const raw = JSON.parse(fs.readFileSync(path, 'utf8'))
               for (const [key, value] of Object.entries(raw)) {
@@ -1471,7 +1524,11 @@ jobs:
             for (const [key, entry] of Object.entries(cache)) {
               if (Date.now() - entry.usedAt > 90 * DAY) delete cache[key]
             }
-            fs.writeFileSync(cachePath, JSON.stringify(cache))
+            try {
+              fs.mkdirSync('config', { recursive: true })
+              fs.writeFileSync(cachePath + '.tmp', JSON.stringify(cache))
+              fs.renameSync(cachePath + '.tmp', cachePath)
+            } catch (error) { console.warn('[TVMAZE CACHE WRITE] ' + error.message) }
             console.log(`[TVMAZE CACHE] hits=${cacheHits} refreshes=${cacheRefreshes}`)
 
             console.log('[TVMAZE] missing-only enrichment complete')
@@ -1683,7 +1740,10 @@ jobs:
 
       - name: Package generated files for publishing
         run: |
-          tar -czf /tmp/ota-publish.tar.gz guides/OTALocalsguide.xml.gz config/.tvmaze-ota-cache.json
+          set -euo pipefail
+          files=(guides/OTALocalsguide.xml.gz)
+          if [ -f config/.tvmaze-ota-cache.json ]; then files+=(config/.tvmaze-ota-cache.json); fi
+          tar -czf /tmp/ota-publish.tar.gz "${files[@]}"
 
       - name: Publish with retry protection
         run: |
@@ -1697,11 +1757,12 @@ jobs:
           for attempt in 1 2 3 4 5 6 7 8 9 10; do
             echo "Publish attempt $attempt"
 
-            git fetch --depth=1 origin main:refs/remotes/origin/main
+            git fetch origin main
             git reset --hard origin/main
             tar -xzf "$PACKAGE" -C .
 
-            git add guides/OTALocalsguide.xml.gz config/.tvmaze-ota-cache.json
+            git add guides/OTALocalsguide.xml.gz
+            if [ -f config/.tvmaze-ota-cache.json ]; then git add config/.tvmaze-ota-cache.json; fi
 
             if git diff --cached --quiet; then
               echo "No changes to publish"

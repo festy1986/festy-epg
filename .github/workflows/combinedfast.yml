@@ -20,7 +20,7 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
         with:
-          fetch-depth: 1
+          fetch-depth: 0
 
       - name: Wait for other repository workflows
         run: |
@@ -29,6 +29,7 @@ jobs:
 
       - name: Restore persistent metadata cache
         uses: actions/cache/restore@v4
+        continue-on-error: true
         with:
           path: ${{ runner.temp }}/combinedfast-metadata-cache
           key: combinedfast-metadata-v1-${{ github.run_id }}-${{ github.run_attempt }}
@@ -1915,6 +1916,7 @@ jobs:
           const metadataPending = new Map()
           const metadataAttempted = new Map()
           const metadataDay = 86400000
+          const metadataStats = { hits: 0, refreshes: 0, staleFallbacks: 0 }
           async function fetchJson(url, ...args) {
             const key = metadataCrypto.createHash('sha256').update(String(url)).digest('hex')
             if (metadataPending.has(key)) return metadataPending.get(key)
@@ -1935,10 +1937,12 @@ jobs:
               }
               const ttl = cached && (Array.isArray(cached.value) && !cached.value.length || Array.isArray(cached.value?.results) && !cached.value.results.length) ? 1 : /\/episodes(?:[/?]|$)|\/season\//.test(String(url)) ? 7 : 30
               if (cached && now - cached.fetchedAt < ttl * metadataDay) {
+                metadataStats.hits++
                 save({ ...cached, usedAt: now })
                 return cached.value
               }
               try {
+                metadataStats.refreshes++
                 const value = await fetchJsonUncached(url, ...args)
                 if (value != null) {
                   save({ value, fetchedAt: now, usedAt: now })
@@ -1948,13 +1952,14 @@ jobs:
               } catch (error) {
                 if (!cached) throw error
               }
+              metadataStats.staleFallbacks++
               save({ ...cached, usedAt: now })
               return cached.value
             })()
             metadataPending.set(key, task)
             try {
               const value = await task
-              metadataAttempted.set(key, value)
+              if (value != null) metadataAttempted.set(key, value)
               return value
             } finally { metadataPending.delete(key) }
           }
@@ -2759,7 +2764,7 @@ jobs:
             )
           }
 
-          main().catch(
+          main().then(() => console.log("[METADATA CACHE] " + JSON.stringify(metadataStats))).catch(
             error => {
               console.error(
                 error
@@ -2783,6 +2788,7 @@ jobs:
       - name: Save persistent metadata cache
         if: always()
         uses: actions/cache/save@v4
+        continue-on-error: true
         with:
           path: ${{ runner.temp }}/combinedfast-metadata-cache
           key: combinedfast-metadata-v1-${{ github.run_id }}-${{ github.run_attempt }}
@@ -2861,7 +2867,7 @@ jobs:
           for attempt in 1 2 3 4 5 6 7 8 9 10; do
             echo "Publish attempt $attempt"
 
-            git fetch --depth=1 origin main:refs/remotes/origin/main
+            git fetch origin main
             git reset --hard origin/main
             tar -xzf "$PACKAGE" -C .
 

@@ -20,7 +20,7 @@ jobs:
       - name: Checkout repo
         uses: actions/checkout@v4
         with:
-          fetch-depth: 1
+          fetch-depth: 0
 
       - name: Clone IPTV-org EPG engine
         run: |
@@ -551,6 +551,7 @@ jobs:
 
       - name: Restore Plex metadata cache
         uses: actions/cache/restore@v4
+        continue-on-error: true
         with:
           path: plex-metadata-cache
           key: plex-metadata-v1-${{ github.run_id }}-${{ github.run_attempt }}
@@ -564,22 +565,24 @@ jobs:
           const path = require('path')
           const crypto = require('crypto')
           const dir = path.resolve(__dirname, '../plex-metadata-cache/source')
-          fs.mkdirSync(dir, {recursive:true})
+          try { fs.mkdirSync(dir, {recursive:true}) } catch (error) { console.warn('[SOURCE CACHE DIRECTORY] ' + error.message) }
           const keyFor = url => crypto.createHash('sha256').update(url).digest('hex')
           function read(key) { try { return JSON.parse(fs.readFileSync(path.join(dir,key+'.json'),'utf8')) } catch { return null } }
-          function save(key,value) { const f=path.join(dir,key+'.json'); const tmp=f+'.'+process.pid+'.tmp'; fs.writeFileSync(tmp,JSON.stringify(value)); fs.renameSync(tmp,f) }
+          function save(key,value) { try { const f=path.join(dir,key+'.json'); const tmp=f+'.'+process.pid+'.tmp'; fs.writeFileSync(tmp,JSON.stringify(value)); fs.renameSync(tmp,f) } catch (error) { console.warn('[SOURCE CACHE WRITE] ' + error.message) } }
           const pending = new Map()
           async function conditional(url, load) {
             const key=keyFor(url)
             if(pending.has(key)) return pending.get(key)
             const task=(async()=>{
-              const old=read(key)
+              const entry=read(key)
+              const old=entry?.data!=null ? entry : null
               const headers={}
               if(old?.etag) headers['If-None-Match']=old.etag
               if(old?.modified) headers['If-Modified-Since']=old.modified
               const response=await load(headers)
-              if(response.status===304 && old) { save(key,old); console.log('[SOURCE CACHE HIT]'); return {...response,status:200,data:old.data} }
-              if(response.status===200 && response.data!=null) save(key,{data:response.data,etag:response.headers?.etag||'',modified:response.headers?.['last-modified']||''})
+              if(response.status===304 && old) { save(key,old); console.log('[SOURCE CACHE HIT]'); return {...response,status:200,statusText:'OK',data:old.data} }
+              if(response.status===304) return load({})
+              if(response.status===200 && response.data!=null && !Buffer.isBuffer(response.data) && (typeof response.data==='string' || Array.isArray(response.data) || Object.getPrototypeOf(response.data)===Object.prototype)) save(key,{data:response.data,etag:response.headers?.etag||'',modified:response.headers?.['last-modified']||''})
               return response
             })()
             pending.set(key,task)
@@ -588,12 +591,19 @@ jobs:
           module.exports={conditional}
           // The EPG engine uses axios; leave non-source requests untouched.
           if(process.env.PLEX_SOURCE_CACHE==='1') {
-            const axios=require('axios')
-            const original=axios.getAdapter(axios.defaults.adapter)
-            axios.defaults.adapter=async config=>{
-              const url=axios.getUri(config)
-              if(!/^https:\/\/[^/]*(?:plex\.tv|xumo\.tv|xumo\.com)(?:\/|$)/i.test(url)||String(config.method||'get').toLowerCase()!=='get') return original(config)
-              return conditional(url,async headers=>original({...config,headers:{...config.headers,...headers},validateStatus:status=>status===304||(config.validateStatus?config.validateStatus(status):status>=200&&status<300)}))
+            try {
+              const axios=require('axios')
+              const original=typeof axios.getAdapter==='function' ? axios.getAdapter(axios.defaults.adapter) : axios.defaults.adapter
+              if(typeof original!=='function') throw new Error('Axios adapter unavailable')
+              axios.defaults.adapter=async config=>{
+                const url=axios.getUri(config)
+                let hostname
+                try { hostname=new URL(url).hostname } catch { return original(config) }
+                if(!/(^|\.)(plex\.tv|xumo\.tv|xumo\.com)$/i.test(hostname)||String(config.method||'get').toLowerCase()!=='get'||!['','text','json'].includes(config.responseType||'')) return original(config)
+                return conditional(url,async headers=>original({...config,headers:{...config.headers,...headers},validateStatus:status=>status===304||(config.validateStatus?config.validateStatus(status):status>=200&&status<300)}))
+              }
+            } catch (error) {
+              console.warn('[SOURCE CACHE DISABLED] ' + error.message)
             }
           }
           CACHEJS
@@ -882,8 +892,16 @@ jobs:
 
           const xml = fs.readFileSync(guidePath, 'utf8')
           let cache = {}
+          if (fs.existsSync(cachePath)) {
+            try {
+              cache = JSON.parse(fs.readFileSync(cachePath, 'utf8'))
+            } catch {
+              cache = {}
+            }
+          }
+
           const metadataDir = 'plex-metadata-cache'
-          fs.mkdirSync(metadataDir, { recursive: true })
+          try { fs.mkdirSync(metadataDir, { recursive: true }) } catch (error) { console.warn('[CACHE DIRECTORY] ' + error.message) }
           const metadataStats = { hits: 0, refreshes: 0, staleFallbacks: 0 }
           process.on('exit', () => console.log('[METADATA CACHE] ' + JSON.stringify(metadataStats)))
           async function persistentMetadata(url, loader) {
@@ -898,8 +916,10 @@ jobs:
             try { old = JSON.parse(fs.readFileSync(file, 'utf8')) } catch {}
             if (!old || now - old.usedAt >= 90 * day || old.value == null) old = null
             function save(value, fetchedAt) {
-              fs.writeFileSync(file + '.tmp', JSON.stringify({ value, fetchedAt, usedAt: now }))
-              fs.renameSync(file + '.tmp', file)
+              try {
+                fs.writeFileSync(file + '.tmp', JSON.stringify({ value, fetchedAt, usedAt: now }))
+                fs.renameSync(file + '.tmp', file)
+              } catch (error) { console.warn('[CACHE WRITE] ' + error.message) }
             }
             if (old && now - old.fetchedAt < ((Array.isArray(old.value) && !old.value.length) || (Array.isArray(old.value?.results) && !old.value.results.length) ? 1 : ttl) * day) {
               metadataStats.hits++
@@ -1916,7 +1936,7 @@ jobs:
           }
 
           const metadataDir = 'plex-metadata-cache'
-          fs.mkdirSync(metadataDir, { recursive: true })
+          try { fs.mkdirSync(metadataDir, { recursive: true }) } catch (error) { console.warn('[CACHE DIRECTORY] ' + error.message) }
           const metadataStats = { hits: 0, refreshes: 0, staleFallbacks: 0 }
           process.on('exit', () => console.log('[METADATA CACHE] ' + JSON.stringify(metadataStats)))
           async function persistentMetadata(url, loader) {
@@ -1931,8 +1951,10 @@ jobs:
             try { old = JSON.parse(fs.readFileSync(file, 'utf8')) } catch {}
             if (!old || now - old.usedAt >= 90 * day || old.value == null) old = null
             function save(value, fetchedAt) {
-              fs.writeFileSync(file + '.tmp', JSON.stringify({ value, fetchedAt, usedAt: now }))
-              fs.renameSync(file + '.tmp', file)
+              try {
+                fs.writeFileSync(file + '.tmp', JSON.stringify({ value, fetchedAt, usedAt: now }))
+                fs.renameSync(file + '.tmp', file)
+              } catch (error) { console.warn('[CACHE WRITE] ' + error.message) }
             }
             if (old && now - old.fetchedAt < ((Array.isArray(old.value) && !old.value.length) || (Array.isArray(old.value?.results) && !old.value.results.length) ? 1 : ttl) * day) {
               metadataStats.hits++
@@ -2041,7 +2063,7 @@ jobs:
           const apiKey = process.env.TMDB_API_KEY || ''
           const cache = new Map()
           const metadataDir = 'plex-metadata-cache'
-          fs.mkdirSync(metadataDir, { recursive: true })
+          try { fs.mkdirSync(metadataDir, { recursive: true }) } catch (error) { console.warn('[CACHE DIRECTORY] ' + error.message) }
           const metadataStats = { hits: 0, refreshes: 0, staleFallbacks: 0 }
           process.on('exit', () => console.log('[METADATA CACHE] ' + JSON.stringify(metadataStats)))
           async function persistentMetadata(url, loader) {
@@ -2056,8 +2078,10 @@ jobs:
             try { old = JSON.parse(fs.readFileSync(file, 'utf8')) } catch {}
             if (!old || now - old.usedAt >= 90 * day || old.value == null) old = null
             function save(value, fetchedAt) {
-              fs.writeFileSync(file + '.tmp', JSON.stringify({ value, fetchedAt, usedAt: now }))
-              fs.renameSync(file + '.tmp', file)
+              try {
+                fs.writeFileSync(file + '.tmp', JSON.stringify({ value, fetchedAt, usedAt: now }))
+                fs.renameSync(file + '.tmp', file)
+              } catch (error) { console.warn('[CACHE WRITE] ' + error.message) }
             }
             if (old && now - old.fetchedAt < ((Array.isArray(old.value) && !old.value.length) || (Array.isArray(old.value?.results) && !old.value.results.length) ? 1 : ttl) * day) {
               metadataStats.hits++
@@ -2217,7 +2241,7 @@ jobs:
           const apiKey = process.env.TMDB_API_KEY || ''
           const cache = new Map()
           const metadataDir = 'plex-metadata-cache'
-          fs.mkdirSync(metadataDir, { recursive: true })
+          try { fs.mkdirSync(metadataDir, { recursive: true }) } catch (error) { console.warn('[CACHE DIRECTORY] ' + error.message) }
           const metadataStats = { hits: 0, refreshes: 0, staleFallbacks: 0 }
           process.on('exit', () => console.log('[METADATA CACHE] ' + JSON.stringify(metadataStats)))
           async function persistentMetadata(url, loader) {
@@ -2232,8 +2256,10 @@ jobs:
             try { old = JSON.parse(fs.readFileSync(file, 'utf8')) } catch {}
             if (!old || now - old.usedAt >= 90 * day || old.value == null) old = null
             function save(value, fetchedAt) {
-              fs.writeFileSync(file + '.tmp', JSON.stringify({ value, fetchedAt, usedAt: now }))
-              fs.renameSync(file + '.tmp', file)
+              try {
+                fs.writeFileSync(file + '.tmp', JSON.stringify({ value, fetchedAt, usedAt: now }))
+                fs.renameSync(file + '.tmp', file)
+              } catch (error) { console.warn('[CACHE WRITE] ' + error.message) }
             }
             if (old && now - old.fetchedAt < ((Array.isArray(old.value) && !old.value.length) || (Array.isArray(old.value?.results) && !old.value.results.length) ? 1 : ttl) * day) {
               metadataStats.hits++
@@ -2486,6 +2512,7 @@ jobs:
       - name: Save Plex metadata cache
         if: always()
         uses: actions/cache/save@v4
+        continue-on-error: true
         with:
           path: plex-metadata-cache
           key: plex-metadata-v1-${{ github.run_id }}-${{ github.run_attempt }}
@@ -2586,7 +2613,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
-          git fetch --depth=1 origin main:refs/remotes/origin/main
+          git fetch origin main
 
           # Preserve compressed guides created by the other workflows.
           # This workflow should only update its own XML/GZ output.
@@ -2612,12 +2639,7 @@ jobs:
 
             echo "Push failed, retrying after fresh fetch/rebase..."
 
-            git fetch --depth=1 origin main:refs/remotes/origin/main
-            # A shallow checkout may need the common ancestor for a rebase.
-            while ! git merge-base HEAD origin/main >/dev/null 2>&1; do
-              if [ "$(git rev-parse --is-shallow-repository)" != true ]; then break; fi
-              git fetch --deepen=32 origin main
-            done
+            git fetch origin main
             git rebase origin/main
 
             git checkout origin/main -- guides/TVPassport.xml.gz guides/OTALocalsguide.xml.gz guides/tvguidetivimateguide.xml.gz guides/Horror.xml.gz guides/FASTGuide.xml.gz 2>/dev/null || true

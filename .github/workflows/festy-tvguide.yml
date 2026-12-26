@@ -20,7 +20,7 @@ jobs:
       - name: Checkout repo
         uses: actions/checkout@v4
         with:
-          fetch-depth: 1
+          fetch-depth: 0
 
       - name: Clone IPTV-org EPG engine
         run: |
@@ -241,6 +241,62 @@ jobs:
 
           const SCHEDULE_TIMEOUT = Number(process.env.TVGUIDE_SCHEDULE_TIMEOUT || 8000)
 
+          let originalGridAdapter = null
+          try {
+            const adapter = typeof axios.getAdapter === 'function' ? axios.getAdapter(axios.defaults.adapter) : axios.defaults.adapter
+            if (typeof adapter === 'function' && axios.AxiosHeaders?.from) originalGridAdapter = adapter
+          } catch (error) { console.warn('[GRID CACHE DISABLED] ' + error.message) }
+
+          const gridPending = new Map()
+          async function gridAdapter(config) {
+            const url = axios.getUri(config)
+            let identity
+            try { identity = new URL(url) } catch { return originalGridAdapter(config) }
+            if (identity.hostname !== 'backend.tvguide.com' || !/^\/tvschedules\/tvguide\/[^/]+\/web$/.test(identity.pathname) || (config.method || 'get').toLowerCase() !== 'get') return originalGridAdapter(config)
+            for (const name of [...identity.searchParams.keys()]) if (name.toLowerCase() === 'apikey') identity.searchParams.delete(name)
+            const key = detailCrypto.createHash('sha256').update(identity.toString()).digest('hex')
+            if (gridPending.has(key)) return gridPending.get(key)
+            const task = (async () => {
+              const file = detailPath.join(detailDir, 'grid-http-' + key + '.json')
+              let old = null
+              try {
+                const entry = JSON.parse(detailFs.readFileSync(file, 'utf8'))
+                if (typeof entry.body === 'string' && Date.now() - entry.usedAt < detailTTL) old = entry
+              } catch {}
+              const headers = axios.AxiosHeaders.from(config.headers)
+              if (old?.etag) headers.set('If-None-Match', old.etag)
+              if (old?.modified) headers.set('If-Modified-Since', old.modified)
+              const response = await originalGridAdapter({ ...config, headers, validateStatus: status => status === 304 || (config.validateStatus ? config.validateStatus(status) : status >= 200 && status < 300) })
+              if (response.status === 304 && old) {
+                saveGrid(file, { ...old, usedAt: Date.now() })
+                console.log('[GRID CACHE HIT] ' + identity.pathname)
+                return { ...response, status: 200, statusText: 'OK', data: old.body }
+              }
+              if (response.status === 304) return originalGridAdapter(config)
+              if (response.status === 200 && typeof response.data === 'string') {
+                try {
+                  const data = JSON.parse(response.data)
+                  const items = data?.data?.items || []
+                  if (items.some(item => Array.isArray(item.programSchedules) && item.programSchedules.length)) {
+                    saveGrid(file, { body: response.data, etag: response.headers?.etag || '', modified: response.headers?.['last-modified'] || '', fetchedAt: Date.now(), usedAt: Date.now() })
+                    console.log('[GRID CACHE REFRESH] ' + identity.pathname)
+                  }
+                } catch (error) { console.warn('[GRID CACHE VALIDATION] ' + error.message) }
+              }
+              return response
+            })()
+            gridPending.set(key, task)
+            try { return await task } finally { gridPending.delete(key) }
+          }
+          function saveGrid(file, value) {
+            try {
+              detailFs.mkdirSync(detailDir, { recursive: true })
+              const tmp = file + '.' + process.pid + '.tmp'
+              detailFs.writeFileSync(tmp, JSON.stringify(value))
+              detailFs.renameSync(tmp, file)
+            } catch (error) { console.warn('[GRID CACHE WRITE] ' + error.message) }
+          }
+
           module.exports = {
             site: 'tvguide.com',
             delay: 200,
@@ -253,6 +309,7 @@ jobs:
 
             request: {
               method: 'GET',
+              ...(originalGridAdapter ? { adapter: gridAdapter } : {}),
               timeout: SCHEDULE_TIMEOUT,
               cache: { ttl: 60 * 60 * 1000 },
               headers() {
@@ -273,14 +330,6 @@ jobs:
               )
 
               const schedules = match?.programSchedules || []
-              // Retain complete successful grid metadata; never substitute old schedules.
-              if (schedules.length) {
-                const gridKey = detailCrypto.createHash('sha256').update(String(channel.site_id) + '|' + date.format('YYYY-MM-DD')).digest('hex')
-                writeDetailCache(detailPath.join(detailDir, 'grid-' + gridKey + '.json'), {
-                  savedAt: Date.now(), usedAt: Date.now(), value: data
-                })
-              }
-
               console.log(`[PULL] ${channel.name} | ${date.format('YYYY-MM-DD')} | programs=${schedules.length}`)
 
               const programs = []
@@ -443,19 +492,24 @@ jobs:
           const detailDir = detailPath.join(process.env.RUNNER_TEMP || '/tmp', 'tivimate-detail-cache')
           const detailPending = new Map()
           const detailTTL = 90 * 86400000
-          const detailAttempted = new Set()
+          const detailAttempted = new Map()
+          const detailStats = { hits: 0, refreshes: 0, staleFallbacks: 0 }
+          process.on('exit', () => console.log('[DETAIL CACHE] ' + JSON.stringify(detailStats)))
           function writeDetailCache(file, entry) {
             try {
+              detailFs.mkdirSync(detailDir, { recursive: true })
               const temp = file + '.' + process.pid + '.tmp'
               detailFs.writeFileSync(temp, JSON.stringify(entry))
               detailFs.renameSync(temp, file)
             } catch (err) { console.warn('[DETAIL CACHE WRITE]', err.message) }
           }
-          detailFs.mkdirSync(detailDir, { recursive: true })
+          try { detailFs.mkdirSync(detailDir, { recursive: true }) } catch (error) { console.warn("[DETAIL CACHE DIRECTORY] " + error.message) }
 
           async function loadProgramDetails(item, channel) {
             if (!item.programDetails) return {}
             const key = detailCrypto.createHash('sha256').update(String(item.programDetails)).digest('hex')
+            if (detailPending.has(key)) return detailPending.get(key)
+            if (detailAttempted.has(key)) return detailAttempted.get(key)
             const file = detailPath.join(detailDir, key + '.json')
             let stale
             try {
@@ -465,18 +519,22 @@ jobs:
                 entry.usedAt = Date.now()
                 writeDetailCache(file, entry)
                 const refresh = (stale.episodeNumber || stale.episodeId || stale.seasonNumber ? 7 : 30) * 86400000
-                if (Date.now() - entry.savedAt < refresh) return stale
+                if (Date.now() - entry.savedAt < refresh) {
+                  detailStats.hits++
+                  detailAttempted.set(key, stale)
+                  return stale
+                }
               }
             } catch {}
-            if (detailPending.has(key)) return detailPending.get(key)
-            if (detailAttempted.has(key)) return stale || {}
-            detailAttempted.add(key)
             const pending = (async () => {
+              detailStats.refreshes++
               const value = await fetchUncachedProgramDetails(item, channel)
               if (value && Object.keys(value).length) {
                 writeDetailCache(file, { savedAt: Date.now(), usedAt: Date.now(), value })
+                detailAttempted.set(key, value)
                 return value
               }
+              if (stale) { detailStats.staleFallbacks++; detailAttempted.set(key, stale) }
               return stale || value
             })()
             detailPending.set(key, pending)
@@ -747,6 +805,7 @@ jobs:
 
       - name: Restore TVGuide and TVMaze response caches
         uses: actions/cache/restore@v4
+        continue-on-error: true
         with:
           path: |
             ${{ runner.temp }}/tivimate-detail-cache
@@ -935,12 +994,14 @@ jobs:
           const xml = fs.readFileSync(guidePath, 'utf8')
           let cache = {}
 
-          if (fs.existsSync(cachePath) || fs.existsSync(legacyCachePath)) {
+          for (const candidate of [cachePath, legacyCachePath]) {
             try {
-              cache = JSON.parse(fs.readFileSync(fs.existsSync(cachePath) ? cachePath : legacyCachePath, 'utf8'))
-            } catch {
-              cache = {}
-            }
+              const value = JSON.parse(fs.readFileSync(candidate, 'utf8'))
+              if (value && typeof value === 'object' && !Array.isArray(value)) {
+                cache = value
+                break
+              }
+            } catch {}
           }
 
           const cacheTimes = cache.__savedAt || (cache.__savedAt = {})
@@ -1534,7 +1595,10 @@ jobs:
             }
 
             fs.writeFileSync(guidePath, out.join(''))
-            fs.writeFileSync(cachePath, JSON.stringify(cache, null, 2))
+            try {
+              fs.writeFileSync(cachePath + '.tmp', JSON.stringify(cache, null, 2))
+              fs.renameSync(cachePath + '.tmp', cachePath)
+            } catch (error) { console.warn('[TVMAZE CACHE WRITE] ' + error.message) }
 
             console.log('[TVMAZE] missing-only enrichment complete')
             console.log(`[TVMAZE] programmes scanned: ${stats.programmes}`)
@@ -1564,6 +1628,7 @@ jobs:
       - name: Save TVGuide and TVMaze response caches
         if: ${{ always() }}
         uses: actions/cache/save@v4
+        continue-on-error: true
         with:
           path: |
             ${{ runner.temp }}/tivimate-detail-cache
