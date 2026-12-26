@@ -427,7 +427,7 @@ jobs:
               with gzip.open(
                   OUTPUT_GZ + ".tmp",
                   "wb",
-                  compresslevel=6
+                  compresslevel=9
               ) as target:
 
                   while True:
@@ -476,8 +476,150 @@ jobs:
           path: ${{ runner.temp }}/master-guide-cache
           key: master-guide-v1-${{ hashFiles('.github/workflows/master-guide.yml') }}-${{ github.run_id }}-${{ github.run_attempt }}
 
+      - name: Publish complete master guide to GitHub Releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 <<'PYTHON'
+          import hashlib
+          import json
+          import os
+          import shutil
+          import subprocess
+          import tempfile
+          import time
+          from pathlib import Path
+
+          repo = os.environ["GITHUB_REPOSITORY"]
+          tag = "master-guide"
+          final_name = "Master.xml.gz"
+          pending_name = "Master.pending.xml.gz"
+          previous_name = "Master.previous.xml.gz"
+          guide = Path("guides") / final_name
+          size = guide.stat().st_size
+          if size >= 2 * 1024 ** 3:
+              raise SystemExit("Master guide exceeds the 2 GiB release-asset limit")
+
+          def digest(path):
+              h = hashlib.sha256()
+              with path.open("rb") as f:
+                  for chunk in iter(lambda: f.read(1024 * 1024), b""):
+                      h.update(chunk)
+              return "sha256:" + h.hexdigest()
+
+          expected = digest(guide)
+
+          def gh(*args):
+              return subprocess.check_output(["gh", *args], text=True, stderr=subprocess.PIPE)
+
+          def release():
+              return json.loads(gh("api", f"repos/{repo}/releases/tags/{tag}"))
+
+          def assets():
+              return {a["name"]: a for a in release().get("assets", [])}
+
+          def rename(asset, name):
+              gh("api", "-X", "PATCH", f"repos/{repo}/releases/assets/{asset['id']}", "-f", f"name={name}")
+
+          def delete(asset):
+              gh("api", "-X", "DELETE", f"repos/{repo}/releases/assets/{asset['id']}")
+
+          def matches(asset):
+              return bool(asset and asset.get("state") == "uploaded" and
+                          asset.get("size") == size and asset.get("digest") == expected)
+
+          def recover():
+              existing = assets()
+              if final_name not in existing and previous_name in existing:
+                  rename(existing[previous_name], final_name)
+
+          try:
+              info = release()
+          except subprocess.CalledProcessError as exc:
+              if "404" not in (exc.stderr or ""):
+                  raise
+              gh("release", "create", tag, "--repo", repo, "--target", "main",
+                 "--title", "Master Combined TV Guide", "--notes",
+                 "Automatically updated full XMLTV guide.", "--latest=false")
+              info = release()
+
+          if info.get("draft") or info.get("immutable"):
+              raise SystemExit("Master guide release must be public and mutable")
+
+          # Protect the previous published file while uploading a new one.
+          # Only the verified temporary asset is promoted to the stable URL.
+          recover()
+          if matches(assets().get(final_name)):
+              print("Release guide already up to date.")
+          else:
+              with tempfile.TemporaryDirectory() as temp:
+                  pending = Path(temp) / pending_name
+                  shutil.copyfile(guide, pending)
+                  for attempt in range(1, 4):
+                      try:
+                          gh("release", "upload", tag, str(pending), "--repo", repo, "--clobber")
+                          break
+                      except subprocess.CalledProcessError:
+                          if attempt == 3:
+                              raise
+                          time.sleep(10)
+
+                  current = assets()
+                  uploaded = current.get(pending_name)
+                  if not uploaded or uploaded.get("state") != "uploaded" or uploaded.get("size") != size:
+                      raise SystemExit("Uploaded master release asset failed size/state validation")
+                  if uploaded.get("digest"):
+                      if uploaded["digest"] != expected:
+                          raise SystemExit("Uploaded master release asset failed checksum validation")
+                  else:
+                      verify = Path(temp) / "verify"
+                      verify.mkdir()
+                      gh("release", "download", tag, "--repo", repo, "--pattern", pending_name,
+                         "--dir", str(verify))
+                      if digest(verify / pending_name) != expected:
+                          raise SystemExit("Downloaded master release asset failed checksum validation")
+
+                  if previous_name in current:
+                      if final_name not in current:
+                          raise SystemExit("Cannot remove backup without a current release asset")
+                      delete(current[previous_name])
+                  try:
+                      if final_name in current:
+                          rename(current[final_name], previous_name)
+                      rename(uploaded, final_name)
+                  except Exception:
+                      # A failed API response may follow a successful rename.
+                      # Restore the old asset only if the canonical name is absent.
+                      recover()
+                      raise
+
+                  published = assets().get(final_name)
+                  if not published or published["id"] != uploaded["id"] or published.get("size") != size:
+                      raise SystemExit("Master release publication could not be confirmed")
+                  if published.get("digest") and published["digest"] != expected:
+                      raise SystemExit("Published master release checksum mismatch")
+
+              # Keep the latest previous asset for recovery. It is replaced
+              # only after the next complete upload has been verified.
+
+          print(f"Master guide release: https://github.com/{repo}/releases/download/{tag}/{final_name}")
+          print(f"Published compressed size: {size:,} bytes")
+          PYTHON
+
       - name: Commit and publish master guide
         run: |
+          set -euo pipefail
+
+          # Retain the original raw GitHub URL when the file fits.
+          # Above the Git blob limit, the full release asset is authoritative.
+          SIZE=$(stat -c %s guides/Master.xml.gz)
+          if [ "$SIZE" -ge 104857600 ]; then
+            echo "::notice::Master guide exceeds Git file limit; full guide published to the release instead."
+            echo "https://github.com/$GITHUB_REPOSITORY/releases/download/master-guide/Master.xml.gz"
+            echo "The old raw GitHub guide remains unchanged."
+            exit 0
+          fi
+
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
