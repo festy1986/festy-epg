@@ -687,9 +687,6 @@ jobs:
         run: |
           cd epg
 
-          if [ -s ../guides/TVPassport.xml ]; then
-          fi
-
           rm -f ../guides/TVPassport.xml
           rm -f ../guides/TVPassport.pass*.xml
           rm -f ../guides/TVPassport.pass*.log
