@@ -44,11 +44,25 @@ jobs:
         with:
           fetch-depth: 1
 
+      - name: Restore master guide cache
+        uses: actions/cache/restore@v4
+        continue-on-error: true
+        with:
+          path: ${{ runner.temp }}/master-guide-cache
+          key: master-guide-v1-${{ hashFiles('.github/workflows/master-guide.yml') }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            master-guide-v1-${{ hashFiles('.github/workflows/master-guide.yml') }}-
+
       - name: Combine all individual TV guides
+        id: combine
         run: |
           python3 <<'PY'
           import copy
           import gzip
+          import hashlib
+          import json
+          import shutil
+          import tempfile
           import os
           import re
           import xml.etree.ElementTree as ET
@@ -76,6 +90,47 @@ jobs:
               if path.endswith(".gz"):
                   return gzip.open(path, "rb")
               return open(path, "rb")
+
+          CACHE_DIR = os.path.join(os.environ.get("RUNNER_TEMP", tempfile.gettempdir()), "master-guide-cache")
+          CACHE_MANIFEST = os.path.join(CACHE_DIR, "manifest.json")
+          CACHE_OUTPUT = os.path.join(CACHE_DIR, "Master.xml.gz")
+          CACHE_VERSION = 1
+
+          def sha256_stream(stream):
+              digest = hashlib.sha256()
+              for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+                  digest.update(chunk)
+              return digest.hexdigest()
+
+          def source_fingerprint(path):
+              # Hash decompressed bytes, so a gzip timestamp alone is not a change.
+              with open_xml(path) as stream:
+                  return sha256_stream(stream)
+
+          def file_fingerprint(path):
+              with open(path, "rb") as stream:
+                  return sha256_stream(stream)
+
+          def read_manifest():
+              try:
+                  with open(CACHE_MANIFEST, encoding="utf-8") as stream:
+                      manifest = json.load(stream)
+                  if isinstance(manifest, dict) and manifest.get("version") == CACHE_VERSION:
+                      return manifest
+              except (OSError, ValueError, TypeError):
+                  pass
+              return {}
+
+          def record_cache_updated():
+              if os.environ.get("GITHUB_OUTPUT"):
+                  with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as stream:
+                      stream.write("cache_updated=true\n")
+
+          cached_manifest = read_manifest()
+          cached_sources = cached_manifest.get("sources", {})
+          if not isinstance(cached_sources, dict):
+              cached_sources = {}
+          current_sources = {}
 
           def local_name(tag):
               return tag.rsplit("}", 1)[-1]
@@ -117,38 +172,60 @@ jobs:
               )
 
               try:
-                  source_channel_count = 0
-                  source_programme_count = 0
+                  digest = source_fingerprint(path)
+                  cached = cached_sources.get(path)
+                  if (
+                      isinstance(cached, dict)
+                      and cached.get("label") == source_label
+                      and cached.get("sha256") == digest
+                      and type(cached.get("channels")) is int
+                      and cached["channels"] >= 0
+                      and type(cached.get("programmes")) is int
+                      and cached["programmes"] >= 0
+                  ):
+                      source_channel_count = cached["channels"]
+                      source_programme_count = cached["programmes"]
+                      print(f"[VALIDATION CACHE HIT] {source_label}", flush=True)
+                  else:
+                      source_channel_count = 0
+                      source_programme_count = 0
 
-                  with open_xml(path) as stream:
-                      root = None
+                      with open_xml(path) as stream:
+                          root = None
 
-                      for event, elem in ET.iterparse(
-                          stream,
-                          events=("start", "end")
-                      ):
+                          for event, elem in ET.iterparse(
+                              stream,
+                              events=("start", "end")
+                          ):
 
-                          if root is None:
-                              root = elem
+                              if root is None:
+                                  root = elem
 
-                              if local_name(root.tag) != "tv":
-                                  raise ValueError(
-                                      "Expected XMLTV root <tv>"
-                                  )
+                                  if local_name(root.tag) != "tv":
+                                      raise ValueError(
+                                          "Expected XMLTV root <tv>"
+                                      )
 
-                          if event == "end":
+                              if event == "end":
 
-                              kind = local_name(elem.tag)
+                                  kind = local_name(elem.tag)
 
-                              if kind == "channel":
-                                  source_channel_count += 1
-                                  elem.clear()
-                                  root.clear()
+                                  if kind == "channel":
+                                      source_channel_count += 1
+                                      elem.clear()
+                                      root.clear()
 
-                              elif kind == "programme":
-                                  source_programme_count += 1
-                                  elem.clear()
-                                  root.clear()
+                                  elif kind == "programme":
+                                      source_programme_count += 1
+                                      elem.clear()
+                                      root.clear()
+
+                  current_sources[path] = {
+                      "label": source_label,
+                      "sha256": digest,
+                      "channels": source_channel_count,
+                      "programmes": source_programme_count,
+                  }
 
                   valid_sources.append(source_label)
 
@@ -213,6 +290,25 @@ jobs:
               "All source guides passed validation.",
               flush=True
           )
+
+          # Reuse an exact previous merge only if ALL inputs match and the
+          # stored compressed output passes its checksum and gzip validation.
+          if current_sources == cached_sources and cached_manifest.get("output_sha256"):
+              try:
+                  os.makedirs("guides", exist_ok=True)
+                  if file_fingerprint(CACHE_OUTPUT) != cached_manifest["output_sha256"]:
+                      raise ValueError("Cached master checksum mismatch")
+                  with gzip.open(CACHE_OUTPUT, "rb") as source, open(OUTPUT + ".tmp", "wb") as target:
+                      shutil.copyfileobj(source, target, length=1024 * 1024)
+                  shutil.copyfile(CACHE_OUTPUT, OUTPUT_GZ + ".tmp")
+                  os.replace(OUTPUT + ".tmp", OUTPUT)
+                  os.replace(OUTPUT_GZ + ".tmp", OUTPUT_GZ)
+                  print("[MASTER CACHE HIT] All 12 source guides are unchanged.", flush=True)
+                  print(f"Channels: {cached_manifest.get('channels')}")
+                  print(f"Programmes: {cached_manifest.get('programmes')}")
+                  raise SystemExit(0)
+              except (OSError, EOFError, ValueError) as exc:
+                  print(f"[MASTER CACHE MISS] {exc}; rebuilding normally.", flush=True)
 
           name_sources = defaultdict(set)
           source_channels = []
@@ -344,12 +440,41 @@ jobs:
 
           os.replace(OUTPUT_GZ + ".tmp", OUTPUT_GZ)
 
+          # Cache only a successful, fully validated rebuild. A cache failure
+          # must not stop the normal publication step.
+          try:
+              os.makedirs(CACHE_DIR, exist_ok=True)
+              shutil.copyfile(OUTPUT_GZ, CACHE_OUTPUT + ".tmp")
+              os.replace(CACHE_OUTPUT + ".tmp", CACHE_OUTPUT)
+              manifest = {
+                  "version": CACHE_VERSION,
+                  "sources": current_sources,
+                  "output_sha256": file_fingerprint(CACHE_OUTPUT),
+                  "channels": channel_count,
+                  "programmes": programme_count,
+              }
+              with open(CACHE_MANIFEST + ".tmp", "w", encoding="utf-8") as stream:
+                  json.dump(manifest, stream, sort_keys=True)
+              os.replace(CACHE_MANIFEST + ".tmp", CACHE_MANIFEST)
+              record_cache_updated()
+              print("[MASTER CACHE SAVED] Validated sources and merged guide.", flush=True)
+          except (OSError, ValueError) as exc:
+              print(f"[MASTER CACHE WRITE] {exc}; continuing publication.", flush=True)
+
           print(f"Master guide: {OUTPUT}")
           print(f"Compressed guide: {OUTPUT_GZ}")
           print(f"Channels: {channel_count}")
           print(f"Programmes: {programme_count}")
 
           PY
+
+      - name: Save master guide cache
+        if: steps.combine.outputs.cache_updated == 'true'
+        uses: actions/cache/save@v4
+        continue-on-error: true
+        with:
+          path: ${{ runner.temp }}/master-guide-cache
+          key: master-guide-v1-${{ hashFiles('.github/workflows/master-guide.yml') }}-${{ github.run_id }}-${{ github.run_attempt }}
 
       - name: Commit and publish master guide
         run: |
@@ -395,3 +520,4 @@ jobs:
 
           echo "Failed to publish master guide after 5 attempts."
           exit 1
+

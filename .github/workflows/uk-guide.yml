@@ -72,35 +72,36 @@ jobs:
           set -euo pipefail
           mkdir -p uk/source uk/work guides
 
-          # The source delivers schedule and metadata together in one XML file.
-          # Revalidate on every run; reuse the entire response only on HTTP 304.
+          # Revalidate the schedule every run. Only reuse it on HTTP 304.
           CACHE=uk/metadata-cache/source
           mkdir -p "$CACHE"
-          rm -f "$CACHE/next.xml" "$CACHE/next.etag"
+          rm -f "$CACHE/next.xml.gz" "$CACHE/next.etag" "$CACHE/next.xml"
           args=()
-          if [ -s "$CACHE/gb.xml" ] && [ -s "$CACHE/gb.etag" ]; then
-            args+=(--etag-compare "$CACHE/gb.etag")
+          if [ -s "$CACHE/uk.xml" ] && [ -s "$CACHE/uk.etag" ]; then
+            args+=(--etag-compare "$CACHE/uk.etag")
           fi
           status=$(curl -L --fail --retry 5 --retry-delay 10 \
             --progress-bar "${args[@]}" --etag-save "$CACHE/next.etag" \
             --write-out '%{http_code}' \
-            https://iptv-epg.org/files/epg-gb.xml \
-            -o "$CACHE/next.xml")
-          if [ "$status" = 304 ] && [ -s "$CACHE/gb.xml" ]; then
+            https://iptv-epg.org/files/epg-uk.xml.gz \
+            -o "$CACHE/next.xml.gz")
+          if [ "$status" = 304 ] && [ -s "$CACHE/uk.xml" ]; then
             echo '[SOURCE CACHE HIT] Server confirmed unchanged guide'
-          elif [ "$status" = 200 ] && [ -s "$CACHE/next.xml" ]; then
-            mv "$CACHE/next.xml" "$CACHE/gb.xml"
-            rm -f "$CACHE/gb.etag"
+          elif [ "$status" = 200 ] && [ -s "$CACHE/next.xml.gz" ]; then
+            gzip -dc "$CACHE/next.xml.gz" > "$CACHE/next.xml"
+            test -s "$CACHE/next.xml"
+            mv "$CACHE/next.xml" "$CACHE/uk.xml"
+            rm -f "$CACHE/uk.etag"
             if [ -s "$CACHE/next.etag" ]; then
-              mv "$CACHE/next.etag" "$CACHE/gb.etag"
+              mv "$CACHE/next.etag" "$CACHE/uk.etag"
             fi
             echo '[SOURCE CACHE REFRESH] Fresh schedule and metadata'
           else
             echo "Unexpected source response: $status" >&2
             exit 1
           fi
-          cp "$CACHE/gb.xml" uk/source/gb.xml
-          rm -f "$CACHE/next.xml" "$CACHE/next.etag"
+          cp "$CACHE/uk.xml" uk/source/gb.xml
+          rm -f "$CACHE/next.xml.gz" "$CACHE/next.etag" "$CACHE/next.xml"
 
           test -s uk/source/gb.xml
           ls -lh uk/source/gb.xml
@@ -1334,7 +1335,7 @@ jobs:
           for attempt in 1 2 3 4 5 6 7 8 9 10; do
             echo "Publish attempt $attempt"
 
-            git fetch --depth=1 origin main:refs/remotes/origin/main
+            git fetch origin main
             git reset --hard origin/main
             tar -xzf "$PACKAGE" -C .
 
