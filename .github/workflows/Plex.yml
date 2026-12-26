@@ -20,25 +20,7 @@ jobs:
       - name: Checkout repo
         uses: actions/checkout@v4
         with:
-          fetch-depth: 1
-
-      - name: Snapshot previous guide for 48-hour retention
-        shell: bash
-        env:
-          PREVIOUS_COMPRESSED: guides/Plex.xml.gz
-          PREVIOUS_PLAIN: guides/Plex.xml
-        run: |
-          set -euo pipefail
-          mkdir -p "$RUNNER_TEMP/guide-retention"
-          if [ -s "$PREVIOUS_COMPRESSED" ]; then
-            cp "$PREVIOUS_COMPRESSED" "$RUNNER_TEMP/guide-retention/previous-guide.gz"
-            echo "Previous guide snapshot saved from $PREVIOUS_COMPRESSED"
-          elif [ -s "$PREVIOUS_PLAIN" ]; then
-            cp "$PREVIOUS_PLAIN" "$RUNNER_TEMP/guide-retention/previous-guide.xml"
-            echo "Previous guide snapshot saved from $PREVIOUS_PLAIN"
-          else
-            echo "No previous guide found; first-run retention will be skipped"
-          fi
+          fetch-depth: 0
 
       - name: Clone IPTV-org EPG engine
         run: |
@@ -567,166 +549,93 @@ jobs:
             exit 1
           fi
 
-      - name: Restore Plex metadata cache
+      - name: Restore original Plex schedule cache
         uses: actions/cache/restore@v4
-        continue-on-error: true
         with:
-          path: plex-metadata-cache
-          key: plex-metadata-v1-${{ github.run_id }}-${{ github.run_attempt }}
+          path: epg/.plex-source-cache
+          key: plex-source-v1-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: |
-            plex-metadata-v1-
+            plex-source-v1-
 
-      - name: Install conditional source cache
+      - name: Install original schedule cache in the EPG queue
         run: |
-          cat > epg/plex-source-cache.cjs <<'CACHEJS'
-          const fs = require('fs')
-          const path = require('path')
-          const crypto = require('crypto')
-          const dir = path.resolve(__dirname, '../plex-metadata-cache/source')
-          try { fs.mkdirSync(dir, {recursive:true}) } catch (error) { console.warn('[SOURCE CACHE DIRECTORY] ' + error.message) }
-          const keyFor = url => crypto.createHash('sha256').update(url).digest('hex')
-          function read(key) { try { return JSON.parse(fs.readFileSync(path.join(dir,key+'.json'),'utf8')) } catch { return null } }
-          function save(key,value) { try { const f=path.join(dir,key+'.json'); const tmp=f+'.'+process.pid+'.tmp'; fs.writeFileSync(tmp,JSON.stringify(value)); fs.renameSync(tmp,f) } catch (error) { console.warn('[SOURCE CACHE WRITE] ' + error.message) } }
-          const pending = new Map()
-          async function conditional(url, load) {
-            const key=keyFor(url)
-            if(pending.has(key)) return pending.get(key)
-            const task=(async()=>{
-              const entry=read(key)
-              const old=entry?.data!=null ? entry : null
-              const headers={}
-              if(old?.etag) headers['If-None-Match']=old.etag
-              if(old?.modified) headers['If-Modified-Since']=old.modified
-              const response=await load(headers)
-              if(response.status===304 && old) { save(key,old); console.log('[SOURCE CACHE HIT]'); return {...response,status:200,statusText:'OK',data:old.data} }
-              if(response.status===304) return load({})
-              if(response.status===200 && response.data!=null && !Buffer.isBuffer(response.data) && (typeof response.data==='string' || Array.isArray(response.data) || Object.getPrototypeOf(response.data)===Object.prototype)) save(key,{data:response.data,etag:response.headers?.etag||'',modified:response.headers?.['last-modified']||''})
-              return response
-            })()
-            pending.set(key,task)
-            try{return await task}finally{pending.delete(key)}
-          }
-          module.exports={conditional}
-          // The EPG engine uses axios; leave non-source requests untouched.
-          if(process.env.PLEX_SOURCE_CACHE==='1') {
-            try {
-              const axios=require('axios')
-              const original=typeof axios.getAdapter==='function' ? axios.getAdapter(axios.defaults.adapter) : axios.defaults.adapter
-              if(typeof original!=='function') throw new Error('Axios adapter unavailable')
-              axios.defaults.adapter=async config=>{
-                const url=axios.getUri(config)
-                let hostname
-                try { hostname=new URL(url).hostname } catch { return original(config) }
-                if(!/(^|\.)(plex\.tv|xumo\.tv|xumo\.com)$/i.test(hostname)||String(config.method||'get').toLowerCase()!=='get'||!['','text','json'].includes(config.responseType||'')) return original(config)
-                return conditional(url,async headers=>original({...config,headers:{...config.headers,...headers},validateStatus:status=>status===304||(config.validateStatus?config.validateStatus(status):status>=200&&status<300)}))
-              }
-            } catch (error) {
-              console.warn('[SOURCE CACHE DISABLED] ' + error.message)
-            }
-          }
-          CACHEJS
+          python3 <<'PYEOF'
+          from pathlib import Path
+          p = Path('epg/scripts/commands/epg/grab.ts')
+          s = p.read_text()
+          anchor = '      channels.add(channel)'
+          assert s.count(anchor) == 1, 'Unexpected upstream queue structure; cannot safely install source cache'
+          s = "import * as fs from 'node:fs'\nimport { createHash } from 'node:crypto'\n" + s
+          s = s.replace(anchor, anchor + """
+                const cacheDir = '.plex-source-cache'
+                fs.mkdirSync(cacheDir, { recursive: true })
+                const cacheKey = createHash('sha256').update(JSON.stringify([
+                  channel.site, channel.site_id, channel.xmltv_id, channel.lang, channel.name,
+                  date.format('YYYY-MM-DD'), fs.readFileSync(channel.getConfigPath(), 'utf8')
+                ])).digest('hex')
+                const cacheFile = path.join(cacheDir, cacheKey + '.json')
+                // Refresh near-term listings every three hours; future dates every 24 hours.
+                const daysAhead = date.startOf('day').diff(dayjs.utc().startOf('day'), 'day')
+                const ttlMs = (daysAhead <= 1 ? 3 : 24) * 60 * 60 * 1000
+                try {
+                  const cached = JSON.parse(fs.readFileSync(cacheFile, 'utf8'))
+                  if (Date.now() - cached.fetchedAt < ttlMs && Array.isArray(cached.programmes) && cached.programmes.length) {
+                    const restored = cached.programmes.map((raw: any) => new Program(raw))
+                    for (const programme of restored) programs.add(programme)
+                    logger.info(`[SOURCE CACHE HIT] ${channel.xmltv_id} ${date.format('YYYY-MM-DD')} (${cached.programmes.length} programs)`)
+                    return
+                  }
+                } catch (_) { /* absent or invalid cache: retrieve from source */ }
+                let sourceFailed = false
+          """)
+          callback = '          if (error) {'
+          assert s.count(callback) == 1
+          s = s.replace(callback, callback + '\n            sourceFailed = true')
+          anchor = '      programs.concat(_programs)'
+          assert s.count(anchor) == 1
+          s = s.replace(anchor, anchor + """
+                if (!sourceFailed && channelPrograms.length) {
+                  const tmp = cacheFile + '.tmp'
+                  fs.writeFileSync(tmp, JSON.stringify({
+                    fetchedAt: Date.now(), programmes: channelPrograms.map(program => program.toObject())
+                  }))
+                  fs.renameSync(tmp, cacheFile)
+                }
+          """)
+          p.write_text(s)
+          PYEOF
 
-      - name: Grab Plex guide (single selected scrape)
-        env:
-          PLEX_SOURCE_CACHE: "1"
-          NODE_OPTIONS: --require=${{ github.workspace }}/epg/plex-source-cache.cjs
+      - name: Grab Plex guide once
         run: |
           cd epg
-
           rm -f ../guides/Plex.xml
-          rm -f ../guides/Plex.pass*.xml
-          rm -f ../guides/Plex.pass*.log
-          rm -f ../guides/Plex.pass*.count
+          mkdir -p .plex-source-cache
+          find .plex-source-cache -type f -mtime +3 -delete
+          set -o pipefail
+          npm run grab -- --channels=../guides/plex.xml --output=../guides/Plex.xml --days=17 --maxConnections=5 2>&1 | tee ../guides/Plex.scrape.log
+          test -s ../guides/Plex.xml
+          grep -q '<programme ' ../guides/Plex.xml
 
-          run_pass() {
-            PASS_NAME="$1"
-            MAX_CONNECTIONS="$2"
+      - name: Save original Plex schedule cache
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: epg/.plex-source-cache
+          key: plex-source-v1-${{ github.run_id }}-${{ github.run_attempt }}
 
-            echo ""
-            echo "============================================================"
-            echo "Starting Plex $PASS_NAME"
-            echo "maxConnections=$MAX_CONNECTIONS"
-            echo "days=17"
-            echo "source=plex.tv"
-            echo "============================================================"
-
-            set +e
-            npm run grab -- \
-              --channels=../guides/plex.xml \
-              --output="../guides/Plex.${PASS_NAME}.xml" \
-              --days=17 \
-              --maxConnections="$MAX_CONNECTIONS" \
-              2>&1 | tee "../guides/Plex.${PASS_NAME}.log"
-
-            STATUS=${PIPESTATUS[0]}
-            set -e
-
-            if [ "$STATUS" -ne 0 ]; then
-              echo "Plex $PASS_NAME exited with status $STATUS"
-            fi
-
-            if [ ! -f "../guides/Plex.${PASS_NAME}.xml" ]; then
-              echo "Plex $PASS_NAME did not create an XML file"
-              echo "0" > "../guides/Plex.${PASS_NAME}.programmes.count"
-              echo "0" > "../guides/Plex.${PASS_NAME}.descriptions.count"
-              echo "999999" > "../guides/Plex.${PASS_NAME}.issues.count"
-              return 0
-            fi
-
-            PR=$(grep -c '<programme ' "../guides/Plex.${PASS_NAME}.xml" || true)
-            DESC=$(grep -c '<desc ' "../guides/Plex.${PASS_NAME}.xml" || true)
-
-            ISSUE_COUNT=$(grep -Eic 'ERR:|timeout|programs=0|\(0 programs\)|ECONNABORTED|ETIMEDOUT|ECONNRESET|ENOTFOUND|EAI_AGAIN| 408 | 429 | 500 | 502 | 503 | 504 ' "../guides/Plex.${PASS_NAME}.log" || true)
-
-            if [ "$PR" -lt 1 ]; then
-              ISSUE_COUNT=$((ISSUE_COUNT + 1000))
-            fi
-
-            echo "$PR" > "../guides/Plex.${PASS_NAME}.programmes.count"
-            echo "$DESC" > "../guides/Plex.${PASS_NAME}.descriptions.count"
-            echo "$ISSUE_COUNT" > "../guides/Plex.${PASS_NAME}.issues.count"
-
-            echo "Plex $PASS_NAME programmes: $PR"
-            echo "Plex $PASS_NAME descriptions: $DESC"
-            echo "Plex $PASS_NAME possible issues: $ISSUE_COUNT"
-          }
-
-          # Exactly one schedule scrape at the best observed historical setting:
-          # BACKUP speed (2 connections; 3141 programmes and 353 issues).
-          run_pass "single-selected" 2
-
-          PASS_NAME="single-selected"
-          SOURCE_FILE="../guides/Plex.${PASS_NAME}.xml"
-          PR=$(cat "../guides/Plex.${PASS_NAME}.programmes.count")
-          DESC=$(cat "../guides/Plex.${PASS_NAME}.descriptions.count")
-          ISSUES=$(cat "../guides/Plex.${PASS_NAME}.issues.count")
-
-          # Never publish an empty failed scrape. Retain the existing downstream
-          # coverage checks and previous-guide merge/validation where applicable.
-          if [ ! -s "$SOURCE_FILE" ] || [ "$PR" -lt 1 ]; then
-            echo "::error::The single schedule scrape produced no programmes; not publishing an empty guide."
-            exit 1
-          fi
-
-          echo "Single schedule scrape: BACKUP speed (2 connections; 3141 programmes and 353 issues)"
-          echo "Programmes: $PR"
-          echo "Descriptions: $DESC"
-          echo "Possible issues: $ISSUES"
-          cp "$SOURCE_FILE" "../guides/Plex.xml"
-
-          cd ..
-
-      - name: Cross-reference Combined Fast movie years only
+      - name: Apply Combined Fast metadata baseline to Plex schedule
         run: |
           node <<'EOF'
           const fs = require('fs')
           const zlib = require('zlib')
 
           const guidePath = 'guides/Plex.xml'
-          const outputPath = 'guides/.combined-fast-movie-years.json'
+          const trustPath = 'guides/.combined-fast-plex.json'
           const combinedUrl = 'https://raw.githubusercontent.com/festy1986/festy-epg/main/guides/combinedfast.xml.gz'
           const SLOT_TOLERANCE_MINUTES = 10
           const DURATION_TOLERANCE_MINUTES = 15
+          const RECEIPT_LIMIT = 300
+          // Only these confirmed movie/horror channels participate in Combined Fast.
           const COMBINED_FAST_CHANNELS = new Set([
             'mgm presents horror',
             'filmrise horror',
@@ -739,20 +648,25 @@ jobs:
             'universal monsters'
           ])
 
-          const decode = value => String(value || '')
-            .replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&apos;/g, "'")
-            .replace(/&lt;/g, '<').replace(/&gt;/g, '>')
+          const decode = value => String(value || '').replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>')
+          const escape = value => String(value || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
           const clean = value => decode(String(value || '').replace(/<[^>]+>/g, '')).replace(/\s+/g, ' ').trim()
+          const normalized = value => clean(value).toLowerCase().replace(/^the\s+/i, '').replace(/[^a-z0-9]+/g, ' ').trim()
           const attr = (block, name) => (block.match(new RegExp(`\\b${name}="([^"]*)"`, 'i')) || [])[1] || ''
           const tag = (block, name) => {
             const match = block.match(new RegExp(`<${name}\\b[^>]*>([\\s\\S]*?)<\\/${name}>`, 'i'))
             return match ? clean(match[1]) : ''
           }
-          const normalizedTitle = value => clean(value)
-            .replace(/\s*\((?:19|20)\d{2}\)\s*$/, '')
-            .toLowerCase().replace(/^the\s+/, '').replace(/[^a-z0-9]+/g, ' ').trim()
-          const isEpisodic = block => /<episode-num\b|<sub-title\b/i.test(block) ||
-            /\bS\d{1,2}E\d{1,3}\b/i.test(tag(block, 'desc'))
+          const tagBlock = (block, name) => (block.match(new RegExp(`<${name}\\b[^>]*>[\\s\\S]*?<\\/${name}>`, 'i')) || [])[0] || ''
+          const replaceTag = (block, name, value) => {
+            const replacement = `<${name} lang="en">${escape(value)}</${name}>`
+            const expression = new RegExp(`<${name}\\b[^>]*>[\\s\\S]*?<\\/${name}>`, 'i')
+            return expression.test(block) ? block.replace(expression, replacement) : block.replace(/<\/programme>\s*$/i, `  ${replacement}\n</programme>`)
+          }
+          const copyTag = (target, source, name) => {
+            const value = tag(source, name)
+            return value ? replaceTag(target, name, value) : target
+          }
           const programmeKey = block => `${attr(block, 'channel')}|${attr(block, 'start')}|${attr(block, 'stop')}`
           const parseMinutes = value => {
             const digits = String(value || '').match(/^\d{12,14}/)?.[0]
@@ -760,95 +674,159 @@ jobs:
             return Date.UTC(+digits.slice(0, 4), +digits.slice(4, 6) - 1, +digits.slice(6, 8), +digits.slice(8, 10), +digits.slice(10, 12)) / 60000
           }
           const duration = block => Math.max(0, parseMinutes(attr(block, 'stop')) - parseMinutes(attr(block, 'start')))
-          const sameSlot = (a, b) =>
-            Math.abs(parseMinutes(attr(a, 'start')) - parseMinutes(attr(b, 'start'))) <= SLOT_TOLERANCE_MINUTES &&
-            Math.abs(duration(a) - duration(b)) <= DURATION_TOLERANCE_MINUTES
-          function movieYear(block) {
-            const candidates = [
-              tag(block, 'date'),
-              tag(block, 'title'),
-              tag(block, 'desc')
-            ]
-            for (const value of candidates) {
-              const match = String(value || '').match(/\b((?:19|20)\d{2})\b/)
-              if (match) return Number(match[1])
+          const isEpisodic = block => /<episode-num\b|<sub-title\b/i.test(block) || /\bS\d{1,2}E\d{1,3}\b/i.test(tag(block, 'desc'))
+          const seriesName = block => normalized(tag(block, 'title').split(':')[0])
+          const sameSlot = (left, right) => Math.abs(parseMinutes(attr(left, 'start')) - parseMinutes(attr(right, 'start'))) <= SLOT_TOLERANCE_MINUTES && Math.abs(duration(left) - duration(right)) <= DURATION_TOLERANCE_MINUTES
+          const movieKey = block => normalized(tag(block, 'title'))
+
+          async function downloadCombined() {
+            const response = await fetch(combinedUrl, { headers: { Accept: 'application/gzip' } })
+            if (!response.ok) throw new Error(`Combined Fast download failed: HTTP ${response.status}`)
+            const compressed = Buffer.from(await response.arrayBuffer())
+            const xml = zlib.gunzipSync(compressed).toString('utf8')
+            if (!/<channel\b/i.test(xml) || !/<programme\b/i.test(xml)) throw new Error('Combined Fast guide is missing channels or programmes')
+            return xml
+          }
+
+          function channels(xml) {
+            const list = []
+            for (const block of xml.match(/<channel\b[\s\S]*?<\/channel>/gi) || []) {
+              const id = attr(block, 'id')
+              const name = tag(block, 'display-name')
+              if (id && name) list.push({ id, name, normalizedName: normalized(name) })
             }
-            return 0
+            return list
           }
 
           async function main() {
-            const { conditional } = require('./epg/plex-source-cache.cjs')
-            const response = await conditional(combinedUrl, async headers => {
-              const r = await fetch(combinedUrl, { headers: { Accept: 'application/gzip', ...headers } })
-              if (!r.ok && r.status !== 304) throw new Error(`Combined Fast download failed: HTTP ${r.status}`)
-              return { status: r.status, headers: Object.fromEntries(r.headers), data: r.status === 304 ? null : Buffer.from(await r.arrayBuffer()).toString('base64') }
-            })
-            const combinedXml = zlib.gunzipSync(Buffer.from(response.data, 'base64')).toString('utf8')
             const plexXml = fs.readFileSync(guidePath, 'utf8')
-            const plexChannels = [...plexXml.matchAll(/<channel\b[\s\S]*?<\/channel>/gi)].map(match => ({
-              id: attr(match[0], 'id'),
-              name: clean((match[0].match(/<display-name\b[^>]*>([\s\S]*?)<\/display-name>/i) || [])[1] || '')
-            }))
-            const combinedChannels = [...combinedXml.matchAll(/<channel\b[\s\S]*?<\/channel>/gi)].map(match => ({
-              id: attr(match[0], 'id'),
-              name: clean((match[0].match(/<display-name\b[^>]*>([\s\S]*?)<\/display-name>/i) || [])[1] || '')
-            }))
+            const combinedXml = await downloadCombined()
+            const plexChannels = channels(plexXml)
+            const combinedChannels = channels(combinedXml)
             const combinedById = new Map(combinedChannels.map(channel => [channel.id, channel]))
             const combinedByName = new Map()
             for (const channel of combinedChannels) {
-              const key = normalizedTitle(channel.name)
-              const matches = combinedByName.get(key) || []
+              const matches = combinedByName.get(channel.normalizedName) || []
               matches.push(channel)
-              combinedByName.set(key, matches)
+              combinedByName.set(channel.normalizedName, matches)
             }
 
+            // A channel is mapped only by identical ID, or by one unambiguous normalized name.
             const channelMap = new Map()
+            const channelReceipt = []
             for (const channel of plexChannels) {
-              const key = normalizedTitle(channel.name)
-              if (!COMBINED_FAST_CHANNELS.has(key)) continue
+              if (!COMBINED_FAST_CHANNELS.has(channel.normalizedName)) continue
               const byId = combinedById.get(channel.id)
-              const byName = combinedByName.get(key) || []
+              const byName = combinedByName.get(channel.normalizedName) || []
               const target = byId || (byName.length === 1 ? byName[0] : null)
-              if (target) channelMap.set(channel.id, target.id)
+              if (target) {
+                const method = byId ? 'ID' : 'NAME'
+                channelMap.set(channel.id, { combinedId: target.id, method, plexName: channel.name, combinedName: target.name })
+                channelReceipt.push({ status: 'MATCH', method, plexName: channel.name, combinedName: target.name })
+              } else {
+                channelReceipt.push({ status: 'NO MATCH', plexName: channel.name })
+              }
             }
 
             const combinedProgrammes = new Map()
-            for (const match of combinedXml.matchAll(/<programme\b[\s\S]*?<\/programme>/gi)) {
-              const block = match[0]
+            for (const block of combinedXml.match(/<programme\b[\s\S]*?<\/programme>/gi) || []) {
               const channel = attr(block, 'channel')
               const list = combinedProgrammes.get(channel) || []
               list.push(block)
               combinedProgrammes.set(channel, list)
             }
 
-            const years = {}
-            let checked = 0
-            let matched = 0
-            const parts = plexXml.split(/(<programme\b[\s\S]*?<\/programme>)/gi)
-            for (const block of parts) {
-              if (!/^<programme\b/i.test(block) || isEpisodic(block)) continue
-              const plexChannel = attr(block, 'channel')
-              const combinedChannel = channelMap.get(plexChannel)
-              if (!combinedChannel) continue
-              const plexTitle = normalizedTitle(tag(block, 'title'))
-              if (!plexTitle) continue
-              checked++
-              const candidates = (combinedProgrammes.get(combinedChannel) || []).filter(candidate =>
-                !isEpisodic(candidate) &&
-                normalizedTitle(tag(candidate, 'title')) === plexTitle &&
-                movieYear(candidate) &&
-                sameSlot(block, candidate)
-              )
-              const uniqueYears = [...new Set(candidates.map(movieYear))]
-              if (candidates.length && uniqueYears.length === 1) {
-                years[programmeKey(block)] = uniqueYears[0]
-                matched++
+            // Only a unique Combined Fast movie identity is eligible to seed a later repeat.
+            const movieIndex = new Map()
+            for (const [, mapping] of channelMap) {
+              for (const block of combinedProgrammes.get(mapping.combinedId) || []) {
+                if (isEpisodic(block) || !movieKey(block)) continue
+                const key = movieKey(block)
+                const signature = `${key}|${tag(block, 'desc')}`
+                const entries = movieIndex.get(key) || new Map()
+                entries.set(signature, block)
+                movieIndex.set(key, entries)
               }
             }
 
-            fs.writeFileSync(outputPath, JSON.stringify(years, null, 2))
-            console.log(`[COMBINED FAST YEAR CHECK] mappedChannels=${channelMap.size} checkedPlexMovies=${checked} matchedMovieYears=${matched}`)
-            console.log('[COMBINED FAST YEAR CHECK] Combined Fast is used only as a same-slot movie-year cross-reference; it does not change titles, descriptions, or programme times.')
+            const parts = plexXml.split(/(<programme\b[\s\S]*?<\/programme>)/gi)
+            const trusted = new Set()
+            const changes = []
+            const changeTotals = new Map()
+            const channelStats = new Map()
+            for (const [plexId, mapping] of channelMap) {
+              channelStats.set(plexId, { ...mapping, programmes: 0, directMovies: 0, repeatMovies: 0, tvInjected: 0, preservedPlexEpisodes: 0, leftAlone: 0, ambiguous: 0 })
+            }
+            const recordChange = (type, plex, title) => {
+              const channel = plexChannels.find(item => item.id === attr(plex, 'channel'))?.name || attr(plex, 'channel')
+              const start = attr(plex, 'start')
+              const key = `${channel}|${type}`
+              changeTotals.set(key, (changeTotals.get(key) || 0) + 1)
+              if (changes.length < RECEIPT_LIMIT) changes.push({ type, channel, start, title })
+            }
+            const stats = { mappedChannels: channelMap.size, directMovies: 0, repeatMovies: 0, tvInjected: 0, ambiguous: 0 }
+            for (let index = 0; index < parts.length; index++) {
+              if (!/^<programme\b/i.test(parts[index])) continue
+              let plex = parts[index]
+              const mapping = channelMap.get(attr(plex, 'channel'))
+              if (!mapping) continue
+              const channelStat = channelStats.get(attr(plex, 'channel'))
+              channelStat.programmes++
+              const candidates = (combinedProgrammes.get(mapping.combinedId) || []).filter(candidate => sameSlot(plex, candidate))
+              const direct = candidates.length === 1 ? candidates[0] : null
+              const plexIsTv = isEpisodic(plex)
+
+              if (plexIsTv) {
+                // A valid Plex episode identity is deliberately never overwritten.
+                channelStat.preservedPlexEpisodes++
+              } else if (direct && !isEpisodic(direct)) {
+                plex = copyTag(copyTag(plex, direct, 'title'), direct, 'desc')
+                trusted.add(programmeKey(plex))
+                stats.directMovies++
+                channelStat.directMovies++
+                recordChange('DIRECT MOVIE', plex, tag(plex, 'title'))
+              } else if (direct && isEpisodic(direct) && seriesName(plex) === seriesName(direct)) {
+                // Combined Fast fills a missing TV identity only; it never replaces Plex SxxExx.
+                for (const name of ['title', 'desc', 'sub-title', 'episode-num', 'date']) plex = copyTag(plex, direct, name)
+                trusted.add(programmeKey(plex))
+                stats.tvInjected++
+                channelStat.tvInjected++
+                recordChange('TV IDENTITY', plex, tag(plex, 'title'))
+              } else if (candidates.length > 1) {
+                stats.ambiguous++
+                channelStat.ambiguous++
+              } else if (!plexIsTv) {
+                const entries = movieIndex.get(movieKey(plex))
+                if (entries && entries.size === 1) {
+                  const repeat = [...entries.values()][0]
+                  if (Math.abs(duration(plex) - duration(repeat)) <= DURATION_TOLERANCE_MINUTES) {
+                    plex = copyTag(copyTag(plex, repeat, 'title'), repeat, 'desc')
+                    trusted.add(programmeKey(plex))
+                    stats.repeatMovies++
+                    channelStat.repeatMovies++
+                    recordChange('REPEAT MOVIE', plex, tag(plex, 'title'))
+                  } else {
+                    channelStat.leftAlone++
+                  }
+                } else channelStat.leftAlone++
+              } else {
+                channelStat.leftAlone++
+              }
+              parts[index] = plex
+            }
+            fs.writeFileSync(guidePath, parts.join(''))
+            fs.writeFileSync(trustPath, JSON.stringify({ trusted: [...trusted] }, null, 2))
+            for (const item of channelReceipt) {
+              if (item.status === 'MATCH') console.log(`[COMBINED FAST] CHANNEL MATCH by ${item.method}: Plex "${item.plexName}" -> Combined Fast "${item.combinedName}"`)
+              else console.log(`[COMBINED FAST] CHANNEL NO MATCH: Plex "${item.plexName}"`)
+            }
+            for (const change of changes) console.log(`[COMBINED FAST] ${change.type}: ${change.channel} | ${change.start} | ${change.title}`)
+            if (stats.directMovies + stats.repeatMovies + stats.tvInjected > changes.length) console.log(`[COMBINED FAST] RECEIPT TRUNCATED after ${RECEIPT_LIMIT} programme changes; per-channel totals follow.`)
+            for (const [key, count] of [...changeTotals.entries()].sort()) console.log(`[COMBINED FAST] TOTAL ${key}: ${count}`)
+            for (const item of [...channelStats.values()].sort((a, b) => a.plexName.localeCompare(b.plexName))) {
+              console.log(`[COMBINED FAST] RECEIPT ${item.plexName}: programmes=${item.programmes} directMovies=${item.directMovies} repeatMovies=${item.repeatMovies} tvInjected=${item.tvInjected} preservedPlexEpisodes=${item.preservedPlexEpisodes} leftAlone=${item.leftAlone} ambiguous=${item.ambiguous}`)
+            }
+            console.log(`[COMBINED FAST] targetChannels=${COMBINED_FAST_CHANNELS.size} mappedChannels=${stats.mappedChannels} directMovies=${stats.directMovies} repeatMovies=${stats.repeatMovies} tvInjected=${stats.tvInjected} ambiguous=${stats.ambiguous} trusted=${trusted.size}`)
           }
 
           main().catch(error => { console.error(error); process.exit(1) })
@@ -869,6 +847,7 @@ jobs:
 
           const xml = fs.readFileSync(guidePath, 'utf8')
           let cache = {}
+
           if (fs.existsSync(cachePath)) {
             try {
               cache = JSON.parse(fs.readFileSync(cachePath, 'utf8'))
@@ -877,48 +856,19 @@ jobs:
             }
           }
 
-          const metadataDir = 'plex-metadata-cache'
-          try { fs.mkdirSync(metadataDir, { recursive: true }) } catch (error) { console.warn('[CACHE DIRECTORY] ' + error.message) }
-          const metadataStats = { hits: 0, refreshes: 0, staleFallbacks: 0 }
-          process.on('exit', () => console.log('[METADATA CACHE] ' + JSON.stringify(metadataStats)))
-          async function persistentMetadata(url, loader) {
-            const identity = new URL(url)
-            identity.searchParams.delete('api_key')
-            const key = require('crypto').createHash('sha256').update(identity.toString()).digest('hex')
-            const file = `${metadataDir}/${key}.json`
-            const now = Date.now()
-            const day = 86400000
-            const ttl = /\/(episodes|season)(\/|$)/.test(identity.pathname) ? 7 : 30
-            let old = null
-            try { old = JSON.parse(fs.readFileSync(file, 'utf8')) } catch {}
-            if (!old || now - old.usedAt >= 90 * day || old.value == null) old = null
-            function save(value, fetchedAt) {
-              try {
-                fs.writeFileSync(file + '.tmp', JSON.stringify({ value, fetchedAt, usedAt: now }))
-                fs.renameSync(file + '.tmp', file)
-              } catch (error) { console.warn('[CACHE WRITE] ' + error.message) }
-            }
-            if (old && now - old.fetchedAt < ((Array.isArray(old.value) && !old.value.length) || (Array.isArray(old.value?.results) && !old.value.results.length) ? 1 : ttl) * day) {
-              metadataStats.hits++
-              save(old.value, old.fetchedAt)
-              return old.value
-            }
-            metadataStats.refreshes++
-            let value
-            try { value = await loader() } catch (error) {
-              if (!old) throw error
-            }
-            if (value != null) { save(value, now); return value }
-            if (old) {
-              metadataStats.staleFallbacks++
-              save(old.value, old.fetchedAt)
-              return old.value
-            }
-            return value ?? null
+          const cacheTimesPath = 'guides/.tvmaze-plex-cache-times.json'
+          let cacheTimes = {}
+          try { cacheTimes = JSON.parse(fs.readFileSync(cacheTimesPath, 'utf8')) } catch {}
+          function cachedValue(key, ttl) {
+            if (!Object.prototype.hasOwnProperty.call(cache, key)) return false
+            if (!cacheTimes[key] && cache[key] && (!Array.isArray(cache[key]) || cache[key].length)) cacheTimes[key] = Date.now()
+            return (Date.now() - Number(cacheTimes[key] || 0)) < ttl
+          }
+          function saveCache(key, value) {
+            cache[key] = value
+            cacheTimes[key] = Date.now()
           }
 
-
-          const plexMazeHints = new Map()
           const stats = {
             programmes: 0,
             skippedMovies: 0,
@@ -1051,7 +1001,7 @@ jobs:
 
           async function tvmazeSearchShow(title) {
             const key = `show:${normalize(title)}`
-            if (Object.prototype.hasOwnProperty.call(cache, key)) return cache[key]
+            if (cachedValue(key, cache[key] ? 30 * 86400000 : 86400000)) return cache[key]
 
             const url = `https://api.tvmaze.com/search/shows?q=${encodeURIComponent(title)}`
             const result = await fetchJsonWithRetries(url, `search ${title}`)
@@ -1072,27 +1022,23 @@ jobs:
 
             if (bestScore < 80) best = null
 
-            cache[key] = best
+            if (Array.isArray(result)) saveCache(key, best)
             await sleep(250)
             return best
           }
 
           async function tvmazeEpisodes(showId) {
             const key = `episodes:${showId}`
-            if (Object.prototype.hasOwnProperty.call(cache, key)) return cache[key]
+            if (cachedValue(key, 7 * 86400000)) return cache[key]
 
             const url = `https://api.tvmaze.com/shows/${showId}/episodes`
             const episodes = await fetchJsonWithRetries(url, `episodes ${showId}`)
-            cache[key] = Array.isArray(episodes) ? episodes : []
+            if (Array.isArray(episodes)) saveCache(key, episodes)
             await sleep(250)
-            return cache[key]
+            return Array.isArray(episodes) ? episodes : []
           }
 
           async function fetchJsonWithRetries(url, label) {
-            return persistentMetadata(url, () => fetchJsonWithRetriesUncached(url, label))
-          }
-
-          async function fetchJsonWithRetriesUncached(url, label) {
             const attempts = 4
 
             for (let attempt = 1; attempt <= attempts; attempt++) {
@@ -1408,7 +1354,18 @@ jobs:
               stats.programmes++
 
               let block = part
-              const title = cleanTitleForSearch(getTag(block, 'title'))
+              let title = cleanTitleForSearch(getTag(block, 'title'))
+              // Keep genuine colons; remove a trailing episode title only when independently confirmed.
+              const episodeEvidence = [getTag(block, 'sub-title'),
+                getTag(block, 'desc').match(/^(.+?)\s*-\s*S\d{1,2}E\d{1,3}(?=\.|$)/i)?.[1] || '']
+                .filter(Boolean).map(normalize)
+              for (const separator of [...title.matchAll(/:/g)].map(match => match.index).reverse()) {
+                const suffix = title.slice(separator + 1).trim()
+                if (suffix && episodeEvidence.includes(normalize(suffix))) {
+                  title = title.slice(0, separator).trim()
+                  break
+                }
+              }
 
               if (!title) {
                 out.push(block)
@@ -1441,7 +1398,6 @@ jobs:
               }
 
               stats.matchedShows++
-              if (normalize(show.name) === normalize(title)) plexMazeHints.set(title, show)
 
               const episodes = await tvmazeEpisodes(show.id)
               const episode = findEpisodeForProgramme(episodes, block)
@@ -1452,7 +1408,7 @@ jobs:
 
             fs.writeFileSync(guidePath, out.join(''))
             fs.writeFileSync(cachePath, JSON.stringify(cache, null, 2))
-            fs.writeFileSync(require('path').join(process.env.RUNNER_TEMP || '/tmp','plex-maze-hints.json'), JSON.stringify([...plexMazeHints]))
+            fs.writeFileSync(cacheTimesPath, JSON.stringify(cacheTimes))
 
             console.log('[TVMAZE] missing-only Plex enrichment complete')
             console.log(`[TVMAZE] programmes scanned: ${stats.programmes}`)
@@ -1774,12 +1730,15 @@ jobs:
           main().catch(err => { console.error(err); process.exit(1) })
           EOF
 
-      - name: Apply Plex title cleanup and preserve source metadata
+      - name: Apply Plex title cleanup and separated movie enrichment
+        env:
+          TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
         run: |
           node <<'EOF'
           const fs = require('fs')
           const guidePath = 'guides/Plex.xml'
           let xml = fs.readFileSync(guidePath, 'utf8')
+          const tmdbCache = new Map()
           const stats = { programmes: 0, annotations: 0, elvira: 0, tv: 0, movies: 0, movieDescriptions: 0 }
 
           const decodeXml = value => String(value || '')
@@ -1912,6 +1871,27 @@ jobs:
             }
           }
 
+          async function movieDetails(title, year) {
+            if (!process.env.TMDB_API_KEY || !title) return null
+            const key = `${normalize(title)}|${year || ''}`
+            if (tmdbCache.has(key)) return tmdbCache.get(key)
+            try {
+              const wanted = normalize(title)
+              const search = async suffix => {
+                const response = await fetch(`https://api.themoviedb.org/3/search/movie?api_key=${encodeURIComponent(process.env.TMDB_API_KEY)}&query=${encodeURIComponent(title)}${suffix}&include_adult=false&language=en-US&page=1`)
+                const data = response.ok ? await response.json() : null
+                return (data?.results || []).find(item => normalize(item.title || item.original_title) === wanted) || null
+              }
+              const result = (year ? await search(`&year=${encodeURIComponent(year)}`) : null) || await search('')
+              tmdbCache.set(key, result)
+              return result
+            } catch (error) {
+              console.log(`[TMDB] Lookup failed for "${title}": ${error.message}`)
+              tmdbCache.set(key, null)
+              return null
+            }
+          }
+
           async function cleanProgramme(block) {
             stats.programmes++
             let title = tag(block, 'title')
@@ -1934,12 +1914,24 @@ jobs:
             }
 
             if (seriesSignal) {
-              const separator = title.indexOf(':')
-              const seriesTitle = separator > 0 ? cleanSpaces(title.slice(0, separator)) : title
-              const episodeTitle = separator > 0 ? removeAnnotations(title.slice(separator + 1)) : subtitle
+              // A colon is part of many official show titles. Split only if an independent
+              // episode subtitle or packed episode prefix confirms the exact suffix.
+              const packedEpisode = description.match(/^(.+?)\s*-\s*S\d{1,2}E\d{1,3}(?=\.|$)/i)?.[1] || ''
+              const evidence = [subtitle, packedEpisode].filter(Boolean).map(normalize)
+              let seriesTitle = title
+              let episodeTitle = subtitle || packedEpisode
+              const separators = [...title.matchAll(/:/g)].map(match => match.index).reverse()
+              for (const separator of separators) {
+                const suffix = removeAnnotations(title.slice(separator + 1))
+                if (suffix && evidence.includes(normalize(suffix))) {
+                  seriesTitle = cleanSpaces(title.slice(0, separator))
+                  episodeTitle = suffix
+                  break
+                }
+              }
               description = packSeriesDescription(description, episodeTitle, code)
               title = seriesTitle
-              block = removeSeriesDisplayFields(block)
+              // Keep source identity until the final missing-only enrichment; remove display fields there.
               block = replaceCategories(block, ['Series'])
               stats.tv++
             }
@@ -1968,66 +1960,35 @@ jobs:
           main().catch(error => { console.error(error); process.exit(1) })
           EOF
 
-      - name: Restore and save TMDB missing-only metadata cache
-        uses: actions/cache@v4
-        continue-on-error: true
-        with:
-          path: ${{ runner.temp }}/festy-tmdb-missing-v1
-          key: tmdb-missing-v1-plex-${{ runner.os }}-${{ github.run_id }}-${{ github.run_attempt }}
-          restore-keys: |
-            tmdb-missing-v1-plex-${{ runner.os }}-
 
-      - name: Fill remaining Plex metadata from TMDB (one missing-only enrichment sweep)
+
+      - name: Fill remaining metadata with TMDb and finalize guide text
         env:
           TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
-          TMDB_API_TOKEN: ${{ secrets.TMDB_API_TOKEN }}
+          OMDB_API_KEY: ${{ secrets.OMDB_API_KEY }}
         run: |
           node <<'EOF'
           const fs = require('fs')
           const guidePath = 'guides/Plex.xml'
-          const combinedYearsPath = 'guides/.combined-fast-movie-years.json'
+          const combinedTrustPath = 'guides/.combined-fast-plex.json'
           const apiKey = process.env.TMDB_API_KEY || ''
+          const omdbApiKey = process.env.OMDB_API_KEY || ''
           const cache = new Map()
-          const metadataDir = 'plex-metadata-cache'
-          try { fs.mkdirSync(metadataDir, { recursive: true }) } catch (error) { console.warn('[CACHE DIRECTORY] ' + error.message) }
-          const metadataStats = { hits: 0, refreshes: 0, staleFallbacks: 0 }
-          process.on('exit', () => console.log('[METADATA CACHE] ' + JSON.stringify(metadataStats)))
-          async function persistentMetadata(url, loader) {
-            const identity = new URL(url)
-            identity.searchParams.delete('api_key')
-            const key = require('crypto').createHash('sha256').update(identity.toString()).digest('hex')
-            const file = `${metadataDir}/${key}.json`
-            const now = Date.now()
-            const day = 86400000
-            const ttl = /\/(episodes|season)(\/|$)/.test(identity.pathname) ? 7 : 30
-            let old = null
-            try { old = JSON.parse(fs.readFileSync(file, 'utf8')) } catch {}
-            if (!old || now - old.usedAt >= 90 * day || old.value == null) old = null
-            function save(value, fetchedAt) {
-              try {
-                fs.writeFileSync(file + '.tmp', JSON.stringify({ value, fetchedAt, usedAt: now }))
-                fs.renameSync(file + '.tmp', file)
-              } catch (error) { console.warn('[CACHE WRITE] ' + error.message) }
-            }
-            if (old && now - old.fetchedAt < ((Array.isArray(old.value) && !old.value.length) || (Array.isArray(old.value?.results) && !old.value.results.length) ? 1 : ttl) * day) {
-              metadataStats.hits++
-              save(old.value, old.fetchedAt)
-              return old.value
-            }
-            metadataStats.refreshes++
-            let value
-            try { value = await loader() } catch (error) {
-              if (!old) throw error
-            }
-            if (value != null) { save(value, now); return value }
-            if (old) {
-              metadataStats.staleFallbacks++
-              save(old.value, old.fetchedAt)
-              return old.value
-            }
-            return value ?? null
+          const omdbCache = new Map()
+          const wikidataCache = new Map()
+          const tmdbCachePath = 'guides/.tmdb-plex-cache.json'
+          let persistedTmdb = {}
+          try { persistedTmdb = JSON.parse(fs.readFileSync(tmdbCachePath, 'utf8')) } catch {}
+          function persistTmdb() {
+            const tmp = tmdbCachePath + '.tmp'
+            fs.writeFileSync(tmp, JSON.stringify(persistedTmdb))
+            fs.renameSync(tmp, tmdbCachePath)
           }
-
+          function tmdbCacheKey(url) {
+            const parsed = new URL(url)
+            parsed.searchParams.delete('api_key')
+            return parsed.pathname + '?' + parsed.searchParams.toString()
+          }
           const forcedMovieIds = new Map([
             ['puppet master', 26953],
             ['puppet master 5', 26958],
@@ -2035,52 +1996,16 @@ jobs:
             ['troll', 33061],
             ['murders in the rue morgue', 63512]
           ])
-          const stats = {
-            candidates: 0,
-            episodic: 0,
-            tmdbMatched: 0,
-            plexSynopsisPreserved: 0,
-            ambiguous: 0,
-            noMatch: 0,
-            categoriesRemoved: 0,
-            combinedYearUsed: 0
-          }
+          let nextApiRequestAt = 0
+          let omdbRequests = 0
+          let wikidataRequests = 0
+          const OMDB_REQUESTS_PER_RUN = 200
+          const WIKIDATA_REQUESTS_PER_RUN = 100
+          const stats = { candidates: 0, episodic: 0, matched: 0, tmdbMatched: 0, omdbMatched: 0, wikidataMatched: 0, ambiguous: 0, noMatch: 0, untrustedPlexCleared: 0, categoriesRemoved: 0, castRemoved: 0 }
 
-          const decode = value => String(value || '')
-            .replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&apos;/g, "'")
-            .replace(/&lt;/g, '<').replace(/&gt;/g, '>')
-          const escape = value => String(value || '')
-            .replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+          const decode = value => String(value || '').replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>')
+          const escape = value => String(value || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
           const clean = value => decode(String(value || '').replace(/<[^>]+>/g, '')).replace(/\s+/g, ' ').replace(/\s+([.,!?;:])/g, '$1').trim()
-
-          function tag(block, name) {
-            const match = block.match(new RegExp(`<${name}\\b[^>]*>([\\s\\S]*?)<\\/${name}>`, 'i'))
-            return match ? clean(match[1]) : ''
-          }
-          function replaceTag(block, name, value) {
-            const replacement = `<${name} lang="en">${escape(value)}</${name}>`
-            const expression = new RegExp(`<${name}\\b[^>]*>[\\s\\S]*?<\\/${name}>`, 'i')
-            return expression.test(block) ? block.replace(expression, replacement) : block.replace(/<\/programme>\s*$/i, `  ${replacement}\n</programme>`)
-          }
-          function canonicalKey(value) {
-            let result = clean(value)
-              .replace(/\s*\((?:19|20)\d{2}\)\s*$/, '')
-              .toLowerCase()
-              .replace(/^stephen king'?s\s+/i, '')
-              .replace(/^the\s+/i, '')
-            return result.replace(/[^a-z0-9]+/g, ' ').trim()
-          }
-          function titleVariants(title) {
-            const source = clean(title).replace(/\s*\((?:19|20)\d{2}\)\s*$/, '')
-            const variants = new Set([source])
-            for (let number = 1; number <= 99; number++) {
-              const forms = [String(number), roman(number), numberWords(number)].filter(Boolean)
-              const present = forms.find(form => new RegExp(`\\b${form.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'i').test(source))
-              if (!present) continue
-              for (const form of forms) variants.add(replaceToken(source, present, form))
-            }
-            return [...variants].filter(Boolean)
-          }
           const smallNumbers = ['', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen']
           const tensNumbers = ['', '', 'twenty', 'thirty', 'forty', 'fifty', 'sixty', 'seventy', 'eighty', 'ninety']
           function roman(number) {
@@ -2095,15 +2020,45 @@ jobs:
             if (value < 100) return `${tensNumbers[Math.floor(value / 10)]}${value % 10 ? ` ${smallNumbers[value % 10]}` : ''}`
             return ''
           }
-          function replaceToken(value, from, to) {
-            const escaped = from.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-            return value.replace(new RegExp(`\\b${escaped}\\b`, 'i'), to)
+          function numeralForms(number) {
+            return [String(number), roman(number), numberWords(number)].filter(Boolean)
           }
-          function programmeKey(block) {
-            const channel = (block.match(/\bchannel="([^"]*)"/i) || [])[1] || ''
-            const start = (block.match(/\bstart="([^"]*)"/i) || [])[1] || ''
-            const stop = (block.match(/\bstop="([^"]*)"/i) || [])[1] || ''
-            return `${channel}|${start}|${stop}`
+          function replaceToken(value, from, to, includePart) {
+            const escaped = from.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+            const pattern = includePart ? new RegExp(`\\b(?:part\\s+)?${escaped}\\b`, 'i') : new RegExp(`\\b${escaped}\\b`, 'i')
+            return value.replace(pattern, to)
+          }
+          function canonicalKey(value) {
+            let result = clean(value).toLowerCase().replace(/^stephen king'?s\s+/i, '').replace(/^the\s+/i, '').replace(/\bpart\s+/g, ' ')
+            for (let number = 1; number <= 99; number++) {
+              for (const form of numeralForms(number).sort((a, b) => b.length - a.length)) result = replaceToken(result, form.toLowerCase(), String(number), false)
+            }
+            return result.replace(/[^a-z0-9]+/g, ' ').trim()
+          }
+          function searchTitleVariants(title) {
+            const source = clean(title).replace(/^Stephen King'?s\s+/i, '')
+            const variants = new Set([clean(title), source])
+            for (let number = 1; number <= 99; number++) {
+              const forms = numeralForms(number)
+              const present = forms.find(form => new RegExp(`\\b${form.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'i').test(source))
+              if (!present) continue
+              for (const form of forms) {
+                variants.add(replaceToken(source, present, form, false))
+                variants.add(replaceToken(source, present, `Part ${form}`, true))
+              }
+            }
+            return [...variants].filter(Boolean)
+          }
+          const key = canonicalKey
+
+          function tag(block, name) {
+            const match = block.match(new RegExp(`<${name}\\b[^>]*>([\\s\\S]*?)<\\/${name}>`, 'i'))
+            return match ? clean(match[1]) : ''
+          }
+          function replaceTag(block, name, value) {
+            const replacement = `<${name} lang="en">${escape(value)}</${name}>`
+            const expression = new RegExp(`<${name}\\b[^>]*>[\\s\\S]*?<\\/${name}>`, 'i')
+            return expression.test(block) ? block.replace(expression, replacement) : block.replace(/<\/programme>\s*$/i, `  ${replacement}\n</programme>`)
           }
           function duration(block) {
             const start = (block.match(/\bstart="(\d{14})/) || [])[1]
@@ -2112,602 +2067,385 @@ jobs:
             const parse = value => Date.UTC(+value.slice(0, 4), +value.slice(4, 6) - 1, +value.slice(6, 8), +value.slice(8, 10), +value.slice(10, 12))
             return Math.max(0, Math.round((parse(stop) - parse(start)) / 60000))
           }
+          function programmeKey(block) {
+            const channel = (block.match(/\bchannel="([^"]*)"/i) || [])[1] || ''
+            const start = (block.match(/\bstart="([^"]*)"/i) || [])[1] || ''
+            const stop = (block.match(/\bstop="([^"]*)"/i) || [])[1] || ''
+            return `${channel}|${start}|${stop}`
+          }
           function isEpisodic(block, description) {
             return /<episode-num\b|<sub-title\b/i.test(block) || /\b(?:S\d{1,2}E\d{1,3}|S\d{1,2}|E\d{1,3})\b/i.test(description)
           }
-          function yearFrom(value) {
-            const match = String(value || '').match(/\b((?:19|20)\d{2})\b/)
-            return match ? Number(match[1]) : 0
+          function actorNames(description) {
+            const source = clean(description)
+            const groups = [...source.matchAll(/\(([^)]*)\)/g)].map(match => match[1])
+            // Plex often writes cast names directly in a sentence rather than in a
+            // parenthetical: “Patrick Swayze, C. Thomas Howell and Lea Thompson…”.
+            // Keep those names only as temporary match evidence; final output still
+            // uses the TMDb overview and never carries the cast list forward.
+            const proseNames = source.match(/\b[A-Z][A-Za-z'.’\-]+(?:\s+[A-Z][A-Za-z'.’\-]+){1,3}\b/g) || []
+            return [...groups.flatMap(group => group.split(/,|\band\b/i)), ...proseNames]
+              .map(name => clean(name))
+              .filter(name => /^[A-Z][A-Za-z'.’\-]+(?:\s+[A-Z][A-Za-z'.’\-]+){1,3}$/.test(name))
+          }
+          function stripActors(description) {
+            return clean(String(description || '')
+              .replace(/\s*\((?:[A-Z][A-Za-z'.’\-]+(?:\s+[A-Z][A-Za-z'.’\-]+){1,3})(?:\s*,\s*[A-Z][A-Za-z'.’\-]+(?:\s+[A-Z][A-Za-z'.’\-]+){1,3})+\)\s*/g, ' ')
+              .replace(/\s*\((?:[A-Z][A-Za-z'.’\-]+)(?:\s+[A-Z][A-Za-z'.’\-]+){1,3}\)\s*/g, ' ')
+              .replace(/\s*\b(?:with|starring|featuring)\s+[A-Z][A-Za-z'.’\-]+(?:\s+[A-Z][A-Za-z'.’\-]+){1,3}(?:\s*,\s*[A-Z][A-Za-z'.’\-]+(?:\s+[A-Z][A-Za-z'.’\-]+){1,3})*/gi, ' '))
+          }
+          function stripExtraCredits(description) {
+            let value = String(description || '')
+            const label = "(?:voices?\\s+of|voiced\\s+by|voice\\s+cast|voice\\s+actors?|narrated\\s+by|narration\\s+by|directed\\s+by|direction\\s+by|adapted\\s+(?:from|by)|(?:based|adapted)\\s+(?:on|from)\\s+(?:the\\s+)?(?:novels?|books?|short\\s+stor(?:y|ies)|stories|story|plays?|screenplays?|works?|comics?|graphic\\s+novels?|characters?)(?:\\s+(?:by|of))?)"
+            const trailingDate = value.match(/\s*\((?:\d{1,2}\/\d{1,2}\/\d{4}|\d{4})\)\s*$/)?.[0] || ''
+            if (trailingDate) value = value.slice(0, -trailingDate.length)
+            // Hide periods within personal initials while finding credit clause boundaries.
+            value = value.replace(/\b([A-Z])\.(?=\s*[A-Z])/g, '$1\uE000')
+            value = value.replace(new RegExp("\\s*\\(\\s*" + label + "\\b[^)]*\\)", "gi"), " ")
+            const clause = new RegExp("(^|[.;!?]\\s+|\\s+[–—]\\s+|,\\s+)" + label + "\\b[^.;!?]*(?:[.;!?]|$)", "gi")
+            let previous
+            do {
+              previous = value
+              value = value.replace(clause, (match, boundary) => /[.!?]/.test(boundary) ? boundary.trim() + " " : " ")
+            } while (value !== previous)
+            return clean(value.replace(/\uE000/g, '.') + trailingDate)
+          }
+          const ignoredWords = new Set(['about','after','against','also','and','are','been','being','but','for','from','have','into','its','more','not','that','the','their','this','they','through','when','with','who','will'])
+          function synopsisWords(value) {
+            return (clean(value).toLowerCase().match(/[a-z0-9]{3,}/g) || []).filter(word => !ignoredWords.has(word))
+          }
+          function tokens(value) {
+            return new Set(synopsisWords(value))
+          }
+          function synopsisScore(source, overview, untrusted) {
+            if (untrusted) return 0
+            const a = tokens(source), b = tokens(overview)
+            if (a.size < 3 || b.size < 3) return 0
+            const tokenScore = Math.round(([...a].filter(word => b.has(word)).length / Math.min(a.size, b.size)) * 25)
+            const aWords = synopsisWords(source), bPhrases = new Set()
+            for (let index = 0; index + 1 < synopsisWords(overview).length; index++) {
+              const words = synopsisWords(overview)
+              bPhrases.add(`${words[index]} ${words[index + 1]}`)
+            }
+            let phraseHits = 0
+            for (let index = 0; index + 1 < aWords.length; index++) {
+              if (bPhrases.has(`${aWords[index]} ${aWords[index + 1]}`)) phraseHits++
+            }
+            return Math.min(35, tokenScore + Math.min(10, phraseHits * 5))
+          }
+          function actorScore(sourceActors, cast) {
+            const tmdbActors = new Set((cast || []).map(person => key(person.name)))
+            return Math.min(30, sourceActors.filter(name => tmdbActors.has(key(name))).length * 15)
+          }
+          function runtimeScore(guideMinutes, runtime) {
+            const difference = Math.abs(guideMinutes - Number(runtime || 0))
+            if (!guideMinutes || !runtime) return 0
+            if (difference <= 12) return 10
+            if (difference <= 25) return 7
+            if (difference <= 45) return 4
+            return 0
           }
           function releaseDate(value) {
             const match = String(value || '').match(/^((?:19|20)\d{2})-(\d{2})-(\d{2})$/)
             return match ? `${match[2]}/${match[3]}/${match[1]}` : ''
           }
-          function runtimeScore(guideMinutes, runtime) {
-            if (!guideMinutes || !runtime) return 0
-            const difference = Math.abs(guideMinutes - Number(runtime))
-            if (difference <= 12) return 15
-            if (difference <= 25) return 10
-            if (difference <= 45) return 5
-            return 0
-          }
           const sleep = milliseconds => new Promise(resolve => setTimeout(resolve, milliseconds))
-          const moviePending = new Map()
           async function json(url) {
             if (cache.has(url)) return cache.get(url)
-            if (moviePending.has(url)) return moviePending.get(url)
-            const task = persistentMetadata(url, () => tmRate.getJson(url))
-            moviePending.set(url,task)
-            try {
-              const result=await task
-              cache.set(url,result)
-              return result
-            } finally { moviePending.delete(url) }
-          }
-
-          async function matchMovie(title, guideMinutes, targetYear) {
-            const forcedMovieId = forcedMovieIds.get(canonicalKey(title))
-            if (forcedMovieId) {
-              const details = await json(`https://api.themoviedb.org/3/movie/${forcedMovieId}?api_key=${encodeURIComponent(apiKey)}&language=en-US`)
-              return details ? { details, score: 100, source: 'forced' } : null
+            const persistentKey = tmdbCacheKey(url)
+            const stored = persistedTmdb[persistentKey]
+            if (stored && Date.now() - stored.fetchedAt < 7 * 86400000) {
+              cache.set(url, stored.data)
+              return stored.data
             }
-
+            // TMDb is queried for many guide entries. Pace requests and retry temporary
+            // throttling/server responses instead of permanently treating them as no match.
+            for (let attempt = 0; attempt < 5; attempt++) {
+              const wait = Math.max(0, nextApiRequestAt - Date.now())
+              if (wait) await sleep(wait)
+              nextApiRequestAt = Date.now() + 275
+              const response = await fetch(url)
+              if (response.ok) {
+                const data = await response.json()
+                cache.set(url, data)
+                persistedTmdb[persistentKey] = { fetchedAt: Date.now(), data }
+                return data
+              }
+              if (response.status !== 429 && response.status < 500) {
+                cache.set(url, null)
+                return null
+              }
+              const retryAfter = Number(response.headers.get('retry-after'))
+              await sleep(Number.isFinite(retryAfter) && retryAfter > 0 ? retryAfter * 1000 : 1000 * (attempt + 1))
+            }
+            return null
+          }
+          function omdbReleaseDate(value) {
+            const match = String(value || '').match(/^(\d{1,2})\s+([A-Za-z]{3})\s+((?:19|20)\d{2})$/)
+            if (!match) return ''
+            const month = { Jan: '01', Feb: '02', Mar: '03', Apr: '04', May: '05', Jun: '06', Jul: '07', Aug: '08', Sep: '09', Oct: '10', Nov: '11', Dec: '12' }[match[2]]
+            return month ? `${match[3]}-${month}-${match[1].padStart(2, '0')}` : ''
+          }
+          async function omdbMovie(title, description, guideMinutes) {
+            if (!omdbApiKey || omdbRequests >= OMDB_REQUESTS_PER_RUN) return null
+            const url = `https://www.omdbapi.com/?apikey=${encodeURIComponent(omdbApiKey)}&t=${encodeURIComponent(title)}&type=movie&plot=full`
+            let data = omdbCache.get(url)
+            if (data === undefined) {
+              omdbRequests++
+              try {
+                const response = await fetch(url)
+                data = response.ok ? await response.json() : null
+              } catch (_) {
+                data = null
+              }
+              omdbCache.set(url, data)
+            }
+            if (!data || data.Response !== 'True' || key(data.Title) !== key(title)) return null
+            const date = omdbReleaseDate(data.Released)
+            if (!date || !data.Plot || data.Plot === 'N/A') return null
+            const cast = String(data.Actors || '').split(',').map(name => ({ name: name.trim() }))
+            const sourceSynopsis = clean(description).replace(/\s*\((?:19|20)\d{2}\)\s*$/, '').trim()
+            const score = 45 + synopsisScore(sourceSynopsis, data.Plot, false) + actorScore(actorNames(description), cast) + runtimeScore(guideMinutes, Number(String(data.Runtime || '').match(/\d+/)?.[0] || 0))
+            return score >= 55 ? { details: { overview: data.Plot, release_date: date }, score, source: 'omdb' } : null
+          }
+          function escapeSparql(value) {
+            return String(value || '').replace(/\\/g, '\\\\').replace(/"/g, '\\"')
+          }
+          function wikidataReleaseDate(value) {
+            const match = String(value || '').match(/^\+?((?:19|20)\d{2})-(\d{2})-(\d{2})T/)
+            return match ? `${match[1]}-${match[2]}-${match[3]}` : ''
+          }
+          async function wikidataMovie(title) {
+            // Last resort only: exact English title/alias, exactly one film entity,
+            // and a structured release date. Wikidata never supplies the synopsis.
+            if (wikidataRequests >= WIKIDATA_REQUESTS_PER_RUN) return null
+            const wantedTitle = clean(title)
+            const query = `
+              PREFIX wd: <http://www.wikidata.org/entity/>
+              PREFIX wdt: <http://www.wikidata.org/prop/direct/>
+              PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+              PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+              SELECT DISTINCT ?item ?date WHERE {
+                VALUES ?matchedLabel { "${escapeSparql(wantedTitle)}"@en }
+                { ?item rdfs:label ?matchedLabel } UNION { ?item skos:altLabel ?matchedLabel }
+                VALUES ?filmClass { wd:Q11424 wd:Q506240 }
+                ?item wdt:P31 ?filmClass ; wdt:P577 ?date .
+              }
+              ORDER BY ASC(?date)
+              LIMIT 10
+            `
+            const url = `https://query.wikidata.org/sparql?format=json&query=${encodeURIComponent(query)}`
+            let data = wikidataCache.get(url)
+            if (data === undefined) {
+              wikidataRequests++
+              try {
+                const response = await fetch(url, { headers: { Accept: 'application/sparql-results+json', 'User-Agent': 'festy-epg-metadata/1.0 (GitHub Actions)' } })
+                data = response.ok ? await response.json() : null
+              } catch (_) {
+                data = null
+              }
+              wikidataCache.set(url, data)
+            }
+            const rows = data?.results?.bindings || []
+            const entities = new Map()
+            for (const row of rows) {
+              const id = String(row.item?.value || '').replace(/^.*\//, '')
+              const date = wikidataReleaseDate(row.date?.value)
+              if (id && date) entities.set(id, date)
+            }
+            if (entities.size !== 1) return null
+            const date = [...entities.values()][0]
+            return { details: { overview: '', release_date: date }, score: 100, source: 'wikidata' }
+          }
+          async function matchMovie(title, description, guideMinutes) {
+            const titleKey = key(title)
+            const forcedMovieId = forcedMovieIds.get(titleKey) || (titleKey === 'ice cream man' ? 44470 : 0)
+            if (forcedMovieId) {
+              const details = await json(`https://api.themoviedb.org/3/movie/${forcedMovieId}?api_key=${encodeURIComponent(apiKey)}&language=en-US&append_to_response=credits`)
+              return details ? { details, score: 100 } : null
+            }
+            const searchTitles = searchTitleVariants(title)
             const results = []
-            for (const searchTitle of titleVariants(title)) {
+            for (const searchTitle of searchTitles) {
               const data = await json(`https://api.themoviedb.org/3/search/movie?api_key=${encodeURIComponent(apiKey)}&query=${encodeURIComponent(searchTitle)}&include_adult=false&language=en-US&page=1`)
               results.push(...(data?.results || []))
             }
             const unique = [...new Map(results.map(movie => [movie.id, movie])).values()]
-            const candidates = unique.filter(movie =>
-              canonicalKey(movie.title || movie.original_title || '') === canonicalKey(title)
-            )
+            const candidates = unique.filter(movie => key(movie.title || movie.original_title || '') === titleKey)
+            const sourceActors = actorNames(description)
+            // A source year can be wrong, but the surrounding Plex synopsis remains
+            // useful evidence for choosing among same-title movies and sequels.
+            const sourceSynopsis = clean(description).replace(/\s*\((?:19|20)\d{2}\)\s*$/, '').trim()
+            const sourceHasContext = tokens(sourceSynopsis).size >= 6
             const scored = []
             for (const candidate of candidates) {
-              const details = await json(`https://api.themoviedb.org/3/movie/${candidate.id}?api_key=${encodeURIComponent(apiKey)}&language=en-US`)
-              if (!details || !releaseDate(details.release_date)) continue
-              const candidateYear = yearFrom(details.release_date)
-              const yearScore = targetYear ? (candidateYear === targetYear ? 100 : -100) : 0
-              const popularityScore = Math.min(10, Math.round(Math.log10(Number(details.vote_count || 0) + 1) * 3))
-              const score = 40 + yearScore + runtimeScore(guideMinutes, details.runtime) + popularityScore
-              scored.push({ details, score, candidateYear })
+              const details = await json(`https://api.themoviedb.org/3/movie/${candidate.id}?api_key=${encodeURIComponent(apiKey)}&language=en-US&append_to_response=credits`)
+              if (!details?.overview || !releaseDate(details.release_date)) continue
+              const castEvidence = actorScore(sourceActors, details.credits?.cast)
+              const synopsisEvidence = synopsisScore(sourceSynopsis, details.overview, false)
+              const structuredScore = 45 + castEvidence + runtimeScore(guideMinutes, details.runtime) + Math.min(10, Math.round(Math.log10(Number(details.vote_count || 0) + 1) * 3))
+              const recoveryScore = structuredScore + synopsisEvidence
+              scored.push({ details, structuredScore, recoveryScore, castEvidence, synopsisEvidence })
             }
-            scored.sort((a, b) => b.score - a.score)
-            if (!scored.length) return null
-            const leader = scored[0]
-            const runnerUp = scored[1]
-            if (leader.score < 50 || (runnerUp && leader.score - runnerUp.score < 10)) return { ambiguous: true }
-            return leader
-          }
+            if (scored.length) {
+              // Normal matching never requires a synopsis: exact normalized title,
+              // sequel variants, cast, runtime, and popularity decide first.
+              scored.sort((a, b) => b.structuredScore - a.structuredScore)
+              const structuredLeader = scored[0]
+              const structuredDominant = !scored[1] || structuredLeader.structuredScore - scored[1].structuredScore >= 8
+              // A popular remake must not win merely because it shares an exact title.
+              // When Plex supplied a real synopsis, require corroborating cast or a
+              // synopsis check before accepting a title-only structured result.
+              const titleResultValidated = !sourceHasContext || structuredLeader.castEvidence >= 15 || structuredLeader.synopsisEvidence >= 8
+              if (((scored.length === 1 && structuredLeader.structuredScore >= 50) || (structuredLeader.structuredScore >= 60 && structuredDominant)) && titleResultValidated) {
+                return { ...structuredLeader, score: structuredLeader.structuredScore, source: 'tmdb' }
+              }
 
-          // TMDB only: one shared request-start scheduler per guide, including movie and TV endpoints.
-          // 38/s cold start, 40/s ceiling, up to 40 independent workers. Cached responses bypass it.
-          class AdaptiveTmdbLimiter {
-            constructor(directory, hooks = {}) {
-              this.name = 'TMDB'
-              this.fs = require('fs')
-              this.path = require('path').join(directory, 'adaptive-tmdb-rate-v1.json')
-              this.hooks = hooks
-              this.rate = 38
-              this.stopped = false
-              this.cooldownUntil = 0
-              this.nextAllowed = 0
-              this.window = []
-              this.windowLimit = null
-              this.windowMs = 30000
-              this.generation = 0
-              this.successes = 0
-              this.lastAdjust = Date.now()
-              this.lock = Promise.resolve()
-              this.counts = { requests: 0, responses: 0, rateLimited: 0, transient: 0 }
-              try {
-                this.fs.mkdirSync(directory, { recursive: true })
-                const saved = JSON.parse(this.fs.readFileSync(this.path, 'utf8'))
-                if (Number.isFinite(saved.rate)) this.rate = Math.min(40, Math.max(1, saved.rate))
-              } catch {}
-              console.log('[TMDB ADAPTIVE] restored/start rate=' + this.rate.toFixed(2) + '/s; ceiling=40/s; workers=40')
-              process.on('exit', () => {
-                this.save()
-                console.log('[TMDB ADAPTIVE] ' + JSON.stringify({...this.counts, rate:this.rate, stopped:this.stopped}))
-              })
-            }
-            save() {
-              try {
-                this.fs.writeFileSync(this.path+'.tmp', JSON.stringify({rate:this.rate, time:Date.now()}))
-                this.fs.renameSync(this.path+'.tmp', this.path)
-              } catch {}
-            }
-            delay(ms) { return new Promise(resolve => setTimeout(resolve, Math.max(0, ms))) }
-            retryAfter(headers) {
-              const raw = headers.get('retry-after')
-              if (!raw) return 0
-              const n = Number(raw)
-              if (Number.isFinite(n) && n >= 0) return n*1000
-              const date = Date.parse(raw)
-              return Number.isFinite(date) ? Math.max(0,date-Date.now()) : 0
-            }
-            resetDelay(raw) {
-              if (raw == null || raw === '') return 0
-              const n = Number(raw)
-              if (Number.isFinite(n) && n >= 0) {
-                if (n > 1e12) return Math.max(0,n-Date.now())
-                if (n > 1e9) return Math.max(0,n*1000-Date.now())
-                return n*1000
-              }
-              const date = Date.parse(raw)
-              return Number.isFinite(date) ? Math.max(0,date-Date.now()) : 0
-            }
-            stop(reason) {
-              if (!this.stopped) {
-                this.stopped = true
-                if (this.hooks.onStop) this.hooks.onStop()
-                console.warn('[TMDB ADAPTIVE] provider deferred for this run: '+reason)
+              // Only when title-based matching is ambiguous do we consult the Plex
+              // synopsis as a recovery/tie-breaker signal.
+              scored.sort((a, b) => b.recoveryScore - a.recoveryScore)
+              const recoveryLeader = scored[0]
+              const recoveryDominant = !scored[1] || recoveryLeader.recoveryScore - scored[1].recoveryScore >= 8
+              if (recoveryLeader.recoveryScore >= 60 && recoveryDominant) {
+                return { ...recoveryLeader, score: recoveryLeader.recoveryScore, source: 'tmdb' }
               }
             }
-            pause(ms) {
-              if (ms > 300000) { this.stop('provider requested cooldown exceeding five minutes'); return }
-              this.cooldownUntil = Math.max(this.cooldownUntil, Date.now()+ms)
+            const fallback = await omdbMovie(title, description, guideMinutes)
+            if (fallback) return fallback
+            const wikidataFallback = await wikidataMovie(title)
+            if (wikidataFallback) return wikidataFallback
+            return scored.length ? { ambiguous: true } : null
+          }
+          function unpackMetadata(description) {
+            const dateMatch = description.match(/\s*\((\d{1,2}\/\d{1,2}\/\d{4}|\d{4})\)\s*$/)
+            let body = dateMatch ? description.slice(0, dateMatch.index).trim() : description
+            const prefix = body.match(/^(?:(.+?)\s*-\s*)?(S\d{1,2}E\d{1,3})(?:\.\s*|$)/i)
+            if (prefix) body = body.slice(prefix[0].length)
+            return { episodeTitle: prefix?.[1] || '', code: prefix?.[2] || '', body: clean(body), date: dateMatch?.[1] || '' }
+          }
+          const tmdbUrl = (endpoint, params = {}) => {
+            const query = new URLSearchParams({ api_key: apiKey, language: 'en-US', ...params })
+            return 'https://api.themoviedb.org/3/' + endpoint + '?' + query
+          }
+          function seriesKey(value) {
+            return clean(value).normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/&/g, ' and ').replace(/[^a-z0-9]+/g, ' ').trim()
+          }
+          function excludedProgramme(block, description) {
+            const categories = [...block.matchAll(/<category\b[^>]*>([\s\S]*?)<\/category>/gi)].map(m => clean(m[1]))
+            return categories.some(c => /^(?:news|sports?|weather|paid programming|infomercial)$/i.test(c)) ||
+              /\b(?:news|newscast|weather forecast|paid programming|infomercial)\b/i.test(tag(block, 'title'))
+          }
+          async function fillMissingSeries(block, title, description) {
+            const metadata = unpackMetadata(description)
+            const rawCode = tag(block, 'episode-num')
+            const nsCode = rawCode.match(/^(\d+)\.(\d+)\./)
+            const code = metadata.code || (nsCode ? `S${Number(nsCode[1]) + 1}E${Number(nsCode[2]) + 1}` : rawCode)
+            const episodeTitle = metadata.episodeTitle || tag(block, 'sub-title')
+            if (!metadata.code && episodeTitle && metadata.body.startsWith(episodeTitle + '.')) {
+              metadata.body = clean(metadata.body.slice(episodeTitle.length + 1))
             }
-            observe(headers, status, generation) {
-              const now = Date.now()
-              let limit=0, period=0, remaining=-1, reset=0
-              try {
-                const info=JSON.parse(headers.get('x-ratelimit')||'{}')
-                limit=Number(info.limit)||0; period=Number(info.period)||0
-                if (info.remaining != null) remaining=Number(info.remaining)
-                reset=this.resetDelay(info.reset)
-              } catch {}
-              if (!limit) limit=Number(headers.get('x-ratelimit-limit'))||0
-              if (remaining < 0 && headers.get('x-ratelimit-remaining') != null) remaining=Number(headers.get('x-ratelimit-remaining'))
-              if (!reset) reset=this.resetDelay(headers.get('x-ratelimit-reset'))
-              if (limit>0 && period>0) {
-                this.windowLimit=Math.floor(limit); this.windowMs=period*1000
-              }
-              if (status===429) {
-                this.counts.rateLimited++
-                if (this.hooks.on429) this.hooks.on429()
-                // Several in-flight requests may receive the same limit response. Reduce once
-                // per congestion generation, not forty times for the same event.
-                if (generation===this.generation) {
-                  this.rate=Math.max(1,Math.floor(this.rate*0.8))
-                  this.generation++; this.successes=0; this.lastAdjust=now; this.save()
-                }
-                const requested=Math.max(this.retryAfter(headers),reset)
-                const cooldown=requested||Math.max(30000,this.windowMs)
-                this.pause(cooldown)
-                console.warn('[TMDB ADAPTIVE] HTTP 429; rate='+this.rate.toFixed(2)+'/s; cooldown='+Math.ceil(cooldown/1000)+'s')
-                return
-              }
-              if (remaining===0) this.pause(Math.max(reset,this.retryAfter(headers))||this.windowMs)
-              if (status>=200 && status<300 && generation===this.generation && !this.stopped && now>=this.cooldownUntil) {
-                this.successes++
-                if (this.rate<40 && this.successes>=100 && now-this.lastAdjust>=30000) {
-                  this.rate=Math.min(40,this.rate+1); this.successes=0; this.lastAdjust=now; this.save()
-                  console.log('[TMDB ADAPTIVE] increased rate='+this.rate.toFixed(2)+'/s')
+            if (metadata.episodeTitle && metadata.code && metadata.body && /^\d{1,2}\/\d{1,2}\/\d{4}$/.test(metadata.date)) return block
+            if (!code && !episodeTitle) return block
+            const search = await json(tmdbUrl('search/tv', { query: title, include_adult: 'false' }))
+            const choices = (search?.results || []).filter(show => [show.name, show.original_name].some(name => seriesKey(name) === seriesKey(title)))
+            if (choices.length !== 1) return block
+            const show = choices[0]
+            let episode = null
+            const numbers = code.match(/^S(\d+)E(\d+)$/i)
+            if (numbers) {
+              const candidate = await json(tmdbUrl(`tv/${show.id}/season/${Number(numbers[1])}/episode/${Number(numbers[2])}`))
+              if (candidate?.name && (!episodeTitle || seriesKey(candidate.name) === seriesKey(episodeTitle))) episode = candidate
+            }
+            if (!episode && episodeTitle) {
+              const details = await json(tmdbUrl(`tv/${show.id}`))
+              const matches = []
+              for (const season of details?.seasons || []) {
+                const result = await json(tmdbUrl(`tv/${show.id}/season/${season.season_number}`))
+                for (const candidate of result?.episodes || []) {
+                  if (seriesKey(candidate.name) === seriesKey(episodeTitle)) matches.push(candidate)
                 }
               }
+              if (matches.length === 1) episode = matches[0]
             }
-            async acquire() {
-              let release
-              const previous=this.lock
-              this.lock=new Promise(resolve=>{release=resolve})
-              await previous
-              try {
-                while(!this.stopped) {
-                  const now=Date.now()
-                  while(this.window.length && now-this.window[0]>=this.windowMs)this.window.shift()
-                  let wait=Math.max(0,this.nextAllowed-now,this.cooldownUntil-now)
-                  if(this.windowLimit && this.window.length>=this.windowLimit) {
-                    wait=Math.max(wait,this.window[this.window.length-this.windowLimit]+this.windowMs-now)
-                  }
-                  if(wait>0){await this.delay(Math.min(wait,1000));continue}
-                  this.window.push(now)
-                  this.nextAllowed=now+1000/this.rate
-                  return this.generation
-                }
-                return null
-              } finally { release() }
-            }
-            async getJson(url, options={}) {
-              for(let attempt=0;attempt<3;attempt++) {
-                const generation=await this.acquire()
-                if(generation===null)return null
-                this.counts.requests++
-                if(this.hooks.onAttempt)this.hooks.onAttempt()
-                try {
-                  const response=await fetch(url,{...options,signal:AbortSignal.timeout(20000)})
-                  this.counts.responses++
-                  this.observe(response.headers,response.status,generation)
-                  if(response.ok)return await response.json()
-                  if(response.status===401||response.status===403){this.stop('HTTP '+response.status);return null}
-                  if(response.status===429)continue
-                  if(response.status<500)return null
-                }catch{
-                  // Only retry this failed HTTP request; never repeat a whole guide/enrichment pass.
-                }
-                this.counts.transient++
-                if(attempt<2)await this.delay(500*2**attempt)
-              }
-              return null
-            }
+            if (!episode) return block
+            const finalTitle = episodeTitle || episode.name
+            const finalCode = metadata.code || (numbers ? code : `S${episode.season_number}E${episode.episode_number}`)
+            const finalBody = metadata.body || clean(episode.overview)
+            const finalDate = /\//.test(metadata.date) ? metadata.date : (releaseDate(episode.air_date) || metadata.date)
+            const prefix = [finalTitle, finalCode].filter(Boolean).join(' - ')
+            const desc = [prefix, finalBody].filter(Boolean).join('. ') + (finalDate ? ` (${finalDate})` : '')
+            return desc === description ? block : replaceTag(block, 'desc', desc)
           }
-          async function tmParallel(items, handler) {
-            let next=0, finished=0
-            const total=items.length
-            await Promise.all(Array.from({length:Math.min(40,total)},async()=>{
-              while(true){
-                const index=next++
-                if(index>=total)return
-                await handler(items[index],index)
-                finished++
-                if(finished%1000===0||finished===total)console.log('[TMDB] checked '+finished+' / '+total)
-              }
-            }))
-          }
-
-          const tmStats = { queued: 0, changed: 0, conflicts: 0, unmatched: 0, requests: 0, cacheHits: 0 }
-          const tmKey = process.env.TMDB_API_KEY || ''
-          const tmToken = process.env.TMDB_API_TOKEN || ''
-          const tmDir = require('path').join(process.env.RUNNER_TEMP || '/tmp', 'festy-tmdb-missing-v1')
-          const tmFs = require('fs')
-          const tmCrypto = require('crypto')
-          tmFs.mkdirSync(tmDir, { recursive: true })
-          const tmAttempted = new Map()
-          const tmPending = new Map()
-          const tmRate = new AdaptiveTmdbLimiter(tmDir, {onAttempt:()=>tmStats.requests++})
-          const tmMazeHints = new Map()
-          try { for (const [title, show] of JSON.parse(tmFs.readFileSync(require('path').join(process.env.RUNNER_TEMP || '/tmp','plex-maze-hints.json'),'utf8'))) tmMazeHints.set(String(title).normalize('NFKD').replace(/\p{M}/gu,'').toLowerCase().replace(/&/g,'and').replace(/[^a-z0-9]/g,''),show) } catch {}
-          async function tmCompatibleShow(show, maze) {
-            if(!maze)return true
-            if(maze.premiered && show.first_air_date && maze.premiered.slice(0,4)!==show.first_air_date.slice(0,4))return false
-            const known=maze.externals||{}
-            if(!known.imdb&&!known.thetvdb)return true
-            const external=await tmGet('/tv/'+show.id+'/external_ids')
-            if(!external)return false
-            if(known.imdb&&external.imdb_id&&String(known.imdb)!==String(external.imdb_id))return false
-            if(known.thetvdb&&external.tvdb_id&&String(known.thetvdb)!==String(external.tvdb_id))return false
-            return true
-          }
-          const tmNorm = s => String(s || '').normalize('NFKD').replace(/\p{M}/gu,'').toLowerCase().replace(/&/g,'and').replace(/[^a-z0-9]/g,'')
-          const tmDecode = s => String(s || '').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&apos;/g,"'").replace(/&amp;/g,'&').trim()
-          const tmEscape = s => String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
-          function tmTag(block, tag) {
-            const m = block.match(new RegExp('<'+tag+'\\b[^>]*>([\\s\\S]*?)</'+tag+'>','i'))
-            return m ? tmDecode(m[1]) : ''
-          }
-          function tmSet(block, tag, value) {
-            if (!value) return block
-            const rx = new RegExp('(<'+tag+'\\b[^>]*>)[\\s\\S]*?(</'+tag+'>)','i')
-            return rx.test(block) ? block.replace(rx, (_,a,b) => a+tmEscape(value)+b) : block.replace(/<\/programme>\s*$/i, '  <'+tag+' lang="en">'+tmEscape(value)+'</'+tag+'>\n</programme>')
-          }
-          async function tmGet(path, params={}) {
-            if (!tmKey && !tmToken) return null
-            const query = new URLSearchParams({language:'en-US', ...params})
-            const identity = path+'?'+query.toString()
-            if (tmAttempted.has(identity)) return tmAttempted.get(identity)
-            if (tmPending.has(identity)) return tmPending.get(identity)
-            const task = (async()=>{
-              const file = require('path').join(tmDir,tmCrypto.createHash('sha256').update(identity).digest('hex')+'.json')
-              let old
-              try { old = JSON.parse(tmFs.readFileSync(file,'utf8')) } catch {}
-              const now = Date.now()
-              function save(value,fetchedAt) {try {tmFs.writeFileSync(file+'.tmp',JSON.stringify({value,fetchedAt,usedAt:now}));tmFs.renameSync(file+'.tmp',file)}catch{}}
-              const ttl = old?.value?.results?.length === 0 ? 1 : /\/season\//.test(path) ? 7 : 30
-              if(old?.value && now-old.fetchedAt<ttl*86400000) {
-                tmStats.cacheHits++;save(old.value,old.fetchedAt);return old.value
-              }
-              let value=null
-              if(!tmRate.stopped) {
-                if(tmKey)query.set('api_key',tmKey)
-                value=await tmRate.getJson('https://api.themoviedb.org/3'+path+'?'+query,{headers:tmToken&&!tmKey?{Authorization:'Bearer '+tmToken}:{}})
-                if(value)save(value,Date.now())
-              }
-              if(!value&&old?.value&&now-old.usedAt<90*86400000){value=old.value;save(value,old.fetchedAt)}
-              return value
-            })()
-            tmPending.set(identity,task)
-            try {
-              const value=await task
-              tmAttempted.set(identity,value)
-              return value
-            } finally { tmPending.delete(identity) }
-          }
-          function tmInfo(block) {
-            const title=tmTag(block,'title')
-            const desc=tmTag(block,'desc')
-            const cats=[...block.matchAll(/<category\b[^>]*>([\s\S]*?)<\/category>/gi)].map(x=>tmDecode(x[1]))
-            const movie=cats.some(c=>/^(?:movie|film|cinema)$/i.test(c))
-            const excluded=cats.some(c=>/\b(?:news|sports?|weather|shopping|infomercial|paid programming|religion|religious|radio|lottery|current affairs)\b/i.test(c)) || /^(?:news|breaking news|national news|local news|weather|paid programming|infomercial|live sports?)\b/i.test(title)
-            const dateSuffix=desc.match(/\s*\((\d{1,2}\/\d{1,2}\/\d{4}|\d{4})\)\s*$/)
-            const text=dateSuffix?desc.slice(0,dateSuffix.index).trim():desc
-            const prefix=text.match(/^(?:(.*?)\s+-\s+)?(S\d+\s*E\d+)\s*(?:\.\s*|$)/i)
-            const common=tmTag(block,'episode-num').match(/S(\d+)\s*E(\d+)/i)
-            const code=(prefix?.[2]||common?.[0]||'').match(/S(\d+)\s*E(\d+)/i)
-            const episodeTitle=tmTag(block,'sub-title')||prefix?.[1]||''
-            const body=prefix?text.slice(prefix[0].length).trim():text
-            const tagDate=tmTag(block,'date')
-            const date= dateSuffix?.[1]||tagDate
-            let iso=''
-            if(/^\d{8}$/.test(date))iso=date.slice(0,4)+'-'+date.slice(4,6)+'-'+date.slice(6,8)
-            else if(/^\d{4}-\d{2}-\d{2}$/.test(date))iso=date
-            else if(/^\d{1,2}\/\d{1,2}\/\d{4}$/.test(date)){const [m,d,y]=date.split('/');iso=y+'-'+m.padStart(2,'0')+'-'+d.padStart(2,'0')}
-            const year=iso.slice(0,4)||(/^\d{4}$/.test(date)?date:'')||title.match(/\((\d{4})\)\s*$/)?.[1]||''
-            return {title,desc,cats,movie,excluded,dateSuffix,text,prefix,code,episodeTitle,body,date,iso,year,tagDate}
-          }
-          function tmDisplay(iso){return /^\d{4}-\d{2}-\d{2}$/.test(iso||'')?iso.slice(5,7)+'/'+iso.slice(8,10)+'/'+iso.slice(0,4):''}
-          function tmCompleteSynopsis(text){return typeof text==='string'&&/[.!?][”"’')\]]*$/.test(text.trim())&&!/\b(?:read more|continue reading)\b/i.test(text)}
-          async function tmSeries(block, i) {
-            if(!i.title||i.movie||i.excluded)return block
-            // The same missing-only policy as TVMaze, plus explicit detection of metadata-only descriptions.
-            const needCategory=!i.cats.length, needBody=!i.body, needDate=!i.dateSuffix && !i.iso
-            const needTitle=!!i.code&&!i.episodeTitle, needCode=!!i.episodeTitle&&!i.code
-            if(!needCategory&&!needBody&&!needDate&&!needTitle&&!needCode)return block
-            // No schedule-day approximation: a rerun date is not an original airdate.
-            const cleanTitle=i.title.replace(/\s*\(\d{4}\)\s*$/,'')
-            tmStats.queued++
-            const result=await tmGet('/search/tv',{query:cleanTitle})
-            const maze=tmMazeHints.get(tmNorm(cleanTitle))
-            const shows=[]
-            for(const item of result?.results||[]) {
-              if(tmNorm(item.name)!==tmNorm(cleanTitle)&&tmNorm(item.original_name)!==tmNorm(cleanTitle))continue
-              if(await tmCompatibleShow(item,maze))shows.push(item)
-            }
-            if(shows.length!==1){if(shows.length)tmStats.conflicts++;else tmStats.unmatched++;return block}
-            const show=shows[0]
-            let ep=null
-            if(i.code) {
-              const season=Number(i.code[1]),number=Number(i.code[2])
-              const seasonData=await tmGet('/tv/'+show.id+'/season/'+season)
-              ep=(seasonData?.episodes||[]).find(x=>Number(x.episode_number)===number)||null
-            } else if(i.episodeTitle) {
-              const details=await tmGet('/tv/'+show.id)
-              const matches=[]
-              for(const season of details?.seasons||[]) {
-                if(tmRate.stopped)break
-                const data=await tmGet('/tv/'+show.id+'/season/'+season.season_number)
-                for(const e of data?.episodes||[]) if(tmNorm(e.name)===tmNorm(i.episodeTitle))matches.push(e)
-              }
-              if(matches.length===1)ep=matches[0];else if(matches.length>1){tmStats.conflicts++;return block}
-            }
-            if((i.code||i.episodeTitle)&&!ep){tmStats.unmatched++;return block}
-            if(ep&&((i.episodeTitle&&tmNorm(i.episodeTitle)!==tmNorm(ep.name))||(i.iso&&ep.air_date&&i.iso!==ep.air_date)||(i.year&&ep.air_date&&!i.iso&&i.year!==ep.air_date.slice(0,4)))){tmStats.conflicts++;return block}
-            let updated=block
-            if(needCategory)updated=tmSet(updated,'category','Series')
-            let desc=i.desc
-            // Preserve a real existing synopsis exactly. Only add a missing synopsis, not the show overview in place of an episode.
-            if(needBody&&ep&&tmCompleteSynopsis(ep.overview)){
-              const metadata=i.text
-              const addition=ep.overview.trim()
-              desc=(metadata?metadata.replace(/[.\s]+$/,'')+'. ':'')+addition+(i.dateSuffix?' ('+i.dateSuffix[1]+')':'')
-            } else if(needBody&&!i.code&&!i.episodeTitle&&tmCompleteSynopsis(show.overview)) {
-              desc=show.overview.trim()+(i.dateSuffix?' ('+i.dateSuffix[1]+')':'')
-            }
-            if(ep&&needTitle&&i.prefix&&ep.name){
-              // Existing packed code is authoritative; add only the missing title.
-              desc=ep.name+' - '+desc
-            } else if(ep&&needCode&&i.episodeTitle&&Number.isInteger(ep.season_number)&&Number.isInteger(ep.episode_number)){
-              const code='S'+String(ep.season_number).padStart(2,'0')+'E'+String(ep.episode_number).padStart(2,'0')
-              if(!/\bS\d+E\d+\b/i.test(desc)){
-                const suffix=desc.match(/\s*\((\d{1,2}\/\d{1,2}\/\d{4}|\d{4})\)\s*$/)
-                const body=suffix?desc.slice(0,suffix.index).trim():desc
-                desc=i.episodeTitle+' - '+code+(body?'. '+body:'')+(suffix?' ('+suffix[1]+')':'')
-              }
-            }
-            if(ep&&needDate&&tmDisplay(ep.air_date))desc=(desc?desc+' ':'')+'('+tmDisplay(ep.air_date)+')'
-            if(desc!==i.desc)updated=tmSet(updated,'desc',desc)
-            if(updated!==block)tmStats.changed++
-            return updated
-          }
-          async function tmMovie(block,i) {
-            if(!i.title||!i.movie||i.excluded||i.code||i.episodeTitle)return block
-            if(i.body&&i.iso)return block
-            // Preserve movie data already supplied by the guide. A verified date may complete a year.
-            tmStats.queued++
-            const title=i.title.replace(/\s*\(\d{4}\)\s*$/,'')
-            const result=await tmGet('/search/movie',{query:title,...(i.year?{year:i.year}:{})})
-            const matches=(result?.results||[]).filter(x=>(tmNorm(x.title)===tmNorm(title)||tmNorm(x.original_title)===tmNorm(title))&&(!i.year||String(x.release_date||'').startsWith(i.year)))
-            if(matches.length!==1){if(matches.length)tmStats.conflicts++;else tmStats.unmatched++;return block}
-            const movie=matches[0]
-            if(i.iso&&movie.release_date&&i.iso!==movie.release_date){tmStats.conflicts++;return block}
-            let body=i.body
-            if(!body&&tmCompleteSynopsis(movie.overview))body=movie.overview.trim()
-            let date=i.dateSuffix?.[1]||''
-            if(!i.iso&&tmDisplay(movie.release_date)&&(!i.year||movie.release_date.startsWith(i.year)))date=tmDisplay(movie.release_date)
-            if(!date&&i.iso)date=tmDisplay(i.iso)
-            const desc=body+(date?(body?' ':'')+'('+date+')':'')
-            if(desc&&desc!==i.desc){tmStats.changed++;return tmSet(block,'desc',desc)}
-            return block
-          }
-          async function tmFallback(block, allowMovies=true) {
-            if(!/^<programme\b/i.test(block)||(!tmKey&&!tmToken))return block
-            const i=tmInfo(block)
-            return i.movie?(allowMovies?tmMovie(block,i):block):tmSeries(block,i)
-          }
-
           async function main() {
-            if (!apiKey && !tmToken) console.warn('[TMDB] credentials missing; preserving source metadata')
+            if (!apiKey) throw new Error('TMDB_API_KEY is required for final movie matching')
             const xml = fs.readFileSync(guidePath, 'utf8')
-            let combinedYears = {}
-            if (fs.existsSync(combinedYearsPath)) {
-              combinedYears = JSON.parse(fs.readFileSync(combinedYearsPath, 'utf8'))
+            let combinedTrusted = new Set()
+            if (fs.existsSync(combinedTrustPath)) {
+              try {
+                const data = JSON.parse(fs.readFileSync(combinedTrustPath, 'utf8'))
+                combinedTrusted = new Set(Array.isArray(data.trusted) ? data.trusted : [])
+              } catch (error) {
+                throw new Error(`Could not read Combined Fast trust data: ${error.message}`)
+              }
             }
             const parts = xml.split(/(<programme\b[\s\S]*?<\/programme>)/gi)
-            await tmParallel(parts, async (sourceBlock,index) => {
-              if (!/^<programme\b/i.test(sourceBlock)) return
-              let block = sourceBlock
+            for (let index = 0; index < parts.length; index++) {
+              if (!/^<programme\b/i.test(parts[index])) continue
+              let block = parts[index]
               const title = tag(block, 'title')
               const originalDescription = tag(block, 'desc')
-              const evidence = tmInfo(block)
-              const eligibleMovie = evidence.movie && !evidence.excluded && !isEpisodic(block, originalDescription)
-              if (eligibleMovie && apiKey && (!evidence.body || !evidence.iso)) {
-                stats.candidates++
-                const combinedYear = Number(combinedYears[programmeKey(block)] || 0)
-                const plexYear = Number(evidence.year || 0)
-                // A conflicting year from a secondary guide must not override the source.
-                if (combinedYear && plexYear && combinedYear !== plexYear) {
-                  stats.ambiguous++
-                } else {
-                  const targetYear = plexYear || combinedYear
-                  if (combinedYear) stats.combinedYearUsed++
-                  let match = null
-                  try { match = await matchMovie(title, duration(block), targetYear) }
-                  catch { console.warn('[TMDB] movie lookup failed; keeping Plex metadata') }
-                  if (match?.details) {
-                    const details = match.details
-                    const date = releaseDate(details.release_date)
-                    const matchedYear = Number(String(details.release_date || '').slice(0,4))
-                    if ((targetYear && matchedYear !== targetYear) || (evidence.iso && details.release_date && evidence.iso !== details.release_date)) {
-                      stats.ambiguous++
-                    } else {
-                      let body = evidence.body
-                      if (!body && tmCompleteSynopsis(details.overview)) body = clean(details.overview)
-                      const dateText = evidence.iso ? (evidence.dateSuffix?.[1] || releaseDate(evidence.iso)) : (date || evidence.dateSuffix?.[1] || '')
-                      const newDesc = body + (dateText ? (body ? ' ' : '') + '(' + dateText + ')' : '')
-                      if (newDesc && newDesc !== originalDescription) {
-                        block = replaceTag(block, 'desc', newDesc)
-                        stats.tmdbMatched++
-                      }
-                      if (evidence.body) stats.plexSynopsisPreserved++
-                    }
-                  } else if (match?.ambiguous) stats.ambiguous++
-                  else stats.noMatch++
-                }
-              } else if (eligibleMovie && !apiKey && tmToken) {
-                block = await tmFallback(block)
-              } else if (!eligibleMovie) {
+              const hasCombinedBaseline = combinedTrusted.has(programmeKey(block))
+              const metadata = unpackMetadata(originalDescription)
+              const fullDate = /^\d{1,2}\/\d{1,2}\/\d{4}$/.test(metadata.date)
+              const episodic = isEpisodic(block, originalDescription) || /<category\b[^>]*>\s*(?:Series|Miniseries)\s*<\/category>/i.test(block)
+              if (title && !excludedProgramme(block, originalDescription) && episodic) {
                 stats.episodic++
-                block = await tmFallback(block, false)
+                block = await fillMissingSeries(block, title, originalDescription)
+              } else if (title && !excludedProgramme(block, originalDescription) && !episodic && (!metadata.body || !fullDate)) {
+                stats.candidates++
+                const match = await matchMovie(title, originalDescription, duration(block))
+                if (match?.details) {
+                  const date = releaseDate(match.details.release_date)
+                  const sourceText = clean(originalDescription).replace(/\s*\((?:(?:19|20)\d{2}|\d{2}\/\d{2}\/(?:19|20)\d{2})\)\s*$/, '').trim()
+                  const synopsis = sourceText || (match.source === 'wikidata' ? '' : clean(match.details.overview))
+                  const resolvedDate = fullDate ? metadata.date : (date || metadata.date)
+                  block = replaceTag(block, 'desc', [synopsis, resolvedDate ? `(${resolvedDate})` : ''].filter(Boolean).join(' '))
+                  stats.matched++
+                  if (match.source === 'omdb') stats.omdbMatched++
+                  else if (match.source === 'wikidata') stats.wikidataMatched++
+                  else stats.tmdbMatched++
+                } else if (match?.ambiguous) stats.ambiguous++
+                else stats.noMatch++
+                // Do not let Plex's unverified synopsis/year leak into the final guide
+                // when Combined Fast and the metadata services both have no clear match.
+                // Missing-only enrichment must not erase source metadata when no provider matches.
+                if (!match?.details && !hasCombinedBaseline) {
+                  console.log(`[MOVIE FINAL] No verified fill for "${title}"; preserving existing fields`)
+                }
+              } else {
+                stats.episodic++
               }
-
+              if (/<category\b[^>]*>\s*Series\s*<\/category>/i.test(block)) {
+                block = block.replace(/\s*<sub-title\b[^>]*>[\s\S]*?<\/sub-title>/gi, '')
+                  .replace(/\s*<episode-num\b[^>]*>[\s\S]*?<\/episode-num>/gi, '')
+              }
+              const before = tag(block, 'desc')
+              const cleaned = stripActors(stripExtraCredits(before))
+              if (cleaned !== before) { block = replaceTag(block, 'desc', cleaned); stats.castRemoved++ }
+              block = block.replace(/<credits\b[^>]*>([\s\S]*?)<\/credits>/gi, (full, contents) => {
+                const retained = contents.replace(/\s*<(director|adapter|narrator|voice|voice-actor)\b[^>]*>[\s\S]*?<\/\1>/gi, '')
+                return retained.trim() ? full.replace(contents, retained) : ''
+              })
               const withoutCategories = block.replace(/\s*<category\b[^>]*>[\s\S]*?<\/category>/gi, '')
-              if (withoutCategories !== block) {
-                block = withoutCategories
-                stats.categoriesRemoved++
-              }
+              if (withoutCategories !== block) { block = withoutCategories; stats.categoriesRemoved++ }
               parts[index] = block
-            })
+            }
             fs.writeFileSync(guidePath, parts.join(''))
-            console.log(`[MOVIE TMDB] candidates=${stats.candidates} episodic=${stats.episodic} tmdbMatched=${stats.tmdbMatched} plexSynopsisPreserved=${stats.plexSynopsisPreserved} combinedYearUsed=${stats.combinedYearUsed} ambiguous=${stats.ambiguous} noMatch=${stats.noMatch} categoriesRemoved=${stats.categoriesRemoved}`)
-            console.log('[TMDB MISSING ONLY] ' + JSON.stringify(tmStats))
-            console.log('[MOVIE TMDB] Existing Plex and TVMaze synopses preserved; missing fields only.')
+            persistTmdb()
+            console.log(`[MOVIE FINAL] candidates=${stats.candidates} episodic=${stats.episodic} matched=${stats.matched} tmdbMatched=${stats.tmdbMatched} omdbMatched=${stats.omdbMatched} omdbRequests=${omdbRequests}/${OMDB_REQUESTS_PER_RUN} wikidataMatched=${stats.wikidataMatched} wikidataRequests=${wikidataRequests}/${WIKIDATA_REQUESTS_PER_RUN} ambiguous=${stats.ambiguous} noMatch=${stats.noMatch} untrustedPlexCleared=${stats.untrustedPlexCleared} castRemoved=${stats.castRemoved} categoriesRemoved=${stats.categoriesRemoved}`)
           }
-
           main().catch(error => { console.error(error); process.exit(1) })
           EOF
-
-      - name: Prune unused Plex metadata cache
-        if: always()
-        run: |
-          mkdir -p plex-metadata-cache
-          find plex-metadata-cache -type f -name '*.json' -mtime +90 -delete
-          find plex-metadata-cache -type f -name '*.tmp' -delete
-
-      - name: Save Plex metadata cache
-        if: always()
-        uses: actions/cache/save@v4
-        continue-on-error: true
-        with:
-          path: plex-metadata-cache
-          key: plex-metadata-v1-${{ github.run_id }}-${{ github.run_attempt }}
-
-      - name: Merge previous 48 hours of guide listings
-        shell: bash
-        env:
-          NEW_GUIDE: guides/Plex.xml
-        run: |
-          set -euo pipefail
-          python3 <<'PYRETENTION'
-          import gzip, os, re, time
-          from pathlib import Path
-
-          old_gz = Path(os.environ['RUNNER_TEMP']) / 'guide-retention' / 'previous-guide.gz'
-          old_xml = Path(os.environ['RUNNER_TEMP']) / 'guide-retention' / 'previous-guide.xml'
-          new_path = Path(os.environ['NEW_GUIDE'])
-          if not new_path.is_file() or new_path.stat().st_size == 0:
-              raise SystemExit(f"Missing or empty newly generated guide: {new_path}")
-          if old_gz.is_file():
-              raw = old_gz.read_bytes()
-              previous = gzip.decompress(raw).decode('utf-8', errors='replace') if raw[:2] == b'\x1f\x8b' else raw.decode('utf-8', errors='replace')
-          elif old_xml.is_file():
-              previous = old_xml.read_text(encoding='utf-8', errors='replace')
-          else:
-              print('[48H RETENTION] No previous guide snapshot; keeping new guide unchanged')
-              raise SystemExit(0)
-          current = new_path.read_text(encoding='utf-8', errors='replace')
-
-          programme_re = re.compile(r'<programme\b[\s\S]*?</programme>', re.I)
-          channel_re = re.compile(r'<channel\b[^>]*>[\s\S]*?</channel>', re.I)
-          attr_re = lambda tag, name: re.search(r'\b' + re.escape(name) + r'="([^"]*)"', tag, re.I)
-          def attrs(block):
-              m = re.match(r'<programme\b([^>]*)>', block, re.I)
-              return m.group(1) if m else ''
-          def get_attr(block, name):
-              m = attr_re(attrs(block), name)
-              return m.group(1) if m else ''
-          def parse_ts(value):
-              m = re.match(r'^(\d{4})(\d{2})(\d{2})(\d{2})(\d{2})(\d{2})\s*([+-])(\d{2})(\d{2})$', value or '')
-              if not m: return None
-              y,mo,d,h,mi,s,sign,oh,om = m.groups()
-              import datetime
-              dt = datetime.datetime(int(y),int(mo),int(d),int(h),int(mi),int(s),tzinfo=datetime.timezone.utc)
-              offset = (int(oh)*60+int(om)) * (1 if sign == '+' else -1)
-              return dt.timestamp() - offset*60
-
-          def key(block):
-              return (get_attr(block,'channel'),get_attr(block,'start'),get_attr(block,'stop'))
-
-          now = time.time()
-          cutoff = now - 48*60*60
-          current_blocks = list(programme_re.finditer(current))
-          old_blocks = list(programme_re.finditer(previous))
-          current_keys = {key(m.group(0)) for m in current_blocks}
-          retained=[]; expired=0; duplicates=0; malformed=0
-          needed_channels=set()
-          for m in old_blocks:
-              block=m.group(0)
-              start=parse_ts(get_attr(block,'start')); stop=parse_ts(get_attr(block,'stop'))
-              if start is None or stop is None:
-                  malformed += 1; continue
-              # Keep only genuinely past/current listings from the previous 48 hours.
-              if not (start < now and stop > cutoff):
-                  expired += 1; continue
-              k=key(block)
-              if not all(k) or k in current_keys:
-                  duplicates += 1; continue
-              current_keys.add(k); retained.append(block); needed_channels.add(k[0])
-
-          if not retained:
-              print(f'[48H RETENTION] previous={len(old_blocks)} retained=0 expired={expired} duplicates={duplicates} malformed={malformed}')
-              raise SystemExit(0)
-
-          current_channel_ids=set()
-          for m in channel_re.finditer(current):
-              idm=re.search(r'\bid="([^"]+)"',m.group(0),re.I)
-              if idm: current_channel_ids.add(idm.group(1))
-          old_channel_map={}
-          for m in channel_re.finditer(previous):
-              idm=re.search(r'\bid="([^"]+)"',m.group(0),re.I)
-              if idm: old_channel_map[idm.group(1)]=m.group(0)
-          missing_channels=[old_channel_map[c] for c in sorted(needed_channels-current_channel_ids) if c in old_channel_map]
-
-          # Preserve all original XML/channel/programme blocks. Add only missing channel definitions
-          # and sort programme blocks by their original start attribute for a valid chronological guide.
-          all_blocks=[m.group(0) for m in current_blocks]+retained
-          all_blocks.sort(key=lambda b: parse_ts(get_attr(b,'start')) or 0)
-          if current_blocks:
-              prefix=current[:current_blocks[0].start()]
-              suffix=current[current_blocks[-1].end():]
-          else:
-              close=re.search(r'</tv\s*>',current,re.I)
-              if not close: raise SystemExit('New guide has no closing </tv> element')
-              prefix=current[:close.start()]; suffix=current[close.start():]
-          if missing_channels:
-              channel_insert='\n'+'\n'.join(missing_channels)+'\n'
-              # Channel declarations belong before the first programme.
-              prefix=prefix.rstrip()+channel_insert
-          merged=prefix+'\n'.join(all_blocks)+'\n'+suffix.lstrip()
-          new_path.write_text(merged,encoding='utf-8')
-          print(f'[48H RETENTION] previous={len(old_blocks)} retained={len(retained)} expired={expired} duplicates={duplicates} malformed={malformed} restored_channels={len(missing_channels)} total_programmes={len(all_blocks)}')
-          PYRETENTION
 
       - name: Validate Plex output
         run: |
@@ -2811,7 +2549,7 @@ jobs:
           # This workflow should only update its own XML/GZ output.
           git checkout origin/main -- guides/TVPassport.xml.gz guides/OTALocalsguide.xml.gz guides/tvguidetivimateguide.xml.gz guides/Horror.xml.gz guides/FASTGuide.xml.gz 2>/dev/null || true
 
-          git add guides/Plex.xml guides/Plex.xml.gz guides/plex.xml guides/.tvmaze-plex-cache.json
+          git add guides/Plex.xml guides/Plex.xml.gz guides/plex.xml guides/.tvmaze-plex-cache.json guides/.tvmaze-plex-cache-times.json guides/.tmdb-plex-cache.json
           git add guides/TVPassport.xml.gz guides/OTALocalsguide.xml.gz guides/tvguidetivimateguide.xml.gz guides/Horror.xml.gz guides/FASTGuide.xml.gz 2>/dev/null || true
 
           if git diff --cached --quiet; then
@@ -2836,7 +2574,7 @@ jobs:
 
             git checkout origin/main -- guides/TVPassport.xml.gz guides/OTALocalsguide.xml.gz guides/tvguidetivimateguide.xml.gz guides/Horror.xml.gz guides/FASTGuide.xml.gz 2>/dev/null || true
 
-            git add guides/Plex.xml guides/Plex.xml.gz guides/plex.xml guides/.tvmaze-plex-cache.json
+            git add guides/Plex.xml guides/Plex.xml.gz guides/plex.xml guides/.tvmaze-plex-cache.json guides/.tvmaze-plex-cache-times.json guides/.tmdb-plex-cache.json
             git add guides/TVPassport.xml.gz guides/OTALocalsguide.xml.gz guides/tvguidetivimateguide.xml.gz guides/Horror.xml.gz guides/FASTGuide.xml.gz 2>/dev/null || true
 
             if git diff --cached --quiet; then
