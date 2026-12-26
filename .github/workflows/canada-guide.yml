@@ -59,6 +59,24 @@ jobs:
         with:
           fetch-depth: 1
 
+      - name: Snapshot previous guide for 48-hour retention
+        shell: bash
+        env:
+          PREVIOUS_COMPRESSED: guides/canada.xml.gz
+          PREVIOUS_PLAIN: guides/canada.xml
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/guide-retention"
+          if [ -s "$PREVIOUS_COMPRESSED" ]; then
+            cp "$PREVIOUS_COMPRESSED" "$RUNNER_TEMP/guide-retention/previous-guide.gz"
+            echo "Previous guide snapshot saved from $PREVIOUS_COMPRESSED"
+          elif [ -s "$PREVIOUS_PLAIN" ]; then
+            cp "$PREVIOUS_PLAIN" "$RUNNER_TEMP/guide-retention/previous-guide.xml"
+            echo "Previous guide snapshot saved from $PREVIOUS_PLAIN"
+          else
+            echo "No previous guide found; first-run retention will be skipped"
+          fi
+
       - name: Restore persistent metadata cache
         uses: actions/cache/restore@v4
         continue-on-error: true
@@ -1501,6 +1519,106 @@ jobs:
         with:
           path: ${{ runner.temp }}/canada-metadata-cache
           key: canada-metadata-v1-${{ github.run_id }}-${{ github.run_attempt }}
+
+      - name: Merge previous 48 hours of guide listings
+        shell: bash
+        env:
+          NEW_GUIDE: canada/work/canada.xml
+        run: |
+          set -euo pipefail
+          python3 <<'PYRETENTION'
+          import gzip, os, re, time
+          from pathlib import Path
+
+          old_gz = Path(os.environ['RUNNER_TEMP']) / 'guide-retention' / 'previous-guide.gz'
+          old_xml = Path(os.environ['RUNNER_TEMP']) / 'guide-retention' / 'previous-guide.xml'
+          new_path = Path(os.environ['NEW_GUIDE'])
+          if not new_path.is_file() or new_path.stat().st_size == 0:
+              raise SystemExit(f"Missing or empty newly generated guide: {new_path}")
+          if old_gz.is_file():
+              raw = old_gz.read_bytes()
+              previous = gzip.decompress(raw).decode('utf-8', errors='replace') if raw[:2] == b'\x1f\x8b' else raw.decode('utf-8', errors='replace')
+          elif old_xml.is_file():
+              previous = old_xml.read_text(encoding='utf-8', errors='replace')
+          else:
+              print('[48H RETENTION] No previous guide snapshot; keeping new guide unchanged')
+              raise SystemExit(0)
+          current = new_path.read_text(encoding='utf-8', errors='replace')
+
+          programme_re = re.compile(r'<programme\b[\s\S]*?</programme>', re.I)
+          channel_re = re.compile(r'<channel\b[^>]*>[\s\S]*?</channel>', re.I)
+          attr_re = lambda tag, name: re.search(r'\b' + re.escape(name) + r'="([^"]*)"', tag, re.I)
+          def attrs(block):
+              m = re.match(r'<programme\b([^>]*)>', block, re.I)
+              return m.group(1) if m else ''
+          def get_attr(block, name):
+              m = attr_re(attrs(block), name)
+              return m.group(1) if m else ''
+          def parse_ts(value):
+              m = re.match(r'^(\d{4})(\d{2})(\d{2})(\d{2})(\d{2})(\d{2})\s*([+-])(\d{2})(\d{2})$', value or '')
+              if not m: return None
+              y,mo,d,h,mi,s,sign,oh,om = m.groups()
+              import datetime
+              dt = datetime.datetime(int(y),int(mo),int(d),int(h),int(mi),int(s),tzinfo=datetime.timezone.utc)
+              offset = (int(oh)*60+int(om)) * (1 if sign == '+' else -1)
+              return dt.timestamp() - offset*60
+
+          def key(block):
+              return (get_attr(block,'channel'),get_attr(block,'start'),get_attr(block,'stop'))
+
+          now = time.time()
+          cutoff = now - 48*60*60
+          current_blocks = list(programme_re.finditer(current))
+          old_blocks = list(programme_re.finditer(previous))
+          current_keys = {key(m.group(0)) for m in current_blocks}
+          retained=[]; expired=0; duplicates=0; malformed=0
+          needed_channels=set()
+          for m in old_blocks:
+              block=m.group(0)
+              start=parse_ts(get_attr(block,'start')); stop=parse_ts(get_attr(block,'stop'))
+              if start is None or stop is None:
+                  malformed += 1; continue
+              # Keep only genuinely past/current listings from the previous 48 hours.
+              if not (start < now and stop > cutoff):
+                  expired += 1; continue
+              k=key(block)
+              if not all(k) or k in current_keys:
+                  duplicates += 1; continue
+              current_keys.add(k); retained.append(block); needed_channels.add(k[0])
+
+          if not retained:
+              print(f'[48H RETENTION] previous={len(old_blocks)} retained=0 expired={expired} duplicates={duplicates} malformed={malformed}')
+              raise SystemExit(0)
+
+          current_channel_ids=set()
+          for m in channel_re.finditer(current):
+              idm=re.search(r'\bid="([^"]+)"',m.group(0),re.I)
+              if idm: current_channel_ids.add(idm.group(1))
+          old_channel_map={}
+          for m in channel_re.finditer(previous):
+              idm=re.search(r'\bid="([^"]+)"',m.group(0),re.I)
+              if idm: old_channel_map[idm.group(1)]=m.group(0)
+          missing_channels=[old_channel_map[c] for c in sorted(needed_channels-current_channel_ids) if c in old_channel_map]
+
+          # Preserve all original XML/channel/programme blocks. Add only missing channel definitions
+          # and sort programme blocks by their original start attribute for a valid chronological guide.
+          all_blocks=[m.group(0) for m in current_blocks]+retained
+          all_blocks.sort(key=lambda b: parse_ts(get_attr(b,'start')) or 0)
+          if current_blocks:
+              prefix=current[:current_blocks[0].start()]
+              suffix=current[current_blocks[-1].end():]
+          else:
+              close=re.search(r'</tv\s*>',current,re.I)
+              if not close: raise SystemExit('New guide has no closing </tv> element')
+              prefix=current[:close.start()]; suffix=current[close.start():]
+          if missing_channels:
+              channel_insert='\n'+'\n'.join(missing_channels)+'\n'
+              # Channel declarations belong before the first programme.
+              prefix=prefix.rstrip()+channel_insert
+          merged=prefix+'\n'.join(all_blocks)+'\n'+suffix.lstrip()
+          new_path.write_text(merged,encoding='utf-8')
+          print(f'[48H RETENTION] previous={len(old_blocks)} retained={len(retained)} expired={expired} duplicates={duplicates} malformed={malformed} restored_channels={len(missing_channels)} total_programmes={len(all_blocks)}')
+          PYRETENTION
 
       - name: Repair and validate XML before publishing
         run: |
