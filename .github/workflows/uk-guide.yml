@@ -171,6 +171,7 @@ jobs:
             tmdbMoviesCompleted: 0,
             tmdbMoviesSearched: 0,
             tmdbMoviesMatched: 0,
+            tmdbMovieDescriptionsAdded: 0,
             tmdbYearsAdded: 0,
             tmdbFullReleaseDatesAdded: 0,
             tmdbTvShowsQueued: 0,
@@ -1063,15 +1064,24 @@ jobs:
             const data = await fetchJson(url, 'tv ' + title, tmdbLimiter)
             const maze = showSearchCache.get(key)?.show
             const year = String(maze?.premiered || '').slice(0, 4)
-            const matches = (data?.results || []).filter(show =>
-              tmdbTvShowScore(title, show) === 100 && (!year || String(show.first_air_date || '').slice(0, 4) === year))
-            let best = matches.length === 1 ? matches[0] : null
-            if (best && (maze?.externals?.imdb || maze?.externals?.thetvdb)) {
-              const ids = await fetchJson('https://api.themoviedb.org/3/tv/'+best.id+'/external_ids?api_key='+encodeURIComponent(process.env.TMDB_API_KEY), 'external ids '+best.id, tmdbLimiter)
-              if (!ids || (maze.externals.imdb && ids.imdb_id && String(maze.externals.imdb)!==String(ids.imdb_id)) ||
-                (maze.externals.thetvdb && ids.tvdb_id && String(maze.externals.thetvdb)!==String(ids.tvdb_id))) best = null
+            const matches = (data?.results || []).filter(show => tmdbTvShowScore(title, show) === 100)
+            const sameYear = year ? matches.filter(show => String(show.first_air_date || '').slice(0,4) === year) : matches
+            // Pick one exact-title result, or one independently year-confirmed result.
+            // Do not issue ID lookups for every ambiguous candidate.
+            let best = sameYear.length === 1 ? sameYear[0] : matches.length === 1 ? matches[0] : null
+            if (best) {
+              const yearConflict = Boolean(year && best.first_air_date && year !== best.first_air_date.slice(0,4))
+              const known = maze?.externals || {}
+              if (known.imdb || known.thetvdb) {
+                const ids = await fetchJson('https://api.themoviedb.org/3/tv/'+best.id+'/external_ids?api_key='+encodeURIComponent(process.env.TMDB_API_KEY), 'external ids '+best.id, tmdbLimiter)
+                const conflict = Boolean((known.imdb && ids?.imdb_id && String(known.imdb)!==String(ids.imdb_id)) ||
+                  (known.thetvdb && ids?.tvdb_id && String(known.thetvdb)!==String(ids.tvdb_id)))
+                const confirmed = Boolean((known.imdb && ids?.imdb_id && String(known.imdb)===String(ids.imdb_id)) ||
+                  (known.thetvdb && ids?.tvdb_id && String(known.thetvdb)===String(ids.tvdb_id)))
+                if (conflict || (yearConflict && !confirmed)) best = null
+              } else if (yearConflict) best = null
             }
-            if (matches.length > 1) console.log('[TMDB] ambiguous show: ' + title)
+            if (!best && matches.length > 1) console.log('[TMDB] ambiguous show: ' + title)
             if (best) stats.tmdbTvShowsMatched++
             tmdbTvShowCache.set(key, best)
             return best
@@ -1128,14 +1138,19 @@ jobs:
                   (!hasFullAirDate(programme.airDate) || !item.air_date || item.air_date === programme.airDate))
                 if (exact.length === 1) episode = exact[0]
               }
-              // Do not inject any TMDB fields if existing episode identity conflicts.
-              if (!episode || (knownTitle && !isNumberedEpisodeTitle(knownTitle) && compactKey(knownTitle) !== compactKey(episode.name)) ||
-                (hasFullAirDate(programme.airDate) && episode.air_date && programme.airDate !== episode.air_date)) {
+              // Exact title plus existing season/episode corroborates identity even
+              // when providers disagree about regional air dates. Never replace an
+              // existing date or contradict a substantive episode title.
+              const titleAgrees = Boolean(episode && knownTitle && !isNumberedEpisodeTitle(knownTitle) && compactKey(knownTitle) === compactKey(episode.name))
+              const dateConflict = Boolean(episode && hasFullAirDate(programme.airDate) && episode.air_date && programme.airDate !== episode.air_date)
+              if (!episode || (knownTitle && !isNumberedEpisodeTitle(knownTitle) && !titleAgrees) ||
+                (dateConflict && !(parts && titleAgrees))) {
                 stats.tmdbTvProgrammesUnresolved++
                 continue
               }
 
               stats.tmdbTvProgrammesMatched++
+              const missingBody = !stripPackedEpisodeMetadata(programme.description || '', programme).trim()
               let changed = false
               const tmdbTitle = clean(episode.name)
               const currentTitle = clean(programme.episodeTitle)
@@ -1164,7 +1179,7 @@ jobs:
                 stats.tmdbTvDatesAdded++
                 changed = true
               }
-              if (!stripPackedEpisodeMetadata(programme.description || '', programme).trim() && episode.overview && /[.!?]$/.test(clean(episode.overview))) {
+              if (missingBody && completeTmdbSynopsis(episode.overview)) {
                 programme.description = clean(episode.overview)
                 stats.tmdbTvDescriptionsAdded++
                 changed = true
@@ -1175,6 +1190,28 @@ jobs:
             }
           }
 
+          function completeTmdbSynopsis(value) {
+            const text = clean(value)
+            return Boolean(text) && !/(?:\.\.\.|…)[”"’')\]]*$/.test(text) && !/\b(?:read more|continue reading)\b/i.test(text)
+          }
+
+          function movieDescriptionDate(description) {
+            const match = clean(description).match(/\((\d{1,2})\/(\d{1,2})\/(\d{4})\)\s*$/)
+            if (match) return match[3]+'-'+match[1].padStart(2,'0')+'-'+match[2].padStart(2,'0')
+            return ''
+          }
+
+          function sourceMovieDate(programme) {
+            // Source dates remain authoritative and need no external request.
+            return movieDescriptionDate(programme.originalDescription || '') ||
+              movieDescriptionDate(programme.description || '') ||
+              (hasFullAirDate(programme.airDate) ? programme.airDate : '')
+          }
+
+          function movieBody(description) {
+            return clean(description).replace(/\s*\((?:\d{1,2}\/\d{1,2}\/\d{4}|(?:18|19|20)\d{2})\)\s*$/, '').trim()
+          }
+
           function movieYear(programme) {
             const dateValue = parseDateTag(programme.block)
             if (/^(18|19|20)\d{2}$/.test(dateValue)) return dateValue
@@ -1182,60 +1219,87 @@ jobs:
             const titleMatch = programme.title.match(/\(((?:18|19|20)\d{2})\)\s*$/)
             if (titleMatch) return titleMatch[1]
             const descMatch = programme.description.match(/\(((?:18|19|20)\d{2})\)\s*$/)
-            return descMatch ? descMatch[1] : ''
+            return descMatch ? descMatch[1] : (sourceMovieDate(programme).slice(0,4) || '')
           }
 
-          async function getMovieReleaseDate(title, yearHint) {
-            const key = compactKey(title) + '|' + (yearHint || '')
+          function needsMovieEnrichment(programme) {
+            return !sourceMovieDate(programme) || !movieBody(programme.description)
+          }
+
+          async function getMovieMetadata(title, yearHint, dateHint, needBody) {
+            const key = compactKey(title) + '|' + (yearHint || '') + '|' + (dateHint || '') + '|' + Number(needBody)
             if (movieCache.has(key)) return movieCache.get(key)
-            if (!process.env.TMDB_API_KEY) return ''
+            if (!process.env.TMDB_API_KEY) return null
 
             stats.tmdbMoviesSearched++
             let url = 'https://api.themoviedb.org/3/search/movie?api_key=' +
-              encodeURIComponent(process.env.TMDB_API_KEY) +
-              '&query=' + encodeURIComponent(title)
+              encodeURIComponent(process.env.TMDB_API_KEY) + '&query=' + encodeURIComponent(title)
             if (yearHint) url += '&year=' + encodeURIComponent(yearHint)
 
             const data = await fetchJson(url, 'movie ' + title + (yearHint ? ' (' + yearHint + ')' : ''), tmdbLimiter)
             const normalized = normalize(title)
-            const matches = (data && Array.isArray(data.results) ? data.results : [])
+            let matches = (data && Array.isArray(data.results) ? data.results : [])
               .filter(movie => normalize(movie.title) === normalized || normalize(movie.original_title) === normalized)
-
-            let movie = null
-            if (yearHint) {
-              const exact = matches.filter(item => String(item.release_date || '').slice(0, 4) === yearHint)
-              movie = exact.length === 1 ? exact[0] : null
+            if (yearHint) matches = matches.filter(movie => String(movie.release_date || '').slice(0,4) === yearHint)
+            // Regional release dates can differ. Exact source date distinguishes
+            // otherwise ambiguous same-title/year candidates without additional calls.
+            if (matches.length > 1 && dateHint) {
+              const exact = matches.filter(movie => movie.release_date === dateHint)
+              if (exact.length === 1) matches = exact
             }
-            if (!yearHint && matches.length === 1) movie = matches[0]
-
-            const releaseDate = movie && /^\d{4}-\d{2}-\d{2}$/.test(movie.release_date || '')
-              ? movie.release_date
-              : ''
-            if (movie) stats.tmdbMoviesMatched++
-            movieCache.set(key, releaseDate)
-            return releaseDate
+            let movie = matches.length === 1 ? matches[0] : null
+            if (movie) {
+              stats.tmdbMoviesMatched++
+              // One detail lookup only if the unique matched search record lacks
+              // the requested synopsis. Never run a separate verification sweep.
+              if (needBody && !completeTmdbSynopsis(movie.overview) && movie.id) {
+                const details = await fetchJson('https://api.themoviedb.org/3/movie/' + movie.id +
+                  '?api_key=' + encodeURIComponent(process.env.TMDB_API_KEY), 'movie details ' + movie.id, tmdbLimiter)
+                if (details) movie = { ...movie, ...details }
+              }
+            }
+            movieCache.set(key, movie)
+            return movie
           }
 
           async function enrichMovieGroup(group) {
-            const yearHint = movieYear(group[0])
-            const releaseDate = await getMovieReleaseDate(group[0].title, yearHint)
-            if (!releaseDate) return
+            const dates = [...new Set(group.map(sourceMovieDate).filter(Boolean))]
+            const dateHint = dates.length === 1 ? dates[0] : ''
+            const yearHint = dateHint ? dateHint.slice(0,4) : movieYear(group[0])
+            const movie = await getMovieMetadata(group[0].title, yearHint, dateHint, group.some(p => !movieBody(p.description)))
+            if (!movie) return
 
-            const visibleDate = displayDate(releaseDate)
+            const releaseDate = hasFullAirDate(movie.release_date) ? movie.release_date : ''
             for (const programme of group) {
-              programme.movieReleaseDate = releaseDate
-              programme.movieYear = releaseDate.slice(0, 4)
-
-              let description = clean(programme.description)
-                .replace(/\s*\((?:18|19|20)\d{2}\)\s*$/, '')
-                .replace(/\s*\(\d{2}\/\d{2}\/\d{4}\)\s*$/, '')
-                .replace(/[.\s]+$/, '')
-              description += (description ? '. ' : '') + '(' + visibleDate + ')'
-              programme.description = description
-
-              stats.tmdbYearsAdded++
-              stats.tmdbFullReleaseDatesAdded++
+              if (!sourceMovieDate(programme) && releaseDate && (!yearHint || releaseDate.startsWith(yearHint))) {
+                programme.movieReleaseDate = releaseDate
+                programme.movieYear = releaseDate.slice(0,4)
+                stats.tmdbYearsAdded++
+                stats.tmdbFullReleaseDatesAdded++
+              }
+              if (!movieBody(programme.description) && completeTmdbSynopsis(movie.overview)) {
+                programme.description = clean(movie.overview)
+                stats.tmdbMovieDescriptionsAdded++
+              }
             }
+          }
+
+          function formatFinalMovieDescription(programme) {
+            const description = cleanActorParentheticals(programme.description)
+            const date = sourceMovieDate(programme) || programme.movieReleaseDate
+            if (date && hasFullAirDate(date)) {
+              const visibleDate = displayDate(date)
+              if (description.endsWith('(' + visibleDate + ')')) return description
+              const body = movieBody(description).replace(/[.\s]+$/, '')
+              return body ? body + '. (' + visibleDate + ')' : '(' + visibleDate + ')'
+            }
+            // If a previously year-only listing gained a synopsis but no verified
+            // full date, carry its original displayed year forward unchanged.
+            const originalYear = clean(programme.originalDescription).match(/\s*\(((?:18|19|20)\d{2})\)\s*$/)
+            if (originalYear && description && !description.endsWith(originalYear[0].trim())) {
+              return description.replace(/[.\s]+$/, '') + '. (' + originalYear[1] + ')'
+            }
+            return description
           }
 
           async function runWorkers(items, count, handler, counter, label) {
@@ -1417,21 +1481,21 @@ jobs:
             console.log('==================================================')
             console.log('')
 
-            // TMDB movies: missing full release dates only (TVMaze excludes movies).
-            const movieQueue = [...movieGroups.values()].map(group => group.filter(programme => !hasFullAirDate(programme.airDate) && !/\(\d{2}\/\d{2}\/\d{4}\)\s*$/.test(programme.description || ''))).filter(group => group.length)
+            // TMDB movies: missing synopsis and/or full date only (TVMaze excludes movies).
+            const movieQueue = [...movieGroups.values()].map(group => group.filter(needsMovieEnrichment)).filter(group => group.length)
             stats.tmdbMoviesQueued = movieQueue.length
             stage = 'TMDB movie enrichment'
             if (process.env.TMDB_API_KEY) {
               await runWorkers(movieQueue, TMDB_WORKERS, enrichMovieGroup, 'tmdbMoviesCompleted', 'TMDB')
             } else {
-              console.log('[TMDB] TMDB_API_KEY is missing; movie release-date enrichment skipped.')
+              console.log('[TMDB] TMDB_API_KEY is missing; movie missing-only enrichment skipped.')
             }
 
             stage = 'final metadata validation'
             for (const programme of programmes) {
               restoreOriginalMetadata(programme)
               if (!programme.movie) programme.description = formatFinalSeriesDescription(programme)
-              else programme.description = cleanActorParentheticals(programme.description)
+              else programme.description = formatFinalMovieDescription(programme)
               stats.programmesFinalValidated++
             }
 
@@ -1481,97 +1545,104 @@ jobs:
         run: |
           set -euo pipefail
           python3 <<'PYRETENTION'
-          import gzip, os, re, time
+          import datetime as dt
+          import gzip
+          import os
+          import re
+          import time
+          import xml.etree.ElementTree as ET
           from pathlib import Path
 
-          old_gz = Path(os.environ['RUNNER_TEMP']) / 'guide-retention' / 'previous-guide.gz'
-          old_xml = Path(os.environ['RUNNER_TEMP']) / 'guide-retention' / 'previous-guide.xml'
-          new_path = Path(os.environ['NEW_GUIDE'])
-          if not new_path.is_file() or new_path.stat().st_size == 0:
-              raise SystemExit(f"Missing or empty newly generated guide: {new_path}")
-          if old_gz.is_file():
-              raw = old_gz.read_bytes()
-              previous = gzip.decompress(raw).decode('utf-8', errors='replace') if raw[:2] == b'\x1f\x8b' else raw.decode('utf-8', errors='replace')
-          elif old_xml.is_file():
-              previous = old_xml.read_text(encoding='utf-8', errors='replace')
+          root = Path(os.environ['RUNNER_TEMP']) / 'guide-retention'
+          path = Path(os.environ['NEW_GUIDE'])
+          previous_gz, previous_xml = root/'previous-guide.gz', root/'previous-guide.xml'
+          if not path.is_file() or not path.stat().st_size:
+              raise SystemExit('Fresh UK guide is missing or empty')
+          if previous_gz.is_file():
+              raw = previous_gz.read_bytes()
+              previous = gzip.decompress(raw).decode('utf-8') if raw.startswith(b'\x1f\x8b') else raw.decode('utf-8')
+          elif previous_xml.is_file():
+              previous = previous_xml.read_text(encoding='utf-8')
           else:
-              print('[48H RETENTION] No previous guide snapshot; keeping new guide unchanged')
+              print('[48H RETENTION] No previous UK guide; keeping the fresh guide')
               raise SystemExit(0)
-          current = new_path.read_text(encoding='utf-8', errors='replace')
-
-          programme_re = re.compile(r'<programme\b[\s\S]*?</programme>', re.I)
+          current = path.read_text(encoding='utf-8')
+          programme_re = re.compile(r'<programme\b[^>]*>[\s\S]*?</programme>', re.I)
           channel_re = re.compile(r'<channel\b[^>]*>[\s\S]*?</channel>', re.I)
-          attr_re = lambda tag, name: re.search(r'\b' + re.escape(name) + r'="([^"]*)"', tag, re.I)
-          def attrs(block):
-              m = re.match(r'<programme\b([^>]*)>', block, re.I)
-              return m.group(1) if m else ''
-          def get_attr(block, name):
-              m = attr_re(attrs(block), name)
-              return m.group(1) if m else ''
-          def parse_ts(value):
-              m = re.match(r'^(\d{4})(\d{2})(\d{2})(\d{2})(\d{2})(\d{2})\s*([+-])(\d{2})(\d{2})$', value or '')
-              if not m: return None
-              y,mo,d,h,mi,s,sign,oh,om = m.groups()
-              import datetime
-              dt = datetime.datetime(int(y),int(mo),int(d),int(h),int(mi),int(s),tzinfo=datetime.timezone.utc)
-              offset = (int(oh)*60+int(om)) * (1 if sign == '+' else -1)
-              return dt.timestamp() - offset*60
 
-          def key(block):
-              return (get_attr(block,'channel'),get_attr(block,'start'),get_attr(block,'stop'))
+          def attribute(block, name):
+              opening = block.split('>', 1)[0]
+              match = re.search(r'\b' + re.escape(name) + r'\s*=\s*(["\'])(.*?)\1', opening, re.I)
+              return match.group(2) if match else ''
 
-          now = time.time()
-          cutoff = now - 48*60*60
-          current_blocks = list(programme_re.finditer(current))
-          old_blocks = list(programme_re.finditer(previous))
-          current_keys = {key(m.group(0)) for m in current_blocks}
-          retained=[]; expired=0; duplicates=0; malformed=0
-          needed_channels=set()
-          for m in old_blocks:
-              block=m.group(0)
-              start=parse_ts(get_attr(block,'start')); stop=parse_ts(get_attr(block,'stop'))
-              if start is None or stop is None:
-                  malformed += 1; continue
-              # Keep only genuinely past/current listings from the previous 48 hours.
+          def timestamp(value):
+              try:
+                  match = re.fullmatch(r'(\d{14})(?:\s*([+-]\d{4}|Z))?', value)
+                  if not match:
+                      return None
+                  zone = match.group(2) or '+0000'
+                  return dt.datetime.strptime(match.group(1) + ('+0000' if zone == 'Z' else zone),
+                                              '%Y%m%d%H%M%S%z').timestamp()
+              except ValueError:
+                  return None
+
+          def slot(block):
+              return (attribute(block, 'channel'), timestamp(attribute(block, 'start')),
+                      timestamp(attribute(block, 'stop')))
+
+          now, cutoff = time.time(), time.time() - 48*60*60
+          current_matches = list(programme_re.finditer(current))
+          old_matches = list(programme_re.finditer(previous))
+          current_channels = {attribute(m.group(), 'id') for m in channel_re.finditer(current)}
+          current_keys = {slot(m.group()) for m in current_matches}
+          # Current curated channel list is authoritative. Never reintroduce removed channels.
+          # A fresh schedule wins overlapping slots, including changed start/stop boundaries.
+          spans = {}
+          for channel, start, stop in current_keys:
+              if channel and start is not None and stop is not None and stop > start:
+                  spans.setdefault(channel, []).append((start, stop))
+          retained, expired, duplicate, overlap, removed, malformed = [], 0, 0, 0, 0, 0
+          for match in old_matches:
+              block = match.group()
+              key = slot(block)
+              channel, start, stop = key
+              if not channel or start is None or stop is None or stop <= start:
+                  malformed += 1
+                  continue
               if not (start < now and stop > cutoff):
-                  expired += 1; continue
-              k=key(block)
-              if not all(k) or k in current_keys:
-                  duplicates += 1; continue
-              current_keys.add(k); retained.append(block); needed_channels.add(k[0])
+                  expired += 1
+                  continue
+              if channel not in current_channels:
+                  removed += 1
+                  continue
+              if key in current_keys:
+                  duplicate += 1
+                  continue
+              if any(start < other_stop and stop > other_start for other_start, other_stop in spans.get(channel, ())):
+                  overlap += 1
+                  continue
+              current_keys.add(key)
+              spans.setdefault(channel, []).append((start, stop))
+              retained.append(block)
 
-          if not retained:
-              print(f'[48H RETENTION] previous={len(old_blocks)} retained=0 expired={expired} duplicates={duplicates} malformed={malformed}')
-              raise SystemExit(0)
-
-          current_channel_ids=set()
-          for m in channel_re.finditer(current):
-              idm=re.search(r'\bid="([^"]+)"',m.group(0),re.I)
-              if idm: current_channel_ids.add(idm.group(1))
-          old_channel_map={}
-          for m in channel_re.finditer(previous):
-              idm=re.search(r'\bid="([^"]+)"',m.group(0),re.I)
-              if idm: old_channel_map[idm.group(1)]=m.group(0)
-          missing_channels=[old_channel_map[c] for c in sorted(needed_channels-current_channel_ids) if c in old_channel_map]
-
-          # Preserve all original XML/channel/programme blocks. Add only missing channel definitions
-          # and sort programme blocks by their original start attribute for a valid chronological guide.
-          all_blocks=[m.group(0) for m in current_blocks]+retained
-          all_blocks.sort(key=lambda b: parse_ts(get_attr(b,'start')) or 0)
-          if current_blocks:
-              prefix=current[:current_blocks[0].start()]
-              suffix=current[current_blocks[-1].end():]
-          else:
-              close=re.search(r'</tv\s*>',current,re.I)
-              if not close: raise SystemExit('New guide has no closing </tv> element')
-              prefix=current[:close.start()]; suffix=current[close.start():]
-          if missing_channels:
-              channel_insert='\n'+'\n'.join(missing_channels)+'\n'
-              # Channel declarations belong before the first programme.
-              prefix=prefix.rstrip()+channel_insert
-          merged=prefix+'\n'.join(all_blocks)+'\n'+suffix.lstrip()
-          new_path.write_text(merged,encoding='utf-8')
-          print(f'[48H RETENTION] previous={len(old_blocks)} retained={len(retained)} expired={expired} duplicates={duplicates} malformed={malformed} restored_channels={len(missing_channels)} total_programmes={len(all_blocks)}')
+          if retained:
+              blocks = [m.group() for m in current_matches] + retained
+              blocks.sort(key=lambda b: (slot(b)[1] is None, slot(b)[1] or 0, slot(b)[0]))
+              if not current_matches:
+                  raise SystemExit('Fresh UK guide has no programme blocks')
+              prefix = current[:current_matches[0].start()]
+              suffix = current[current_matches[-1].end():]
+              merged = prefix + '\n'.join(blocks) + '\n' + suffix.lstrip()
+              # Validate merged XML before replacing the fresh guide. Preserve original blocks verbatim.
+              parsed = ET.fromstring(merged)
+              if parsed.tag != 'tv' or not parsed.findall('channel') or not parsed.findall('programme'):
+                  raise SystemExit('Merged UK guide failed XMLTV validation')
+              tmp = path.with_suffix('.retention.tmp')
+              tmp.write_text(merged, encoding='utf-8')
+              tmp.replace(path)
+          print(f'[48H RETENTION] previous={len(old_matches)} retained={len(retained)} expired={expired} '
+                f'duplicates={duplicate} overlaps_with_fresh={overlap} removed_channels={removed} malformed={malformed} '
+                f'total_programmes={len(current_matches)+len(retained)}')
           PYRETENTION
 
       - name: Prune unused UK metadata cache
