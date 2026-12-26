@@ -342,6 +342,112 @@ jobs:
             const adapter = typeof axios.getAdapter === 'function' ? axios.getAdapter(axios.defaults.adapter) : axios.defaults.adapter
             if (typeof adapter === 'function' && axios.AxiosHeaders?.from) originalAdapter = adapter
           } catch (err) { console.warn('[SOURCE CACHE DISABLED] ' + err.message) }
+          // Recover only failed station/date requests; never repeat the full guide.
+          // All eight workers share the same cooldown after a provider HTTP 429.
+          const sourceRetrySleep = ms => new Promise(resolve => setTimeout(resolve, ms))
+          let sourcePauseUntil = 0
+          let sourceNextRequestAt = 0
+          let sourceRateLimited = false
+          let sourceConsecutiveLimits = 0
+          let sourceCircuitOpen = false
+          let sourceRetrySuccesses = 0
+          let sourceRequestsPerSecond = 4
+
+          function sourceRetryAfter(headers) {
+            const raw = headers?.get?.('retry-after') ?? headers?.['retry-after']
+            if (raw == null || String(raw).trim() === '') return 0
+            const value = String(raw).trim()
+            if (/^\d+(?:\.\d+)?$/.test(value)) return Math.ceil(Number(value) * 1000)
+            const stamp = Date.parse(value)
+            return Number.isFinite(stamp) ? Math.max(0, stamp - Date.now()) : 0
+          }
+
+          function sourceNoteRateLimit(headers, url, sentAt) {
+            const now = Date.now()
+            const retryAfter = sourceRetryAfter(headers)
+            // Several in-flight failures from one burst are one cooldown wave.
+            if (!sourcePauseUntil || sentAt >= sourcePauseUntil) {
+              sourceConsecutiveLimits++
+              sourceRetrySuccesses = 0
+              sourceRequestsPerSecond = 4
+              sourceRateLimited = true
+              sourcePauseUntil = now + Math.max(retryAfter, Math.min(60000, 15000 * 2 ** (sourceConsecutiveLimits - 1)))
+              console.warn('[SOURCE RATE LIMIT] cooldown=' + Math.ceil((sourcePauseUntil - now) / 1000) + 's wave=' + sourceConsecutiveLimits + ' ' + url)
+            } else if (retryAfter) {
+              sourcePauseUntil = Math.max(sourcePauseUntil, now + retryAfter)
+            }
+            // Respect a lengthy Retry-After rather than sending requests sooner.
+            // A sustained refusal ends live attempts; cached and retained data can still be used.
+            if (sourceConsecutiveLimits >= 3 || sourcePauseUntil - now > 120000) {
+              sourceCircuitOpen = true
+              console.warn('[SOURCE RATE LIMIT] sustained restriction; stopping remaining live schedule requests for this run')
+            }
+          }
+
+          async function sourceWaitForRequest() {
+            while (true) {
+              if (sourceCircuitOpen) {
+                const err = new Error('TVPassport live schedule requests paused for this run after sustained HTTP 429')
+                err.code = 'TVPASSPORT_RATE_LIMIT_STOP'
+                throw err
+              }
+              const now = Date.now()
+              const due = Math.max(sourcePauseUntil, sourceRateLimited ? sourceNextRequestAt : 0)
+              if (due > now) {
+                await sourceRetrySleep(due - now)
+                continue
+              }
+              if (sourceRateLimited) sourceNextRequestAt = now + Math.ceil(1000 / sourceRequestsPerSecond)
+              return now
+            }
+          }
+
+          async function sourceRequestWithRetry(config, url) {
+            let emptyRetryUsed = false
+            for (let attempt = 1; attempt <= 3; attempt++) {
+              const sentAt = await sourceWaitForRequest()
+              let response
+              try {
+                response = await originalAdapter(config)
+                // Handle both adapters that throw on 429 and adapters that return it.
+                if (response.status === 429 || [408, 500, 502, 503, 504].includes(response.status)) {
+                  const err = new Error('HTTP ' + response.status)
+                  err.response = response
+                  throw err
+                }
+                if (sourceRateLimited && sentAt >= sourcePauseUntil && (response.status === 200 || response.status === 304)) {
+                  sourceConsecutiveLimits = 0
+                  if (++sourceRetrySuccesses % 30 === 0) sourceRequestsPerSecond = Math.min(12, sourceRequestsPerSecond + 2)
+                }
+                // A successful HTTP response may still contain no schedule rows.
+                // Retry that specific station/date once, without caching an empty page.
+                if (response.status === 200 && typeof response.data === 'string' &&
+                    !parseItems(response.data).length && !emptyRetryUsed && attempt < 3) {
+                  emptyRetryUsed = true
+                  console.warn('[SOURCE RETRY] empty schedule attempt=' + attempt + '/3 ' + url)
+                  await sourceRetrySleep(750)
+                  continue
+                }
+                if (response.status === 200 && typeof response.data === 'string' && !parseItems(response.data).length) {
+                  console.warn('[SOURCE RETRY FAILED] empty schedule ' + url)
+                } else if (attempt > 1) console.log('[SOURCE RETRY RECOVERED] ' + url)
+                return response
+              } catch (err) {
+                const status = Number(err.response?.status || 0)
+                const transient = [408, 500, 502, 503, 504].includes(status) ||
+                  ['ECONNABORTED', 'ETIMEDOUT', 'ECONNRESET', 'EAI_AGAIN', 'ENOTFOUND', 'ERR_NETWORK'].includes(err.code)
+                if (status === 429) sourceNoteRateLimit(err.response?.headers, url, sentAt)
+                if (attempt >= 3 || sourceCircuitOpen || (status !== 429 && !transient)) {
+                  console.warn('[SOURCE RETRY FAILED] ' + (status || err.code || err.message) + ' ' + url)
+                  throw err
+                }
+                console.warn('[SOURCE RETRY] ' + (status || err.code) + ' attempt=' + attempt + '/3 ' + url)
+                if (status !== 429) await sourceRetrySleep(1000 * attempt)
+                // A 429 waits at the shared gate on the next attempt.
+              }
+            }
+          }
+
           async function scheduleAdapter(config) {
             const url = axios.getUri(config)
             if (!/^https:\/\/www\.tvpassport\.com\/tv-listings\/stations\/[^?#]+\/\d{4}-\d{2}-\d{2}(?:[?#]|$)/i.test(url) || (config.method || 'get').toLowerCase() !== 'get') return originalAdapter(config)
@@ -363,7 +469,17 @@ jobs:
               const headers = axios.AxiosHeaders.from(config.headers)
               if (old?.etag) headers.set('If-None-Match', old.etag)
               if (old?.modified) headers.set('If-Modified-Since', old.modified)
-              const response = await originalAdapter({ ...config, headers, validateStatus: status => status === 304 || (config.validateStatus ? config.validateStatus(status) : status >= 200 && status < 300) })
+              let response
+              try {
+                response = await sourceRequestWithRetry({ ...config, headers, validateStatus: status => status === 304 || (config.validateStatus ? config.validateStatus(status) : status >= 200 && status < 300) }, url)
+              } catch (err) {
+                // The cache is URL/date-specific: retain an already retrieved schedule
+                // if its refresh failed rather than discarding that same day's listings.
+                if (!old || !parseItems(old.html).length) throw err
+                saveSource(url, { ...old, usedAt: Date.now() })
+                console.warn('[SOURCE CACHE FALLBACK] failed refresh ' + url)
+                return { data: old.html, status: 200, statusText: 'OK', headers: axios.AxiosHeaders.from({'content-type':'text/html'}), config, request: null }
+              }
               if (response.status === 304 && old) {
                 old.usedAt = Date.now()
                 old.checkedAt = Date.now()
@@ -371,7 +487,7 @@ jobs:
                 console.log('[SOURCE CACHE HIT] ' + url)
                 return { ...response, status: 200, statusText: 'OK', data: old.html }
               }
-              if (response.status === 304) return originalAdapter(config)
+              if (response.status === 304) return sourceRequestWithRetry(config, url)
               if (response.status === 200 && typeof response.data === 'string') {
                 try {
                   if (parseItems(response.data).length) {
