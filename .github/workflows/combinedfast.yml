@@ -60,6 +60,8 @@ jobs:
           mkdir -p combinedfast/source combinedfast/work guides
           CACHE="$RUNNER_TEMP/combinedfast-metadata-cache/source"
           mkdir -p "$CACHE"
+          # A source snapshot is refreshed by ETag, never reused blindly for 90 days.
+          find "$CACHE" -maxdepth 1 -type f -mmin +129600 -delete
           FILE="jessman.xml"
           rm -f "$CACHE/$FILE.next" "$CACHE/$FILE.next.etag"
           args=()
@@ -85,6 +87,8 @@ jobs:
             exit 1
           fi
           cp "$CACHE/$FILE" "combinedfast/source/$FILE"
+          touch "$CACHE/$FILE"
+          if [ -f "$CACHE/$FILE.etag" ]; then touch "$CACHE/$FILE.etag"; fi
           rm -f "$CACHE/$FILE.next" "$CACHE/$FILE.next.etag"
           test -s "combinedfast/source/$FILE"
           ls -lh "combinedfast/source/$FILE"
@@ -95,6 +99,8 @@ jobs:
           mkdir -p combinedfast/source combinedfast/work guides
           CACHE="$RUNNER_TEMP/combinedfast-metadata-cache/source"
           mkdir -p "$CACHE"
+          # A source snapshot is refreshed by ETag, never reused blindly for 90 days.
+          find "$CACHE" -maxdepth 1 -type f -mmin +129600 -delete
           FILE="iptvorg.xml.gz"
           rm -f "$CACHE/$FILE.next" "$CACHE/$FILE.next.etag"
           args=()
@@ -121,13 +127,15 @@ jobs:
             exit 1
           fi
           cp "$CACHE/$FILE" "combinedfast/source/$FILE"
+          touch "$CACHE/$FILE"
+          if [ -f "$CACHE/$FILE.etag" ]; then touch "$CACHE/$FILE.etag"; fi
           rm -f "$CACHE/$FILE.next" "$CACHE/$FILE.next.etag"
           test -s "combinedfast/source/$FILE"
           gzip -t "combinedfast/source/$FILE"
           ls -lh "combinedfast/source/$FILE"
 
-      - name: Restore and save TMDB missing-only metadata cache
-        uses: actions/cache@v4
+      - name: Restore TMDB missing-only metadata cache
+        uses: actions/cache/restore@v4
         continue-on-error: true
         with:
           path: ${{ runner.temp }}/festy-tmdb-missing-v1
@@ -1010,7 +1018,7 @@ jobs:
             ) {
               return block.replace(
                 regex,
-                replacement
+                () => replacement
               )
             }
 
@@ -1062,6 +1070,25 @@ jobs:
             )
           }
 
+          function unpackSourceSynopsis(value, episodeTitle, episodeNumber, airDate) {
+            let body = cleanSpaces(value)
+            // A packed description is display metadata, not a synopsis. Strip only a
+            // known title/code/date so the missing-only enrichers see the true body.
+            const quote = text => String(text || '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+            const dateMatch = body.match(/\s*\((\d{2}\/\d{2}\/\d{4})\)\s*$/)
+            const date = airDate || dateMatch?.[1] || ''
+            if (dateMatch && dateMatch[1] === date) body = body.slice(0, dateMatch.index).trim()
+            if (episodeTitle) {
+              const prefix = new RegExp('^' + quote(episodeTitle) + '(?=\\s*[-–—:.]|$)(?:\\s*[-–—:.]\\s*)?', 'i')
+              body = body.replace(prefix, '')
+            }
+            if (episodeNumber) {
+              body = body.replace(/^S\s*\d+\s*E\s*\d+(?=\s*[-–—:.]|$)(?:\s*[-–—:.]\s*)?/i,
+                match => normalizeEpisode(match.match(/^S\s*\d+\s*E\s*\d+/i)?.[0]) === normalizeEpisode(episodeNumber) ? '' : match)
+            }
+            return { body: cleanSpaces(body), date }
+          }
+
           function cleanProgrammeBlock(
             block,
             source
@@ -1094,12 +1121,13 @@ jobs:
                 originalDescription
               )
 
+            const unpacked = unpackSourceSynopsis(cleanedOriginalDescription, episodeTitle, episodeNumber, airDate)
             const description =
               buildDescription(
                 episodeTitle,
                 episodeNumber,
-                cleanedOriginalDescription,
-                airDate
+                unpacked.body,
+                unpacked.date
               )
 
             if (
@@ -1244,9 +1272,14 @@ jobs:
 
               episodeNumber,
 
-              airDate,
+              airDate: unpacked.date,
 
-              description,
+              // Retain the synopsis separately; the final writer packs metadata once.
+              description: unpacked.body,
+              categories: getAllTags(block, 'category'),
+              movieYear: getTag(block, 'date').match(/^(\d{4})/)?.[1] ||
+                getTag(block, 'title').match(/\((\d{4})\)\s*$/)?.[1] ||
+                originalDescription.match(/\((\d{4})\)\s*$/)?.[1] || '',
 
               icon:
                 getAttribute(
@@ -1362,6 +1395,9 @@ jobs:
 
               description:
                 cleaned.description,
+
+              categories: cleaned.categories,
+              movieYear: cleaned.movieYear,
 
               icon:
                 cleaned.icon,
@@ -1889,6 +1925,9 @@ jobs:
               source.icon,
               sourceName
             )
+            // Donor categories are matching evidence only, not a replacement of source categories.
+            target.categories = [...new Set([...(target.categories || []), ...(source.categories || [])])]
+            if (!target.movieYear && source.movieYear) target.movieYear = source.movieYear
           }
 
           const tvmazeCache =
@@ -1918,7 +1957,8 @@ jobs:
                 await fetch(
                   url,
                   {
-                    headers
+                    headers,
+                    signal: AbortSignal.timeout(20000)
                   }
                 )
 
@@ -1933,6 +1973,9 @@ jobs:
               error
             ) {
               return null
+            } finally {
+              // Pace actual TVMaze network requests; cached responses do not sleep.
+              await sleep(250)
             }
           }
 
@@ -1963,7 +2006,7 @@ jobs:
                   metadataFs.renameSync(file + '.tmp', file)
                 } catch (error) { console.warn('Metadata cache write failed: ' + error.code) }
               }
-              const ttl = cached && (Array.isArray(cached.value) && !cached.value.length || Array.isArray(cached.value?.results) && !cached.value.results.length) ? 1 : /\/episodes(?:[/?]|$)|\/season\//.test(String(url)) ? 7 : 30
+              const ttl = cached && (Array.isArray(cached.value) && !cached.value.length || Array.isArray(cached.value?.results) && !cached.value.results.length) ? 1 : /\/episodes(?:[/?]|$)|\/episodebynumber|\/season\//.test(String(url)) ? 7 : 30
               if (cached && now - cached.fetchedAt < ttl * metadataDay) {
                 metadataStats.hits++
                 save({ ...cached, usedAt: now })
@@ -1987,7 +2030,8 @@ jobs:
             metadataPending.set(key, task)
             try {
               const value = await task
-              if (value != null) metadataAttempted.set(key, value)
+              // Deduplicate missing/transient responses in this run only; never persist errors.
+              metadataAttempted.set(key, value)
               return value
             } finally { metadataPending.delete(key) }
           }
@@ -2019,10 +2063,6 @@ jobs:
                 )
               )
 
-            await sleep(
-              250
-            )
-
             const result =
               data &&
               data.length
@@ -2037,10 +2077,17 @@ jobs:
             return result
           }
 
+          function movieProgramme(programme) {
+            const categories = programme.categories || getAllTags(programme.block || '', 'category')
+            return categories.some(category => /^(?:movie|movies|film|films|feature film|cinema)$/i.test(category))
+          }
+          function excludedProgramme(programme) {
+            const categories = programme.categories || getAllTags(programme.block || '', 'category')
+            return categories.some(category => /\b(?:news|sports?|weather|shopping|infomercial|paid programming|religion|religious|radio|lottery|current affairs)\b/i.test(category)) ||
+              /^(?:news|breaking news|local news|national news|weather|paid programming|infomercial|live sports?)\b/i.test(programme.title || '')
+          }
           function eligibleMetadata(programme) {
-            const categories = Array.isArray(programme.categories) ? programme.categories.join(' ') : String(programme.categories || '')
-            return !/\b(?:movie|film|news|sports?|weather|shopping|infomercial|paid programming|religion|radio)\b/i.test(categories) &&
-              !/^(?:news|breaking news|local news|national news|weather|paid programming|infomercial|live sports?)\b/i.test(programme.title || '')
+            return !movieProgramme(programme) && !excludedProgramme(programme)
           }
 
           async function enrichFromTvmaze(
@@ -2089,10 +2136,6 @@ jobs:
                 )
               )
 
-            await sleep(
-              250
-            )
-
             if (
               !episodeData
             ) {
@@ -2134,16 +2177,7 @@ jobs:
               fillMissingField(
                 programme,
                 'airDate',
-                episodeData.airdate
-                  ? episodeData.airdate
-                    .split(
-                      '-'
-                    )
-                    .reverse()
-                    .join(
-                      '/'
-                    )
-                  : '',
+                parseOriginalAirDate(episodeData.airdate),
                 'tvmaze'
               ) ||
               used
@@ -2381,7 +2415,7 @@ jobs:
               const now = Date.now()
               function save(value,fetchedAt) {try {tmFs.writeFileSync(file+'.tmp',JSON.stringify({value,fetchedAt,usedAt:now}));tmFs.renameSync(file+'.tmp',file)}catch{}}
               const ttl = old?.value?.results?.length === 0 ? 1 : /\/season\//.test(path) ? 7 : 30
-              if(old?.value && now-old.fetchedAt<ttl*86400000) {
+              if(old?.value && now-old.usedAt<90*86400000 && now-old.fetchedAt<ttl*86400000) {
                 tmStats.cacheHits++;save(old.value,old.fetchedAt);return old.value
               }
               let value=null
@@ -2486,35 +2520,39 @@ jobs:
             if(updated!==block)tmStats.changed++
             return updated
           }
-          async function tmMovie(block,i) {
-            if(!i.title||!i.movie||i.excluded||i.code||i.episodeTitle)return block
-            if(i.body&&i.iso)return block
-            // Preserve movie data already supplied by the guide. A verified date may complete a year.
+          async function tmMovie(programme) {
+            if (!programme.title || !movieProgramme(programme) || excludedProgramme(programme) || programme.episodeNumber) return
+            if (programme.description && programme.airDate) return
+            if (!tmKey && !tmToken) return
+            const title = programme.title.replace(/\s*\(\d{4}\)\s*$/,'')
+            const year = programme.airDate?.match(/\d{4}$/)?.[0] || programme.movieYear || ''
             tmStats.queued++
-            const title=i.title.replace(/\s*\(\d{4}\)\s*$/,'')
-            const result=await tmGet('/search/movie',{query:title,...(i.year?{year:i.year}:{})})
-            const matches=(result?.results||[]).filter(x=>(tmNorm(x.title)===tmNorm(title)||tmNorm(x.original_title)===tmNorm(title))&&(!i.year||String(x.release_date||'').startsWith(i.year)))
-            if(matches.length!==1){if(matches.length)tmStats.conflicts++;else tmStats.unmatched++;return block}
-            const movie=matches[0]
-            if(i.iso&&movie.release_date&&i.iso!==movie.release_date){tmStats.conflicts++;return block}
-            let body=i.body
-            if(!body&&tmCompleteSynopsis(movie.overview))body=movie.overview.trim()
-            let date=i.dateSuffix?.[1]||''
-            if(!i.iso&&tmDisplay(movie.release_date)&&(!i.year||movie.release_date.startsWith(i.year)))date=tmDisplay(movie.release_date)
-            if(!date&&i.iso)date=tmDisplay(i.iso)
-            const desc=body+(date?(body?' ':'')+'('+date+')':'')
-            if(desc&&desc!==i.desc){tmStats.changed++;return tmSet(block,'desc',desc)}
-            return block
-          }
-          async function tmFallback(block, allowMovies=true) {
-            if(!/^<programme\b/i.test(block)||(!tmKey&&!tmToken))return block
-            const i=tmInfo(block)
-            return i.movie?(allowMovies?tmMovie(block,i):block):tmSeries(block,i)
+            const result = await tmGet('/search/movie', { query: title, ...(year ? {year} : {}) })
+            const matches = (result?.results || []).filter(x =>
+              (tmNorm(x.title) === tmNorm(title) || tmNorm(x.original_title) === tmNorm(title)) &&
+              (!year || String(x.release_date || '').startsWith(year)))
+            if (matches.length !== 1) { if (matches.length) tmStats.conflicts++; else tmStats.unmatched++; return }
+            let movie = matches[0]
+            const release = parseOriginalAirDate(movie.release_date)
+            if (programme.airDate && release && programme.airDate !== release) { tmStats.conflicts++; return }
+            // Search overviews usually suffice. Query details only if the synopsis is missing.
+            if (!programme.description && !tmCompleteSynopsis(movie.overview)) {
+              const detail = await tmGet('/movie/' + movie.id)
+              if (detail) movie = {...movie, ...detail}
+            }
+            const date = parseOriginalAirDate(movie.release_date)
+            if (programme.airDate && date && programme.airDate !== date) { tmStats.conflicts++; return }
+            let used = false
+            if (tmCompleteSynopsis(movie.overview)) used = fillMissingField(programme, 'description', cleanSpaces(movie.overview), 'tmdb') || used
+            if (date) used = fillMissingField(programme, 'airDate', date, 'tmdb') || used
+            if (used) { tmdbMatches++; tmStats.changed++ }
           }
 
           async function enrichFromTmdb(
             programme
           ) {
+            // Movies and series share this single missing-only pass.
+            if (movieProgramme(programme)) return tmMovie(programme)
             if (!eligibleMetadata(programme) || (programme.episodeTitle && programme.description && programme.airDate && programme.icon)) return
             if (
               !process.env.TMDB_API_TOKEN && !process.env.TMDB_API_KEY
@@ -2582,7 +2620,7 @@ jobs:
               return
             }
 
-            const incomingDate = episodeData.air_date ? episodeData.air_date.split('-').reverse().join('/') : ''
+            const incomingDate = parseOriginalAirDate(episodeData.air_date)
             if ((programme.episodeTitle && tmNorm(programme.episodeTitle) !== tmNorm(episodeData.name)) ||
                 (programme.airDate && incomingDate && programme.airDate !== incomingDate)) {
               tmStats.conflicts++
@@ -2615,16 +2653,7 @@ jobs:
               fillMissingField(
                 programme,
                 'airDate',
-                episodeData.air_date
-                  ? episodeData.air_date
-                    .split(
-                      '-'
-                    )
-                    .reverse()
-                    .join(
-                      '/'
-                    )
-                  : '',
+                parseOriginalAirDate(episodeData.air_date),
                 'tmdb'
               ) ||
               used
@@ -2634,6 +2663,7 @@ jobs:
               used
             ) {
               tmdbMatches++
+              tmStats.changed++
             }
           }
 
@@ -2800,6 +2830,20 @@ jobs:
                 programme.title
               )
 
+            const finalDescription = buildDescription(
+              programme.episodeTitle,
+              programme.episodeNumber,
+              programme.description,
+              programme.airDate
+            )
+            // Data from the second schedule and both enrichment providers now reaches XML.
+            block = replaceTag(block, 'desc', finalDescription)
+            if (programme.icon && !getAttribute(block.match(/<icon\b[^>]*>/i)?.[0] || '', 'src')) {
+              const iconTag = '<icon src="' + escapeXml(programme.icon) + '"/>'
+              block = /<icon\b[^>]*\/?>/i.test(block)
+                ? block.replace(/<icon\b[^>]*\/?>/i, () => iconTag)
+                : block.replace(/<\/programme>\s*$/i, () => '  ' + iconTag + '\n</programme>')
+            }
             return block.trimEnd() +
               '\n'
           }
@@ -3114,13 +3158,17 @@ jobs:
           )
           EOF
 
+          node --check /tmp/build_combinedfast.js
           node /tmp/build_combinedfast.js
 
       - name: Prune expired metadata cache
         if: always()
         run: |
-          mkdir -p "$RUNNER_TEMP/combinedfast-metadata-cache"
-          find "$RUNNER_TEMP/combinedfast-metadata-cache" -type f -name '*.json' -mmin +129600 -delete
+          mkdir -p "$RUNNER_TEMP/combinedfast-metadata-cache" "$RUNNER_TEMP/festy-tmdb-missing-v1"
+          find "$RUNNER_TEMP/combinedfast-metadata-cache" "$RUNNER_TEMP/festy-tmdb-missing-v1" -type f -name '*.json' -mmin +129600 -delete
+          if [ -d "$RUNNER_TEMP/combinedfast-metadata-cache/source" ]; then
+            find "$RUNNER_TEMP/combinedfast-metadata-cache/source" -type f -mmin +129600 -delete
+          fi
 
       - name: Save persistent metadata cache
         if: always()
@@ -3129,6 +3177,14 @@ jobs:
         with:
           path: ${{ runner.temp }}/combinedfast-metadata-cache
           key: combinedfast-metadata-v1-${{ github.run_id }}-${{ github.run_attempt }}
+
+      - name: Save TMDB missing-only metadata cache
+        if: always()
+        uses: actions/cache/save@v4
+        continue-on-error: true
+        with:
+          path: ${{ runner.temp }}/festy-tmdb-missing-v1
+          key: tmdb-missing-v1-combinedfast-${{ runner.os }}-${{ github.run_id }}-${{ github.run_attempt }}
 
       - name: Merge previous 48 hours of guide listings
         shell: bash
