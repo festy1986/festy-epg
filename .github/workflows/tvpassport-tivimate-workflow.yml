@@ -513,15 +513,13 @@ jobs:
               return `https://www.tvpassport.com/tv-listings/stations/${channel.site_id}/${date.format('YYYY-MM-DD')}`
             },
 
-            async request() {
-              return {
-                ...(originalAdapter ? { adapter: scheduleAdapter } : {}),
-                timeout: Number(process.env.TVPASSPORT_SCHEDULE_TIMEOUT || 30000),
-                headers: {
-                  Cookie: await getCookie(),
-                  'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131.0.0.0 Safari/537.36'
-                }
-              }
+            request: {
+              ...(originalAdapter ? { adapter: scheduleAdapter } : {}),
+              timeout: Number(process.env.TVPASSPORT_SCHEDULE_TIMEOUT || 30000),
+              headers: async () => ({
+                Cookie: await getCookie(),
+                'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131.0.0.0 Safari/537.36'
+              })
             },
 
             parser({ content, channel, date }) {
