@@ -1,0 +1,323 @@
+name: FAST Channel Inventory
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: fast-channel-inventory
+  cancel-in-progress: false
+
+jobs:
+  inventory:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout channel mapping and source configuration
+        uses: actions/checkout@v4
+        with:
+          sparse-checkout: config/provider-curation
+      - name: Inventory every source channel without playback
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          FAST_SLING_M3U_URL: ${{ secrets.FAST_SLING_M3U_URL }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'FESTY_FAST_CHANNEL_INVENTORY'
+          """Metadata-only FAST source inventory. No stream requests or playlist changes."""
+          import collections
+          import concurrent.futures
+          import csv
+          import hashlib
+          import json
+          import os
+          import re
+          import sys
+          import time
+          import urllib.parse
+          import urllib.request
+          from pathlib import Path
+
+          CONFIG=Path('config/provider-curation')
+          REPORT=Path(os.environ.get('RUNNER_TEMP','/tmp'))/'fast-channel-inventory'
+          MAX_BYTES=32*1024*1024
+          ATTR=re.compile(r"""([\w-]+)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s,]+))""")
+          FIELDS=['provider','source_name','display_name','channel_id','source_tvg_id','audit_id','playlist_epg_id','stream_id','current_playlist','audit_decision','exclusion_reason','status','source_group','language','format_status']
+
+          def json_read(url,token):
+              req=urllib.request.Request(url,headers={'Authorization':'Bearer '+token,'Accept':'application/json'},method='GET')
+              with urllib.request.urlopen(req,timeout=60) as response:
+                  if urllib.parse.urlsplit(response.geturl()).hostname!='api.cloudflare.com':
+                      raise RuntimeError('Unexpected Cloudflare response host')
+                  data=response.read(12*1024*1024+1)
+              if len(data)>12*1024*1024: raise RuntimeError('Catalogue read exceeded size limit')
+              return data
+
+          def active_inventory(category_ids, audit):
+              account=os.environ.get('CLOUDFLARE_ACCOUNT_ID','').strip()
+              token=os.environ.get('CLOUDFLARE_API_TOKEN','').strip()
+              if not re.fullmatch('[a-fA-F0-9]{32}',account) or not token:
+                  raise RuntimeError('Missing existing Cloudflare read credentials')
+              base='https://api.cloudflare.com/client/v4/accounts/'+account+'/storage/kv/namespaces'
+              namespaces=json.loads(json_read(base+'?per_page=100',token))
+              if not namespaces.get('success'): raise RuntimeError('Cannot read KV namespace list')
+              ns=[n['id'] for n in namespaces.get('result',[]) if n.get('title')=='festy-personal-live-filter-v1']
+              if len(ns)!=1: raise RuntimeError('Expected exactly one existing FAST catalogue namespace')
+              prefix=base+'/'+ns[0]+'/values/'
+              def read(key):
+                  return json_read(prefix+urllib.parse.quote(key,safe=''),token)
+              by_epg={(a['provider'],a.get('epg')):a for a in audit if a.get('epg')}
+              by_cat={str(i):p for p,i in category_ids.items()}
+              for attempt in range(3):
+                  manifest_bytes=read('active-v2')
+                  m=json.loads(manifest_bytes)
+                  if not m.get('fast_enabled') or not m.get('fast',{}).get('counts'):
+                      raise RuntimeError('Active snapshot has no published FAST channels')
+                  expected={p:int(n) for p,n in m['fast']['counts'].items() if int(n)>0}
+                  groups=m['types']['live']['groups']
+                  keys=set()
+                  for cat,provider in by_cat.items():
+                      if provider in expected: keys.update(groups.get(cat,[]))
+                  if not keys or not all(re.fullmatch(r'v2-[a-f0-9]{64}',k) for k in keys):
+                      raise RuntimeError('Unexpected catalogue chunk format')
+                  inventory=[]
+                  seen=set()
+                  for key in sorted(keys):
+                      data=read(key)
+                      if hashlib.sha256(data).hexdigest()!=key[3:]:
+                          raise RuntimeError('Catalogue chunk integrity check failed')
+                      chunk=json.loads(data)
+                      if not isinstance(chunk,list): raise RuntimeError('Unexpected catalogue chunk')
+                      for item in chunk:
+                          provider=by_cat.get(str(item.get('category_id')))
+                          if provider not in expected: continue
+                          stream_id=str(item.get('stream_id',''))
+                          if stream_id in seen: raise RuntimeError('Duplicate published stream ID')
+                          seen.add(stream_id)
+                          epg=str(item.get('epg_channel_id') or '')
+                          row=by_epg.get((provider,epg),{})
+                          # Never retain or report private account information or URLs.
+                          inventory.append({'provider':provider,'name':str(item.get('name','')),
+                              'stream_id':stream_id,'epg_id':epg,'audit_id':row.get('id',''),
+                              'audit_name':row.get('name','')})
+                  if read('active-v2')!=manifest_bytes:
+                      time.sleep(2)
+                      continue
+                  actual=dict(collections.Counter(r['provider'] for r in inventory))
+                  if actual!=expected:
+                      raise RuntimeError(f'Published FAST count mismatch: expected {expected}, read {actual}')
+                  return inventory,actual
+              raise RuntimeError('Active FAST snapshot changed during audit; rerun')
+
+          def safe_text(v):
+              return str(v or '').replace('\r',' ').replace('\n',' ').replace('\x00','').strip()
+
+          def split_info(line):
+              quote=None
+              for i,ch in enumerate(line):
+                  if quote:
+                      if ch==quote:quote=None
+                  elif ch in ('"',"'") and i>0 and line[i-1]=='=':quote=ch
+                  elif ch==',':
+                      attrs={m[0].lower():next((x for x in m[1:] if x is not None),'') for m in ATTR.findall(line[:i])}
+                      return attrs,line[i+1:].strip()
+              return {},''
+
+          def parse(text,provider):
+              if not text.lstrip('\ufeff \r\n').startswith('#EXTM3U'):
+                  raise ValueError('Not an M3U playlist')
+              out=[]
+              pending=None
+              def finish():
+                  if pending is None:return
+                  attrs,name,url,special=pending
+                  channel_id=attrs.get('channel-id','')
+                  tvg_id=attrs.get('tvg-id','')
+                  ids=list(dict.fromkeys(v for v in (channel_id,tvg_id) if v))
+                  out.append({'provider':provider,'name':name or attrs.get('tvg-name','') or '(unnamed)',
+                              'channel_id':channel_id,'tvg_id':tvg_id,'ids':ids,'url':url,
+                              'group':attrs.get('group-title',''),'language':attrs.get('tvg-language',attrs.get('language','')),
+                              'format_status':'unsupported_playback_options' if special else 'no_url' if not url else 'metadata_entry'})
+              for raw in text.splitlines():
+                  line=raw.strip()
+                  if line.startswith('#EXTINF:'):
+                      finish()
+                      attrs,name=split_info(line)
+                      pending=[attrs,name,'',False]
+                  elif pending is not None and line.startswith(('#KODIPROP:','#EXTVLCOPT:','#EXTHTTP:')):
+                      pending[3]=True
+                  elif pending is not None and line and not line.startswith('#'):
+                      pending[2]=line
+                      finish()
+                      pending=None
+              finish()
+              if not out:raise ValueError('No channel entries')
+              return out
+
+          def fetch(source):
+              url=source['url']
+              if urllib.parse.urlsplit(url).scheme!='https':raise ValueError('Expected HTTPS playlist metadata')
+              req=urllib.request.Request(url,headers={'User-Agent':'FestyFASTInventory/1.0'})
+              with urllib.request.urlopen(req,timeout=60) as r:
+                  if urllib.parse.urlsplit(r.geturl()).scheme!='https':raise ValueError('Insecure redirect')
+                  b=r.read(MAX_BYTES+1)
+              if len(b)>MAX_BYTES:raise ValueError('Playlist exceeds limit')
+              return parse(b.decode('utf-8-sig'),source['provider'])
+
+          def csv_value(v):
+              # Preserve exact unescaped IDs in JSON and TXT; protect spreadsheet cells
+              # from untrusted text that could be interpreted as a formula.
+              s=safe_text(v)
+              return "'"+s if s.startswith(('=','+','-','@')) else s
+
+          def write_csv(path,rows):
+              with path.open('w',encoding='utf-8-sig',newline='') as f:
+                  w=csv.DictWriter(f,fieldnames=FIELDS)
+                  w.writeheader()
+                  w.writerows({k:csv_value(r.get(k,'')) for k in FIELDS} for r in rows)
+
+          def write_txt(path,rows):
+              lines=['Channel | ID to use for curation | Source channel ID | Source TVG ID | Current playlist | Status']
+              for r in rows:
+                  curation=r['audit_id'] or '(not in audit)'
+                  lines.append(' | '.join(safe_text(v).replace('|','¦') for v in
+                           (r['display_name'],curation,r.get('channel_id') or '(none)',r.get('source_tvg_id') or '(none)',
+                            r['current_playlist'],r['status'])))
+              path.write_text('\n'.join(lines)+'\n',encoding='utf-8')
+
+          def classify(row,audit_index,excluded,published,active_known,fast):
+              provider=row['provider']
+              try:audit_key=fast.identified(row,audit_index)
+              except (ValueError,TypeError):audit_key=None
+              a=audit_index.get(audit_key,{})
+              key=(provider,a.get('epg'))
+              current=published.get(key)
+              if current is None:
+                  # Active EPG IDs can also be the native source identity. Only use
+                  # exact provider-specific identity, no fuzzy title matching.
+                  for v in row['ids']:
+                      current=published.get((provider,v))
+                      if current:break
+              active_status='yes' if current else 'no' if active_known else 'unknown'
+              reason=excluded.get(audit_key,'')
+              decision=a.get('decision','not_audited')
+              if current:status='currently_published'
+              elif reason:status='explicitly_excluded'
+              elif decision=='exclude':status='audit_excluded_duplicate_or_other'
+              elif decision=='keep':
+                  policy=fast.policy_reason(row,a)
+                  status='policy_filtered: '+policy if policy else 'approved_not_published' if active_known else 'approved_publication_unknown'
+              else:status='not_in_master_audit'
+              raw_name=safe_text(row['name'])
+              display=fast.published_name(raw_name,provider) if hasattr(fast,'published_name') else fast.display_name(raw_name,provider)+' - '+provider
+              return {'provider':provider,'source_name':raw_name,'display_name':safe_text((current or {}).get('name') or display),
+                      'channel_id':safe_text(row['channel_id']),'source_tvg_id':safe_text(row['tvg_id']),
+                      'audit_id':safe_text(a.get('id') or (current or {}).get('audit_id')),
+                      'playlist_epg_id':safe_text((current or {}).get('epg_id') or a.get('epg')),
+                      'stream_id':safe_text((current or {}).get('stream_id')),
+                      'current_playlist':active_status,'audit_decision':decision,'exclusion_reason':reason,'status':status,
+                      'source_group':safe_text(row['group']),'language':safe_text(row['language']),'format_status':row['format_status']}
+
+          def main():
+              sys.path.insert(0,str(CONFIG.resolve()))
+              import fast_m3u as fast
+              REPORT.mkdir(parents=True,exist_ok=True)
+              audit=json.loads((CONFIG/'fast-audit.json').read_text(encoding='utf-8'))
+              audit_index={(a['provider'],a['id']):a for a in audit}
+              if len(audit_index)!=len(audit):raise RuntimeError('Duplicate master audit identity')
+              cfg=json.loads((CONFIG/'fast-exclusions.json').read_text(encoding='utf-8'))
+              excluded={(a['provider'],a['id']):a['reason'] for a in cfg['exclusions']}
+              sources=json.loads((CONFIG/'fast-sources.json').read_text(encoding='utf-8'))
+              sling=os.environ.get('FAST_SLING_M3U_URL','').strip()
+              if sling and not any(x['provider']=='Sling' for x in sources):
+                  sources.append({'provider':'Sling','url':sling})
+              if len({s['provider'] for s in sources})!=len(sources):raise RuntimeError('Duplicate source provider')
+              if any(s['provider'] not in fast.CATEGORY_IDS for s in sources):raise RuntimeError('Unrecognized source provider')
+              active,active_counts,active_known=[],{},False
+              try:
+                  active,active_counts=active_inventory(fast.CATEGORY_IDS,audit)
+                  active_known=True
+                  print('Active FAST published counts:',json.dumps(active_counts),flush=True)
+              except Exception as e:
+                  # Upstream source inventory is still useful if the private state cannot
+                  # be read. Do not infer that all channels are inactive.
+                  print('Active snapshot unavailable:',type(e).__name__,flush=True)
+              published={(r['provider'],r['epg_id']):r for r in active if r['epg_id']}
+              source_results={};source_state={}
+              with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:
+                  jobs={pool.submit(fetch,s):s['provider'] for s in sources}
+                  for job in concurrent.futures.as_completed(jobs):
+                      p=jobs[job]
+                      try:
+                          raw=job.result()
+                          source_results[p]=[classify(r,audit_index,excluded,published,active_known,fast) for r in raw]
+                          source_state[p]='ok'
+                          print(f'{p}: {len(raw)} raw channel entries',flush=True)
+                      except Exception as e:
+                          source_state[p]='failed'
+                          print(f'{p}: source unavailable ({type(e).__name__})',flush=True)
+              rows=[];summary={}
+              for p in fast.GROUP_NAMES:
+                  rr=sorted(source_results.get(p,[]),key=lambda r:(r['display_name'].casefold(),r['audit_id'],r['source_tvg_id']))
+                  rows.extend(rr)
+                  if p in source_results:
+                      write_csv(REPORT/(p+'-channels.csv'),rr)
+                      write_txt(REPORT/(p+'-channels.txt'),rr)
+                  summary[p]={'source_status':source_state.get(p,'not_configured'),'source_entries':len(rr),
+                              'active_published_count':active_counts.get(p,0) if active_known else None,
+                              'missing_both_source_ids':sum(not(r['channel_id'] or r['source_tvg_id']) for r in rr),
+                              'distinct_audited_ids':len({r['audit_id'] for r in rr if r['audit_id']}),
+                              'status_counts':dict(collections.Counter(r['status'] for r in rr))}
+              # Keep a separate list of audited channels absent from the current source.
+              # This is not evidence that an entry disappeared if that source failed.
+              found={(r['provider'],r['audit_id']) for r in rows if r['audit_id']}
+              missing=[]
+              for a in audit:
+                  p=a['provider'];key=(p,a['id'])
+                  if key in found:continue
+                  cur=published.get((p,a.get('epg')))
+                  missing.append({'provider':p,'source_name':safe_text(a['name']),
+                                  'display_name':safe_text((cur or {}).get('name') or a['name']),
+                                  'audit_id':a['id'],'playlist_epg_id':a.get('epg',''),'stream_id':(cur or {}).get('stream_id',''),
+                                  'current_playlist':'yes' if cur else 'no' if active_known else 'unknown',
+                                  'audit_decision':a['decision'],'exclusion_reason':excluded.get(key,''),
+                                  'status':'audit_only_not_in_source' if source_state.get(p)=='ok' else 'source_not_available_for_verification'})
+              write_csv(REPORT/'ALL-FAST-channels.csv',rows)
+              write_txt(REPORT/'ALL-FAST-channels.txt',rows)
+              (REPORT/'ALL-FAST-channels.json').write_text(json.dumps(rows,ensure_ascii=False,indent=2),encoding='utf-8')
+              write_csv(REPORT/'audit-only-channels.csv',missing)
+              if active_known:
+                  active_rows=[{'provider':r['provider'],'display_name':r['name'],'source_name':r.get('audit_name',''),
+                                'audit_id':r['audit_id'],'playlist_epg_id':r['epg_id'],'stream_id':r['stream_id'],
+                                'current_playlist':'yes','status':'currently_published'} for r in active]
+                  active_rows.sort(key=lambda r:(list(fast.GROUP_NAMES).index(r['provider']),r['display_name'].casefold()))
+                  write_csv(REPORT/'CURRENT-PUBLISHED-channels.csv',active_rows)
+                  write_txt(REPORT/'CURRENT-PUBLISHED-channels.txt',active_rows)
+              report={'total_raw_source_entries':len(rows),'published_snapshot_verified':active_known,
+                      'published_total':len(active) if active_known else None,'providers':summary,
+                      'audit_only_entries':len(missing),'note':'Metadata only. Source rows include excluded, non-English, duplicate, and unsupported entries. No stream URLs or playback tested. An audit ID is required for existing exclusion-list edits.'}
+              (REPORT/'summary.json').write_text(json.dumps(report,indent=2),encoding='utf-8')
+              print(json.dumps(report,indent=2),flush=True)
+              if os.environ.get('GITHUB_STEP_SUMMARY'):
+                  with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as f:
+                      f.write('# FAST channel inventory\n\n| Provider | Source entries | Currently published | Source status |\n|---|---:|---:|---|\n')
+                      for p,s in summary.items():
+                          f.write(f"| {p} | {s['source_entries']} | {s['active_published_count'] if active_known else 'Unknown'} | {s['source_status']} |\n")
+                      f.write(f"\n**Total source entries:** {len(rows)}. Download the FAST channel inventory artifact for provider TXT and CSV files.\n")
+              if not rows:raise RuntimeError('All configured playlist sources unavailable; see report')
+
+          if __name__=='__main__':
+              main()
+          FESTY_FAST_CHANNEL_INVENTORY
+      - name: Upload channel lists and IDs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: FAST-channel-inventory
+          path: ${{ runner.temp }}/fast-channel-inventory/
+          if-no-files-found: warn
+          retention-days: 30
