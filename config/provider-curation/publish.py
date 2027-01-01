@@ -3,6 +3,7 @@ from pathlib import Path
 from urllib.request import Request,urlopen
 from urllib.parse import urlencode,quote,urlsplit
 from urllib.error import HTTPError
+from fast_m3u import build as build_fast, GROUP_NAMES, CATEGORY_IDS
 P=Path(__file__).parent
 D=lambda x:json.dumps(x,ensure_ascii=False,separators=(',',':')).encode()
 H=lambda b:hashlib.sha256(b).hexdigest()
@@ -187,6 +188,7 @@ def main():
   if old.get('policy')==policy and old.get('scope')==scope and count<previous.get('private_count',previous.get('count',0))*.7:raise ValueError('Unexpected catalogue shrink')
   allkeys,groupkeys=pack_groups(grouped,put)
   manifest['types'][kind]={'categories':put(selected),'all':allkeys,'groups':groupkeys,'count':count,'packed':True}
+  if kind=='live':private_live=(selected,grouped)
   expected[kind]=fingerprint(selected,grouped)
   safe_to_share=safe_to_share and shareable(grouped)
   print(kind,len(selected),'groups',count,'items; missing approved groups:',missing,flush=True)
@@ -208,7 +210,28 @@ def main():
     print('Provider rate limit; remaining additional accounts not authorized this refresh',flush=True);break
  print('Authorized accounts:',len(manifest['accounts']),'/',len(configured),flush=True)
  if valid<=int(time.time()) or manifest['snapshot_until']<=int(time.time()):raise ValueError('Primary validation expired before publishing')
- print('Provider-only catalogue: public FAST M3U disabled',flush=True)
+ # FAST is appended only after private-account catalogue validation. Public routes
+ # never participate in private account fingerprints or change upstream credentials.
+ private_selected,private_grouped=private_live
+ public,routes,counts=build_fast(old,private_selected,private_grouped)
+ live=manifest['types']['live']
+ live['private_count']=live['count']
+ manifest['fast_enabled']=True
+ if public:
+  fast_grouped=collections.defaultdict(list)
+  for row in public:fast_grouped[row['category_id']].append(row)
+  cats=[{'category_id':str(CATEGORY_IDS[provider]),'category_name':name,'parent_id':0}
+        for provider,name in GROUP_NAMES.items() if str(CATEGORY_IDS[provider]) in fast_grouped]
+  keys,index=pack_groups(fast_grouped,put)
+  old_categories=live['categories']
+  live.update(categories=put(private_selected+cats),all=live['all']+keys,
+              groups={**live['groups'],**index},count=live['private_count']+len(public))
+  if old_categories!=live['categories'] and not any(v['categories']==old_categories for v in manifest['types'].values()):values.pop(old_categories,None)
+  shards=collections.defaultdict(dict)
+  for sid,url in routes.items():shards[str(int(sid)%8)][sid]=url
+  manifest['fast']={'routes':{shard:put(table) for shard,table in shards.items()},'counts':counts}
+  print('FAST provider groups:',json.dumps(counts),'total:',len(public),flush=True)
+ else:print('No verified-source FAST groups available; private catalogue only',flush=True)
  # Reuse content-addressed keys from both the active manifest and interrupted runs.
  known=set(old.get('keys',[]));new={}
  for k,b in values.items():
@@ -226,8 +249,8 @@ def main():
  print('KV writes planned:',planned,'reused:',len(values)-len(new),flush=True)
  if not publishing:
   print('Dry run; no Cloudflare changes');return
- if os.environ.get('GITHUB_EVENT_NAME')=='schedule' and (not old.get('types') or old.get('fast')):
-  print('First provider-only publication requires a manual publish; no Cloudflare changes');return
+ if os.environ.get('GITHUB_EVENT_NAME')=='schedule' and not old.get('fast_enabled'):
+  print('First FAST-group publication requires a manual publish; no Cloudflare changes');return
  reserved_day=reserve_budget(planned)
  if not reserved_day:return
  def write(key,b):
