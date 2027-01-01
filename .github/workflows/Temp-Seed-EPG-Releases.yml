@@ -1,0 +1,79 @@
+name: TEMP - Seed EPG Releases
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: epg-release-bootstrap
+  cancel-in-progress: false
+
+jobs:
+  seed:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the existing guides
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 1
+          sparse-checkout: guides
+
+      - name: Publish and verify original guide files without altering main
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          tag=epg-guides
+          title="Festy EPG - Current Guides"
+          files=(
+            24-7.xml
+            FAST.xml.gz
+            OTALocalsguide.xml.gz
+            Plex.xml.gz
+            TVPassport.xml.gz
+            canada.xml.gz
+            combinedfast.xml.gz
+            matched.xml
+            sports.xml
+            sports2.xml
+            tvguidetivimateguide.xml.gz
+            uk.xml.gz
+          )
+          for name in "${files[@]}"; do
+            test -s "guides/$name"
+            if [[ "$name" == *.gz ]]; then
+              gzip -t "guides/$name"
+            fi
+          done
+
+          if gh release view "$tag" >/dev/null 2>&1; then
+            existing=$(gh release view "$tag" --json name,isPrerelease,isDraft)
+            python3 -c 'import json,sys; r=json.loads(sys.argv[1]); assert r["name"]==sys.argv[2] and r["isPrerelease"] and not r["isDraft"], "Unexpected existing release; refusing to modify"' "$existing" "$title"
+          else
+            gh release create "$tag" --target "$(git rev-parse HEAD)" \
+              --title "$title" --notes "Current Festy EPG guide assets. This release does not replace the Master release." \
+              --prerelease --latest=false
+          fi
+
+          verify=$(mktemp -d)
+          trap 'rm -rf "$verify"' EXIT
+          gh release view "$tag" --json assets --jq '.assets[].name' > "$verify/existing.txt"
+
+          for name in "${files[@]}"; do
+            if grep -Fxq "$name" "$verify/existing.txt"; then
+              echo "Already exists; checking without overwriting: $name"
+            else
+              gh release upload "$tag" "guides/$name"
+            fi
+            gh release download "$tag" --pattern "$name" --dir "$verify"
+            cmp "guides/$name" "$verify/$name"
+            sha256sum "guides/$name"
+            echo "Verified byte-for-byte: $name"
+            echo "- https://github.com/$GITHUB_REPOSITORY/releases/download/$tag/$name" >> "$GITHUB_STEP_SUMMARY"
+          done
+
+          echo "All ${#files[@]} release assets verified. No existing guide, workflow, configuration or logo was removed or modified."

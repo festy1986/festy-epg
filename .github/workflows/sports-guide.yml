@@ -1,0 +1,307 @@
+name: Sports Guide
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '0 * * * *'
+
+permissions:
+  contents: write
+
+# Serialize runs so overlapping dispatches cannot repeat a due verification.
+concurrency:
+  group: sports-guide
+  cancel-in-progress: false
+
+jobs:
+  sports-guide:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Verify provider credentials
+        env:
+          XTREAM_URL: ${{ secrets.XTREAM_URL }}
+          XTREAM_USERNAME: ${{ secrets.XTREAM_USERNAME }}
+          XTREAM_PASSWORD: ${{ secrets.XTREAM_PASSWORD }}
+        run: |
+          set -euo pipefail
+          for variable in XTREAM_URL XTREAM_USERNAME XTREAM_PASSWORD; do
+            if [ -z "${!variable:-}" ]; then
+              echo "$variable is missing"
+              exit 1
+            fi
+            echo "$variable exists"
+          done
+
+      - name: Install Python dependencies
+        run: |
+          python -m pip install requests
+
+      - name: Apply provider timezone and NFL logo retention protection
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          from pathlib import Path
+          import ast
+          import textwrap
+          
+          path = Path("config/sports/generate_sports.py")
+          source = path.read_text(encoding="utf-8")
+          tree = ast.parse(source)
+          nodes = [n for n in tree.body
+                   if isinstance(n, ast.FunctionDef) and n.name == "get_server_timezone"]
+          if len(nodes) != 1:
+              raise SystemExit("Expected exactly one get_server_timezone function")
+          
+          replacement = r'''def get_server_timezone():
+              from pathlib import Path
+              import json
+          
+              state_path = Path("config/sports/sports-provider-timezone-state.json")
+              legacy_path = Path("config/sports/sports-provider-timezone.txt")
+              fallback = os.environ.get("SPORTS_PROVIDER_TIMEZONE", "Europe/Amsterdam").strip()
+              interval = 6 * 60 * 60
+          
+              def valid_timezone(value):
+                  if not isinstance(value, str) or not value.strip():
+                      return False
+                  try:
+                      ZoneInfo(value.strip())
+                      return True
+                  except (ValueError, KeyError):
+                      return False
+          
+              def save_state(zone, attempted_at, succeeded):
+                  temp = state_path.with_suffix(".tmp")
+                  temp.write_text(json.dumps({
+                      "timezone": zone, "last_attempt_epoch": attempted_at,
+                      "last_attempt_succeeded": succeeded
+                  }, indent=2) + "\n", encoding="utf-8")
+                  temp.replace(state_path)
+          
+              state = {}
+              if state_path.is_file():
+                  try:
+                      loaded = json.loads(state_path.read_text(encoding="utf-8"))
+                      if isinstance(loaded, dict):
+                          state = loaded
+                  except (OSError, ValueError):
+                      print("Invalid timezone state; using known timezone.", flush=True)
+          
+              legacy = ""
+              if legacy_path.is_file():
+                  try:
+                      legacy = legacy_path.read_text(encoding="utf-8").strip()
+                  except OSError:
+                      pass
+              known = next((z.strip() for z in (state.get("timezone"), legacy, fallback)
+                            if valid_timezone(z)), None)
+              if known is None:
+                  raise SystemExit("No valid configured provider timezone.")
+          
+              now = int(time.time())
+              last = state.get("last_attempt_epoch")
+              if (state.get("last_attempt_succeeded") is True
+                      and isinstance(last, int) and 0 <= now - last < interval):
+                  print(f"Provider timezone: {known} (verification not due)", flush=True)
+                  return known
+          
+              # Persist the attempt timestamp BEFORE making the request.
+              # A failed verification is retried on the next hourly run, never within this run.
+              save_state(known, now, False)
+              print(f"Verifying provider timezone; using {known} until confirmed.", flush=True)
+              try:
+                  response = session.get(
+                      f"{XTREAM_URL}/player_api.php",
+                      params={"username": USERNAME, "password": PASSWORD},
+                      timeout=(15, 30)
+                  )
+                  response.raise_for_status()
+                  zone = response.json().get("server_info", {}).get("timezone")
+                  if valid_timezone(zone):
+                      known = zone.strip()
+                      save_state(known, now, True)
+                      print(f"Provider timezone verified: {known}", flush=True)
+                  else:
+                      print("No valid timezone returned; keeping the known timezone and rechecking next run.", flush=True)
+              except requests.exceptions.HTTPError as exc:
+                  status = exc.response.status_code if exc.response is not None else None
+                  print(f"Timezone verification HTTP {status}; no retry in this run; rechecking next run.", flush=True)
+              except requests.exceptions.RequestException:
+                  print("Timezone verification request failed; no retry in this run; rechecking next run.", flush=True)
+              except (ValueError, TypeError, AttributeError):
+                  print("Invalid timezone verification response; no retry in this run; rechecking next run.", flush=True)
+              return known
+          '''
+          
+          lines = source.splitlines(keepends=True)
+          node = nodes[0]
+          source = "".join(lines[:node.lineno-1]) + replacement + "\n" + "".join(lines[node.end_lineno:])
+          
+          anchor = "        if retained_count:\n"
+          if source.count(anchor) != 1:
+              raise SystemExit("Expected exactly one NFL retention branch")
+          
+          logo_patch = '''            # Retain the icon only when the NFL schedule itself is retained.
+                      from copy import deepcopy
+          
+                      retained_channel = channel_elements[channel_id]
+                      old_channel = next(
+                          (item for item in previous_root.findall("channel")
+                           if item.get("id") == channel_id),
+                          None
+                      )
+                      old_icon = None
+                      if old_channel is not None:
+                          old_icon = next(
+                              (item for item in old_channel.findall("icon")
+                               if "sports-logos/NFL/" in item.get("src", "")
+                               and "_vs_" in item.get("src", "").lower()),
+                              None
+                          )
+          
+                      # If a prior run already lost the matchup icon, try recovering
+                      # it with the same logo matcher and the retained programme title.
+                      restored_icon = deepcopy(old_icon) if old_icon is not None else None
+                      if restored_icon is None:
+                          for old_programme in previous_programmes_by_channel.get(channel_id, []):
+                              old_title = re.sub(
+                                  r"^(?:Upcoming|Post Game):\\s*", "",
+                                  old_programme["title"], flags=re.IGNORECASE
+                              )
+                              old_matchup = canonicalize_matchup(old_title, "NFL")
+                              if len(matchup_parts(old_matchup)) != 2:
+                                  continue
+                              restored_url = find_matchup_logo(old_matchup, "NFL")
+                              if restored_url:
+                                  restored_icon = ET.Element("icon", {"src": restored_url})
+                                  break
+          
+                      if restored_icon is not None:
+                          for current_icon in retained_channel.findall("icon"):
+                              retained_channel.remove(current_icon)
+                          retained_channel.append(restored_icon)
+                          print(f"[NFL LOGO RETAINED] {channel_id}: {restored_icon.get('src')}")
+          '''
+          source = source.replace(anchor, anchor + logo_patch, 1)
+          compile(source, str(path), "exec")
+          path.write_text(source, encoding="utf-8")
+          print("Applied timezone and NFL logo retention protections.")
+          PY
+
+      - name: Restore previous published guide from Releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          python3 config/epg_release.py fetch guides/sports.xml
+
+      - name: Generate sports guide with retry protection
+        id: generate
+        env:
+          XTREAM_URL: ${{ secrets.XTREAM_URL }}
+          XTREAM_USERNAME: ${{ secrets.XTREAM_USERNAME }}
+          XTREAM_PASSWORD: ${{ secrets.XTREAM_PASSWORD }}
+          SPORTS_PROVIDER_TIMEZONE: Europe/Amsterdam
+        run: |
+          set -euo pipefail
+          # The generator retries temporary provider failures internally.
+          # Do not retry the entire generator five more times.
+          python -u config/sports/generate_sports.py
+
+      - name: Validate generated sports guide
+        id: validate
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import xml.etree.ElementTree as ET
+          root = ET.parse("guides/sports.xml").getroot()
+          if root.tag != "tv":
+              raise SystemExit("Invalid XMLTV root; refusing to publish")
+          channels = root.findall("channel")
+          programmes = root.findall("programme")
+          if not channels or not programmes:
+              raise SystemExit("Empty sports guide; refusing to publish")
+          print(f"Validated {len(channels)} channels and {len(programmes)} programmes.")
+          PY
+
+      # Publish the timezone attempt state even if guide generation failed.
+      # Never package a failed or unvalidated guide.
+      - name: Package generated files and timezone state
+        id: package
+        if: ${{ always() && !cancelled() && (steps.generate.outcome == 'success' || steps.generate.outcome == 'failure') }}
+        env:
+          VALIDATION_OUTCOME: ${{ steps.validate.outcome }}
+        run: |
+          set -euo pipefail
+          files=()
+          if [ "$VALIDATION_OUTCOME" = "success" ]; then
+            files+=(guides/sports.xml)
+          fi
+          if [ -s config/sports/sports-provider-timezone-state.json ]; then
+            files+=(config/sports/sports-provider-timezone-state.json)
+          fi
+          if [ "${#files[@]}" -eq 0 ]; then
+            echo "No validated guide or timezone state to publish"
+            exit 0
+          fi
+          tar -czf /tmp/sports-publish.tar.gz "${files[@]}"
+          echo "ready=true" >> "$GITHUB_OUTPUT"
+
+      - name: Publish validated Sports guide to GitHub Releases
+        if: ${{ always() && !cancelled() && steps.validate.outcome == 'success' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          python3 config/epg_release.py publish guides/sports.xml
+
+      - name: Publish with retry protection
+        if: ${{ always() && !cancelled() && steps.package.outputs.ready == 'true' }}
+        run: |
+          set -euo pipefail
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          PACKAGE="/tmp/sports-publish.tar.gz"
+
+          for attempt in 1 2 3 4 5 6 7 8 9 10; do
+            echo "Publish attempt $attempt"
+
+            git fetch origin main
+            git reset --hard origin/main
+            tar -xzf "$PACKAGE" -C .
+
+            packaged_files="$(tar -tzf "$PACKAGE")"
+            if grep -Fxq 'config/sports/sports-provider-timezone-state.json' <<< "$packaged_files"; then
+              git add config/sports/sports-provider-timezone-state.json
+            fi
+
+            if git diff --cached --quiet; then
+              echo "No changes to publish"
+              exit 0
+            fi
+
+            git commit -m "Update sports guide"
+
+            if git push origin HEAD:main; then
+              echo "Publish succeeded"
+              exit 0
+            fi
+
+            echo "Push failed because main changed or GitHub rejected the push."
+
+            if [ "$attempt" -lt 10 ]; then
+              echo "Waiting 10 seconds before retrying from newest main..."
+              sleep 10
+            fi
+          done
+
+          echo "Publish failed after 10 attempts"
+          exit 1

@@ -1,0 +1,4308 @@
+{
+  "version": 1,
+  "scope": "Stage-08 retained feeds only; name/category screening; preserve ambiguous language, true-crime and standalone weather",
+  "exclusions": [
+    {
+      "provider": "Pluto",
+      "id": "5c6dc88fcd232425a6e0f06e",
+      "name": "Pluto TV Terror",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Pluto",
+      "id": "5a6b92f6e22a617379789618",
+      "name": "CBS News 24/7",
+      "reason": "news"
+    },
+    {
+      "provider": "Pluto",
+      "id": "5df97894467dfa00091c873c",
+      "name": "NBC News NOW",
+      "reason": "news"
+    },
+    {
+      "provider": "Pluto",
+      "id": "6508be683a0d700008c534e4",
+      "name": "ABC News Live",
+      "reason": "news"
+    },
+    {
+      "provider": "Pluto",
+      "id": "5421f71da6af422839419cb3",
+      "name": "CNN HEADLINES",
+      "reason": "news"
+    },
+    {
+      "provider": "Pluto",
+      "id": "63d025db4e83e700086eaa96",
+      "name": "LiveNOW from FOX",
+      "reason": "news"
+    },
+    {
+      "provider": "Pluto",
+      "id": "62cdca1cda044a00077b903d",
+      "name": "CBS News Philadelphia",
+      "reason": "news"
+    },
+    {
+      "provider": "Pluto",
+      "id": "5dc9b8223687ff000936ed79",
+      "name": "CBS News New York",
+      "reason": "news"
+    },
+    {
+      "provider": "Pluto",
+      "id": "5dc9b875e280c80009a8a44a",
+      "name": "CBS News Los Angeles",
+      "reason": "news"
+    },
+    {
+      "provider": "Pluto",
+      "id": "62cdcac1be7a970008781a64",
+      "name": "CBS News Pittsburgh",
+      "reason": "news"
+    },
+    {
+      "provider": "Pluto",
+      "id": "55b179af994403942f3061d6",
+      "name": "Newsmax2",
+      "reason": "news"
+    },
+    {
+      "provider": "Pluto",
+      "id": "5459795fc9f133a519bc0bef",
+      "name": "Scripps News",
+      "reason": "news"
+    },
+    {
+      "provider": "Pluto",
+      "id": "65d92a8c8b24c80008e285c0",
+      "name": "BBC News",
+      "reason": "news"
+    },
+    {
+      "provider": "Pluto",
+      "id": "55b285cd2665de274553d66f",
+      "name": "Sky News",
+      "reason": "news"
+    },
+    {
+      "provider": "Pluto",
+      "id": "54ff7ba69222cb1c2624c584",
+      "name": "Bloomberg TV+",
+      "reason": "news"
+    },
+    {
+      "provider": "Pluto",
+      "id": "5e1f7da4bc7d740009831259",
+      "name": "America's Voice News",
+      "reason": "news"
+    },
+    {
+      "provider": "Pluto",
+      "id": "5e7cf6c7b156d500078c5f44",
+      "name": "OAN Plus",
+      "reason": "news"
+    },
+    {
+      "provider": "Pluto",
+      "id": "66a7f0a78561260008c177f2",
+      "name": "Salem News Channel",
+      "reason": "news"
+    },
+    {
+      "provider": "Pluto",
+      "id": "5d486acc34ceb37d3c458a64",
+      "name": "The First",
+      "reason": "news"
+    },
+    {
+      "provider": "Pluto",
+      "id": "66fedd65d7de140008dccd66",
+      "name": "El Reino Infantil",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Pluto",
+      "id": "5d8d08395f39465da6fb3ec4",
+      "name": "Nickelodeon en español",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Pluto",
+      "id": "69e6be40fde57cd5ba562b29",
+      "name": "Pokémon en español",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Pluto",
+      "id": "6049295e7dcef800073c2499",
+      "name": "Star Trek en español",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Pluto",
+      "id": "5cf968040ab7d8f181e6a68b",
+      "name": "Cine Premiere",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Pluto",
+      "id": "5cf96b1c4f1ca3f0629f4bf0",
+      "name": "Cine en español",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Pluto",
+      "id": "60fb2f47c133270007327375",
+      "name": "Cine aventura",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Pluto",
+      "id": "5d8d164d92e97a5e107638d2",
+      "name": "Cine adrenalina",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Pluto",
+      "id": "687fea9a4fa995eff284a1c8",
+      "name": "Más adrenalina",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Pluto",
+      "id": "5d8d180092e97a5e107638d3",
+      "name": "Cine terror",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Pluto",
+      "id": "5f513564e4622a0007c578c0",
+      "name": "Cine comedia",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Pluto",
+      "id": "5f5136317aedfb0007016f93",
+      "name": "Cine Amor",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Pluto",
+      "id": "6334a4d7ae975100073994a2",
+      "name": "Cine navideño",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Pluto",
+      "id": "5cf96cc422df39f1a338d165",
+      "name": "Telemundo telenovelas clásicas",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Pluto",
+      "id": "5cf96c0222df39f1a338d163",
+      "name": "Pluto TV Novelas",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Pluto",
+      "id": "6a722821ff94431f8bfbc260",
+      "name": "Celia",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Pluto",
+      "id": "6a7b7c50307dc8b67b372008",
+      "name": "La novia de Estambul",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Pluto",
+      "id": "6a7228e19307bc770a5b440c",
+      "name": "El Capo",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Pluto",
+      "id": "668c5cb4f01dbe0008dd4082",
+      "name": "CBS en español",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Pluto",
+      "id": "604928d54a4f730007ff76bc",
+      "name": "CSI en Español",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Pluto",
+      "id": "632b5950b515b000079e6b81",
+      "name": "CSI: Miami en español",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Pluto",
+      "id": "632b606e12a67b0007c9e371",
+      "name": "CSI: NY en español",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Pluto",
+      "id": "5e82bb378601b80007b4bd78",
+      "name": "The Walking Dead en español",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Pluto",
+      "id": "668c566d08d5490008075948",
+      "name": "La Familia del Barrio",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Pluto",
+      "id": "64dab1f835425100080e1e7b",
+      "name": "Acapulco Shore",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Pluto",
+      "id": "5cf96d351652631e36d4331f",
+      "name": "MTV en español",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Pluto",
+      "id": "5cf96dad1652631e36d43320",
+      "name": "Comedy Central en español",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Pluto",
+      "id": "5cf0622da00ca1e2f6fac712",
+      "name": "EstrellaTV",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Pluto",
+      "id": "60d393e5579a420007ee553c",
+      "name": "Casos de la Dra. Polo",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Pluto",
+      "id": "673249afc7626f0008c7205d",
+      "name": "Vidas Extremas",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Pluto",
+      "id": "673249433a61d400087a51ed",
+      "name": "Construcciones Asombrosas",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Pluto",
+      "id": "66ba53cda4ee2700083fac09",
+      "name": "Sala de Emergencias: Historias Inéditas",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Pluto",
+      "id": "6732499ce40c4a0008bb9894",
+      "name": "Crimen",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Pluto",
+      "id": "5e94cd036cc69d0007e8a1ba",
+      "name": "Crímenes imperfectos",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Pluto",
+      "id": "5f4d882d5233170007ee880e",
+      "name": "Misterios sin resolver",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Pluto",
+      "id": "5cf96b8f4f1ca3f0629f4bf1",
+      "name": "Investiga",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Pluto",
+      "id": "65791199dfed030008d031d3",
+      "name": "Telemundo Noticias Noreste",
+      "reason": "non_english_news"
+    },
+    {
+      "provider": "Pluto",
+      "id": "673248f9030a2c0008033af8",
+      "name": "CNN Noticias",
+      "reason": "non_english_news"
+    },
+    {
+      "provider": "Pluto",
+      "id": "60492e6d7f3f560007ab0f62",
+      "name": "Estrella News",
+      "reason": "non_english_news"
+    },
+    {
+      "provider": "Pluto",
+      "id": "64dab5fe35425100080e2991",
+      "name": "Vevo Regional Mexicano",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Pluto",
+      "id": "64d161c93c785e0008df575e",
+      "name": "Vevo Íconos Latinos",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Pluto",
+      "id": "5d3609cd6a6c78d7672f2a81",
+      "name": "MTV Flow Latino",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Pluto",
+      "id": "632b642933a6280007aaf265",
+      "name": "WSB Atlanta",
+      "reason": "news"
+    },
+    {
+      "provider": "Pluto",
+      "id": "60f75919718aed0007250d7a",
+      "name": "CBS News Baltimore",
+      "reason": "news"
+    },
+    {
+      "provider": "Pluto",
+      "id": "5eb1afb21486df0007abc57c",
+      "name": "CBS News Bay Area",
+      "reason": "news"
+    },
+    {
+      "provider": "Pluto",
+      "id": "5eb1af2ad345340008fccd1e",
+      "name": "CBS News Boston",
+      "reason": "news"
+    },
+    {
+      "provider": "Pluto",
+      "id": "632b648c08cd050007d94114",
+      "name": "WSOC Charlotte",
+      "reason": "news"
+    },
+    {
+      "provider": "Pluto",
+      "id": "5eb1aeb2fd4b8a00076c2047",
+      "name": "CBS News Chicago",
+      "reason": "news"
+    },
+    {
+      "provider": "Pluto",
+      "id": "5eb1b12146cba40007aa7e5d",
+      "name": "CBS News Colorado",
+      "reason": "news"
+    },
+    {
+      "provider": "Pluto",
+      "id": "634f2610d5023700078f7dee",
+      "name": "CBS News Detroit",
+      "reason": "news"
+    },
+    {
+      "provider": "Pluto",
+      "id": "5dc481cda1d430000948a1b4",
+      "name": "CBS News Los Angeles",
+      "reason": "news"
+    },
+    {
+      "provider": "Pluto",
+      "id": "60fb299b79498900070b29e0",
+      "name": "CBS News Miami",
+      "reason": "news"
+    },
+    {
+      "provider": "Pluto",
+      "id": "5eb1b0bf2240d8000732a09c",
+      "name": "CBS News Minnesota",
+      "reason": "news"
+    },
+    {
+      "provider": "Pluto",
+      "id": "5dc48170e280c80009a861ab",
+      "name": "CBS News New York",
+      "reason": "news"
+    },
+    {
+      "provider": "Pluto",
+      "id": "5fff49cfb5cd4f0007c2b0dc",
+      "name": "News 12 New York",
+      "reason": "news"
+    },
+    {
+      "provider": "Pluto",
+      "id": "632b6233822bbc000748fd81",
+      "name": "WFTV Orlando",
+      "reason": "news"
+    },
+    {
+      "provider": "Pluto",
+      "id": "5eb1b05ea168cc000767ba67",
+      "name": "CBS News Philadelphia",
+      "reason": "news"
+    },
+    {
+      "provider": "Pluto",
+      "id": "5eb1b17aa5277e00083f6521",
+      "name": "CBS News Pittsburgh",
+      "reason": "news"
+    },
+    {
+      "provider": "Pluto",
+      "id": "60cb6df2b2ad610008cd5bea",
+      "name": "CBS News Sacramento",
+      "reason": "news"
+    },
+    {
+      "provider": "Pluto",
+      "id": "5eceb0d4065c240007688ec6",
+      "name": "CBS News Texas",
+      "reason": "news"
+    },
+    {
+      "provider": "Tubi",
+      "id": "687450",
+      "name": "25 News KXXV / KRHD",
+      "reason": "news"
+    },
+    {
+      "provider": "Tubi",
+      "id": "650251",
+      "name": "Action News Jax",
+      "reason": "news"
+    },
+    {
+      "provider": "Tubi",
+      "id": "613759",
+      "name": "beIN Sports XTRA En Español",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Tubi",
+      "id": "650246",
+      "name": "Boston 25 News (WFXT)",
+      "reason": "news"
+    },
+    {
+      "provider": "Tubi",
+      "id": "555130",
+      "name": "CBC News",
+      "reason": "news"
+    },
+    {
+      "provider": "Tubi",
+      "id": "689473",
+      "name": "CBS 6 Richmond WTVR",
+      "reason": "news"
+    },
+    {
+      "provider": "Tubi",
+      "id": "555126",
+      "name": "Cheddar",
+      "reason": "news"
+    },
+    {
+      "provider": "Tubi",
+      "id": "400000028",
+      "name": "Cine EstrellaTV",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Tubi",
+      "id": "400000030",
+      "name": "Estrella Games",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Tubi",
+      "id": "560215",
+      "name": "Estrella News",
+      "reason": "non_english_news"
+    },
+    {
+      "provider": "Tubi",
+      "id": "400000031",
+      "name": "EstrellaTV",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Tubi",
+      "id": "559144",
+      "name": "Euronews",
+      "reason": "news"
+    },
+    {
+      "provider": "Tubi",
+      "id": "603163",
+      "name": "FOX 13 Salt Lake",
+      "reason": "news"
+    },
+    {
+      "provider": "Tubi",
+      "id": "555118",
+      "name": "FOX 2 Detroit",
+      "reason": "news"
+    },
+    {
+      "provider": "Tubi",
+      "id": "555115",
+      "name": "FOX 5 Atlanta",
+      "reason": "news"
+    },
+    {
+      "provider": "Tubi",
+      "id": "555112",
+      "name": "FOX LOCAL Austin",
+      "reason": "news"
+    },
+    {
+      "provider": "Tubi",
+      "id": "555116",
+      "name": "FOX LOCAL Chicago",
+      "reason": "news"
+    },
+    {
+      "provider": "Tubi",
+      "id": "555108",
+      "name": "FOX LOCAL Dallas | Fort Worth",
+      "reason": "news"
+    },
+    {
+      "provider": "Tubi",
+      "id": "555110",
+      "name": "FOX LOCAL Houston",
+      "reason": "news"
+    },
+    {
+      "provider": "Tubi",
+      "id": "555113",
+      "name": "FOX LOCAL Los Angeles",
+      "reason": "news"
+    },
+    {
+      "provider": "Tubi",
+      "id": "555117",
+      "name": "FOX LOCAL Milwaukee",
+      "reason": "news"
+    },
+    {
+      "provider": "Tubi",
+      "id": "555109",
+      "name": "FOX LOCAL Minnesota",
+      "reason": "news"
+    },
+    {
+      "provider": "Tubi",
+      "id": "555119",
+      "name": "FOX LOCAL New York",
+      "reason": "news"
+    },
+    {
+      "provider": "Tubi",
+      "id": "555120",
+      "name": "FOX LOCAL Orlando",
+      "reason": "news"
+    },
+    {
+      "provider": "Tubi",
+      "id": "555123",
+      "name": "FOX LOCAL Philadelphia",
+      "reason": "news"
+    },
+    {
+      "provider": "Tubi",
+      "id": "555111",
+      "name": "FOX LOCAL Phoenix",
+      "reason": "news"
+    },
+    {
+      "provider": "Tubi",
+      "id": "555114",
+      "name": "FOX LOCAL San Francisco",
+      "reason": "news"
+    },
+    {
+      "provider": "Tubi",
+      "id": "555107",
+      "name": "FOX LOCAL Seattle",
+      "reason": "news"
+    },
+    {
+      "provider": "Tubi",
+      "id": "555122",
+      "name": "FOX LOCAL Tampa Bay",
+      "reason": "news"
+    },
+    {
+      "provider": "Tubi",
+      "id": "555121",
+      "name": "FOX LOCAL Washington DC",
+      "reason": "news"
+    },
+    {
+      "provider": "Tubi",
+      "id": "613695",
+      "name": "Fox Sports En Español",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Tubi",
+      "id": "721794",
+      "name": "FOX13 Memphis",
+      "reason": "news"
+    },
+    {
+      "provider": "Tubi",
+      "id": "721975",
+      "name": "FOX23 Tulsa",
+      "reason": "news"
+    },
+    {
+      "provider": "Tubi",
+      "id": "644787",
+      "name": "KARE Minneapolis 11",
+      "reason": "news"
+    },
+    {
+      "provider": "Tubi",
+      "id": "603907",
+      "name": "KCCI Very Iowa Des Moines 8",
+      "reason": "news"
+    },
+    {
+      "provider": "Tubi",
+      "id": "603905",
+      "name": "KCRA Very Sacramento 3",
+      "reason": "news"
+    },
+    {
+      "provider": "Tubi",
+      "id": "689435",
+      "name": "KERO 23 Bakersfield",
+      "reason": "news"
+    },
+    {
+      "provider": "Tubi",
+      "id": "586035",
+      "name": "KETV Very Omaha 7",
+      "reason": "news"
+    },
+    {
+      "provider": "Tubi",
+      "id": "603170",
+      "name": "KGTV San Diego ABC10",
+      "reason": "news"
+    },
+    {
+      "provider": "Tubi",
+      "id": "689270",
+      "name": "KGUN 9 Tucson News",
+      "reason": "news"
+    },
+    {
+      "provider": "Tubi",
+      "id": "646488",
+      "name": "KGW Portland 8",
+      "reason": "news"
+    },
+    {
+      "provider": "Tubi",
+      "id": "603915",
+      "name": "KHBS Very Arkansas 40",
+      "reason": "news"
+    },
+    {
+      "provider": "Tubi",
+      "id": "610472",
+      "name": "KHOU Houston 11",
+      "reason": "news"
+    },
+    {
+      "provider": "Tubi",
+      "id": "644786",
+      "name": "KING Seattle 5",
+      "reason": "news"
+    },
+    {
+      "provider": "Tubi",
+      "id": "650208",
+      "name": "KIRO Seattle",
+      "reason": "news"
+    },
+    {
+      "provider": "Tubi",
+      "id": "687453",
+      "name": "KIVI Idaho News 6 Boise",
+      "reason": "news"
+    },
+    {
+      "provider": "Tubi",
+      "id": "687449",
+      "name": "KJRH 2 News Oklahoma",
+      "reason": "news"
+    },
+    {
+      "provider": "Tubi",
+      "id": "586032",
+      "name": "KMBC Very Kansas City 9",
+      "reason": "news"
+    },
+    {
+      "provider": "Tubi",
+      "id": "603178",
+      "name": "KMGH Denver 7+ News",
+      "reason": "news"
+    },
+    {
+      "provider": "Tubi",
+      "id": "687448",
+      "name": "KMTV 3 News Omaha",
+      "reason": "news"
+    },
+    {
+      "provider": "Tubi",
+      "id": "603169",
+      "name": "KNXV Arizona ABC15",
+      "reason": "news"
+    },
+    {
+      "provider": "Tubi",
+      "id": "687458",
+      "name": "KOAA News 5 Colorado",
+      "reason": "news"
+    },
+    {
+      "provider": "Tubi",
+      "id": "603911",
+      "name": "KOAT Very New Mexico 7",
+      "reason": "news"
+    },
+    {
+      "provider": "Tubi",
+      "id": "588301",
+      "name": "KOCO Very Oklahoma 5",
+      "reason": "news"
+    },
+    {
+      "provider": "Tubi",
+      "id": "646485",
+      "name": "KPNX Phoenix 12 News",
+      "reason": "news"
+    },
+    {
+      "provider": "Tubi",
+      "id": "685307",
+      "name": "KSBY News California",
+      "reason": "news"
+    },
+    {
+      "provider": "Tubi",
+      "id": "618768",
+      "name": "KSDK St. Louis 5",
+      "reason": "news"
+    },
+    {
+      "provider": "Tubi",
+      "id": "603194",
+      "name": "KSHB Kansas City 41",
+      "reason": "news"
+    },
+    {
+      "provider": "Tubi",
+      "id": "687452",
+      "name": "KTNV 13 Action News",
+      "reason": "news"
+    },
+    {
+      "provider": "Tubi",
+      "id": "644781",
+      "name": "KXTV Sacramento ABC10",
+      "reason": "news"
+    },
+    {
+      "provider": "Tubi",
+      "id": "555127",
+      "name": "LiveNOW from FOX",
+      "reason": "news"
+    },
+    {
+      "provider": "Tubi",
+      "id": "400000291",
+      "name": "Lucha Plus",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Tubi",
+      "id": "685308",
+      "name": "NBC 26 WGBA Green Bay",
+      "reason": "news"
+    },
+    {
+      "provider": "Tubi",
+      "id": "687474",
+      "name": "News 3 WTKR Norfolk",
+      "reason": "news"
+    },
+    {
+      "provider": "Tubi",
+      "id": "603181",
+      "name": "Tampa Bay 28",
+      "reason": "news"
+    },
+    {
+      "provider": "Tubi",
+      "id": "687451",
+      "name": "TMJ4 News Milwaukee",
+      "reason": "news"
+    },
+    {
+      "provider": "Tubi",
+      "id": "400000112",
+      "name": "Todo Cine",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Tubi",
+      "id": "400000111",
+      "name": "Todo Novelas más Pasiones",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Tubi",
+      "id": "610463",
+      "name": "Very Boston WCVB",
+      "reason": "news"
+    },
+    {
+      "provider": "Tubi",
+      "id": "603906",
+      "name": "WBAL Very Baltimore 11",
+      "reason": "news"
+    },
+    {
+      "provider": "Tubi",
+      "id": "618764",
+      "name": "WBNS Columbus 10",
+      "reason": "news"
+    },
+    {
+      "provider": "Tubi",
+      "id": "685306",
+      "name": "WCPO 9 Cincinnati",
+      "reason": "news"
+    },
+    {
+      "provider": "Tubi",
+      "id": "586034",
+      "name": "WDSU Very New Orleans 6",
+      "reason": "news"
+    },
+    {
+      "provider": "Tubi",
+      "id": "603904",
+      "name": "WESH Very Orlando 2",
+      "reason": "news"
+    },
+    {
+      "provider": "Tubi",
+      "id": "578084",
+      "name": "WEWS Cleveland News 5",
+      "reason": "news"
+    },
+    {
+      "provider": "Tubi",
+      "id": "610470",
+      "name": "WFAA Dallas–Fort Worth 8",
+      "reason": "news"
+    },
+    {
+      "provider": "Tubi",
+      "id": "618765",
+      "name": "WFMY Greensboro 2",
+      "reason": "news"
+    },
+    {
+      "provider": "Tubi",
+      "id": "650241",
+      "name": "WFTV Orlando",
+      "reason": "news"
+    },
+    {
+      "provider": "Tubi",
+      "id": "603917",
+      "name": "WGAL Very Lancaster 8",
+      "reason": "news"
+    },
+    {
+      "provider": "Tubi",
+      "id": "628896",
+      "name": "WHIO Dayton",
+      "reason": "news"
+    },
+    {
+      "provider": "Tubi",
+      "id": "603909",
+      "name": "WISN Very Milwaukee 12",
+      "reason": "news"
+    },
+    {
+      "provider": "Tubi",
+      "id": "610467",
+      "name": "WJCL Very Savannah 22",
+      "reason": "news"
+    },
+    {
+      "provider": "Tubi",
+      "id": "689437",
+      "name": "WKBW 7 News Buffalo",
+      "reason": "news"
+    },
+    {
+      "provider": "Tubi",
+      "id": "644788",
+      "name": "WKYC Cleveland 3",
+      "reason": "news"
+    },
+    {
+      "provider": "Tubi",
+      "id": "687459",
+      "name": "WLEX LEX18 News Lexington",
+      "reason": "news"
+    },
+    {
+      "provider": "Tubi",
+      "id": "603910",
+      "name": "WLKY Very Louisville 32",
+      "reason": "news"
+    },
+    {
+      "provider": "Tubi",
+      "id": "591002",
+      "name": "WLWT Very Cincinnati 5",
+      "reason": "news"
+    },
+    {
+      "provider": "Tubi",
+      "id": "692074",
+      "name": "WMAR 2 Baltimore",
+      "reason": "news"
+    },
+    {
+      "provider": "Tubi",
+      "id": "603918",
+      "name": "WMOR Very Tampa Bay 32",
+      "reason": "news"
+    },
+    {
+      "provider": "Tubi",
+      "id": "610466",
+      "name": "WMTW Very Maine 8",
+      "reason": "news"
+    },
+    {
+      "provider": "Tubi",
+      "id": "578082",
+      "name": "WMUR Very New Hampshire 9",
+      "reason": "news"
+    },
+    {
+      "provider": "Tubi",
+      "id": "610464",
+      "name": "WPBF Very South Florida 25",
+      "reason": "news"
+    },
+    {
+      "provider": "Tubi",
+      "id": "603171",
+      "name": "WPTV West Palm Beach 5",
+      "reason": "news"
+    },
+    {
+      "provider": "Tubi",
+      "id": "628892",
+      "name": "WPXI Pittsburgh",
+      "reason": "news"
+    },
+    {
+      "provider": "Tubi",
+      "id": "618769",
+      "name": "WSB Atlanta",
+      "reason": "news"
+    },
+    {
+      "provider": "Tubi",
+      "id": "650252",
+      "name": "WSOC Charlotte",
+      "reason": "news"
+    },
+    {
+      "provider": "Tubi",
+      "id": "578083",
+      "name": "WTAE Very Pittsburgh 4",
+      "reason": "news"
+    },
+    {
+      "provider": "Tubi",
+      "id": "623575",
+      "name": "WTHR Indianapolis 13",
+      "reason": "news"
+    },
+    {
+      "provider": "Tubi",
+      "id": "644789",
+      "name": "WTIC Hartford FOX61",
+      "reason": "news"
+    },
+    {
+      "provider": "Tubi",
+      "id": "603175",
+      "name": "WTVF Nashville 5",
+      "reason": "news"
+    },
+    {
+      "provider": "Tubi",
+      "id": "610471",
+      "name": "WUSA DC/MD/VA 9",
+      "reason": "news"
+    },
+    {
+      "provider": "Tubi",
+      "id": "586036",
+      "name": "WVTM Very Alabama 13",
+      "reason": "news"
+    },
+    {
+      "provider": "Tubi",
+      "id": "618767",
+      "name": "WXIA 11Alive",
+      "reason": "news"
+    },
+    {
+      "provider": "Tubi",
+      "id": "610465",
+      "name": "WXII Very Carolina 12",
+      "reason": "news"
+    },
+    {
+      "provider": "Tubi",
+      "id": "677785",
+      "name": "WXMI FOX 17 West Michigan",
+      "reason": "news"
+    },
+    {
+      "provider": "Tubi",
+      "id": "578085",
+      "name": "WXYZ Detroit 7 Action News",
+      "reason": "news"
+    },
+    {
+      "provider": "Tubi",
+      "id": "603914",
+      "name": "WYFF Very S. Carolina 4",
+      "reason": "news"
+    },
+    {
+      "provider": "Plex",
+      "id": "6a4afa08410e0eea561f76b1",
+      "name": "ADN NOTICIAS",
+      "reason": "non_english_news"
+    },
+    {
+      "provider": "Plex",
+      "id": "62d1efa6c33948ea4ceedbcf",
+      "name": "AMC en Español",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Plex",
+      "id": "6449369eb3ff17382cae5811",
+      "name": "Autopista al Cielo",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Plex",
+      "id": "6a4af875410e0eea561f76af",
+      "name": "Azteca Deportes Network",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Plex",
+      "id": "646d06c9b09f13b2d8af68d8",
+      "name": "Azteca Internacional",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Plex",
+      "id": "6a3c2c8c14e447db7984cc3a",
+      "name": "Billboard Español TV",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Plex",
+      "id": "666e15a3ce73ed6023b55a0f",
+      "name": "Buen Viaje",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Plex",
+      "id": "65b1568052aa31b8f64da064",
+      "name": "C4 en Alerta",
+      "reason": "non_english_news"
+    },
+    {
+      "provider": "Plex",
+      "id": "64fba469bb3e0baa5dcc0947",
+      "name": "Canela.TV Clásicos",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Plex",
+      "id": "64fba7b6bb3e0baa5dcc0949",
+      "name": "Canela.TV Deportes",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Plex",
+      "id": "64fba5f3214cf8b3b54b5ecc",
+      "name": "Canela.TV Hollywood y Más",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Plex",
+      "id": "5f5132e362fe160040f26c18",
+      "name": "Canela.TV Novelas y Dramas",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Plex",
+      "id": "6478acb5c83f56da796f166d",
+      "name": "Caso Cerrado",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Plex",
+      "id": "64c91830ea7db2f52688c52c",
+      "name": "CBC News",
+      "reason": "news"
+    },
+    {
+      "provider": "Plex",
+      "id": "65623e0eb7d737841f30a4ff",
+      "name": "Cheaters en Español",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Plex",
+      "id": "64e6e2f04a5e9b4cedc6d52b",
+      "name": "Cine de Horror",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Plex",
+      "id": "64e6e46f27a915f9b5184e9a",
+      "name": "Cine en Español",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Plex",
+      "id": "64fb8ec0214cf8b3b54b5ec8",
+      "name": "Cine EstrellaTV",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Plex",
+      "id": "67db0a3892cb453db28ab020",
+      "name": "Cine Romántico",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Plex",
+      "id": "6ae26499c47391f517e43755",
+      "name": "Comercio TV",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Plex",
+      "id": "63c75ae68da49c3e117b7fb5",
+      "name": "Daystar Español",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Plex",
+      "id": "69a516217c245b3390e8a4d2",
+      "name": "Delito",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Plex",
+      "id": "6478acb5c83f56da796f1670",
+      "name": "El Señor de los Cielos",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Plex",
+      "id": "6434540bf43c8cfbfdc6e600",
+      "name": "ElectricNOW en Español",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Plex",
+      "id": "65f0e049046e6131ecc31847",
+      "name": "Emoción Atres",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Plex",
+      "id": "6449369eb3ff17382cae5802",
+      "name": "FilmRise Concursos de Cocina",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Plex",
+      "id": "6449369f243fbe342a9c0b4e",
+      "name": "FilmRise Crímenes Verdaderos",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Plex",
+      "id": "6449369eb3ff17382cae57fc",
+      "name": "FilmRise Películas Gratis",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Plex",
+      "id": "6449369eb3ff17382cae5803",
+      "name": "FilmRise Series Gratis",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Plex",
+      "id": "678fe7959407a53556d3e8eb",
+      "name": "FRANCE 24",
+      "reason": "news"
+    },
+    {
+      "provider": "Plex",
+      "id": "60240f58676235002df19f4b",
+      "name": "FreeTV Acción",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Plex",
+      "id": "697282d631b12b32a91db6bb",
+      "name": "FreeTV Banda",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Plex",
+      "id": "691d599684325d49bfa06ab6",
+      "name": "FreeTV Clásico",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Plex",
+      "id": "6ac7d3f79bc31041616d22a4",
+      "name": "FreeTV Drama",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Plex",
+      "id": "608b7095a09205002da4f293",
+      "name": "FreeTV Estelar",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Plex",
+      "id": "6018913ea15130002b284191",
+      "name": "FreeTV Hits",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Plex",
+      "id": "69727a4631b12b32a91db6b3",
+      "name": "FreeTV Horror",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Plex",
+      "id": "6018913fa15130002b284197",
+      "name": "FreeTV Sureño",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Plex",
+      "id": "67db5c68d66f778a752f8203",
+      "name": "Gata Salvaje",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Plex",
+      "id": "666e192cd91d13cb4c8cbb6b",
+      "name": "Ice Pilots NWT (en español)",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Plex",
+      "id": "64a355697d24564fba37bab8",
+      "name": "Ideas En 5 Minutos",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Plex",
+      "id": "6707d20ab87b5cf57ac33c95",
+      "name": "Iron Chef en español",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Plex",
+      "id": "688d3402a6fe30698ab42007",
+      "name": "ITV Deportes",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Plex",
+      "id": "6ae281bf2db2c23c6e881093",
+      "name": "JAIL en Español",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Plex",
+      "id": "666e1af3d91d13cb4c8cbb6d",
+      "name": "La Fiebre del Jade",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Plex",
+      "id": "62a2272df7d323d4cc893218",
+      "name": "Local Now DC",
+      "reason": "news"
+    },
+    {
+      "provider": "Plex",
+      "id": "62a787793ccfe207c22a5e5a",
+      "name": "Local Now Hagerstown",
+      "reason": "news"
+    },
+    {
+      "provider": "Plex",
+      "id": "682511d9ae4546e02a6ba4f9",
+      "name": "Los Asesinatos de Midsomer",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Plex",
+      "id": "67a1a8ef2358ef4dd5c3018e",
+      "name": "Lucha Plus",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Plex",
+      "id": "666e1c83d91d13cb4c8cbb71",
+      "name": "Mi Casa",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Plex",
+      "id": "64d79408e5f67b0fab47ff24",
+      "name": "Misterios sin Resolver",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Plex",
+      "id": "666e2178d91d13cb4c8cbb75",
+      "name": "Naturaleza",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Plex",
+      "id": "66ccb35278822c7edc4b6e01",
+      "name": "Naturaleza Salvaje",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Plex",
+      "id": "64511fb8416ddf4040dd5e53",
+      "name": "NBC 4 Washington News",
+      "reason": "news"
+    },
+    {
+      "provider": "Plex",
+      "id": "6154a863e3e4d9577f96b31a",
+      "name": "Nosey Escándalos",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Plex",
+      "id": "6478acb5c83f56da796f166c",
+      "name": "Noticias Telemundo AHORA",
+      "reason": "non_english_news"
+    },
+    {
+      "provider": "Plex",
+      "id": "68e03ae418c739b4d91a6a57",
+      "name": "Novelas de Siempre",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Plex",
+      "id": "64d4e82ac5d4668c9cb7b5df",
+      "name": "Novelisima",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Plex",
+      "id": "67db3546d66f778a752f7eaa",
+      "name": "PeliMex",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Plex",
+      "id": "6a16eb29c699bd41112bb703",
+      "name": "Pitufo TV",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Plex",
+      "id": "6244f2d33ef43121e567cf13",
+      "name": "RCN Más",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Plex",
+      "id": "68a8ddec619a0c342c8d6181",
+      "name": "RCN Noticias",
+      "reason": "non_english_news"
+    },
+    {
+      "provider": "Plex",
+      "id": "5f5132e362fe160040f26c15",
+      "name": "Runtime Español",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Plex",
+      "id": "62d1a58e520656fda09e609d",
+      "name": "Shemaroo Bollywood",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Plex",
+      "id": "5fc705e47c6557002ee1e769",
+      "name": "Tarima TV",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Plex",
+      "id": "6478acb5c83f56da796f166f",
+      "name": "Telemundo al Dia",
+      "reason": "non_english_news"
+    },
+    {
+      "provider": "Plex",
+      "id": "688cf47e324d7b6bc116198d",
+      "name": "Teleonce America",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Plex",
+      "id": "5fe27da18cdd46002d85efed",
+      "name": "The Grio",
+      "reason": "news"
+    },
+    {
+      "provider": "Plex",
+      "id": "5eea71d65252710041e0ccbc",
+      "name": "The Reuters 60",
+      "reason": "news"
+    },
+    {
+      "provider": "Plex",
+      "id": "666e236ace73ed6023b55a17",
+      "name": "Todo Crimen",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Plex",
+      "id": "685f195f6c220c4e9e333a04",
+      "name": "Todo Drama",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Plex",
+      "id": "65257cdf65486aca7aa77716",
+      "name": "Todo Novelas, más Pasiones",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Plex",
+      "id": "6329474265c8569187176338",
+      "name": "TRACE Brazuca",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Plex",
+      "id": "63226c03e67cf9cd9011fcdf",
+      "name": "TRACE Latina",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Plex",
+      "id": "60df3e18541143002f3b8607",
+      "name": "USA TODAY",
+      "reason": "news"
+    },
+    {
+      "provider": "Plex",
+      "id": "62440beecc4140a6505193d2",
+      "name": "Very Pittsburgh by WTAE",
+      "reason": "news"
+    },
+    {
+      "provider": "Plex",
+      "id": "66e0d0c4f70549a9bc1eceb0",
+      "name": "WAPA+",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Plex",
+      "id": "687ffd8e015fe7e375a1a0a6",
+      "name": "Wedotv Amor Piel Salvaje",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Plex",
+      "id": "693ebecae2cae3f1bc73ae45",
+      "name": "Western Bound Español",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Plex",
+      "id": "6b00af2ee3d284f0fa600166",
+      "name": "WUSA",
+      "reason": "news"
+    },
+    {
+      "provider": "Plex",
+      "id": "6889479e67ddc0ef2cdbf501",
+      "name": "XITE Nuevo Latino",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Plex",
+      "id": "68800a594033a6a442ad9237",
+      "name": "XITE Siempre Latino",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Plex",
+      "id": "5f170f01b898490041b49dd1",
+      "name": "Yahoo Finance",
+      "reason": "news"
+    },
+    {
+      "provider": "Plex",
+      "id": "65f0da6f046e6131ecc31841",
+      "name": "Zona Investigación",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Plex",
+      "id": "62efba6588a16bb7d6b6fb58",
+      "name": "Éxitos del Momento",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Xumo",
+      "id": "99991747.xumo",
+      "name": "Telemundo Al Día",
+      "reason": "non_english_news"
+    },
+    {
+      "provider": "Xumo",
+      "id": "9995110.xumo",
+      "name": "Action News Jax",
+      "reason": "news"
+    },
+    {
+      "provider": "Xumo",
+      "id": "99991147.xumo",
+      "name": "TYT",
+      "reason": "news"
+    },
+    {
+      "provider": "Xumo",
+      "id": "99991785.xumo",
+      "name": "beIN SPORTS XTRA en Español",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Xumo",
+      "id": "99991689.xumo",
+      "name": "WPXI Pittsburgh",
+      "reason": "news"
+    },
+    {
+      "provider": "Xumo",
+      "id": "99991635.xumo",
+      "name": "LiveNOW from FOX",
+      "reason": "news"
+    },
+    {
+      "provider": "Xumo",
+      "id": "99951568.xumo",
+      "name": "La Fea Más Bella",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Xumo",
+      "id": "99951556.xumo",
+      "name": "Telemundo Noticias Suroeste",
+      "reason": "non_english_news"
+    },
+    {
+      "provider": "Xumo",
+      "id": "99951565.xumo",
+      "name": "Jajaja",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Xumo",
+      "id": "99951564.xumo",
+      "name": "Como Dice El Dicho",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Xumo",
+      "id": "99951567.xumo",
+      "name": "Rebelde",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Xumo",
+      "id": "99951566.xumo",
+      "name": "Una Familia de Diez",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Xumo",
+      "id": "99951563.xumo",
+      "name": "Zona TUDN",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Xumo",
+      "id": "99951562.xumo",
+      "name": "Noticias Univision 24/7",
+      "reason": "non_english_news"
+    },
+    {
+      "provider": "Xumo",
+      "id": "99951547.xumo",
+      "name": "Dateline en Español",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Xumo",
+      "id": "99951459.xumo",
+      "name": "Telemundo Deportes Ahora",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Xumo",
+      "id": "99951429.xumo",
+      "name": "FOX LOCAL Milwaukee",
+      "reason": "news"
+    },
+    {
+      "provider": "Xumo",
+      "id": "99951428.xumo",
+      "name": "FOX LOCAL Washington DC",
+      "reason": "news"
+    },
+    {
+      "provider": "Xumo",
+      "id": "99951431.xumo",
+      "name": "FOX LOCAL Minnesota",
+      "reason": "news"
+    },
+    {
+      "provider": "Xumo",
+      "id": "99951430.xumo",
+      "name": "FOX LOCAL Austin",
+      "reason": "news"
+    },
+    {
+      "provider": "Xumo",
+      "id": "99981121.xumo",
+      "name": "FILMEX CLASICO",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Xumo",
+      "id": "99951425.xumo",
+      "name": "FOX LOCAL Orlando",
+      "reason": "news"
+    },
+    {
+      "provider": "Xumo",
+      "id": "99951424.xumo",
+      "name": "FOX LOCAL Philadelphia",
+      "reason": "news"
+    },
+    {
+      "provider": "Xumo",
+      "id": "99951427.xumo",
+      "name": "FOX LOCAL New York",
+      "reason": "news"
+    },
+    {
+      "provider": "Xumo",
+      "id": "99951426.xumo",
+      "name": "FOX LOCAL Atlanta",
+      "reason": "news"
+    },
+    {
+      "provider": "Xumo",
+      "id": "99951415.xumo",
+      "name": "FOX LOCAL Chicago",
+      "reason": "news"
+    },
+    {
+      "provider": "Xumo",
+      "id": "99951414.xumo",
+      "name": "Spectrum Noticias",
+      "reason": "non_english_news"
+    },
+    {
+      "provider": "Xumo",
+      "id": "99951420.xumo",
+      "name": "FOX LOCAL Los Angeles",
+      "reason": "news"
+    },
+    {
+      "provider": "Xumo",
+      "id": "99951423.xumo",
+      "name": "FOX LOCAL Houston",
+      "reason": "news"
+    },
+    {
+      "provider": "Xumo",
+      "id": "99951422.xumo",
+      "name": "FOX LOCAL San Francisco",
+      "reason": "news"
+    },
+    {
+      "provider": "Xumo",
+      "id": "99951417.xumo",
+      "name": "FOX LOCAL Seattle",
+      "reason": "news"
+    },
+    {
+      "provider": "Xumo",
+      "id": "99951416.xumo",
+      "name": "FOX LOCAL Tampa Bay",
+      "reason": "news"
+    },
+    {
+      "provider": "Xumo",
+      "id": "99951419.xumo",
+      "name": "FOX LOCAL Phoenix",
+      "reason": "news"
+    },
+    {
+      "provider": "Xumo",
+      "id": "99951418.xumo",
+      "name": "FOX LOCAL Dallas-Fort Worth",
+      "reason": "news"
+    },
+    {
+      "provider": "Xumo",
+      "id": "99991282.xumo",
+      "name": "Local Now",
+      "reason": "news"
+    },
+    {
+      "provider": "Xumo",
+      "id": "99951337.xumo",
+      "name": "Spectrum News+",
+      "reason": "news"
+    },
+    {
+      "provider": "Xumo",
+      "id": "99951283.xumo",
+      "name": "Salem News Channel",
+      "reason": "news"
+    },
+    {
+      "provider": "Xumo",
+      "id": "99951223.xumo",
+      "name": "Sky News",
+      "reason": "news"
+    },
+    {
+      "provider": "Xumo",
+      "id": "99951225.xumo",
+      "name": "Telemundo Noticias California",
+      "reason": "non_english_news"
+    },
+    {
+      "provider": "Xumo",
+      "id": "99951227.xumo",
+      "name": "Telemundo Noticias Florida",
+      "reason": "non_english_news"
+    },
+    {
+      "provider": "Xumo",
+      "id": "99951226.xumo",
+      "name": "Telemundo Noticias Texas",
+      "reason": "non_english_news"
+    },
+    {
+      "provider": "Xumo",
+      "id": "99951185.xumo",
+      "name": "NBC 7 San Diego News",
+      "reason": "news"
+    },
+    {
+      "provider": "Xumo",
+      "id": "99951197.xumo",
+      "name": "Reuters 60",
+      "reason": "news"
+    },
+    {
+      "provider": "Xumo",
+      "id": "99951168.xumo",
+      "name": "NBC 10 Boston News",
+      "reason": "news"
+    },
+    {
+      "provider": "Xumo",
+      "id": "99951183.xumo",
+      "name": "NBC Connecticut News",
+      "reason": "news"
+    },
+    {
+      "provider": "Xumo",
+      "id": "99951182.xumo",
+      "name": "NBC 5 Dallas-Fort Worth News",
+      "reason": "news"
+    },
+    {
+      "provider": "Xumo",
+      "id": "99951165.xumo",
+      "name": "NBC 5 Chicago News",
+      "reason": "news"
+    },
+    {
+      "provider": "Xumo",
+      "id": "99951164.xumo",
+      "name": "NBC 4 Los Angeles News",
+      "reason": "news"
+    },
+    {
+      "provider": "Xumo",
+      "id": "99951167.xumo",
+      "name": "NBC 6 South Florida News",
+      "reason": "news"
+    },
+    {
+      "provider": "Xumo",
+      "id": "99951166.xumo",
+      "name": "NBC 10 Philadelphia News",
+      "reason": "news"
+    },
+    {
+      "provider": "Xumo",
+      "id": "99951163.xumo",
+      "name": "NBC 4 New York News",
+      "reason": "news"
+    },
+    {
+      "provider": "Xumo",
+      "id": "99951162.xumo",
+      "name": "NBC Bay Area News",
+      "reason": "news"
+    },
+    {
+      "provider": "Xumo",
+      "id": "99951120.xumo",
+      "name": "FILMEX",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Xumo",
+      "id": "9995112.xumo",
+      "name": "KIRO Seattle",
+      "reason": "news"
+    },
+    {
+      "provider": "Xumo",
+      "id": "9995108.xumo",
+      "name": "Boston 25",
+      "reason": "news"
+    },
+    {
+      "provider": "Xumo",
+      "id": "9995109.xumo",
+      "name": "WHIO Dayton",
+      "reason": "news"
+    },
+    {
+      "provider": "Roku",
+      "id": "ec0039d409733d4b5c562980a3e1a21e",
+      "name": "123GO! Español",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Roku",
+      "id": "6d055d4b94c95e159e110e96c06c00df",
+      "name": "6ABC Philadelphia",
+      "reason": "news"
+    },
+    {
+      "provider": "Roku",
+      "id": "ce021f67f6595e8a8a8cca45a5561440",
+      "name": "ABC11 North Carolina",
+      "reason": "news"
+    },
+    {
+      "provider": "Roku",
+      "id": "a29b3851293f5dab92a694af758f3822",
+      "name": "ABC13 Houston",
+      "reason": "news"
+    },
+    {
+      "provider": "Roku",
+      "id": "283e4b68de785eae86c20ef1f3c8fcd7",
+      "name": "ABC30 Central CA",
+      "reason": "news"
+    },
+    {
+      "provider": "Roku",
+      "id": "f99ba08f0a86593eb59a754e57720d85",
+      "name": "ABC7 Bay Area",
+      "reason": "news"
+    },
+    {
+      "provider": "Roku",
+      "id": "a480d18b23c655d38e2f2bf7275c02cb",
+      "name": "ABC7 Chicago",
+      "reason": "news"
+    },
+    {
+      "provider": "Roku",
+      "id": "b2062b2fb08950e3bab5c093d53b0e81",
+      "name": "ABC7 Los Angeles",
+      "reason": "news"
+    },
+    {
+      "provider": "Roku",
+      "id": "65f1e34427ef5d61a2db61cb9a2819d0",
+      "name": "ABC7 New York",
+      "reason": "news"
+    },
+    {
+      "provider": "Roku",
+      "id": "50b18dea9c5c51568c1343fcd3d88ec9",
+      "name": "ABC7 Sarasota",
+      "reason": "news"
+    },
+    {
+      "provider": "Roku",
+      "id": "6727481eeb0951dfa692259e25055293",
+      "name": "AMC en Español",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Roku",
+      "id": "f668a99498363fe999f54cb097ae4163",
+      "name": "Archivos Forenses",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Roku",
+      "id": "ec2faed50af3503e934f0c342a7952fe",
+      "name": "Arizona's Family",
+      "reason": "news"
+    },
+    {
+      "provider": "Roku",
+      "id": "3ee48530e00e0abe8eb40c71fc819aa0",
+      "name": "Astro Ciencia",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Roku",
+      "id": "1672824c4fd55e5dbfcb57f147910270",
+      "name": "Atlanta News First",
+      "reason": "news"
+    },
+    {
+      "provider": "Roku",
+      "id": "45d1a1d195389ccd95894d31b7d8627d",
+      "name": "AYM Sports 3 USA",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Roku",
+      "id": "5e709cfe55d955ec899903cde681a5a4",
+      "name": "Azteca Internacional",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Roku",
+      "id": "46eb1feb60da2bc45bee66f313b564de",
+      "name": "Azteca Noticias",
+      "reason": "non_english_news"
+    },
+    {
+      "provider": "Roku",
+      "id": "b3eb95a883bfcd7b458d9ec965cedb35",
+      "name": "Barça 24H",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Roku",
+      "id": "bf6c0073422758408e9336eaefbf77db",
+      "name": "Boston 25 News",
+      "reason": "news"
+    },
+    {
+      "provider": "Roku",
+      "id": "5cbb91d07dbd5b92ae3ef3e37be7f2ce",
+      "name": "C4 en Alerta",
+      "reason": "non_english_news"
+    },
+    {
+      "provider": "Roku",
+      "id": "b602b0edb0cd58a5a5be2b7554166c07",
+      "name": "Camino al Cielo",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Roku",
+      "id": "e3823bb513585861904499a21a736c4f",
+      "name": "Canal ViX",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Roku",
+      "id": "735c2b7253c551ae9f07b07ea5278b75",
+      "name": "Canela.TV Deportes",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Roku",
+      "id": "3bc1756db0ef525b9cab86edcd426c55",
+      "name": "Canela.TV Narco-Drama",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Roku",
+      "id": "7913b5796de15cb9ab8dfd392d769dec",
+      "name": "Canela.TV Novelas Turcas",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Roku",
+      "id": "c5c6a54fbd0328b108453e2537b7eee1",
+      "name": "Caracol Mix",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Roku",
+      "id": "0de9839c79b758589c580dcdd4b40a8a",
+      "name": "Caso Cerrado",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Roku",
+      "id": "307cbde3d30957828ff68b3b979d6958",
+      "name": "Channel 3 Eyewitness News",
+      "reason": "news"
+    },
+    {
+      "provider": "Roku",
+      "id": "12bb30f85cfc69e4cfaa54c11d3d72ed",
+      "name": "Cheaters en español",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Roku",
+      "id": "5dbf591219b15aa8bb3a7b73b59307f0",
+      "name": "Cine EstrellaTV",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Roku",
+      "id": "79eb3a43680e5a9f9689fee074502a3b",
+      "name": "Cine Romantico",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Roku",
+      "id": "d0d9af56b7735c318b66afe21089d028",
+      "name": "Cleveland 19 News Plus",
+      "reason": "news"
+    },
+    {
+      "provider": "Roku",
+      "id": "42523afdfa3a0230d7268a238df5ef65",
+      "name": "CNN Headlines",
+      "reason": "news"
+    },
+    {
+      "provider": "Roku",
+      "id": "52b548a9c2dbafed837a8fc1ae28c1c4",
+      "name": "CNN Noticias",
+      "reason": "non_english_news"
+    },
+    {
+      "provider": "Roku",
+      "id": "5b18fd4082c85d698f6f71702d82be28",
+      "name": "COPS en Español",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Roku",
+      "id": "c7fa77b283b35873aa6f08cf73d75b5f",
+      "name": "Crímenes verdaderos",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Roku",
+      "id": "52ed4fc0c2635136b6ea44e2dc4a8a00",
+      "name": "CTV News",
+      "reason": "news"
+    },
+    {
+      "provider": "Roku",
+      "id": "a61227fe8ede21ffc0e223763ccbe42f",
+      "name": "Cuando Los Angeles Caen",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Roku",
+      "id": "23cf98a043e9d1336c958e6b707f81dc",
+      "name": "Curiosity Explora",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Roku",
+      "id": "b3c06fdf730b2bc048507d096111d6c5",
+      "name": "DEPORTES ESTRELLATV",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Roku",
+      "id": "5ae9fb0c6e015b0d951063f6a6b39ee5",
+      "name": "El Señor de los Cielos",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Roku",
+      "id": "770c7e1794505869b1ce94c84905ecea",
+      "name": "EMOCIÓN ATRES TV",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Roku",
+      "id": "8acb4f9b8a255216966db355daaa1749",
+      "name": "Euronews Español",
+      "reason": "non_english_news"
+    },
+    {
+      "provider": "Roku",
+      "id": "4784cc1b3556a857b7c51546dfb39c63",
+      "name": "FIFA+ en Español",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Roku",
+      "id": "1e2a4ec82eb65f729ad7484337c0bcd4",
+      "name": "FILMEX",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Roku",
+      "id": "f53e794f65b781ff1a0d37843c704827",
+      "name": "FILMEX Acción",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Roku",
+      "id": "50cd4d6c632d5172834eb5b77fa395c6",
+      "name": "FILMEX Clásico",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Roku",
+      "id": "8b2c97d22c7fed4d9d302a1796d5e009",
+      "name": "FILMEX Comedia",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Roku",
+      "id": "4010582bb66b58a69151a4f552de0823",
+      "name": "FilmRise Series gratis",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Roku",
+      "id": "e8f8972f377a598590592ecd079e7cc4",
+      "name": "First Alert 4 St. Louis",
+      "reason": "news"
+    },
+    {
+      "provider": "Roku",
+      "id": "e8caaff8cc0d526cb6903b4d4957fb2a",
+      "name": "FOX LOCAL Atlanta",
+      "reason": "news"
+    },
+    {
+      "provider": "Roku",
+      "id": "c3db43b416e950499bfaae619d5cbaca",
+      "name": "FOX LOCAL Austin",
+      "reason": "news"
+    },
+    {
+      "provider": "Roku",
+      "id": "509e71dc7f0b58089c5fc97f9df8de99",
+      "name": "FOX LOCAL Chicago",
+      "reason": "news"
+    },
+    {
+      "provider": "Roku",
+      "id": "0945fe89efea5f5ea622db91854864eb",
+      "name": "FOX LOCAL Dallas | Fort Worth",
+      "reason": "news"
+    },
+    {
+      "provider": "Roku",
+      "id": "2b241f8d1dec5015ae35f13954fcb7f7",
+      "name": "FOX LOCAL Detroit",
+      "reason": "news"
+    },
+    {
+      "provider": "Roku",
+      "id": "c3320fcc14b65a54b1fe9b631eaee140",
+      "name": "FOX LOCAL Houston",
+      "reason": "news"
+    },
+    {
+      "provider": "Roku",
+      "id": "a8d6e41d1b01510ca2c0d82a0c33d191",
+      "name": "FOX LOCAL Los Angeles",
+      "reason": "news"
+    },
+    {
+      "provider": "Roku",
+      "id": "e8e17e907b6b5efda825bb4fd5391511",
+      "name": "FOX LOCAL Milwaukee",
+      "reason": "news"
+    },
+    {
+      "provider": "Roku",
+      "id": "8e083a62068c58d2aaf1999df2e7307c",
+      "name": "FOX LOCAL Minnesota",
+      "reason": "news"
+    },
+    {
+      "provider": "Roku",
+      "id": "a447479aa733519cb36d46bd68d496e9",
+      "name": "FOX LOCAL New York",
+      "reason": "news"
+    },
+    {
+      "provider": "Roku",
+      "id": "c8f55d28c4dd5370b50f17e230eaffd6",
+      "name": "FOX LOCAL Orlando",
+      "reason": "news"
+    },
+    {
+      "provider": "Roku",
+      "id": "eb947af99ddc59afaa796eb6a1c8534a",
+      "name": "FOX LOCAL Philadelphia",
+      "reason": "news"
+    },
+    {
+      "provider": "Roku",
+      "id": "1a8678ddf7715dc1b381559418c3a722",
+      "name": "FOX LOCAL Phoenix",
+      "reason": "news"
+    },
+    {
+      "provider": "Roku",
+      "id": "89a7b90b417e58638319cc4d5cabb400",
+      "name": "FOX LOCAL San Francisco",
+      "reason": "news"
+    },
+    {
+      "provider": "Roku",
+      "id": "1747fb8d80a152d4bb4a7ceba945604f",
+      "name": "FOX LOCAL Seattle",
+      "reason": "news"
+    },
+    {
+      "provider": "Roku",
+      "id": "2d7bb74dc4d05bc2be40336d2f9dda7c",
+      "name": "FOX LOCAL Tampa Bay",
+      "reason": "news"
+    },
+    {
+      "provider": "Roku",
+      "id": "4f5800ea64695a5e86ad7da241abafd9",
+      "name": "FOX LOCAL Washington DC",
+      "reason": "news"
+    },
+    {
+      "provider": "Roku",
+      "id": "9fc6583c28985e15b3f05b46f5d77957",
+      "name": "FreeTV Acción",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Roku",
+      "id": "b29445028909978c06411a954c4b955e",
+      "name": "FreeTV Clásico",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Roku",
+      "id": "beb2be3222295798a8828458bea458ba",
+      "name": "FreeTV Estelar",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Roku",
+      "id": "59d2dbddc997559bb7b689a7c887cba4",
+      "name": "FreeTV Sureño",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Roku",
+      "id": "624f67e783acee9909159694148f04bc",
+      "name": "FreeTV Terror",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Roku",
+      "id": "5dd7bdd7b320a81dd501cfac172db9c1",
+      "name": "Homeful en Español",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Roku",
+      "id": "37ac7c2cc65f7fff8199119c422f7744",
+      "name": "Iron Chef en español",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Roku",
+      "id": "69e286e45a360c02a5966c668726172f",
+      "name": "Jorge Ramos: Asi Veo Las Cosas",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Roku",
+      "id": "eb1e409de3805062a285bd6945ea809e",
+      "name": "KIRO 7 Seattle",
+      "reason": "news"
+    },
+    {
+      "provider": "Roku",
+      "id": "5c8d77c2f6b85da3a7e74223b769ef5c",
+      "name": "KPTV FOX 12 Oregon News",
+      "reason": "news"
+    },
+    {
+      "provider": "Roku",
+      "id": "17ee6c346f0888dbb217971516686d56",
+      "name": "LaMúsica TV",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Roku",
+      "id": "97db4de8d8568332f9743c3999e67b3e",
+      "name": "Latinus",
+      "reason": "non_english_news"
+    },
+    {
+      "provider": "Roku",
+      "id": "5dedf641315cd44f0f2ec96b99855110",
+      "name": "Leadstory Breaking News",
+      "reason": "news"
+    },
+    {
+      "provider": "Roku",
+      "id": "f9c0d48b540a55dcb98b04d2cc8abf25",
+      "name": "LiveNOW from FOX",
+      "reason": "news"
+    },
+    {
+      "provider": "Roku",
+      "id": "0b285303dd2fbf7a851db13ce53d5d1f",
+      "name": "Local Now Las Vegas",
+      "reason": "news"
+    },
+    {
+      "provider": "Roku",
+      "id": "b1c18b035b9f77a0cfeb169a61a8cc82",
+      "name": "Los asesinatos de Midsomer",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Roku",
+      "id": "03a419fc4dff59b39b176d9f76b09e38",
+      "name": "Love Nature Spanish",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Roku",
+      "id": "eac842d5c73baee1931ecbf9e0d89524",
+      "name": "Mayday: Catástrofe Aérea",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Roku",
+      "id": "3030ce6ed7c092f0b6780f05d10405f9",
+      "name": "Mi Miedo Canal",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Roku",
+      "id": "91dded32965096a401ea15f3c9b86c81",
+      "name": "Mi Raza Canal",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Roku",
+      "id": "bb4cb7662f7c1da1e9a46f9e398d57fa",
+      "name": "Mi Raza Canal Plus",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Roku",
+      "id": "8cc525b5848c561da7e2d47b934adf0c",
+      "name": "Moovimex",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Roku",
+      "id": "e5475fb7b613a20f044be16a23fbcdaf",
+      "name": "MTV en Español",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Roku",
+      "id": "a46e0aed15be88afdbc560324da36d60",
+      "name": "Mórbido TV",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Roku",
+      "id": "5a28fbf15c135b51b3638e8bd02d6577",
+      "name": "N+ Univision 24/7",
+      "reason": "non_english_news"
+    },
+    {
+      "provider": "Roku",
+      "id": "e29e205ea1fb529f996ad862a2d6724e",
+      "name": "OAN Plus",
+      "reason": "news"
+    },
+    {
+      "provider": "Roku",
+      "id": "2bc36154da3310eaa692d0ea141ef8e0",
+      "name": "Pitufo TV",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Roku",
+      "id": "89388f7d7bf2910da37d47fa897096bd",
+      "name": "QVC en Español",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Roku",
+      "id": "6d63114f44f05a9cbba0ac0477ab1254",
+      "name": "RCN Más",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Roku",
+      "id": "a9aae4e62e6fd8e401033cd14ceeaaa2",
+      "name": "RCN Noticias",
+      "reason": "non_english_news"
+    },
+    {
+      "provider": "Roku",
+      "id": "02aa7b1a311bf3dde1883ea9b1fc9ee5",
+      "name": "Real America's Voice en Español",
+      "reason": "non_english_news"
+    },
+    {
+      "provider": "Roku",
+      "id": "eaeb1f4ef8ed510e8bc2a3fd78510c30",
+      "name": "Runtime Español",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Roku",
+      "id": "c39d021ed8c95682a82ce6077ac0ab47",
+      "name": "Runtime Sangre Fría",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Roku",
+      "id": "db6c45e4d0c856d9a88f76bf5ac6db26",
+      "name": "Salem News Channel",
+      "reason": "news"
+    },
+    {
+      "provider": "Roku",
+      "id": "989feef9c39a5d41a7e88bd5d54f38b9",
+      "name": "Sky News",
+      "reason": "news"
+    },
+    {
+      "provider": "Roku",
+      "id": "e4a278e5f27cc0c97aae4ddbefdbc5e6",
+      "name": "Sobreviví",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Roku",
+      "id": "fa7c1fc64ab453e28165ee3125742c67",
+      "name": "Sony One Dramón",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Roku",
+      "id": "3a7f2ae8da19530ba33c0c3502becd32",
+      "name": "Sony One Escape Perfecto",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Roku",
+      "id": "021974fb5a54b06798912517ae84b6c5",
+      "name": "Sony One Shark Tank Latino",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Roku",
+      "id": "722672e3c9dafb6d2f9002caa9901ee3",
+      "name": "Stingray Epoca Dorada del Cine Mexicano",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Roku",
+      "id": "c07d253be7f2e41775a85f7cb1d57f4e",
+      "name": "Stingray Exitos Regional Mexicano",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Roku",
+      "id": "85cd1245cb426c4f6d1a98700b2a3ca1",
+      "name": "Stingray Pop Mexicano 80s",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Roku",
+      "id": "ceb64d994c7756c2a8f09ace94c3e43f",
+      "name": "Telediario Now",
+      "reason": "non_english_news"
+    },
+    {
+      "provider": "Roku",
+      "id": "8e0bb4b7ca7c5ea1af52427462297f38",
+      "name": "Telemundo Al Día",
+      "reason": "non_english_news"
+    },
+    {
+      "provider": "Roku",
+      "id": "15dfb8d87e3ee7ebe4d4476d1d19eaae",
+      "name": "Telemundo Deportes Ahora",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Roku",
+      "id": "141ee5cd661897880f825e9fe8062b5e",
+      "name": "Telemundo Puerto Rico",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Roku",
+      "id": "8bfd3a488b59590eb2fa5602c2120168",
+      "name": "The Hill",
+      "reason": "news"
+    },
+    {
+      "provider": "Roku",
+      "id": "85d65e049faebe10370660d3e1cab548",
+      "name": "Todo Familia",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Roku",
+      "id": "db95a237643ea0eea113c6c024515df2",
+      "name": "Todo Novelas, Más Pasiones",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Roku",
+      "id": "bdb3cb29453a137748dfaeadae2f9d2b",
+      "name": "TV Amor",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Roku",
+      "id": "ee70e4ad68b55abb88e7b95b8940566a",
+      "name": "TYT-Go",
+      "reason": "news"
+    },
+    {
+      "provider": "Roku",
+      "id": "cc04d77fd589a818cd036c850b6be867",
+      "name": "Venevisión Internacional",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Roku",
+      "id": "0d5283959d3a59bf87411e7077fd9e58",
+      "name": "Vevo Latino",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Roku",
+      "id": "60db737695c95b599dad50d2c5595fe3",
+      "name": "Vevo Reggaeton & Trap",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Roku",
+      "id": "017397f76bae510a8a9800c4b94eaa40",
+      "name": "ViX Cine Club",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Roku",
+      "id": "09430bcd30bf5b30a96ca22ecb87e3e1",
+      "name": "ViX Grandes Parejas",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Roku",
+      "id": "c51c18ade0bd5b68b5e9bfa83410e372",
+      "name": "ViX Jajaja",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Roku",
+      "id": "35633f08c98857cb9e85c91eae17c0d5",
+      "name": "ViX Lo Mejor de Liga MX",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Roku",
+      "id": "ab6cd6569bf6557a8c5d9798cfce202b",
+      "name": "ViX Novelas de oro",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Roku",
+      "id": "396f57d10b5d5ec98648f810dcbe1f11",
+      "name": "ViX Novelas de romance",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Roku",
+      "id": "1d889b474b205fe385a2c552aa909b94",
+      "name": "ViX Novelas en familia",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Roku",
+      "id": "7b5699f58b2b54be9da4d23fe354fb59",
+      "name": "ViX Villanos de Novela",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Roku",
+      "id": "34beeb8efcb656f08d91298bb94e1815",
+      "name": "Wapa+",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Roku",
+      "id": "bf7ee95e6a905222a1d24174120cc106",
+      "name": "WBTV News 3",
+      "reason": "news"
+    },
+    {
+      "provider": "Roku",
+      "id": "28cca0d6e56f5527bb6bc15c8a30d133",
+      "name": "WFTV 9 Orlando",
+      "reason": "news"
+    },
+    {
+      "provider": "Roku",
+      "id": "e38d66dbb4e05f9690f6c573417fc231",
+      "name": "WPXI Pittsburgh",
+      "reason": "news"
+    },
+    {
+      "provider": "Roku",
+      "id": "69f8d2659a475342b88db93b63f755d0",
+      "name": "WSB Atlanta",
+      "reason": "news"
+    },
+    {
+      "provider": "Roku",
+      "id": "d53b1fb8c41f574387cde82d084515ea",
+      "name": "WSMV 4 News",
+      "reason": "news"
+    },
+    {
+      "provider": "Roku",
+      "id": "6c1c4deca59efc32a30d32244eafffac",
+      "name": "Zona Investigación",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Sling",
+      "id": "634a8db32f7046bc93835e3ecece7f8f",
+      "name": "40 y 20",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Sling",
+      "id": "8439e809de86439ea0ac36a5d66cd287",
+      "name": "AajTak International",
+      "reason": "non_english_news"
+    },
+    {
+      "provider": "Sling",
+      "id": "d6fc59f5ac0c4ff8bfac67626f59fe10",
+      "name": "Aastha Bhajan",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Sling",
+      "id": "1ddb56651d8c42e7a10a9023b58c8ae2",
+      "name": "Aastha TV",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Sling",
+      "id": "33a2148a01b44054a74aa02bdd09b23f",
+      "name": "Al Arabiya",
+      "reason": "non_english_news"
+    },
+    {
+      "provider": "Sling",
+      "id": "80218b900abc418d86a704829bc1854f",
+      "name": "Al Arabiya Business",
+      "reason": "non_english_news"
+    },
+    {
+      "provider": "Sling",
+      "id": "8b9a8cd07d694138b1c236a7c14ecee0",
+      "name": "Al Araby",
+      "reason": "non_english_news"
+    },
+    {
+      "provider": "Sling",
+      "id": "bf1d1144cb2f4cf5b62ef12bda8bd129",
+      "name": "Al Araby 2",
+      "reason": "non_english_news"
+    },
+    {
+      "provider": "Sling",
+      "id": "c79b8cc11a7141de8a519b14768be569",
+      "name": "Al Ekhbariya",
+      "reason": "non_english_news"
+    },
+    {
+      "provider": "Sling",
+      "id": "34f709b9ba944f5cb7436997ef0d4b32",
+      "name": "Al Hadath",
+      "reason": "non_english_news"
+    },
+    {
+      "provider": "Sling",
+      "id": "7cb3bd76274e4b17b9344cce1ac17ed4",
+      "name": "Al Jazeera Arabic",
+      "reason": "non_english_news"
+    },
+    {
+      "provider": "Sling",
+      "id": "fadbd6a0be194f7cbc3be2f6b9b207e9",
+      "name": "Al Jazeera English",
+      "reason": "news"
+    },
+    {
+      "provider": "Sling",
+      "id": "4c4417fe160a47a8803a2568e29003a1",
+      "name": "Al Jazeera Now",
+      "reason": "news"
+    },
+    {
+      "provider": "Sling",
+      "id": "b7eea34dcb2b4841908d9ce24def4f05",
+      "name": "Al Mamlaka",
+      "reason": "non_english_news"
+    },
+    {
+      "provider": "Sling",
+      "id": "0a53c048b1f64388b41015e272b642fe",
+      "name": "Al Mashhad",
+      "reason": "non_english_news"
+    },
+    {
+      "provider": "Sling",
+      "id": "4ef9fd42c5834dd59fb4d54d1acb729d",
+      "name": "Al Resalah",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Sling",
+      "id": "0671866243c34b268ca232f7e08b72ff",
+      "name": "Amor Real",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Sling",
+      "id": "1d45b2bfa7884a1bb5111817f33d63ef",
+      "name": "ARY Digital",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Sling",
+      "id": "c1a0a6cf35f04469aea5ab5e61c920b0",
+      "name": "ARY News",
+      "reason": "non_english_news"
+    },
+    {
+      "provider": "Sling",
+      "id": "aa5117428194499e8bdbb8ee2a14297d",
+      "name": "B4U Music",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Sling",
+      "id": "c66ecd14cbc446f9b6da1dc183461b96",
+      "name": "Cine Club",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Sling",
+      "id": "1956bb6e0c754c5a88139a730228b058",
+      "name": "Cine de Horror",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Sling",
+      "id": "98f2f1c6c93243e1adebf322c50f95fe",
+      "name": "Cine de Oro",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Sling",
+      "id": "7cdc951bfd954100a11dd80f648304f1",
+      "name": "Cine en Español",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Sling",
+      "id": "9b4b0fbe2dab48339263d97040b7d85b",
+      "name": "Cine Retro",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Sling",
+      "id": "c87a95521c4548e38e6f91fd878e1023",
+      "name": "Dainik Savera",
+      "reason": "non_english_news"
+    },
+    {
+      "provider": "Sling",
+      "id": "1fda78d7a49441f79b9da65be0e25c7c",
+      "name": "Dharm Sandesh",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Sling",
+      "id": "be18400ab0494066a4d76ca12685a417",
+      "name": "Discover Pakistan",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Sling",
+      "id": "ee33996123ba4208a92a25cd63fa4ab6",
+      "name": "dmc Drama",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Sling",
+      "id": "eaf2fe525ba44801a0bd89107141f0b0",
+      "name": "Dubai TV",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Sling",
+      "id": "4d17136ab6544e768a33cee47bad8f3c",
+      "name": "Euronews",
+      "reason": "news"
+    },
+    {
+      "provider": "Sling",
+      "id": "7671313db553409db6d93381f431b1c3",
+      "name": "France 24",
+      "reason": "news"
+    },
+    {
+      "provider": "Sling",
+      "id": "b9522e42bf7244a0a910fa73e5b2676b",
+      "name": "France 24 (English)",
+      "reason": "news"
+    },
+    {
+      "provider": "Sling",
+      "id": "e0281a1b23584cf58350c16168f19e3e",
+      "name": "GEO Kahani",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Sling",
+      "id": "7bcb3d81007c433cb3489bdc11c63baf",
+      "name": "GEO News",
+      "reason": "non_english_news"
+    },
+    {
+      "provider": "Sling",
+      "id": "f7aa32b64f3d4a29a0589d8f48dfaaf0",
+      "name": "GEO TV",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Sling",
+      "id": "a1e19d148289430c93b448768ab2f04c",
+      "name": "HUM Masala",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Sling",
+      "id": "10c6bb51b7174440a12d7c36e52582f3",
+      "name": "HUM News",
+      "reason": "non_english_news"
+    },
+    {
+      "provider": "Sling",
+      "id": "d563a4c2a9864bef8581cc8dfb9d0781",
+      "name": "HUM Sitaray",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Sling",
+      "id": "cf60062cac484bc1b3d26fd4c5a938ac",
+      "name": "HUM TV",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Sling",
+      "id": "f4cc4b385aa246bd8036bdfa86bf9b88",
+      "name": "India Today International",
+      "reason": "news"
+    },
+    {
+      "provider": "Sling",
+      "id": "5b9cdcd22c734dc58cfe593e23c6499e",
+      "name": "India TV",
+      "reason": "non_english_news"
+    },
+    {
+      "provider": "Sling",
+      "id": "6c6dc442a6f74755815c58e6d2e95596",
+      "name": "Jordan TV",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Sling",
+      "id": "b09f5b444e9945b880f25e0a793d0bff",
+      "name": "Jus Hindi",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Sling",
+      "id": "ae9a2886442a423eab7f451a9bb990f8",
+      "name": "JUS Punjabi Canada",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Sling",
+      "id": "03410ba96eca406cae6cea7bcf6c2da6",
+      "name": "Knock News",
+      "reason": "news"
+    },
+    {
+      "provider": "Sling",
+      "id": "86c0cc7daf644d01bd20747da43faf8c",
+      "name": "La Rosa de Guadalupe",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Sling",
+      "id": "7f103b5a3d6d4b61b1245813c57fef2b",
+      "name": "Manorama News",
+      "reason": "non_english_news"
+    },
+    {
+      "provider": "Sling",
+      "id": "285182bd621943f78d5e7fc9988f21ee",
+      "name": "Mirror Now",
+      "reason": "news"
+    },
+    {
+      "provider": "Sling",
+      "id": "c2d96736e3ee4e4885bcec86445a8472",
+      "name": "NDTV India",
+      "reason": "non_english_news"
+    },
+    {
+      "provider": "Sling",
+      "id": "6a40172e1873452d8919d9736dd9fe37",
+      "name": "NDTV World",
+      "reason": "news"
+    },
+    {
+      "provider": "Sling",
+      "id": "100c6bfa7b8742eb9bdf9c6c8f802203",
+      "name": "NHK World-Japan",
+      "reason": "news"
+    },
+    {
+      "provider": "Sling",
+      "id": "8e19cca1fd024d43a0aac021b34d1e54",
+      "name": "NHK World-Japan",
+      "reason": "news"
+    },
+    {
+      "provider": "Sling",
+      "id": "0effb08e552f42729b6f55d0d4a8ca8f",
+      "name": "Nosotros los Guapos",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Sling",
+      "id": "86e19f6270d445b885e64e65e0f7e47a",
+      "name": "Noticias Univision 24/7",
+      "reason": "non_english_news"
+    },
+    {
+      "provider": "Sling",
+      "id": "ffd73dfd85b253afb01f4f5eb836691a",
+      "name": "NTD News",
+      "reason": "news"
+    },
+    {
+      "provider": "Sling",
+      "id": "ab2a2407137444c89b00bb60db9edefb",
+      "name": "Palestine Live",
+      "reason": "news"
+    },
+    {
+      "provider": "Sling",
+      "id": "a49440ea3f084bd5a49900d8df4a5958",
+      "name": "Punjabi Shorts",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Sling",
+      "id": "45ef8ed0e5134ff1bb34af9fbf20ed3b",
+      "name": "Record News",
+      "reason": "non_english_news"
+    },
+    {
+      "provider": "Sling",
+      "id": "59ac9a8822ae49de9a6b226fca29d785",
+      "name": "Roya TV",
+      "reason": "non_english_news"
+    },
+    {
+      "provider": "Sling",
+      "id": "80f68c2461074d0580d6af0cc8a07675",
+      "name": "Saga Music Haryanvi",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Sling",
+      "id": "762a5557c6bd4237961cda21709201c5",
+      "name": "Salem News Channel",
+      "reason": "news"
+    },
+    {
+      "provider": "Sling",
+      "id": "4caf8b791c6745b095159d78b6558f00",
+      "name": "Saudi Quran",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Sling",
+      "id": "bb1b75050268416e82a557ff6387bff3",
+      "name": "Schwab Network",
+      "reason": "news"
+    },
+    {
+      "provider": "Sling",
+      "id": "b7f8ae9a4d5446c2aa23bdd287bdb9b9",
+      "name": "Sharjah TV",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Sling",
+      "id": "9089345df1fa4a1680b64fd695297e25",
+      "name": "Shemaroo Bollywood",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Sling",
+      "id": "d8262178bab6464da998ab5577a616ae",
+      "name": "Shemaroo Gujarati",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Sling",
+      "id": "a236d5b369344cc4ae865003701a04af",
+      "name": "Sikh Ratnavali",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Sling",
+      "id": "60ae18633e2c4a7b927bdf3d9450fed4",
+      "name": "Sky News Arabia",
+      "reason": "non_english_news"
+    },
+    {
+      "provider": "Sling",
+      "id": "a2dd21a80b0b42e783c1b1986d516c92",
+      "name": "Times Now Navbharat",
+      "reason": "non_english_news"
+    },
+    {
+      "provider": "Sling",
+      "id": "4decf03bdcd641199340109498f0f249",
+      "name": "TODO CINE",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Sling",
+      "id": "506b77340ed2434bb3e956e6eaf9b748",
+      "name": "Todo Novelas, Más Pasiones",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Sling",
+      "id": "eab60a7e0fdc5be9b42b5a7fa0de3fb1",
+      "name": "TV5MONDE Chefs",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Sling",
+      "id": "ea1acda81d5d4ea1982bb83d7bc0d892",
+      "name": "TV5MONDE Info",
+      "reason": "non_english_news"
+    },
+    {
+      "provider": "Sling",
+      "id": "716ff2f176714a6a85821211830d8d55",
+      "name": "TV5MONDE Voyage",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Sling",
+      "id": "9e10f667b7a749a9a5720c9799d7ef6f",
+      "name": "TVBS",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Sling",
+      "id": "10a50b4ea8dd4df9b1e43c5cb367d301",
+      "name": "TVP World",
+      "reason": "news"
+    },
+    {
+      "provider": "Sling",
+      "id": "d3ca803f009c42e9a9f8fdbfd3c653d7",
+      "name": "Vecinos",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Sling",
+      "id": "67d09f751cce45de811cb269fc2b071e",
+      "name": "ViX Deportes 21",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Sling",
+      "id": "e8606f19e6c3408fad8faac1f61d393c",
+      "name": "ViX Deportes 22",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Sling",
+      "id": "44df6d1efa654a328339cbfb57a55f30",
+      "name": "ViX Deportes 23",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Sling",
+      "id": "549033f8950b5c099e794db57296aff2",
+      "name": "WAPA+",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Sling",
+      "id": "ae993e3f72e849aab121396cef98e450",
+      "name": "YRF Music",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Sling",
+      "id": "7d567b62eea740fea2c87c4cbec243eb",
+      "name": "Zona TUDN",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Samsung",
+      "id": "USBA300024TN",
+      "name": "LiveNOW from FOX",
+      "reason": "news"
+    },
+    {
+      "provider": "Samsung",
+      "id": "USAJ3400011A8",
+      "name": "Bloomberg TV+",
+      "reason": "news"
+    },
+    {
+      "provider": "Samsung",
+      "id": "US3700004Y0",
+      "name": "Salem News Channel",
+      "reason": "news"
+    },
+    {
+      "provider": "Samsung",
+      "id": "US3300008FX",
+      "name": "The Hill",
+      "reason": "news"
+    },
+    {
+      "provider": "Samsung",
+      "id": "US19000247F",
+      "name": "Lifetime Cine Selecto",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Samsung",
+      "id": "USBD7000017L",
+      "name": "AMC en Español",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Samsung",
+      "id": "US4600005ST",
+      "name": "CG MMA En Español",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Samsung",
+      "id": "USBD1700016X9",
+      "name": "ViX Deportes 24/7",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Samsung",
+      "id": "USBB3200016HO",
+      "name": "Telemundo Al Día",
+      "reason": "non_english_news"
+    },
+    {
+      "provider": "Samsung",
+      "id": "US1800002UQ",
+      "name": "El Señor de los Cielos",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Samsung",
+      "id": "US2200003ZN",
+      "name": "Curiosity Motores",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Samsung",
+      "id": "US2200001IY",
+      "name": "Curiosity Animales",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Samsung",
+      "id": "US22000020U",
+      "name": "Curiosity Explora",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Samsung",
+      "id": "USBC39000080S",
+      "name": "Canela.TV",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Samsung",
+      "id": "US27000033D",
+      "name": "Novelas Turcas",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Samsung",
+      "id": "US270000298",
+      "name": "¿Qué Culpa Tiene Fatmagül?",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Samsung",
+      "id": "US2200005Y2",
+      "name": "Canal ViX",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Samsung",
+      "id": "USBB44000099N",
+      "name": "ViX Novelas de romance",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Samsung",
+      "id": "USBD17000172A",
+      "name": "Las 3 Marías",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Samsung",
+      "id": "USBC2100012EJ",
+      "name": "ViX Grandes Parejas",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Samsung",
+      "id": "USBC2100011WI",
+      "name": "ViX Villanos de Novela",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Samsung",
+      "id": "USBC2100010OS",
+      "name": "ViX JaJaJa",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Samsung",
+      "id": "US4000064JE",
+      "name": "40 y 20",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Samsung",
+      "id": "US40000683A",
+      "name": "La Fea Mas Bella",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Samsung",
+      "id": "USBD1700018II",
+      "name": "Rebelde",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Samsung",
+      "id": "USBD2700002DU",
+      "name": "Galanes",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Samsung",
+      "id": "USBD2700005KL",
+      "name": "Cine de Oro",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Samsung",
+      "id": "USBD2700004ME",
+      "name": "Como Dice el Dicho",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Samsung",
+      "id": "USBA3800001E0",
+      "name": "Cine Romantico",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Samsung",
+      "id": "US1700019P7",
+      "name": "CJ ENM K-Novelas en Espanol",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Samsung",
+      "id": "USAJ1700009QJ",
+      "name": "FreeTV Estelar",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Samsung",
+      "id": "USBD3500016NH",
+      "name": "Stingray Today's K-Pop",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Samsung",
+      "id": "USBD3500017CE",
+      "name": "Stingray Romance Latino",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Samsung",
+      "id": "USBD3500009Y3",
+      "name": "Stingray Today's Latin Pop",
+      "reason": "non_english"
+    },
+    {
+      "provider": "Samsung",
+      "id": "USBD4200005LE",
+      "name": "10 TAMPA BAY",
+      "reason": "news"
+    },
+    {
+      "provider": "Samsung",
+      "id": "US3900002Q7",
+      "name": "10TV",
+      "reason": "news"
+    },
+    {
+      "provider": "Samsung",
+      "id": "USBD3300003ZH",
+      "name": "11ALIVE",
+      "reason": "news"
+    },
+    {
+      "provider": "Samsung",
+      "id": "US17000141O",
+      "name": "13 News Now",
+      "reason": "news"
+    },
+    {
+      "provider": "Samsung",
+      "id": "US1700007WX",
+      "name": "13 On Your Side",
+      "reason": "news"
+    },
+    {
+      "provider": "Samsung",
+      "id": "USBD420001406",
+      "name": "13 WTHR",
+      "reason": "news"
+    },
+    {
+      "provider": "Samsung",
+      "id": "US2400003DG",
+      "name": "24/7 Now News Dayton",
+      "reason": "news"
+    },
+    {
+      "provider": "Samsung",
+      "id": "US200073JF",
+      "name": "25 News KXXV / KRHD",
+      "reason": "news"
+    },
+    {
+      "provider": "Samsung",
+      "id": "USBD4200013QY",
+      "name": "5 On Your Side",
+      "reason": "news"
+    },
+    {
+      "provider": "Samsung",
+      "id": "USBD3000200T",
+      "name": "6abc Philadelphia",
+      "reason": "news"
+    },
+    {
+      "provider": "Samsung",
+      "id": "US1400002J8",
+      "name": "ABC10",
+      "reason": "news"
+    },
+    {
+      "provider": "Samsung",
+      "id": "USBC600016FD",
+      "name": "ABC15 Arizona",
+      "reason": "news"
+    },
+    {
+      "provider": "Samsung",
+      "id": "USBD250001581",
+      "name": "ABC30 Central CA",
+      "reason": "news"
+    },
+    {
+      "provider": "Samsung",
+      "id": "USBD42000221D",
+      "name": "ABC6 News Columbus",
+      "reason": "news"
+    },
+    {
+      "provider": "Samsung",
+      "id": "US380000137",
+      "name": "CBS 6 Richmond WTVR",
+      "reason": "news"
+    },
+    {
+      "provider": "Samsung",
+      "id": "USBD5100001W6",
+      "name": "CBS2 News Salt Lake",
+      "reason": "news"
+    },
+    {
+      "provider": "Samsung",
+      "id": "US1700009YI",
+      "name": "CBS8",
+      "reason": "news"
+    },
+    {
+      "provider": "Samsung",
+      "id": "US1700006DM",
+      "name": "First Coast News",
+      "reason": "news"
+    },
+    {
+      "provider": "Samsung",
+      "id": "USBC600014FT",
+      "name": "FOX 13 Salt Lake",
+      "reason": "news"
+    },
+    {
+      "provider": "Samsung",
+      "id": "US200066WD",
+      "name": "FOX 47 News Lansing",
+      "reason": "news"
+    },
+    {
+      "provider": "Samsung",
+      "id": "USBC500005PQ",
+      "name": "FOX 8 WVUE New Orleans",
+      "reason": "news"
+    },
+    {
+      "provider": "Samsung",
+      "id": "USBD45000015M",
+      "name": "FOX LOCAL Atlanta",
+      "reason": "news"
+    },
+    {
+      "provider": "Samsung",
+      "id": "USBD450000253",
+      "name": "FOX LOCAL Austin",
+      "reason": "news"
+    },
+    {
+      "provider": "Samsung",
+      "id": "USBD1200013ET",
+      "name": "FOX LOCAL Dallas-Fort Worth",
+      "reason": "news"
+    },
+    {
+      "provider": "Samsung",
+      "id": "USBD4500003S8",
+      "name": "FOX LOCAL Minnesota",
+      "reason": "news"
+    },
+    {
+      "provider": "Samsung",
+      "id": "USBD4500004WO",
+      "name": "FOX LOCAL Orlando",
+      "reason": "news"
+    },
+    {
+      "provider": "Samsung",
+      "id": "USBD2700021HP",
+      "name": "FOX LOCAL Philadelphia",
+      "reason": "news"
+    },
+    {
+      "provider": "Samsung",
+      "id": "USBD45000096U",
+      "name": "FOX LOCAL Phoenix",
+      "reason": "news"
+    },
+    {
+      "provider": "Samsung",
+      "id": "USBD2700019N0",
+      "name": "FOX LOCAL San Francisco",
+      "reason": "news"
+    },
+    {
+      "provider": "Samsung",
+      "id": "USBD45000068X",
+      "name": "FOX LOCAL Tampa Bay",
+      "reason": "news"
+    },
+    {
+      "provider": "Samsung",
+      "id": "USBD2700006UF",
+      "name": "FOX13 Memphis",
+      "reason": "news"
+    },
+    {
+      "provider": "Samsung",
+      "id": "US3800002KX",
+      "name": "FOX17 West Michigan",
+      "reason": "news"
+    },
+    {
+      "provider": "Samsung",
+      "id": "USBD2700007BL",
+      "name": "FOX23 Tulsa",
+      "reason": "news"
+    },
+    {
+      "provider": "Samsung",
+      "id": "US1700012IE",
+      "name": "Fox43",
+      "reason": "news"
+    },
+    {
+      "provider": "Samsung",
+      "id": "US1700011Z3",
+      "name": "FOX61",
+      "reason": "news"
+    },
+    {
+      "provider": "Samsung",
+      "id": "USBC21000192C",
+      "name": "Hawaii News Now",
+      "reason": "news"
+    },
+    {
+      "provider": "Samsung",
+      "id": "US200071IU",
+      "name": "Idaho News 6 Boise",
+      "reason": "news"
+    },
+    {
+      "provider": "Samsung",
+      "id": "USBD4200003KA",
+      "name": "KARE 11",
+      "reason": "news"
+    },
+    {
+      "provider": "Samsung",
+      "id": "US410000824",
+      "name": "KATC News Acadiana",
+      "reason": "news"
+    },
+    {
+      "provider": "Samsung",
+      "id": "USBD5100002EG",
+      "name": "KATU2 News Portland",
+      "reason": "news"
+    },
+    {
+      "provider": "Samsung",
+      "id": "US200069G9",
+      "name": "KBZK News Bozeman",
+      "reason": "news"
+    },
+    {
+      "provider": "Samsung",
+      "id": "US700008G6",
+      "name": "KCTV 5",
+      "reason": "news"
+    },
+    {
+      "provider": "Samsung",
+      "id": "US3200002P6",
+      "name": "KDBC News El Paso",
+      "reason": "news"
+    },
+    {
+      "provider": "Samsung",
+      "id": "US1700010GT",
+      "name": "KENS 5",
+      "reason": "news"
+    },
+    {
+      "provider": "Samsung",
+      "id": "US1600012X9",
+      "name": "KERO 23 Bakersfield",
+      "reason": "news"
+    },
+    {
+      "provider": "Samsung",
+      "id": "US600002XZ",
+      "name": "KEYE News Austin",
+      "reason": "news"
+    },
+    {
+      "provider": "Samsung",
+      "id": "USBC36000196C",
+      "name": "KGTV San Diego",
+      "reason": "news"
+    },
+    {
+      "provider": "Samsung",
+      "id": "US450001368",
+      "name": "KGUN 9 Tucson News",
+      "reason": "news"
+    },
+    {
+      "provider": "Samsung",
+      "id": "USBD42000153D",
+      "name": "KGW",
+      "reason": "news"
+    },
+    {
+      "provider": "Samsung",
+      "id": "USBD42000100A",
+      "name": "KHOU 11",
+      "reason": "news"
+    },
+    {
+      "provider": "Samsung",
+      "id": "USBD4200004MV",
+      "name": "KING 5",
+      "reason": "news"
+    },
+    {
+      "provider": "Samsung",
+      "id": "US200068XY",
+      "name": "KJRH2 News Oklahoma",
+      "reason": "news"
+    },
+    {
+      "provider": "Samsung",
+      "id": "USBC600015PR",
+      "name": "KMGH Denver 7+ News",
+      "reason": "news"
+    },
+    {
+      "provider": "Samsung",
+      "id": "US2400001L5",
+      "name": "KMPH News Fresno",
+      "reason": "news"
+    },
+    {
+      "provider": "Samsung",
+      "id": "US600010S1",
+      "name": "KOKH News Okla. City",
+      "reason": "news"
+    },
+    {
+      "provider": "Samsung",
+      "id": "USBC32000111F",
+      "name": "KOLD News 13",
+      "reason": "news"
+    },
+    {
+      "provider": "Samsung",
+      "id": "USBD4200018SW",
+      "name": "KOMO News Seattle",
+      "reason": "news"
+    },
+    {
+      "provider": "Samsung",
+      "id": "US450001732",
+      "name": "KPAX Missoula",
+      "reason": "news"
+    },
+    {
+      "provider": "Samsung",
+      "id": "US4100011MZ",
+      "name": "KRIS Corpus Christi",
+      "reason": "news"
+    },
+    {
+      "provider": "Samsung",
+      "id": "US20007204",
+      "name": "KRTV Great Falls",
+      "reason": "news"
+    },
+    {
+      "provider": "Samsung",
+      "id": "US4100009LE",
+      "name": "KSBY News",
+      "reason": "news"
+    },
+    {
+      "provider": "Samsung",
+      "id": "USBC390000406",
+      "name": "KSHB 41 Kansas City",
+      "reason": "news"
+    },
+    {
+      "provider": "Samsung",
+      "id": "US600006BT",
+      "name": "KSNV News Las Vegas",
+      "reason": "news"
+    },
+    {
+      "provider": "Samsung",
+      "id": "US3800006HR",
+      "name": "KTNV 13 Action News",
+      "reason": "news"
+    },
+    {
+      "provider": "Samsung",
+      "id": "US1600010WN",
+      "name": "KTVH News Helena",
+      "reason": "news"
+    },
+    {
+      "provider": "Samsung",
+      "id": "US17000130I",
+      "name": "KVUE",
+      "reason": "news"
+    },
+    {
+      "provider": "Samsung",
+      "id": "US380000501",
+      "name": "LEX18 Lexington",
+      "reason": "news"
+    },
+    {
+      "provider": "Samsung",
+      "id": "US4000065HN",
+      "name": "N+ Univision 24/7 Los Angeles",
+      "reason": "non_english_news"
+    },
+    {
+      "provider": "Samsung",
+      "id": "US40000672P",
+      "name": "N+ Univision 24/7 Nueva York",
+      "reason": "non_english_news"
+    },
+    {
+      "provider": "Samsung",
+      "id": "US200070ZJ",
+      "name": "NBC26 Green Bay",
+      "reason": "news"
+    },
+    {
+      "provider": "Samsung",
+      "id": "US3800004JC",
+      "name": "News 3 WTKR Norfolk",
+      "reason": "news"
+    },
+    {
+      "provider": "Samsung",
+      "id": "USBC360002051",
+      "name": "News 5 Cleveland",
+      "reason": "news"
+    },
+    {
+      "provider": "Samsung",
+      "id": "US41000125A",
+      "name": "Q2 News Billings",
+      "reason": "news"
+    },
+    {
+      "provider": "Samsung",
+      "id": "USBC600003ZY",
+      "name": "Very Baltimore by WBAL-TV",
+      "reason": "news"
+    },
+    {
+      "provider": "Samsung",
+      "id": "USBC6000095O",
+      "name": "Very Carolina by WXII",
+      "reason": "news"
+    },
+    {
+      "provider": "Samsung",
+      "id": "USBC210001762",
+      "name": "Very Iowa by KCCI",
+      "reason": "news"
+    },
+    {
+      "provider": "Samsung",
+      "id": "USBC60000489",
+      "name": "Very Kansas City by KMBC/KCWE",
+      "reason": "news"
+    },
+    {
+      "provider": "Samsung",
+      "id": "USBC21000187L",
+      "name": "Very Maine by WMTW",
+      "reason": "news"
+    },
+    {
+      "provider": "Samsung",
+      "id": "USBC600005A0",
+      "name": "Very Milwaukee by WISN 12",
+      "reason": "news"
+    },
+    {
+      "provider": "Samsung",
+      "id": "USBC600007NW",
+      "name": "Very New Mexico by KOAT",
+      "reason": "news"
+    },
+    {
+      "provider": "Samsung",
+      "id": "USBC600006OO",
+      "name": "Very Oklahoma by KOCO",
+      "reason": "news"
+    },
+    {
+      "provider": "Samsung",
+      "id": "USBC3600017DT",
+      "name": "Very Orlando by WESH 2",
+      "reason": "news"
+    },
+    {
+      "provider": "Samsung",
+      "id": "USBC600008HZ",
+      "name": "Very Pennsylvania by WGAL",
+      "reason": "news"
+    },
+    {
+      "provider": "Samsung",
+      "id": "USBC3600018E1",
+      "name": "Very Pittsburgh by WTAE",
+      "reason": "news"
+    },
+    {
+      "provider": "Samsung",
+      "id": "USBC600002A6",
+      "name": "Very Sacramento by KCRA",
+      "reason": "news"
+    },
+    {
+      "provider": "Samsung",
+      "id": "USBC3600016PW",
+      "name": "Very South Florida by WPBF",
+      "reason": "news"
+    },
+    {
+      "provider": "Samsung",
+      "id": "USBC1500008Z8",
+      "name": "WAVE News",
+      "reason": "news"
+    },
+    {
+      "provider": "Samsung",
+      "id": "USBC2100020VG",
+      "name": "WBAY Action 2 News",
+      "reason": "news"
+    },
+    {
+      "provider": "Samsung",
+      "id": "USBD4200019GF",
+      "name": "WBFF News Baltimore",
+      "reason": "news"
+    },
+    {
+      "provider": "Samsung",
+      "id": "USBC500007W8",
+      "name": "WBRC FOX6 News",
+      "reason": "news"
+    },
+    {
+      "provider": "Samsung",
+      "id": "US320000396",
+      "name": "WCIV News Charleston",
+      "reason": "news"
+    },
+    {
+      "provider": "Samsung",
+      "id": "US1400004HN",
+      "name": "WCNC",
+      "reason": "news"
+    },
+    {
+      "provider": "Samsung",
+      "id": "US38000031M",
+      "name": "WCPO 9 Cincinnati",
+      "reason": "news"
+    },
+    {
+      "provider": "Samsung",
+      "id": "USBD3500046GS",
+      "name": "WFAA",
+      "reason": "news"
+    },
+    {
+      "provider": "Samsung",
+      "id": "US3300001TG",
+      "name": "WFMY News 2",
+      "reason": "news"
+    },
+    {
+      "provider": "Samsung",
+      "id": "USBC3600021AI",
+      "name": "WFTS Tampa Bay",
+      "reason": "news"
+    },
+    {
+      "provider": "Samsung",
+      "id": "US6000053B",
+      "name": "WHP News Harrisburg",
+      "reason": "news"
+    },
+    {
+      "provider": "Samsung",
+      "id": "US24000022U",
+      "name": "WJAC News Johnstown",
+      "reason": "news"
+    },
+    {
+      "provider": "Samsung",
+      "id": "USBD42000211O",
+      "name": "WJAR News Providence",
+      "reason": "news"
+    },
+    {
+      "provider": "Samsung",
+      "id": "USBD4200020DR",
+      "name": "WJLA ABC7 News D.C.",
+      "reason": "news"
+    },
+    {
+      "provider": "Samsung",
+      "id": "US41000103P",
+      "name": "WKBW 7 News Buffalo",
+      "reason": "news"
+    },
+    {
+      "provider": "Samsung",
+      "id": "US600009OG",
+      "name": "WKRC News Cincinnati",
+      "reason": "news"
+    },
+    {
+      "provider": "Samsung",
+      "id": "US6000044L",
+      "name": "WLOS News Asheville",
+      "reason": "news"
+    },
+    {
+      "provider": "Samsung",
+      "id": "US3200004N9",
+      "name": "WLUK News Green Bay",
+      "reason": "news"
+    },
+    {
+      "provider": "Samsung",
+      "id": "US45000154N",
+      "name": "WMAR 2 Baltimore",
+      "reason": "news"
+    },
+    {
+      "provider": "Samsung",
+      "id": "US33000033N",
+      "name": "WNEP",
+      "reason": "news"
+    },
+    {
+      "provider": "Samsung",
+      "id": "US600003I9",
+      "name": "WOAI News San Antonio",
+      "reason": "news"
+    },
+    {
+      "provider": "Samsung",
+      "id": "US3200005JP",
+      "name": "WPDE News Myrtle Beach",
+      "reason": "news"
+    },
+    {
+      "provider": "Samsung",
+      "id": "US600008T7",
+      "name": "WPEC News West Palm Beach",
+      "reason": "news"
+    },
+    {
+      "provider": "Samsung",
+      "id": "USBD2500020ST",
+      "name": "WPTV West Palm Beach",
+      "reason": "news"
+    },
+    {
+      "provider": "Samsung",
+      "id": "US300004UN",
+      "name": "WRAL News+",
+      "reason": "news"
+    },
+    {
+      "provider": "Samsung",
+      "id": "US3200006RV",
+      "name": "WSBT News South Bend",
+      "reason": "news"
+    },
+    {
+      "provider": "Samsung",
+      "id": "US3200007XN",
+      "name": "WTOV News Steubenville",
+      "reason": "news"
+    },
+    {
+      "provider": "Samsung",
+      "id": "USBC6000110D",
+      "name": "WTVF 5 Nashville",
+      "reason": "news"
+    },
+    {
+      "provider": "Samsung",
+      "id": "US200067EO",
+      "name": "WTXL Tallahassee",
+      "reason": "news"
+    },
+    {
+      "provider": "Samsung",
+      "id": "USBD4200001LI",
+      "name": "WUSA 9",
+      "reason": "news"
+    },
+    {
+      "provider": "Samsung",
+      "id": "USBC320000952",
+      "name": "WVLT News",
+      "reason": "news"
+    },
+    {
+      "provider": "Samsung",
+      "id": "USBC3200008L2",
+      "name": "WWBT NBC12 News",
+      "reason": "news"
+    },
+    {
+      "provider": "Samsung",
+      "id": "US600007XB",
+      "name": "WWMT News Grand Rapids",
+      "reason": "news"
+    },
+    {
+      "provider": "Samsung",
+      "id": "USBC500010IP",
+      "name": "WXIX FOX19 News",
+      "reason": "news"
+    },
+    {
+      "provider": "Samsung",
+      "id": "USBC600013ZE",
+      "name": "WXYZ Detroit 7 News",
+      "reason": "news"
+    },
+    {
+      "provider": "LG",
+      "id": "clasicos_amg00658c9eng_US",
+      "name": "Canela.TV Clasicos",
+      "reason": "non_english"
+    },
+    {
+      "provider": "LG",
+      "id": "deportesus_amg00658c11eng_US",
+      "name": "Canela.TV Deportes",
+      "reason": "non_english"
+    },
+    {
+      "provider": "LG",
+      "id": "cbcnewsinternational_amg00788c2_us",
+      "name": "CBC News International",
+      "reason": "news"
+    },
+    {
+      "provider": "LG",
+      "id": "cinedehorror_amg02724c2eng_US",
+      "name": "Cine de Horror",
+      "reason": "non_english"
+    },
+    {
+      "provider": "LG",
+      "id": "cineenespanol_amg02724c1eng_US",
+      "name": "Cine en Español",
+      "reason": "non_english"
+    },
+    {
+      "provider": "LG",
+      "id": "france24gb_fra24gb_US",
+      "name": "France24",
+      "reason": "news"
+    },
+    {
+      "provider": "LG",
+      "id": "itvdeportes_itvdep_US",
+      "name": "ITV Deportes",
+      "reason": "non_english"
+    },
+    {
+      "provider": "LG",
+      "id": "foxlivenow_foxlivenow_US",
+      "name": "LiveNOW from FOX",
+      "reason": "news"
+    },
+    {
+      "provider": "LG",
+      "id": "lovenaturespanish_lnrspalgus_US",
+      "name": "Love Nature En Espanol",
+      "reason": "non_english"
+    },
+    {
+      "provider": "LG",
+      "id": "pasionlatina_amg00658c99eng_US",
+      "name": "Novelas y Dramas",
+      "reason": "non_english"
+    },
+    {
+      "provider": "LG",
+      "id": "reuters_reuters_US",
+      "name": "Reuters",
+      "reason": "news"
+    },
+    {
+      "provider": "LG",
+      "id": "Stingray317ADS",
+      "name": "Stingray Today's K-Pop",
+      "reason": "non_english"
+    },
+    {
+      "provider": "LG",
+      "id": "Stingray190ADS",
+      "name": "Stingray Today's Latin Pop",
+      "reason": "non_english"
+    },
+    {
+      "provider": "LG",
+      "id": "us-hemisphere_todocine_1",
+      "name": "Todo Cine",
+      "reason": "non_english"
+    }
+  ]
+}

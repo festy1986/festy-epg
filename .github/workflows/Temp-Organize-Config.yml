@@ -1,0 +1,240 @@
+name: TEMP - Organize Config
+
+on:
+  workflow_dispatch:
+    inputs:
+      phase:
+        required: true
+        type: choice
+        description: 'prepare = copy files; finish = verify successful new workflows and remove originals'
+        options:
+          - prepare
+          - finish
+        default: prepare
+
+permissions:
+  contents: write
+  actions: read
+
+concurrency:
+  group: temp-organize-config
+  cancel-in-progress: false
+
+jobs:
+  migrate:
+    if: github.repository == 'festy1986/festy-epg' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout latest main
+        uses: actions/checkout@v5
+        with:
+          ref: main
+          fetch-depth: 1
+
+      - name: Check affected workflows are idle before preparing copies
+        if: inputs.phase == 'prepare'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          for workflow in Plex.yml festy-tvguide.yml festy-tvguide-ota.yml tvpassport-tivimate-workflow.yml generate_247.yml matched-guide.yml sports-guide.yml sports-2.yml; do
+            for status in queued in_progress requested waiting pending; do
+              count=$(gh api --method GET "repos/$GITHUB_REPOSITORY/actions/workflows/$workflow/runs" -f status="$status" -F per_page=1 --jq '.total_count')
+              if [ "$count" -ne 0 ]; then
+                echo "::error::Wait until $workflow ($status) finishes before preparing copies."
+                exit 1
+              fi
+            done
+          done
+
+      - name: Copy configuration or validate and remove originals
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PHASE: ${{ inputs.phase }}
+        run: |
+          set -euo pipefail
+          python - <<'PYTHON'
+          MANIFEST_JSON = '{"mapping":{"config/Plex Curated.xml":"config/plex/Plex Curated.xml","guides/plex.xml":"config/plex/plex.xml","guides/xumo-master-channels.xml":"config/plex/xumo-master-channels.xml","guides/.tvmaze-plex-cache.json":"config/plex/.tvmaze-plex-cache.json","guides/tvguide.xml":"config/tvguide/tvguide.xml","guides/tvguidetivimate.xml":"config/tvguide/tvguidetivimate.xml","guides/OTALocalsguide.raw.xml":"config/tvguide/OTALocalsguide.raw.xml","guides/TVPassport.channels.xml":"config/tvpassport/TVPassport.channels.xml","config/generate_sports.py":"config/sports/generate_sports.py","config/generate_sports2.py":"config/sports/generate_sports2.py","config/mega_sports_master_scan.py":"config/sports/mega_sports_master_scan.py","config/mega_sports_master.csv":"config/sports/mega_sports_master.csv","config/mega_sports_master.json":"config/sports/mega_sports_master.json","config/mega_sports_master.txt":"config/sports/mega_sports_master.txt","config/sports-provider-timezone-state.json":"config/sports/sports-provider-timezone-state.json","config/sports-provider-timezone.txt":"config/sports/sports-provider-timezone.txt","config/sports_channels.txt":"config/sports/sports_channels.txt","config/sports_teams.txt":"config/sports/sports_teams.txt","config/channels.txt":"config/24-7/channels.txt","config/generate_247.py":"config/24-7/generate_247.py","config/matcheverychannel.tx":"config/matched/matcheverychannel.tx","config/generate_matched_guide.py":"config/matched/generate_matched_guide.py"},"workflow":{"Plex.yml":{"old":"9fb9375496cf8329a93f705052b6418f5fd06bc1","new":"ec92b7f1bea62768d407902fb1ef9089fb653c7a"},"festy-tvguide.yml":{"old":"4a5b4a8686ffdb53c4850d492d817dffd42c6804","new":"572d89e19baf3a57d637a6ae1763e0ad04afde57"},"festy-tvguide-ota.yml":{"old":"cd8f23512d53c7e67bf72e55bd7317aa9a58bdf8","new":"8179b807bf468883f719363cdb12fff90372f771"},"tvpassport-tivimate-workflow.yml":{"old":"da40c221c6b74b566315c18607d127b6b58bb45a","new":"bd7baad3b63fea0a5bc155bfefdcc354167559c5"},"generate_247.yml":{"old":"054d848f3915e09290d0d4e3273a8578981edc6f","new":"705dd914c2ce8d7b268ec05b37762afb265f05c8"},"matched-guide.yml":{"old":"6ba53dca32a2cba979c3cf70c631cb8005fa8195","new":"93789d0909d071309d9435f4abf21a414c5f59bf"},"sports-guide.yml":{"old":"592353d9e84c8c2331eab1a52ffa0b0cec6eab28","new":"44d26970d4027e631d1021d5bfc8c23b662622fb"},"sports-2.yml":{"old":"8c5b70f74e45b1e4edf5d2510a1203b8df57fbdc","new":"acc3ad75752bc29a4a036c374dedbc57758cba5e"}},"scripts":{"config/generate_sports.py":{"old":"c6badb243f9425eb3ccf99245e4df1a0d5a70a4d","new":"1b5122afaf6d7c83466d0f0106a7366eb9cb81a0","rules":[["config/sports_channels.txt","config/sports/sports_channels.txt",1],["config/sports_teams.txt","config/sports/sports_teams.txt",1]]},"config/generate_sports2.py":{"old":"9d547c3c86d95ef18609f8891e0bafcb541748f8","new":"724a2dfb3b1fba5028bd74dba32ac421d57d8623","rules":[["config/mega_sports_master.json","config/sports/mega_sports_master.json",1],["config/sports_channels.txt","config/sports/sports_channels.txt",1],["config/sports_teams.txt","config/sports/sports_teams.txt",1]]},"config/mega_sports_master_scan.py":{"old":"69bb525f70da82cfd3bb3cb5e6a8e7ba51fdac0d","new":"7e59eb64b4a8d4de2ca65ce82584b4b9431f13ab","rules":[["config/mega_sports_master.csv","config/sports/mega_sports_master.csv",1],["config/mega_sports_master.json","config/sports/mega_sports_master.json",1],["config/mega_sports_master.txt","config/sports/mega_sports_master.txt",1],["OUTPUT_DIR = Path(\\"config\\")","OUTPUT_DIR = Path(\\"config/sports\\")",1],["Write files directly into config/","Write files directly into config/sports/",1]]},"config/generate_247.py":{"old":"0836456111e3b77bd6c68f567abf52e1bcd4e3ca","new":"1d86019306881acf2818aab0d6869a4966d3d339","rules":[["config/channels.txt","config/24-7/channels.txt",1]]},"config/generate_matched_guide.py":{"old":"5341d31f17c7f1cf19623390034d6eeca31710fa","new":"bb2870175c1e15aa03f850b50d0e942ac5f4c5f2","rules":[["config/matcheverychannel.tx","config/matched/matcheverychannel.tx",1]]}}}'
+          import hashlib
+          import json
+          import os
+          import re
+          import shutil
+          import subprocess
+          from pathlib import Path
+          import shlex
+          
+          DATA = json.loads(MANIFEST_JSON)
+          MAP = DATA['mapping']
+          WORKFLOWS = DATA['workflow']
+          SCRIPTS = DATA['scripts']
+          PHASE = os.environ['PHASE']
+          REPO = os.environ['GITHUB_REPOSITORY']
+          SELF = '.github/workflows/Temp-Organize-Config.yml'
+          # Files which their existing generators may legitimately rewrite after copying.
+          DYNAMIC = {
+              'guides/plex.xml', 'guides/.tvmaze-plex-cache.json',
+              'config/mega_sports_master.csv', 'config/mega_sports_master.json',
+              'config/mega_sports_master.txt', 'config/sports-provider-timezone-state.json',
+              'config/sports-provider-timezone.txt'
+          }
+          
+          def fail(message):
+              raise SystemExit(message)
+          
+          def git(*args):
+              return subprocess.check_output(['git', *args])
+          
+          def sha(data):
+              return hashlib.sha1(b'blob '+str(len(data)).encode()+b'\0'+data).hexdigest()
+          
+          def blob(path):
+              return sha(Path(path).read_bytes())
+          
+          def tracked():
+              return {os.fsdecode(p) for p in git('ls-files','-z').split(b'\0') if p}
+          
+          def gh(*args):
+              return subprocess.check_output(['gh',*args],text=True)
+          
+          files = tracked()
+          all_updated = True
+          for name, hashes in WORKFLOWS.items():
+              path = '.github/workflows/'+name
+              if path not in files:
+                  fail('Missing workflow: '+path)
+              actual = blob(path)
+              if actual != hashes['new']:
+                  all_updated = False
+                  if PHASE == 'finish' or actual != hashes['old']:
+                      fail(f'Unexpected workflow revision: {name}. Upload the supplied matching workflow; do not delete originals.')
+          
+          if PHASE == 'prepare':
+              for old,new in MAP.items():
+                  p,q = Path(old),Path(new)
+                  if old not in files or not p.is_file() or p.is_symlink():
+                      fail('Original file missing or unsafe: '+old)
+                  data = p.read_bytes()
+                  if old in SCRIPTS:
+                      info = SCRIPTS[old]
+                      if sha(data) != info['old']:
+                          fail('Original script changed since audit: '+old)
+                      text = data.decode('utf-8')
+                      for before,after,n in info['rules']:
+                          if text.count(before) != n:
+                              fail('Unexpected path count: '+old)
+                          text = text.replace(before,after)
+                      compile(text,new,'exec')
+                      data = text.encode('utf-8')
+                      if sha(data) != info['new']:
+                          fail('Script path-only verification failed: '+new)
+                  if q.exists():
+                      if not q.is_file() or q.is_symlink():
+                          fail('Destination collision: '+new)
+                      if q.read_bytes() != data:
+                          fail('Destination differs from source; not overwriting: '+new)
+                      print('Verified existing copy:',new)
+                      continue
+                  q.parent.mkdir(parents=True,exist_ok=True)
+                  shutil.copy2(p,q)
+                  if old in SCRIPTS:
+                      q.write_bytes(data)
+                  if q.read_bytes() != data:
+                      fail('Copy verification failed: '+new)
+                  print('Prepared:',old,'->',new)
+          
+              subprocess.run(['git','add','-f','--',*MAP.values()],check=True)
+              staged = {os.fsdecode(p) for p in git('diff','--cached','--name-only','-z').split(b'\0') if p}
+              if staged - set(MAP.values()):
+                  fail('Unexpected staged path; refusing publishing.')
+              if set(os.fsdecode(p) for p in git('diff','--cached','--diff-filter=AM','--name-only','-z').split(b'\0') if p) != staged:
+                  fail('Prepare may only add or modify destination copies.')
+          else:
+              # Static inputs remain byte-identical; modified scripts must match the
+              # audited path-only patch. Generated files may legitimately be refreshed.
+              for old,new in MAP.items():
+                  p,q=Path(old),Path(new)
+                  if new not in files or not q.is_file() or q.is_symlink() or q.stat().st_size == 0:
+                      fail('New file missing, empty or unsafe: '+new)
+                  if old in SCRIPTS:
+                      if blob(q) != SCRIPTS[old]['new']:
+                          fail('New script differs from audited replacement: '+new)
+                      if old in files and blob(p) != SCRIPTS[old]['old']:
+                          fail('Original script changed after preparation: '+old)
+                  elif old not in DYNAMIC and old in files and p.read_bytes()!=q.read_bytes():
+                      fail('Static configuration changed since copying: '+old)
+              # Check remaining tracked executable files for old paths.
+              # Original script copies intentionally still contain their old paths.
+              for name in sorted(files):
+                  if name == SELF or name in SCRIPTS:
+                      continue
+                  if not (name.startswith('.github/workflows/') or name.startswith('config/')):
+                      continue
+                  if Path(name).suffix.lower() not in {'.py','.yml','.yaml','.sh','.js','.mjs','.cjs'}:
+                      continue
+                  text=Path(name).read_text(encoding='utf-8')
+                  for old in MAP:
+                      if old in text:
+                          fail(f'Old path still referenced in {name}: {old}')
+              # Require a successful run of each exact replacement workflow. The user
+              # can wait for normal scheduled runs rather than starting all manually.
+              for name, hashes in WORKFLOWS.items():
+                  active = []
+                  for status in ('queued','in_progress','requested','waiting','pending'):
+                      count=gh('api','--method','GET',f'repos/{REPO}/actions/workflows/{name}/runs','-f',f'status={status}','-F','per_page=1','--jq','.total_count').strip()
+                      if int(count):
+                          active.append(status)
+                  if active:
+                      fail(f'Wait until {name} is idle ({", ".join(active)}), then retry finish.')
+                  response=json.loads(gh('api','--method','GET',f'repos/{REPO}/actions/workflows/{name}/runs','-f','branch=main','-f','status=success','-F','per_page=20'))
+                  verified=False
+                  for run in response.get('workflow_runs',[]):
+                      head=run['head_sha']
+                      try:
+                          revision=gh('api','--method','GET',f'repos/{REPO}/contents/.github/workflows/{name}','-f',f'ref={head}','--jq','.sha').strip()
+                      except subprocess.CalledProcessError:
+                          continue
+                      if revision!=hashes['new']:
+                          continue
+                      if name=='sports-2.yml':
+                          # A successful guide may have fallen back to the old scan.
+                          # Require a real successful refresh at least once.
+                          try:
+                              logs=gh('run','view',str(run['id']),'--repo',REPO,'--log')
+                          except subprocess.CalledProcessError:
+                              continue
+                          if not re.search(r'\[MEGA MASTER\] verified [0-9]+ channel records\.',logs):
+                              continue
+                      print(f'Verified successful replacement run: {name} #{run["run_number"]}',flush=True)
+                      verified=True
+                      break
+                  if not verified:
+                      fail(f'No successful run of the exact replacement {name} yet. Wait for its normal run or dispatch it, then retry finish.')
+              old_paths=[p for p in MAP if p in files]
+              if old_paths:
+                  subprocess.run(['git','rm','--',*old_paths],check=True)
+              staged={os.fsdecode(p) for p in git('diff','--cached','--name-only','-z').split(b'\0') if p}
+              deleted={os.fsdecode(p) for p in git('diff','--cached','--diff-filter=D','--name-only','-z').split(b'\0') if p}
+              if staged!=set(old_paths) or staged!=deleted:
+                  fail('Finish may only delete the original copies.')
+              print('Validated original deletions:',len(old_paths))
+          PYTHON
+
+      - name: Publish validated migration
+        env:
+          PHASE: ${{ inputs.phase }}
+        run: |
+          set -euo pipefail
+          git diff --cached --stat
+          if git diff --cached --quiet; then
+            echo 'No migration changes required.'
+            exit 0
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m "Config folder migration ($PHASE) [skip ci]"
+          if ! git push origin HEAD:main; then
+            echo "::error::Main changed or push was rejected. Rerun against latest main. No force push performed."
+            exit 1
+          fi

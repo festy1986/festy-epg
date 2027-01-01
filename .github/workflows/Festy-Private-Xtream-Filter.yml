@@ -1,0 +1,164 @@
+name: Festy Private Xtream Filter
+on:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish to Cloudflare (unchecked = dry run)
+        type: boolean
+        default: false
+      write_budget:
+        description: Maximum KV writes this run (hard cap 100; daily cap 200)
+        type: string
+        default: '100'
+  schedule:
+    - cron: '17 4,16 * * *'
+permissions:
+  contents: write
+concurrency:
+  group: festy-private-xtream-filter
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: config/provider-curation
+      - name: Validate account secret name registry
+        id: account_names
+        env:
+          XTREAM_ACCOUNT_NAMES: ${{ vars.XTREAM_ACCOUNT_NAMES }}
+        run: |
+          python3 - <<'PYCODE'
+          import os, re
+          raw = os.environ.get("XTREAM_ACCOUNT_NAMES", "").strip()
+          if not raw:
+              raise SystemExit("Set the repository variable XTREAM_ACCOUNT_NAMES to the names of your extra account secrets, or NONE if there are no named accounts. Existing playlist unchanged.")
+          names = [] if raw.upper() == "NONE" else re.split(r"[\s,]+", raw.upper())
+          if len(names) > 50 or len(set(names)) != len(names):
+              raise SystemExit("Account secret registry must contain at most 50 unique names")
+          if any(not re.fullmatch(r"XTREAM_ACCOUNT_[A-Z0-9_]+", name) or name == "XTREAM_ACCOUNT_RESERVED_EMPTY" for name in names):
+              raise SystemExit("Invalid account secret name in registry; only XTREAM_ACCOUNT_* names are allowed")
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as fp:
+              fp.write(f"count={len(names)}\n")
+              for i in range(50):
+                  name = names[i] if i < len(names) else "XTREAM_ACCOUNT_RESERVED_EMPTY"
+                  fp.write(f"slot_{i+1:02d}={name}\n")
+          print("Registered additional account names:", len(names))
+          PYCODE
+      - name: Load explicitly registered account secrets
+        env:
+          ACCOUNT_COUNT: ${{ steps.account_names.outputs.count }}
+          COMBINED_ACCOUNTS: ${{ secrets.XTREAM_ACCOUNTS }}
+          ACCOUNT_VALUE_01: ${{ secrets[steps.account_names.outputs.slot_01] }}
+          ACCOUNT_VALUE_02: ${{ secrets[steps.account_names.outputs.slot_02] }}
+          ACCOUNT_VALUE_03: ${{ secrets[steps.account_names.outputs.slot_03] }}
+          ACCOUNT_VALUE_04: ${{ secrets[steps.account_names.outputs.slot_04] }}
+          ACCOUNT_VALUE_05: ${{ secrets[steps.account_names.outputs.slot_05] }}
+          ACCOUNT_VALUE_06: ${{ secrets[steps.account_names.outputs.slot_06] }}
+          ACCOUNT_VALUE_07: ${{ secrets[steps.account_names.outputs.slot_07] }}
+          ACCOUNT_VALUE_08: ${{ secrets[steps.account_names.outputs.slot_08] }}
+          ACCOUNT_VALUE_09: ${{ secrets[steps.account_names.outputs.slot_09] }}
+          ACCOUNT_VALUE_10: ${{ secrets[steps.account_names.outputs.slot_10] }}
+          ACCOUNT_VALUE_11: ${{ secrets[steps.account_names.outputs.slot_11] }}
+          ACCOUNT_VALUE_12: ${{ secrets[steps.account_names.outputs.slot_12] }}
+          ACCOUNT_VALUE_13: ${{ secrets[steps.account_names.outputs.slot_13] }}
+          ACCOUNT_VALUE_14: ${{ secrets[steps.account_names.outputs.slot_14] }}
+          ACCOUNT_VALUE_15: ${{ secrets[steps.account_names.outputs.slot_15] }}
+          ACCOUNT_VALUE_16: ${{ secrets[steps.account_names.outputs.slot_16] }}
+          ACCOUNT_VALUE_17: ${{ secrets[steps.account_names.outputs.slot_17] }}
+          ACCOUNT_VALUE_18: ${{ secrets[steps.account_names.outputs.slot_18] }}
+          ACCOUNT_VALUE_19: ${{ secrets[steps.account_names.outputs.slot_19] }}
+          ACCOUNT_VALUE_20: ${{ secrets[steps.account_names.outputs.slot_20] }}
+          ACCOUNT_VALUE_21: ${{ secrets[steps.account_names.outputs.slot_21] }}
+          ACCOUNT_VALUE_22: ${{ secrets[steps.account_names.outputs.slot_22] }}
+          ACCOUNT_VALUE_23: ${{ secrets[steps.account_names.outputs.slot_23] }}
+          ACCOUNT_VALUE_24: ${{ secrets[steps.account_names.outputs.slot_24] }}
+          ACCOUNT_VALUE_25: ${{ secrets[steps.account_names.outputs.slot_25] }}
+          ACCOUNT_VALUE_26: ${{ secrets[steps.account_names.outputs.slot_26] }}
+          ACCOUNT_VALUE_27: ${{ secrets[steps.account_names.outputs.slot_27] }}
+          ACCOUNT_VALUE_28: ${{ secrets[steps.account_names.outputs.slot_28] }}
+          ACCOUNT_VALUE_29: ${{ secrets[steps.account_names.outputs.slot_29] }}
+          ACCOUNT_VALUE_30: ${{ secrets[steps.account_names.outputs.slot_30] }}
+          ACCOUNT_VALUE_31: ${{ secrets[steps.account_names.outputs.slot_31] }}
+          ACCOUNT_VALUE_32: ${{ secrets[steps.account_names.outputs.slot_32] }}
+          ACCOUNT_VALUE_33: ${{ secrets[steps.account_names.outputs.slot_33] }}
+          ACCOUNT_VALUE_34: ${{ secrets[steps.account_names.outputs.slot_34] }}
+          ACCOUNT_VALUE_35: ${{ secrets[steps.account_names.outputs.slot_35] }}
+          ACCOUNT_VALUE_36: ${{ secrets[steps.account_names.outputs.slot_36] }}
+          ACCOUNT_VALUE_37: ${{ secrets[steps.account_names.outputs.slot_37] }}
+          ACCOUNT_VALUE_38: ${{ secrets[steps.account_names.outputs.slot_38] }}
+          ACCOUNT_VALUE_39: ${{ secrets[steps.account_names.outputs.slot_39] }}
+          ACCOUNT_VALUE_40: ${{ secrets[steps.account_names.outputs.slot_40] }}
+          ACCOUNT_VALUE_41: ${{ secrets[steps.account_names.outputs.slot_41] }}
+          ACCOUNT_VALUE_42: ${{ secrets[steps.account_names.outputs.slot_42] }}
+          ACCOUNT_VALUE_43: ${{ secrets[steps.account_names.outputs.slot_43] }}
+          ACCOUNT_VALUE_44: ${{ secrets[steps.account_names.outputs.slot_44] }}
+          ACCOUNT_VALUE_45: ${{ secrets[steps.account_names.outputs.slot_45] }}
+          ACCOUNT_VALUE_46: ${{ secrets[steps.account_names.outputs.slot_46] }}
+          ACCOUNT_VALUE_47: ${{ secrets[steps.account_names.outputs.slot_47] }}
+          ACCOUNT_VALUE_48: ${{ secrets[steps.account_names.outputs.slot_48] }}
+          ACCOUNT_VALUE_49: ${{ secrets[steps.account_names.outputs.slot_49] }}
+          ACCOUNT_VALUE_50: ${{ secrets[steps.account_names.outputs.slot_50] }}
+        run: |
+          umask 077
+          python3 - <<'PYCODE'
+          import json, os
+          from pathlib import Path
+          def account(item):
+              if not isinstance(item, dict) or not all(isinstance(item.get(k), str) and item[k] and not any(ord(c)<32 for c in item[k]) for k in ("username", "password")):
+                  raise ValueError("Invalid account data")
+              # Never write credentials to ordinary logs or outputs.
+              return {"username": item["username"], "password": item["password"]}
+          try:
+              count = int(os.environ["ACCOUNT_COUNT"])
+              if not 0 <= count <= 50:
+                  raise ValueError("Invalid account count")
+              accounts = []
+              for i in range(1, count + 1):
+                  value = os.environ.pop(f"ACCOUNT_VALUE_{i:02d}", "")
+                  if not value:
+                      raise ValueError("Registered account secret missing")
+                  accounts.append(account(json.loads(value)))
+              combined = os.environ.pop("COMBINED_ACCOUNTS", "")
+              if combined:
+                  extra = json.loads(combined)
+                  if not isinstance(extra, list):
+                      raise ValueError("Invalid combined secret")
+                  accounts.extend(account(item) for item in extra)
+              path = Path(os.environ["RUNNER_TEMP"]) / "festy-extra-accounts.json"
+              with path.open("x", encoding="utf-8") as fp:
+                  json.dump(accounts, fp, ensure_ascii=False)
+              print("Loaded additional account entries:", len(accounts))
+          except Exception:
+              raise SystemExit("Invalid or missing registered account secret; no publication attempted")
+          PYCODE
+      - name: Validate and filter catalogue on GitHub
+        env:
+          XTREAM_URL: ${{ secrets.XTREAM_URL }}
+          XTREAM_USERNAME: ${{ secrets.XTREAM_USERNAME }}
+          XTREAM_PASSWORD: ${{ secrets.XTREAM_PASSWORD }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          PUBLISH: ${{ github.event_name == 'schedule' || inputs.publish }}
+          WRITE_BUDGET: ${{ inputs.write_budget || '100' }}
+          GITHUB_TOKEN: ${{ github.token }}
+          FAST_SLING_M3U_URL: ${{ secrets.FAST_SLING_M3U_URL }}
+          FESTY_EXTRA_ACCOUNTS_FILE: ${{ runner.temp }}/festy-extra-accounts.json
+        run: |
+          node --check config/provider-curation/worker.mjs
+          python3 config/provider-curation/publish.py
+      - name: Upload FAST M3U review (no stream URLs or credentials)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: FESTY-FAST-M3U-review
+          path: |
+            ${{ runner.temp }}/festy-fast-review.csv
+            ${{ runner.temp }}/festy-fast-summary.json
+          if-no-files-found: ignore
+          retention-days: 7
+      - name: Remove temporary account configuration
+        if: always()
+        run: rm -f "$RUNNER_TEMP/festy-extra-accounts.json"

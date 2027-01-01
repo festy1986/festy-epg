@@ -1,0 +1,240 @@
+name: Sports 2
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '0 0 * * *'
+    - cron: '0 1 * * *'
+    - cron: '0 2 * * *'
+    - cron: '0 3 * * *'
+    - cron: '0 4 * * *'
+    - cron: '0 5 * * *'
+    - cron: '0 6 * * *'
+    - cron: '0 7 * * *'
+    - cron: '0 8 * * *'
+    - cron: '0 9 * * *'
+    - cron: '0 10 * * *'
+    - cron: '0 11 * * *'
+    - cron: '0 12 * * *'
+    - cron: '0 13 * * *'
+    - cron: '0 14 * * *'
+    - cron: '0 15 * * *'
+    - cron: '0 16 * * *'
+    - cron: '0 17 * * *'
+    - cron: '0 18 * * *'
+    - cron: '0 19 * * *'
+    - cron: '0 20 * * *'
+    - cron: '0 21 * * *'
+    - cron: '0 22 * * *'
+    - cron: '0 23 * * *'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sports-2
+  cancel-in-progress: false
+  queue: max
+
+jobs:
+  sports-2:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+        with:
+          ref: main
+          fetch-depth: 1
+
+      - name: Verify MEGA provider credentials
+        env:
+          MEGA_XTREAM_URL: ${{ secrets.MEGA_XTREAM_URL }}
+          MEGA_XTREAM_USERNAME: ${{ secrets.MEGA_XTREAM_USERNAME }}
+          MEGA_XTREAM_PASSWORD: ${{ secrets.MEGA_XTREAM_PASSWORD }}
+        run: |
+          echo "MEGA provider credentials loaded"
+
+          if [ -z "$MEGA_XTREAM_URL" ]; then
+            echo "MEGA_XTREAM_URL is missing"
+            exit 1
+          fi
+          if [ -z "$MEGA_XTREAM_USERNAME" ]; then
+            echo "MEGA_XTREAM_USERNAME is missing"
+            exit 1
+          fi
+          if [ -z "$MEGA_XTREAM_PASSWORD" ]; then
+            echo "MEGA_XTREAM_PASSWORD is missing"
+            exit 1
+          fi
+
+          echo "MEGA_XTREAM_URL exists"
+          echo "MEGA_XTREAM_USERNAME exists"
+          echo "MEGA_XTREAM_PASSWORD exists"
+
+      - name: Install Python dependencies
+        run: |
+          python -m pip install requests
+
+      - name: Set up Python 3.12 for MEGA master scanner
+        id: mega_python
+        continue-on-error: true
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          update-environment: false
+
+      - name: Install MEGA master scanner dependencies
+        id: mega_master_deps
+        if: steps.mega_python.outcome == 'success'
+        continue-on-error: true
+        env:
+          SCANNER_PYTHON: ${{ steps.mega_python.outputs.python-path }}
+        run: |
+          "$SCANNER_PYTHON" -m pip install --disable-pip-version-check requests
+
+      - name: Refresh MEGA sports master lists on every run
+        id: mega_master_refresh
+        if: steps.mega_master_deps.outcome == 'success'
+        continue-on-error: true
+        env:
+          MEGA_XTREAM_URL: ${{ secrets.MEGA_XTREAM_URL }}
+          MEGA_XTREAM_USERNAME: ${{ secrets.MEGA_XTREAM_USERNAME }}
+          MEGA_XTREAM_PASSWORD: ${{ secrets.MEGA_XTREAM_PASSWORD }}
+          SCANNER_PYTHON: ${{ steps.mega_python.outputs.python-path }}
+        run: |
+          python - <<'PYTHON'
+          import csv
+          import json
+          import os
+          import shutil
+          import subprocess
+          import tempfile
+          from datetime import datetime, timezone
+          from pathlib import Path
+
+          repo = Path.cwd()
+          names = ['mega_sports_master.txt', 'mega_sports_master.csv', 'mega_sports_master.json']
+          # The original scanner writes to config/sports/ relative to its current
+          # directory. Isolate the entire scan so existing lists cannot be
+          # overwritten by a failed, partial, or empty result.
+          with tempfile.TemporaryDirectory(prefix='mega-scan-', dir=os.environ['RUNNER_TEMP']) as temp:
+              stage = Path(temp)
+              try:
+                  subprocess.run(
+                      [os.environ['SCANNER_PYTHON'], str(repo / 'config/sports/mega_sports_master_scan.py')],
+                      cwd=stage, check=True
+                  )
+                  staged = [stage / 'config' / 'sports' / name for name in names]
+                  if not all(p.is_file() and p.stat().st_size > 0 for p in staged):
+                      raise ValueError('one or more scanner outputs missing or empty')
+                  data = json.loads(staged[-1].read_text(encoding='utf-8'))
+                  channels = data['channels']
+                  if not isinstance(channels, list) or not channels or data['matching_channel_count'] != len(channels):
+                      raise ValueError('scanner returned no valid matching channels')
+                  generated = datetime.fromisoformat(data['generated_utc'].replace('Z', '+00:00'))
+                  age = (datetime.now(timezone.utc) - generated).total_seconds()
+                  if not 0 <= age < 24 * 60 * 60:
+                      raise ValueError('scanner output timestamp not fresh')
+                  with staged[1].open(encoding='utf-8-sig', newline='') as csv_file:
+                      if sum(1 for _ in csv.DictReader(csv_file)) != len(channels):
+                          raise ValueError('scanner CSV and JSON counts disagree')
+              except (OSError, ValueError, KeyError, TypeError, AttributeError, subprocess.CalledProcessError) as error:
+                  print(f'::warning::MEGA master refresh failed ({type(error).__name__}); using previous lists.', flush=True)
+                  with open(os.environ['GITHUB_OUTPUT'], 'a', encoding='utf-8') as output:
+                      output.write('refreshed=false\n')
+                  raise SystemExit(0)
+
+              # Store verified results outside the checkout, for publishing
+              # and for restoration if any subsequent step resets main.
+              ready = Path(os.environ['RUNNER_TEMP']) / 'mega-sports-master-ready'
+              ready.mkdir(exist_ok=True)
+              for path in staged:
+                  shutil.copy2(path, ready / path.name)
+              print(f'[MEGA MASTER] verified {len(channels)} channel records.', flush=True)
+              with open(os.environ['GITHUB_OUTPUT'], 'a', encoding='utf-8') as output:
+                  output.write('refreshed=true\n')
+          PYTHON
+
+      - name: Commit updated MEGA master lists
+        id: mega_master_publish
+        if: steps.mega_master_refresh.outputs.refreshed == 'true'
+        continue-on-error: true
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          files=(
+            config/sports/mega_sports_master.txt
+            config/sports/mega_sports_master.csv
+            config/sports/mega_sports_master.json
+          )
+          # Install only the validated scanner output.
+          for path in "${files[@]}"; do
+            cp "$RUNNER_TEMP/mega-sports-master-ready/${path##*/}" "$path"
+          done
+          # Keep the scanner results safe before refreshing main.
+          backup=$(mktemp -d "${RUNNER_TEMP:-/tmp}/mega-publish.XXXXXX")
+          trap 'rm -rf "$backup"' EXIT
+          tar -cf "$backup/lists.tar" "${files[@]}"
+
+          for attempt in {1..10}; do
+            echo "MEGA publish attempt $attempt of 10"
+
+            if git fetch --no-tags origin +refs/heads/main:refs/remotes/origin/main; then
+              git reset --hard origin/main
+              tar -xf "$backup/lists.tar" -C .
+              git add -- "${files[@]}"
+
+              if git diff --cached --quiet; then
+                echo "MEGA master lists have not changed."
+                exit 0
+              fi
+
+              git commit -m "Update MEGA sports master lists"
+              if git push origin HEAD:main; then
+                echo "MEGA master lists published successfully."
+                exit 0
+              fi
+              echo "Push rejected; another commit may have reached main."
+            else
+              echo "Fetch failed; will retry."
+            fi
+
+            if [ "$attempt" -lt 10 ]; then
+              sleep 10
+            fi
+          done
+
+          echo "Failed to publish MEGA master lists after 10 attempts."
+          exit 1
+
+      - name: Use last successful MEGA master lists if refresh did not complete
+        if: steps.mega_master_refresh.outputs.refreshed != 'true'
+        run: |
+          echo "::warning::MEGA master refresh unavailable; Sports 2 will continue with existing master lists and its normal fallback matching."
+
+      - name: Keep verified MEGA lists available if publishing failed
+        if: steps.mega_master_refresh.outputs.refreshed == 'true' && steps.mega_master_publish.outcome == 'failure'
+        run: |
+          echo "::warning::MEGA master publish failed after retries; using verified scan locally. The next hourly run will refresh again."
+          for name in mega_sports_master.txt mega_sports_master.csv mega_sports_master.json; do
+            cp "$RUNNER_TEMP/mega-sports-master-ready/$name" "config/sports/$name"
+          done
+
+      - name: Generate Sports 2 guide from MEGA
+        env:
+          MEGA_XTREAM_URL: ${{ secrets.MEGA_XTREAM_URL }}
+          MEGA_XTREAM_USERNAME: ${{ secrets.MEGA_XTREAM_USERNAME }}
+          MEGA_XTREAM_PASSWORD: ${{ secrets.MEGA_XTREAM_PASSWORD }}
+        run: |
+          python config/sports/generate_sports2.py
+
+      - name: Publish guide to GitHub Releases with retry protection
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          python3 config/epg_release.py publish guides/sports2.xml
+
