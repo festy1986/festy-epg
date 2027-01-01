@@ -49,7 +49,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          python3 config/epg_release.py fetch guides/24-7.xml guides/OTALocalsguide.xml.gz guides/FAST.xml.gz guides/uk.xml.gz guides/tvguidetivimateguide.xml.gz guides/sports2.xml guides/sports.xml guides/matched.xml guides/combinedfast.xml.gz guides/canada.xml.gz guides/TVPassport.xml.gz guides/Plex.xml.gz
+          python3 config/scripts/epg_release.py fetch guides/24-7.xml guides/OTALocalsguide.xml.gz guides/FAST.xml.gz guides/uk.xml.gz guides/tvguidetivimateguide.xml.gz guides/sports2.xml guides/sports.xml guides/matched.xml guides/combinedfast.xml.gz guides/canada.xml.gz guides/TVPassport.xml.gz guides/Plex.xml.gz
 
       - name: Determine twice-daily Matched refresh slot
         id: matched_slot
@@ -132,14 +132,14 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          python3 config/epg_release.py publish guides/matched.xml || echo "::warning::Matched source publication failed; Master will continue with the validated local source."
+          python3 config/scripts/epg_release.py publish guides/matched.xml || echo "::warning::Matched source publication failed; Master will continue with the validated local source."
 
       - name: Restore previous Master release for 48-hour retention
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          python3 config/epg_release.py fetch --tag master-guide guides/Master.xml.gz
+          python3 config/scripts/epg_release.py fetch --tag master-guide guides/Master.xml.gz
 
       - name: Snapshot previous guide for 48-hour retention
         shell: bash

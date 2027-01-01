@@ -2623,5 +2623,5 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          python3 config/epg_release.py publish guides/OTALocalsguide.xml.gz
+          python3 config/scripts/epg_release.py publish guides/OTALocalsguide.xml.gz
 

@@ -199,7 +199,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          python3 config/epg_release.py fetch guides/sports.xml
+          python3 config/scripts/epg_release.py fetch guides/sports.xml
 
       - name: Generate sports guide with retry protection
         id: generate
@@ -259,7 +259,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          python3 config/epg_release.py publish guides/sports.xml
+          python3 config/scripts/epg_release.py publish guides/sports.xml
 
       - name: Publish with retry protection
         if: ${{ always() && !cancelled() && steps.package.outputs.ready == 'true' }}

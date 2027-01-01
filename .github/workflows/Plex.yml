@@ -3143,7 +3143,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          python3 config/epg_release.py fetch guides/Plex.xml.gz
+          python3 config/scripts/epg_release.py fetch guides/Plex.xml.gz
 
       - name: Validate overlap with previous Plex guide
         run: |
@@ -3246,7 +3246,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          python3 config/epg_release.py publish guides/Plex.xml.gz
+          python3 config/scripts/epg_release.py publish guides/Plex.xml.gz
 
       - name: Commit and push Plex guide safely
         run: |

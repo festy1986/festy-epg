@@ -770,7 +770,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          python3 config/epg_release.py fetch guides/TVPassport.xml.gz
+          python3 config/scripts/epg_release.py fetch guides/TVPassport.xml.gz
 
       - name: Prepare adaptive TVPassport daily scrape
         run: |
@@ -2859,4 +2859,4 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          python3 config/epg_release.py publish guides/TVPassport.xml.gz
+          python3 config/scripts/epg_release.py publish guides/TVPassport.xml.gz
