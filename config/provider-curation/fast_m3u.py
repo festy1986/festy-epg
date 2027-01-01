@@ -178,6 +178,20 @@ def display_name(name,provider):
     aliases={key.casefold():value for key,value in show_wrappers.items()}
     return aliases.get(name.casefold(),name)
 
+def published_name(name,provider):
+    # Add a provider tag only to the published name; leave curation unchanged.
+    suffix = re.compile(r'\s*[-–—]\s*(?:' +
+                        '|'.join(re.escape(label) for label in
+                                 sorted({provider, GROUP_NAMES[provider]}, key=len, reverse=True)) +
+                        r')\s*$', re.I)
+    while suffix.search(name):
+        name = suffix.sub('', name).strip()
+    base = display_name(name,provider)
+    while suffix.search(base):
+        base = suffix.sub('', base).strip()
+    return f'{base} - {provider}'
+
+
 def policy_reason(row,a):
     names=' '.join((row['name'],a['name']))
     group=row.get('group','')
@@ -318,7 +332,7 @@ def build(old, selected, grouped):
             raise ValueError('Approved channel is missing its audited EPG ID')
         epg = a['epg']
         category=CATEGORY_IDS[r['provider']]
-        public.append({'num':len(public)+1, 'name':display_name(r['name'],r['provider']),
+        public.append({'num':len(public)+1, 'name':published_name(r['name'],r['provider']),
                        'stream_id':sid,'stream_type':'live','stream_icon':r['logo'],
                        'epg_channel_id':epg,'category_id':str(category),'category_ids':[category],
                        'added':'0','custom_sid':'','tv_archive':0,'tv_archive_duration':0,
