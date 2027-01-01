@@ -1,0 +1,214 @@
+name: TEMP - Provider Inventory
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: temp-provider-inventory
+  cancel-in-progress: false
+
+jobs:
+  inventory:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Export complete unfiltered provider catalogue
+        env:
+          XTREAM_URL: ${{ secrets.XTREAM_URL }}
+          XTREAM_USERNAME: ${{ secrets.XTREAM_USERNAME }}
+          XTREAM_PASSWORD: ${{ secrets.XTREAM_PASSWORD }}
+        run: |
+          set -euo pipefail
+          umask 077
+          python3 - <<'PYCODE'
+          import csv
+          import json
+          import os
+          import re
+          import time
+          from collections import Counter, defaultdict
+          from datetime import datetime, timezone
+          from pathlib import Path
+          from urllib.error import HTTPError, URLError
+          from urllib.parse import urlencode, urlsplit
+          from urllib.request import Request, urlopen
+          
+          KINDS = (
+              ("Live", "get_live_categories", "get_live_streams", "stream_id"),
+              ("Movie", "get_vod_categories", "get_vod_streams", "stream_id"),
+              ("Series", "get_series_categories", "get_series", "series_id"),
+          )
+          
+          def fetch(host, user, password, action):
+              params = {"username": user, "password": password}
+              if action:
+                  params["action"] = action
+              url = host + "/player_api.php?" + urlencode(params)
+              for attempt in range(3):
+                  try:
+                      with urlopen(Request(url, headers={"User-Agent": "FestyPersonalInventory/1.0", "Accept": "application/json"}), timeout=240) as response:
+                          return json.load(response)
+                  except HTTPError as exc:
+                      # Respect rate limits; do not send further requests after a 429.
+                      if exc.code == 429:
+                          raise SystemExit("Provider returned HTTP 429; inventory stopped. Retry later.") from None
+                      if exc.code not in (500, 502, 503, 504) or attempt == 2:
+                          raise SystemExit(f"{action or 'login'} failed: HTTP {exc.code}") from None
+                  except (URLError, TimeoutError, OSError, ValueError):
+                      if attempt == 2:
+                          raise SystemExit(f"{action or 'login'} failed: connection or JSON error") from None
+                  time.sleep(5 * (attempt + 1))
+              raise SystemExit("Provider request failed")
+          
+          def clean(value):
+              if value is None or not isinstance(value, (str, int, float, bool)):
+                  return ""
+              return str(value)
+          
+          def safe_csv(value):
+              value = clean(value)
+              # Keep exact values in JSON; protect spreadsheet users from formula evaluation.
+              return "'" + value if value.lstrip().startswith(("=", "+", "-", "@")) else value
+          
+          def write_csv(path, rows, fields):
+              with path.open("w", encoding="utf-8-sig", newline="") as f:
+                  writer = csv.DictWriter(f, fieldnames=fields)
+                  writer.writeheader()
+                  for row in rows:
+                      writer.writerow({k: safe_csv(row.get(k)) for k in fields})
+          
+          def line(value):
+              return clean(value).replace("\r", " ").replace("\n", " ")
+          
+          def write_json(path, value):
+              path.write_text(json.dumps(value, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+          
+          def export(kind, cats, items, id_field, out):
+              if not isinstance(cats, list) or not isinstance(items, list) or not cats or not items:
+                  raise SystemExit(f"{kind}: provider did not return a non-empty catalogue")
+              if any(not isinstance(c, dict) or not clean(c.get("category_id")) or not clean(c.get("category_name")) for c in cats):
+                  raise SystemExit(f"{kind}: invalid category data")
+              if any(not isinstance(i, dict) or not clean(i.get(id_field)) or not clean(i.get("name")) for i in items):
+                  raise SystemExit(f"{kind}: invalid item data")
+              # Retain provider order, every item, every category, and original names.
+              groups = {}
+              for c in cats:
+                  cid = clean(c["category_id"])
+                  if cid in groups:
+                      raise SystemExit(f"{kind}: duplicate category ID; cannot safely map groups")
+                  groups[cid] = {"category_id": cid, "category_name": clean(c["category_name"]),
+                                 "parent_id": clean(c.get("parent_id")), "item_count": 0}
+              rows = []
+              by_group = defaultdict(list)
+              unknown = Counter()
+              for item in items:
+                  primary = clean(item.get("category_id"))
+                  extra = item.get("category_ids")
+                  memberships = []
+                  if isinstance(extra, list):
+                      memberships.extend(clean(x) for x in extra)
+                  elif isinstance(extra, str) and extra:
+                      memberships.extend(re.split(r"[,\s]+", extra))
+                  ids = list(dict.fromkeys(x for x in [primary, *memberships] if x)) or [""]
+                  # No playback URLs, direct_source, passwords, or raw API responses are exported.
+                  row = {
+                      id_field: clean(item[id_field]), "name": clean(item["name"]),
+                      "category_id": primary, "category_name": groups.get(primary, {}).get("category_name", ""),
+                      "category_ids": "|".join(ids),
+                      "category_names": "|".join(groups.get(cid, {}).get("category_name", "[Unmapped]") for cid in ids),
+                  }
+                  fields = ("epg_channel_id", "tv_archive", "tv_archive_duration") if kind == "Live" else ("year", "release_date", "rating", "added")
+                  for field in fields:
+                      row[field] = clean(item.get(field))
+                  rows.append(row)
+                  for cid in ids:
+                      by_group[cid].append(row)
+                      if cid in groups:
+                          groups[cid]["item_count"] += 1
+                      else:
+                          unknown[cid] += 1
+              directory = out / kind
+              directory.mkdir()
+              group_rows = list(groups.values())
+              label = {"Live": "Channels", "Movie": "Movies", "Series": "Series"}[kind]
+              # Group-only list (one exact group name per line), plus group IDs/counts.
+              (directory / f"{kind}-Groups.txt").write_text("".join(line(g["category_name"]) + "\n" for g in group_rows), encoding="utf-8")
+              write_csv(directory / f"{kind}-Groups.csv", group_rows, ["category_id", "category_name", "parent_id", "item_count"])
+              write_csv(directory / f"{label}.csv", rows, list(rows[0]))
+              write_json(directory / f"{label}.json", {"categories": group_rows, "items": rows,
+                                                      "unmapped_category_counts": dict(unknown)})
+              with (directory / f"{label}.txt").open("w", encoding="utf-8") as f:
+                  for cid in [*groups, *(x for x in by_group if x not in groups)]:
+                      name = groups.get(cid, {}).get("category_name", "[Unmapped category " + cid + "]")
+                      f.write(f"\n{line(name)} ({len(by_group[cid])})\n")
+                      for row in by_group[cid]:
+                          f.write(line(row["name"]) + "\n")
+              unique = len({r[id_field] for r in rows})
+              stats = {"groups": len(groups), "items": len(rows), "unique_ids": unique,
+                       "duplicate_id_rows": len(rows) - unique,
+                       "empty_groups": sum(g["item_count"] == 0 for g in group_rows),
+                       "unmapped_category_memberships": sum(unknown.values())}
+              assert len(rows) == len(items)
+              print(f"{kind}: {len(groups):,} groups, {len(rows):,} entries, {unique:,} unique IDs", flush=True)
+              return stats
+          
+          def main():
+              host, user, password = (os.environ.get(k, "").strip() for k in ("XTREAM_URL", "XTREAM_USERNAME", "XTREAM_PASSWORD"))
+              host = host.rstrip("/")
+              try:
+                  url = urlsplit(host)
+                  valid = url.scheme in ("http", "https") and url.hostname and not (url.username or url.password or url.query or url.fragment)
+              except ValueError:
+                  valid = False
+              if not valid or not user or not password:
+                  raise SystemExit("Missing or invalid XTREAM_URL / XTREAM_USERNAME / XTREAM_PASSWORD")
+              login = fetch(host, user, password, "")
+              if not isinstance(login, dict) or not isinstance(login.get("user_info"), dict):
+                  raise SystemExit("Provider login returned an unexpected response")
+              info = login["user_info"]
+              if str(info.get("auth")) != "1" or str(info.get("status", "")).lower() != "active":
+                  raise SystemExit("Provider account is not active")
+              out = Path(os.environ["RUNNER_TEMP"]) / "Festy-Provider-Inventory"
+              out.mkdir()
+              summary = {"created_utc": datetime.now(timezone.utc).isoformat(), "account": "primary",
+                         "scope": "unfiltered catalogue: live channels, movies and series titles", "complete": False, "types": {}}
+              for kind, cat_action, item_action, id_field in KINDS:
+                  time.sleep(1)
+                  cats = fetch(host, user, password, cat_action)
+                  time.sleep(1)
+                  items = fetch(host, user, password, item_action)
+                  summary["types"][kind] = export(kind, cats, items, id_field, out)
+                  write_json(out / "Inventory-Summary.json", summary)
+              summary["complete"] = True
+              write_json(out / "Inventory-Summary.json", summary)
+              body = ["# Festy Provider Inventory", "", "| Type | Groups | Entries | Unique IDs |", "|---|---:|---:|---:|"]
+              for k, stats in summary["types"].items():
+                  body.append(f"| {k} | {stats['groups']:,} | {stats['items']:,} | {stats['unique_ids']:,} |")
+              body += ["", "All groups and catalogue entries retained. No filtering or publication performed.",
+                       "Series inventory is at series-title level, not individual episodes.",
+                       "Group-only text lists, grouped name lists, CSV and JSON are in the artifact.",
+                       "CSV formula-like values are escaped; JSON retains original values."]
+              if os.environ.get("GITHUB_STEP_SUMMARY"):
+                  with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as f:
+                      f.write("\n".join(body) + "\n")
+              print("Complete catalogue export verified.", flush=True)
+          
+          if __name__ == "__main__":
+              try:
+                  main()
+              except SystemExit:
+                  raise
+              except Exception:
+                  # Never print provider URLs, credentials, or raw response bodies on failure.
+                  raise SystemExit("Inventory failed during validation or export; no complete artifact published.") from None
+          PYCODE
+
+      - name: Upload complete provider inventory
+        uses: actions/upload-artifact@v4
+        with:
+          name: Festy-Provider-Inventory
+          path: ${{ runner.temp }}/Festy-Provider-Inventory/
+          if-no-files-found: error
+          retention-days: 7
