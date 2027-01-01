@@ -144,22 +144,11 @@ jobs:
           PUBLISH: ${{ github.event_name == 'schedule' || inputs.publish }}
           WRITE_BUDGET: ${{ inputs.write_budget || '100' }}
           GITHUB_TOKEN: ${{ github.token }}
-          FAST_SLING_M3U_URL: ${{ secrets.FAST_SLING_M3U_URL }}
           FESTY_GROUPS_DIR: ${{ github.workspace }}/config/provider-curation/groups
           FESTY_EXTRA_ACCOUNTS_FILE: ${{ runner.temp }}/festy-extra-accounts.json
         run: |
           node --check config/provider-curation/worker.mjs
           python3 config/provider-curation/publish.py
-      - name: Upload FAST M3U review (no stream URLs or credentials)
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: FESTY-FAST-M3U-review
-          path: |
-            ${{ runner.temp }}/festy-fast-review.csv
-            ${{ runner.temp }}/festy-fast-summary.json
-          if-no-files-found: ignore
-          retention-days: 7
       - name: Remove temporary account configuration
         if: always()
         run: rm -f "$RUNNER_TEMP/festy-extra-accounts.json"
