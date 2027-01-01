@@ -177,14 +177,12 @@ jobs:
           let state = {}
           try { state = JSON.parse(fs.readFileSync(file,'utf8')) } catch (_) {}
           // Adopt this benchmark once; subsequent cooldown increases remain persistent.
-          if (state.rateProfile !== 'benchmark-750-v1') {
-            if (Number(state.blockedUntil||0) <= Date.now() && !(Array.isArray(state.events) && state.events.length)) {
-              state.intervalMs = 750
-              state.cleanCycles = 0
-            }
-            state.rateProfile = 'benchmark-750-v1'
+          if (state.rateProfile !== 'benchmark-1000-v1' && Number(state.blockedUntil||0) <= Date.now()) {
+            state.intervalMs = 1000
+            state.cleanCycles = 0
+            state.rateProfile = 'benchmark-1000-v1'
           }
-          state.intervalMs = Math.min(10000,Math.max(750,Number(state.intervalMs)||750))
+          state.intervalMs = Math.min(10000,Math.max(1000,Number(state.intervalMs)||1000))
           if (state.runId !== runId) {
             state.runId = runId
             state.runRequests = 0
@@ -859,7 +857,7 @@ jobs:
                   # Only the current schedule horizon and one extra day are retained.
                   for p in CACHE.glob('day-*.json'):
                       if p.stem[4:] not in days: p.unlink(missing_ok=True)
-                  print(f'[TVPASSPORT CYCLE] start={dt.datetime.fromtimestamp(start,dt.timezone.utc).isoformat()} days={days[0]}..{days[-2]} (+ yesterday last) intervalMs={rate().get("intervalMs",750)}',flush=True)
+                  print(f'[TVPASSPORT CYCLE] start={dt.datetime.fromtimestamp(start,dt.timezone.utc).isoformat()} days={days[0]}..{days[-2]} (+ yesterday last) intervalMs={rate().get("intervalMs",1000)}',flush=True)
               return root,rows,cycle
 
           def dayfile(day): return CACHE/f'day-{day}.json'
@@ -889,7 +887,7 @@ jobs:
 
           def scrape_day(day,keys,rows,root,cycle):
               old_rate=rate()
-              interval=int(old_rate.get('intervalMs',750))
+              interval=int(old_rate.get('intervalMs',1000))
               print(f'[DAILY SCRAPE] {day}: {len(keys)} pending pairs | interval={interval} ms | connections=1 | runRequests={old_rate.get("runRequests",0) if old_rate.get("runId")==RUN else 0}',flush=True)
               with tempfile.TemporaryDirectory(dir=TEMP,prefix='passport-day-') as temp:
                   output=Path(temp)/'day.xml'
@@ -967,7 +965,7 @@ jobs:
                           cycle['stop']=True;save(CYCLE,cycle)
                           print('[TVPASSPORT] Extended cooldown or run budget reached; deferring without further requests.',flush=True);return
                       if delay:
-                          print(f'[TVPASSPORT COOLDOWN] Waiting {delay:.0f}s; next interval {state.get("intervalMs",750)} ms',flush=True)
+                          print(f'[TVPASSPORT COOLDOWN] Waiting {delay:.0f}s; next interval {state.get("intervalMs",1000)} ms',flush=True)
                           time.sleep(delay+1)
                       cache=get_day(day)
                       # Successful pairs are never re-requested in the same cycle.
@@ -1061,11 +1059,11 @@ jobs:
               if cycle['complete'] and current>=total-len(rows) and not rate_count(state) and state.get('runId')==RUN and state.get('runRequests',0)>=400:
                   state['cleanCycles']=int(state.get('cleanCycles',0))+1
                   if state['cleanCycles']>=2:
-                      state['intervalMs']=max(750,round(int(state.get('intervalMs',750))*0.9))
+                      state['intervalMs']=max(1000,round(int(state.get('intervalMs',1000))*0.9))
                       state['cleanCycles']=0
               elif rate_count(state):state['cleanCycles']=0
               save(RATE,state);save(CYCLE,cycle)
-              print('[TVPASSPORT NEXT RUN] '+json.dumps({'intervalMs':state.get('intervalMs',750),'run429s':rate_count(state),'cleanCycles':state.get('cleanCycles',0),'cycleComplete':cycle['complete'],'lastBenchmark':(state.get('events') or [None])[-1]}),flush=True)
+              print('[TVPASSPORT NEXT RUN] '+json.dumps({'intervalMs':state.get('intervalMs',1000),'run429s':rate_count(state),'cleanCycles':state.get('cleanCycles',0),'cycleComplete':cycle['complete'],'lastBenchmark':(state.get('events') or [None])[-1]}),flush=True)
               if missing_without_known_404 and not prev.exists():
                   raise SystemExit(f'{missing_without_known_404} channel/day pairs still lack usable schedule data and no local previous guide exists; preserving published guide until checkpoint coverage is sufficient.')
 
