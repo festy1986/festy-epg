@@ -1,0 +1,489 @@
+name: Curated FAST Guide
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '27 */6 * * *'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: curated-fast-guide-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build-guide:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Build combined XMLTV and feed comparison
+        env:
+          FAST_PLUTO_EPG_URL: ${{ vars.FAST_PLUTO_EPG_URL }}
+          FAST_PLEX_EPG_URL: ${{ vars.FAST_PLEX_EPG_URL }}
+          FAST_TUBI_EPG_URL: ${{ vars.FAST_TUBI_EPG_URL }}
+          FAST_XUMO_EPG_URL: ${{ vars.FAST_XUMO_EPG_URL }}
+          FAST_ROKU_EPG_URL: ${{ vars.FAST_ROKU_EPG_URL }}
+          FAST_SAMSUNG_EPG_URL: ${{ vars.FAST_SAMSUNG_EPG_URL }}
+          FAST_LG_EPG_URL: ${{ vars.FAST_LG_EPG_URL }}
+          FAST_SLING_EPG_URL: ${{ vars.FAST_SLING_EPG_URL }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'FESTY_CURATED_FAST_PY'
+          """Build a metadata-only XMLTV guide for the project's existing FAST EPG IDs."""
+          import collections
+          import concurrent.futures
+          import copy
+          import csv
+          import datetime as dt
+          import gzip
+          import io
+          import itertools
+          import json
+          import os
+          import re
+          import sys
+          import unicodedata
+          import urllib.request
+          import xml.etree.ElementTree as ET
+          from pathlib import Path
+
+          ROOT = Path.cwd()
+          CONFIG = ROOT / 'config/provider-curation'
+          OUT = ROOT / 'guides/CuratedFAST.xml.gz'
+          REPORT = Path(os.environ.get('RUNNER_TEMP', '/tmp')) / 'curated-fast-report'
+          UTC = dt.timezone.utc
+          HOUR = 3600
+          MAX_COMPRESSED = 64 * 1024 * 1024
+          MAX_XML = 256 * 1024 * 1024
+          GUIDES = {
+              'Pluto': 'https://github.com/matthuisman/i.mjh.nz/raw/master/PlutoTV/us.xml.gz',
+              'Plex': 'https://github.com/matthuisman/i.mjh.nz/raw/master/Plex/us.xml.gz',
+              'Roku': 'https://github.com/matthuisman/i.mjh.nz/raw/master/Roku/all.xml.gz',
+              'Samsung': 'https://github.com/matthuisman/i.mjh.nz/raw/master/SamsungTVPlus/us.xml.gz',
+              'Tubi': 'https://raw.githubusercontent.com/BuddyChewChew/tubi-scraper/refs/heads/main/tubi_epg.xml',
+              'Xumo': 'https://raw.githubusercontent.com/BuddyChewChew/xumo-playlist-generator/main/playlists/xumo_epg.xml.gz',
+          }
+          SHIFTS = [0, -15, 15, -30, 30, -60, 60, -90, 90, -120, 120, -180, 180, -240, 240]
+
+          def log(msg):
+              print(msg, flush=True)
+
+          def get_bytes(url, limit):
+              if not url.startswith('https://'):
+                  raise ValueError('HTTPS metadata URL required')
+              req = urllib.request.Request(url, headers={'User-Agent': 'FestyCuratedFAST-EPG/1.0'})
+              with urllib.request.urlopen(req, timeout=60) as response:
+                  if not response.geturl().startswith('https://'):
+                      raise ValueError('Insecure redirect')
+                  data = response.read(limit + 1)
+              if len(data) > limit:
+                  raise ValueError('Data size limit exceeded')
+              return data
+
+          def parse_xml(data):
+              if data.startswith(b'\x1f\x8b'):
+                  with gzip.GzipFile(fileobj=io.BytesIO(data)) as f:
+                      data = f.read(MAX_XML + 1)
+              if len(data) > MAX_XML:
+                  raise ValueError('Decompressed guide too large')
+              root = ET.fromstring(data)
+              if root.tag != 'tv':
+                  raise ValueError('Not XMLTV')
+              return root
+
+          def discover_header(playlist_url):
+              # Only request the playlist metadata, never a stream URL.
+              req = urllib.request.Request(playlist_url, headers={'User-Agent': 'FestyCuratedFAST-EPG/1.0'})
+              with urllib.request.urlopen(req, timeout=30) as response:
+                  if not response.geturl().startswith('https://'):
+                      raise ValueError('Insecure redirect')
+                  head = response.read(16384).decode('utf-8-sig', errors='replace').splitlines()
+              if not head or not head[0].startswith('#EXTM3U'):
+                  return ''
+              match = re.search(r'(?:url-tvg|x-tvg-url|tvg-url)\s*=\s*["\']([^"\']+)["\']', head[0], re.I)
+              if not match:
+                  return ''
+              return next((u.strip() for u in match[1].split(',') if u.strip().startswith('https://')), '')
+
+          def variants(provider, value):
+              if not value:
+                  return set()
+              out = {value}
+              if provider == 'Plex' and re.fullmatch(r'[0-9a-fA-F]{24}-[0-9a-fA-F]{24}', value):
+                  out.add(value.rsplit('-', 1)[1])
+              if provider == 'Xumo' and re.fullmatch(r'\d+(?:\.xumo)?', value):
+                  out.add(value.removesuffix('.xumo'))
+                  out.add(value.removesuffix('.xumo') + '.xumo')
+              return out
+
+          def match_channels(provider, rows, source_ids):
+              """Exact XMLTV IDs win; ambiguous aliases are deliberately unmatched."""
+              aliases = collections.defaultdict(set)
+              for sid in source_ids:
+                  for v in variants(provider, sid):
+                      aliases[v].add(sid)
+              found, status = {}, {}
+              for a in rows:
+                  dst = a['epg']
+                  exact = [v for v in dict.fromkeys([dst, a['id']]) if v in source_ids]
+                  if len(exact) == 1:
+                      found[dst] = exact[0]
+                  elif len(exact) > 1:
+                      status[dst] = 'ambiguous_exact'
+                  else:
+                      candidates = set()
+                      for x in variants(provider, dst) | variants(provider, a['id']):
+                          candidates.update(aliases[x])
+                      if len(candidates) == 1:
+                          found[dst] = next(iter(candidates))
+                      else:
+                          status[dst] = 'ambiguous_alias' if candidates else 'missing_source_id'
+              reverse = collections.defaultdict(list)
+              for dst, sid in found.items():
+                  reverse[sid].append(dst)
+              for sid, destinations in reverse.items():
+                  if len(destinations) > 1:
+                      for dst in destinations:
+                          del found[dst]
+                          status[dst] = 'ambiguous_shared_source_id'
+              return found, status
+
+          def time_value(value):
+              if not value:
+                  return None
+              match = re.fullmatch(r'(\d{14})(?:\s*(Z|[+-]\d{4}))?', value.strip())
+              if not match or not match[2]:
+                  # An unstated timezone is not safe for cross-provider comparisons.
+                  # XMLTV defines unspecified timezone as UTC, so normalize as UTC here.
+                  if not match:
+                      return None
+              try:
+                  return int(dt.datetime.strptime(match[1] + (match[2] or '+0000').replace('Z', '+0000'), '%Y%m%d%H%M%S%z').timestamp())
+              except ValueError:
+                  return None
+
+          def interval(p):
+              start, end = time_value(p.get('start')), time_value(p.get('stop'))
+              if start is None or end is None or end <= start:
+                  return None
+              return start, end
+
+          def xml_timestamp(ts):
+              return dt.datetime.fromtimestamp(ts, UTC).strftime('%Y%m%d%H%M%S +0000')
+
+          def copy_program(p, dst):
+              a, b = interval(p)
+              out = copy.deepcopy(p)
+              out.set('channel', dst)
+              out.set('start', xml_timestamp(a))
+              out.set('stop', xml_timestamp(b))
+              return out
+
+          def source_data(provider, url, rows, lo, hi):
+              root = parse_xml(get_bytes(url, MAX_COMPRESSED))
+              channels = {c.get('id'): c for c in root.findall('channel') if c.get('id')}
+              programs = root.findall('programme')
+              source_ids = set(channels) | {p.get('channel') for p in programs if p.get('channel')}
+              mapping, status = match_channels(provider, rows, source_ids)
+              dest = {source: key for key, source in mapping.items()}
+              data = collections.defaultdict(list)
+              channel_meta = {}
+              for dst, sid in mapping.items():
+                  if sid in channels:
+                      channel_meta[dst] = channels[sid]
+              for p in programs:
+                  dst = dest.get(p.get('channel'))
+                  span = interval(p)
+                  if dst and span and span[1] > lo and span[0] < hi and p.find('title') is not None:
+                      data[dst].append(copy_program(p, dst))
+              for dst, sid in mapping.items():
+                  status[dst] = 'fresh' if data.get(dst) else 'no_programmes_in_window'
+              log(f'{provider}: resolved {len(mapping)}/{len(rows)} IDs, {sum(map(len, data.values()))} programme rows')
+              return data, channel_meta, status, mapping
+
+          def clean_programs(programs):
+              """Deduplicate exact time slots; don't let overlapping cells inflate comparison."""
+              unique = {}
+              for p in programs:
+                  span = interval(p)
+                  if not span:
+                      continue
+                  old = unique.get(span)
+                  if old is None or len(ET.tostring(p)) > len(ET.tostring(old)):
+                      unique[span] = p
+              return [unique[k] for k in sorted(unique)]
+
+          def norm(text):
+              text = unicodedata.normalize('NFKC', text or '').casefold().replace('&', ' and ')
+              return ' '.join(re.findall(r'[^\W_]+', text, re.UNICODE))
+
+          def episode_identity(p):
+              for e in p.findall('episode-num'):
+                  val = (e.text or '').strip()
+                  if e.get('system') == 'xmltv_ns':
+                      m = re.match(r'^\s*(\d+)\s*(?:/\d+)?\s*\.\s*(\d+)', val)
+                      if m:
+                          return int(m[1]) + 1, int(m[2]) + 1
+                  if e.get('system') == 'onscreen':
+                      m = re.search(r'\bS\s*(\d+)\s*E\s*(\d+)\b', val, re.I)
+                      if m:
+                          return int(m[1]), int(m[2])
+              return None
+
+          def signature(p):
+              return (norm(p.findtext('title')), norm(p.findtext('sub-title')), episode_identity(p))
+
+          def compare_identity(a, b):
+              if not a[0] or not b[0] or a[0] != b[0]:
+                  return False, False, None
+              if a[2] is not None and b[2] is not None:
+                  return a[2] == b[2], True, (a[0], a[2])
+              if a[1] and b[1]:
+                  return a[1] == b[1], True, (a[0], a[1])
+              return True, False, (a[0],)
+
+          def timeline(programs, lo, hi, shift=0):
+              out, previous = [], lo
+              for p in clean_programs(programs):
+                  a, b = interval(p)
+                  a, b = max(lo, a + shift, previous), min(hi, b + shift)
+                  if a < b:
+                      out.append((a, b, signature(p)))
+                      previous = b
+              return out
+
+          def compare(a, b, lo, hi, shift=0):
+              aa, bb = timeline(a, lo, hi), timeline(b, lo, hi, shift * 60)
+              i = j = overlap = matching = detailed_match = detailed_overlap = 0
+              matched_items, distinct_titles = set(), set()
+              while i < len(aa) and j < len(bb):
+                  x, y = aa[i], bb[j]
+                  seconds = min(x[1], y[1]) - max(x[0], y[0])
+                  if seconds > 0:
+                      overlap += seconds
+                      equal, detailed, ident = compare_identity(x[2], y[2])
+                      if detailed:
+                          detailed_overlap += seconds
+                      if equal:
+                          matching += seconds
+                          if detailed:
+                              detailed_match += seconds
+                              matched_items.add(ident)
+                          distinct_titles.add(x[2][0])
+                  if x[1] <= y[1]:
+                      i += 1
+                  else:
+                      j += 1
+              return {'shift': shift, 'hours': overlap / HOUR,
+                      'agreement': matching / overlap if overlap else 0,
+                      'episode_hours': detailed_match / HOUR,
+                      'detailed_hours': detailed_overlap / HOUR,
+                      'distinct_titles': len(distinct_titles),
+                      'distinct_episodes': len(matched_items)}
+
+          def classify(a, b, lo, hi):
+              metrics = [compare(a, b, lo, hi, shift) for shift in SHIFTS]
+              zero = metrics[0]
+              sufficient = [m for m in metrics if m['hours'] >= 6]
+              strong = [m for m in sufficient if m['agreement'] >= .95
+                        and (m['distinct_titles'] >= 3 or m['distinct_episodes'] >= 2)]
+              if strong:
+                  best = max(strong, key=lambda m: (m['agreement'], -abs(m['shift']), m['hours']))
+                  if zero in strong:
+                      best = zero
+                  verdict = 'likely_same_schedule' if best['shift'] == 0 else 'likely_time_shifted_schedule'
+              elif not sufficient:
+                  best = max(metrics, key=lambda m: m['hours'])
+                  verdict = 'insufficient_overlap'
+              else:
+                  best = max(sufficient, key=lambda m: (m['agreement'], -abs(m['shift']), m['hours']))
+                  verdict = 'different_schedule' if best['agreement'] < .75 else 'inconclusive_episode_detail_or_alignment'
+              return verdict, zero, best
+
+          def write_csv(path, rows, fields):
+              with path.open('w', encoding='utf-8-sig', newline='') as f:
+                  writer = csv.DictWriter(f, fieldnames=fields, extrasaction='ignore')
+                  writer.writeheader()
+                  writer.writerows(rows)
+
+          def compose():
+              sys.path.insert(0, str(CONFIG))
+              from fast_m3u import load_selection, display_name
+              try:
+                  from fast_m3u import published_name
+              except ImportError:
+                  def published_name(name, provider):
+                      return display_name(name, provider) + ' - ' + provider
+
+              now = int(dt.datetime.now(UTC).timestamp())
+              lo, hi = now - 48 * HOUR, now + 14 * 24 * HOUR
+              config = json.loads((CONFIG / 'fast-sources.json').read_text())
+              audit = json.loads((CONFIG / 'fast-audit.json').read_text())
+              approved, _ = load_selection(audit)
+              playlist_urls = {x['provider']: x['url'] for x in config}
+              if os.environ.get('FAST_SLING_EPG_URL'):
+                  playlist_urls.setdefault('Sling', '')
+              rows = [a for (provider, _), a in approved.items() if provider in playlist_urls]
+              if not rows or any(not a.get('epg') for a in rows):
+                  raise RuntimeError('Missing audited EPG ID')
+              by_id = {a['epg']: a for a in rows}
+              if len(by_id) != len(rows):
+                  raise RuntimeError('Duplicate published EPG IDs: cannot merge independent schedules safely')
+              by_provider = collections.defaultdict(list)
+              for a in rows:
+                  by_provider[a['provider']].append(a)
+              REPORT.mkdir(parents=True, exist_ok=True)
+              OUT.parent.mkdir(parents=True, exist_ok=True)
+
+              def fetch(p, batch):
+                  url = os.environ.get(f'FAST_{p.upper()}_EPG_URL', '').strip() or GUIDES.get(p, '')
+                  if not url and playlist_urls.get(p):
+                      url = discover_header(playlist_urls[p])
+                  if not url:
+                      return {}, {}, {a['epg']: 'no_known_guide_source' for a in batch}, {}
+                  return source_data(p, url, batch, lo, hi)
+
+              fresh, meta, status, mapping = {}, {}, {}, {}
+              with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:
+                  jobs = {pool.submit(fetch, p, batch): (p, batch) for p, batch in by_provider.items()}
+                  for job in concurrent.futures.as_completed(jobs):
+                      provider, batch = jobs[job]
+                      try:
+                          data, cm, st, mp = job.result()
+                          fresh.update(data); meta.update(cm); status.update(st); mapping.update(mp)
+                          log(f'{provider}: {collections.Counter(st.values())}')
+                      except Exception as exc:
+                          log(f'{provider}: metadata fetch failed ({type(exc).__name__})')
+                          status.update({a['epg']: 'source_failed' for a in batch})
+
+              previous = collections.defaultdict(list)
+              if OUT.exists():
+                  old = parse_xml(OUT.read_bytes())
+                  for p in old.findall('programme'):
+                      key, span = p.get('channel'), interval(p)
+                      if key in by_id and span and span[1] > lo and span[0] < hi:
+                          previous[key].append(p)
+              combined, coverage, counts = {}, [], collections.Counter()
+              for key, a in sorted(by_id.items()):
+                  new = clean_programs(fresh.get(key, []))
+                  old = clean_programs(previous.get(key, []))
+                  # Use previous rows only where the fresh source has no overlapping slot.
+                  # This retains history and available cached future schedules on source failure.
+                  fresh_spans = sorted(interval(p) for p in new)
+                  old_add = []
+                  fresh_end = max((b for _, b in fresh_spans), default=0)
+                  i = 0
+                  for p in old:
+                      x, y = interval(p)
+                      while i < len(fresh_spans) and fresh_spans[i][1] <= x:
+                          i += 1
+                      if i >= len(fresh_spans) or fresh_spans[i][0] >= y:
+                          # Fresh source programmes are authoritative for their covered time range.
+                          # Don't fill holes within that range with stale programme guesses.
+                          if (not fresh_spans or y <= fresh_spans[0][0] or x >= fresh_end):
+                              old_add.append(p)
+                  final = clean_programs(new + old_add)
+                  combined[key] = final
+                  future = sum(interval(p)[1] > now for p in final)
+                  st = status.get(key, 'no_known_guide_source')
+                  counts[(a['provider'], st)] += 1
+                  coverage.append({'provider': a['provider'], 'channel': published_name(a['name'],a['provider']),
+                                   'playlist_epg_id': key, 'source_epg_id': mapping.get(key, ''),
+                                   'status': st, 'fresh_programmes':len(new),
+                                   'cached_programmes':len(old_add), 'future_programmes':future})
+              write_csv(REPORT/'coverage.csv', coverage,
+                        ['provider','channel','playlist_epg_id','source_epg_id','status','fresh_programmes','cached_programmes','future_programmes'])
+
+              grouped = collections.defaultdict(list)
+              for a in rows:
+                  grouped[norm(display_name(a['name'], a['provider']))].append(a)
+              comparisons = []
+              for name, group in sorted(grouped.items()):
+                  if not name or len(group) < 2:
+                      continue
+                  for a,b in itertools.combinations(group,2):
+                      if a['provider'] == b['provider']:
+                          continue
+                      verdict,z,best = classify(fresh.get(a['epg'],[]),fresh.get(b['epg'],[]),now,hi)
+                      comparisons.append({'channel_key':name,'provider_a':a['provider'],'epg_a':a['epg'],
+                          'provider_b':b['provider'],'epg_b':b['epg'],'verdict':verdict,
+                          'overlap_hours':round(z['hours'],2),'same_time_match_pct':round(z['agreement']*100,1),
+                          'shift_b_minutes':best['shift'],'best_overlap_hours':round(best['hours'],2),
+                          'best_match_pct':round(best['agreement']*100,1),
+                          'episode_match_hours':round(best['episode_hours'],2),
+                          'distinct_matched_titles':best['distinct_titles'],
+                          'distinct_matched_episodes':best['distinct_episodes']})
+              write_csv(REPORT/'duplicate-feed-candidates.csv',comparisons,
+                        ['channel_key','provider_a','epg_a','provider_b','epg_b','verdict','overlap_hours',
+                         'same_time_match_pct','shift_b_minutes','best_overlap_hours','best_match_pct',
+                         'episode_match_hours','distinct_matched_titles','distinct_matched_episodes'])
+              summary = {
+                  'approved_channels':len(rows),'channels_with_programmes':sum(bool(x) for x in combined.values()),
+                  'channels_with_future_programmes':sum(x['future_programmes']>0 for x in coverage),
+                  'fresh_programmes':sum(map(len,fresh.values())),
+                  'provider_coverage':{p:dict((s,n) for (q,s),n in counts.items() if q==p) for p in by_provider},
+                  'comparison_verdicts':dict(collections.Counter(x['verdict'] for x in comparisons)),
+                  'note':'Only approved candidates with exact existing EPG IDs. Some approved candidates may not actually be playable or published. No playlist changes.'
+              }
+              (REPORT/'summary.json').write_text(json.dumps(summary,indent=2))
+              log(json.dumps(summary,indent=2))
+              if not any(p for values in fresh.values() for p in values if interval(p)[1]>now):
+                  raise RuntimeError('No fresh current/future programme data; prior guide left unchanged')
+
+              root = ET.Element('tv', {'generator-info-name':'Festy Curated FAST'})
+              for key, a in sorted(by_id.items()):
+                  channel = ET.SubElement(root,'channel',{'id':key})
+                  ET.SubElement(channel,'display-name').text=published_name(a['name'],a['provider'])
+                  old_meta=meta.get(key)
+                  if old_meta is not None:
+                      for icon in old_meta.findall('icon'):
+                          channel.append(copy.deepcopy(icon))
+              for key in sorted(combined):
+                  root.extend(combined[key])
+              temp=OUT.with_suffix('.gz.tmp')
+              with temp.open('wb') as file:
+                  with gzip.GzipFile(filename='',mode='wb',fileobj=file,mtime=0) as f:
+                      ET.ElementTree(root).write(f,encoding='utf-8',xml_declaration=True)
+              parse_xml(temp.read_bytes())
+              temp.replace(OUT)
+              log(f'Published local {OUT}: {OUT.stat().st_size} bytes')
+
+          if __name__ == '__main__':
+              compose()
+          FESTY_CURATED_FAST_PY
+      - name: Upload guide coverage and duplicate-feed report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: curated-fast-report
+          path: ${{ runner.temp }}/curated-fast-report/
+          if-no-files-found: warn
+          retention-days: 14
+      - name: Publish guide only
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- guides/CuratedFAST.xml.gz
+          if git diff --cached --quiet; then
+            echo 'Guide unchanged'
+            exit 0
+          fi
+          git commit -m 'Update curated FAST programme guide'
+          for attempt in 1 2 3 4 5; do
+            if git push origin "HEAD:${GITHUB_REF_NAME}"; then
+              exit 0
+            fi
+            git fetch origin "${GITHUB_REF_NAME}"
+            git rebase "origin/${GITHUB_REF_NAME}"
+            sleep $((attempt * 3))
+          done
+          echo 'Unable to publish guide after retries' >&2
+          exit 1
