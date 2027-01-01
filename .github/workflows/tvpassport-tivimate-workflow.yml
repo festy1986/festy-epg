@@ -155,23 +155,47 @@ jobs:
           module.exports = { get, put }
           EOFCACHE
 
+      - name: Restore TVPassport schedule checkpoints and rate benchmark
+        uses: actions/cache/restore@v4
+        continue-on-error: true
+        with:
+          path: ${{ runner.temp }}/tvpassport-schedule-checkpoints
+          key: tvpassport-schedule-v2-${{ runner.os }}-${{ github.run_id }}-${{ github.run_attempt }}-restore
+          restore-keys: |
+            tvpassport-schedule-v2-${{ runner.os }}-
+
       - name: Normalize all TVPassport station slugs
         run: |
           cat > "$RUNNER_TEMP/tvpassport-rate-controller.cjs" <<'EOFRATE'
           const fs = require('fs')
           const path = require('path')
-          const file = path.join(process.env.RUNNER_TEMP, 'tvpassport-rate-state.json')
+          const dir = path.join(process.env.RUNNER_TEMP, 'tvpassport-schedule-checkpoints')
+          fs.mkdirSync(dir, {recursive:true})
+          const file = path.join(dir, 'rate.json')
           const phase = process.env.TVPASSPORT_PHASE || 'slug'
-          const interval = Math.max(250, Number(process.env.TVPASSPORT_MIN_INTERVAL_MS || 250) || 250)
+          const runId = process.env.GITHUB_RUN_ID + ':' + process.env.GITHUB_RUN_ATTEMPT
+          let state = {}
+          try { state = JSON.parse(fs.readFileSync(file,'utf8')) } catch (_) {}
+          state.intervalMs = Math.min(10000,Math.max(1000,Number(state.intervalMs)||1500))
+          if (state.runId !== runId) {
+            state.runId = runId
+            state.runRequests = 0
+            state.run429s = 0
+          }
+          state.starts = Array.isArray(state.starts) ? state.starts : []
+          state.events = Array.isArray(state.events) ? state.events.slice(-30) : []
+          const interval = state.intervalMs
           const started = Date.now()
-          let blockedUntil = 0
-          try { blockedUntil = Number(JSON.parse(fs.readFileSync(file, 'utf8')).blockedUntil) || 0 } catch (_) {}
-          let stopped = blockedUntil > Date.now()
+          let stopped = Number(state.blockedUntil||0) > started || Number(state.run429s||0)>=2
           let tail = Promise.resolve()
-          let lastStart = 0
-          let starts = []
-          const stats = { requests: 0, cookie: 0, schedule: 0, slug: 0, ok: 0, http429: 0, otherErrors: 0, localSkipped: 0 }
-          const sleep = ms => new Promise(resolve => setTimeout(resolve, ms))
+          const stats = {requests:0,cookie:0,schedule:0,slug:0,ok:0,http429:0,otherErrors:0,localSkipped:0}
+          const sleep = ms => new Promise(resolve => setTimeout(resolve,ms))
+          function save() {
+            const temp=file+'.tmp'
+            fs.writeFileSync(temp,JSON.stringify(state))
+            fs.renameSync(temp,file)
+          }
+          save()
           function localError() {
             stats.localSkipped++
             return new Error('TVPASSPORT_COOLDOWN: local request skipped; no HTTP request sent')
@@ -180,65 +204,78 @@ jobs:
             try { return new URL(url).pathname } catch (_) { return '(unknown)' }
           }
           function isPassportSchedule(url) {
-            try { const u = new URL(url); return /^(www\.)?tvpassport\.com$/i.test(u.hostname) && u.pathname.startsWith('/tv-listings/stations/') }
-            catch (_) { return false }
+            try {const u=new URL(url);return /^(www\.)?tvpassport\.com$/i.test(u.hostname)&&u.pathname.startsWith('/tv-listings/stations/')}
+            catch (_) {return false}
           }
-          async function before(kind, url) {
-            if (stopped) throw localError()
-            const turn = tail.then(async () => {
-              if (stopped) throw localError()
-              await sleep(Math.max(0, lastStart + interval - Date.now()))
-              if (stopped) throw localError()
-              lastStart = Date.now()
-              starts.push(lastStart)
-              while (starts.length && starts[0] < lastStart - 60000) starts.shift()
-              stats.requests++
-              stats[kind]++
+          async function before(kind,url) {
+            if(stopped) throw localError()
+            const turn=tail.then(async()=>{
+              if(stopped) throw localError()
+              await sleep(Math.max(0,Number(state.lastStart||0)+interval-Date.now()))
+              if(stopped) throw localError()
+              const now=Date.now()
+              if(Number(state.blockedUntil||0)>now) {stopped=true;throw localError()}
+              if(state.lastStart && now-state.lastStart>300000) state.requestsSincePause=0
+              if(state.blockedUntil && now>=state.blockedUntil) {
+                state.requestsSincePause=0
+                state.blockedUntil=0
+              }
+              state.lastStart=now
+              state.starts=state.starts.filter(t=>t>=now-300000)
+              state.starts.push(now)
+              state.runRequests=(state.runRequests||0)+1
+              state.requestsSincePause=(state.requestsSincePause||0)+1
+              stats.requests++;stats[kind]++;save()
             })
-            tail = turn.catch(() => {})
+            tail=turn.catch(()=>{})
             return turn
           }
-          function header(headers, name) {
-            const value = headers?.get?.(name) ?? headers?.[name]
-            return value == null ? '' : String(value)
+          function header(headers,name) {
+            const v=headers?.get?.(name)??headers?.[name]
+            return v==null?'':String(v)
           }
-          function observe(kind, url, status, headers) {
-            if (status >= 200 && status < 400) { stats.ok++; return }
-            if (Number(status) !== 429) { stats.otherErrors++; return }
+          function observe(kind,url,status,headers) {
+            if(status>=200&&status<400){stats.ok++;return}
+            if(Number(status)!==429){stats.otherErrors++;return}
             stats.http429++
-            const raw = header(headers, 'retry-after')
-            const seconds = /^\d+(?:\.\d+)?$/.test(raw) ? Number(raw) * 1000 : Date.parse(raw) - Date.now()
-            // Honor the server's advertised minimum; absent a usable header, wait five minutes.
-            const cooldown = Number.isFinite(seconds) && seconds > 0 ? Math.max(300000, seconds) : 300000
-            blockedUntil = Math.max(blockedUntil, Date.now() + cooldown)
-            stopped = true
-            const tmp = file + '.tmp'
-            fs.writeFileSync(tmp, JSON.stringify({ blockedUntil, phase, kind, time: new Date().toISOString() }))
-            fs.renameSync(tmp, file)
-            console.log('[TVPASSPORT HTTP 429] ' + JSON.stringify({
-              phase, kind, path: safePath(url), actualRequests: stats.requests, requestsInLast60s: starts.length,
-              elapsedSeconds: Math.round((Date.now() - started) / 1000), retryAfter: raw || null,
-              rateLimit: header(headers, 'ratelimit-limit') || header(headers, 'x-ratelimit-limit') || null,
-              rateRemaining: header(headers, 'ratelimit-remaining') || header(headers, 'x-ratelimit-remaining') || null,
-              cooldownSeconds: Math.ceil(cooldown / 1000), blockedUntil: new Date(blockedUntil).toISOString()
-            }))
+            const now=Date.now(),raw=header(headers,'retry-after')
+            const requested=/^\d+(?:\.\d+)?$/.test(raw)?Number(raw)*1000:Date.parse(raw)-now
+            const cooldown=Number.isFinite(requested)&&requested>0?Math.max(300000,requested):300000
+            state.blockedUntil=Math.max(Number(state.blockedUntil||0),now+cooldown)
+            // Multiple in-flight responses must not count as independent limit events.
+            if(!stopped) {
+              state.run429s=(state.run429s||0)+1
+              state.intervalMs=Math.min(10000,Math.max(interval+250,Math.ceil(interval*1.5)))
+              state.cleanCycles=0
+              const event={at:new Date(now).toISOString(),runId,phase,kind,path:safePath(url),
+                processRequests:stats.requests,runRequests:state.runRequests,
+                requestsSincePause:state.requestsSincePause,
+                requestsInLast60s:state.starts.filter(t=>t>=now-60000).length,
+                requestsInLast300s:state.starts.filter(t=>t>=now-300000).length,
+                intervalBeforeMs:interval,intervalAfterMs:state.intervalMs,
+                retryAfter:raw||null,cooldownSeconds:Math.ceil(cooldown/1000),
+                rateLimit:header(headers,'ratelimit-limit')||header(headers,'x-ratelimit-limit')||null,
+                rateRemaining:header(headers,'ratelimit-remaining')||header(headers,'x-ratelimit-remaining')||null}
+              state.events.push(event);state.events=state.events.slice(-30)
+              console.log('[TVPASSPORT HTTP 429] '+JSON.stringify(event))
+            }
+            stopped=true;save()
           }
           function attach(client) {
-            client.interceptors.request.use(async config => {
-              if (!isPassportSchedule(config.url)) return config
-              await before('schedule', config.url)
-              return config
+            client.interceptors.request.use(async config=>{
+              if(!isPassportSchedule(config.url)) return config
+              await before('schedule',config.url);return config
             })
-            client.interceptors.response.use(response => {
-              if (isPassportSchedule(response.config?.url)) observe('schedule', response.config.url, response.status, response.headers)
+            client.interceptors.response.use(response=>{
+              if(isPassportSchedule(response.config?.url)) observe('schedule',response.config.url,response.status,response.headers)
               return response
-            }, error => {
-              if (isPassportSchedule(error.config?.url)) observe('schedule', error.config.url, error.response?.status, error.response?.headers)
+            },error=>{
+              if(isPassportSchedule(error.config?.url)) observe('schedule',error.config.url,error.response?.status,error.response?.headers)
               return Promise.reject(error)
             })
           }
-          process.on('exit', () => console.log('[TVPASSPORT HTTP TOTALS] ' + JSON.stringify({ phase, intervalMs: interval, ...stats })))
-          module.exports = { before, observe, attach, isStopped: () => stopped }
+          process.on('exit',()=>console.log('[TVPASSPORT HTTP TOTALS] '+JSON.stringify({phase,intervalMs:interval,runRequests:state.runRequests,run429s:state.run429s,elapsedSeconds:Math.round((Date.now()-started)/1000),...stats})))
+          module.exports={before,observe,attach,isStopped:()=>stopped}
           EOFRATE
           cd epg
 
@@ -735,54 +772,300 @@ jobs:
           set -euo pipefail
           python3 config/epg_release.py fetch guides/TVPassport.xml.gz
 
-      - name: Grab TVPassport guide
+      - name: Prepare adaptive TVPassport daily scrape
         run: |
-          cat > "$RUNNER_TEMP/epg-scrape-progress.cjs" <<'PROGRESSEOF'
-          const readline = require('readline')
-          const started = Date.now()
-          const label = process.argv[2] || 'schedule'
-          const seen = new Set()
-          let total = 0, lastLog = 0, current = ''
-          function duration(s) {
-            s = Math.max(0, Math.round(s))
-            return [Math.floor(s / 3600), Math.floor(s / 60) % 60, s % 60]
-              .map(n => String(n).padStart(2, '0')).join(':')
-          }
-          function report(force = false) {
-            const now = Date.now()
-            if (!force && now - lastLog < 10000) return
-            lastLog = now
-            const elapsed = (now - started) / 1000
-            if (!total) {
-              console.log(`[SCRAPE ${label} PROGRESS] waiting for channel/day results | elapsed ${duration(elapsed)} | ETA calculating`)
-              return
-            }
-            const completed = Math.min(seen.size, total)
-            const ratio = completed / total
-            const n = Math.floor(ratio * 24)
-            const eta = completed >= total ? '00:00:00' : completed && elapsed >= 3
-              ? duration(elapsed / completed * (total - completed)) : 'calculating'
-            console.log(`[SCRAPE ${label} PROGRESS] [${'#'.repeat(n)}${'-'.repeat(24 - n)}] ${(ratio * 100).toFixed(1)}% ${completed}/${total} | elapsed ${duration(elapsed)} | ETA ${eta}${current ? ' | ' + current : ''}`)
-          }
-          report(true)
-          const timer = setInterval(() => report(true), 15000)
-          timer.unref()
-          const lines = readline.createInterface({ input: process.stdin, crlfDelay: Infinity })
-          lines.on('line', line => {
-            console.log(line)
-            const clean = line.replace(/\x1b\[[0-9;]*m/g, '')
-            const m = clean.match(/\[(\d+)\/(\d+)\]/)
-            if (!m) return
-            const index = Number(m[1]), expected = Number(m[2])
-            if (expected < 1 || index < 1 || index > expected) return
-            if (total && total !== expected) seen.clear()
-            total = expected
-            seen.add(index)
-            current = clean.slice(m.index + m[0].length).trim()
-            report()
-          })
-          lines.on('close', () => { clearInterval(timer); report(true) })
-          PROGRESSEOF
+          cat > "$RUNNER_TEMP/tvpassport-adaptive-schedule.py" <<'PYDAILY'
+          import argparse, copy, datetime as dt, gzip, json, os, re, signal, subprocess, tempfile, threading, time
+          import xml.etree.ElementTree as ET
+          from collections import defaultdict
+          from pathlib import Path
+          from zoneinfo import ZoneInfo
+
+          TEMP = Path(os.environ['RUNNER_TEMP'])
+          CACHE = TEMP/'tvpassport-schedule-checkpoints'
+          CACHE.mkdir(parents=True, exist_ok=True)
+          RATE = CACHE/'rate.json'
+          CYCLE = CACHE/'cycle.json'
+          SOURCE = Path('sites/tvpassport.com/festy-tvpassport.channels.xml')
+          GUIDE = Path('../guides')
+          RUN = os.environ['GITHUB_RUN_ID']+':'+os.environ['GITHUB_RUN_ATTEMPT']
+          TTL = 36*3600
+          ROW = re.compile(r'\[\d+/\d+\]\s+(\S+)\s+\(([^)]*)\)\s+-\s+(.+?)\s+-\s+([A-Za-z]{3} \d{1,2}, \d{4})\s+\((\d+) programs?\)')
+          ANSI = re.compile(r'\x1b\[[0-9;]*m')
+          PERMANENT = re.compile(r'\b(?:404|410)\b')
+
+          def read(path, default):
+              try: return json.loads(path.read_text())
+              except (OSError, ValueError): return default
+
+          def save(path, value):
+              tmp = path.with_suffix('.tmp')
+              tmp.write_text(json.dumps(value,ensure_ascii=False,separators=(',',':')))
+              tmp.replace(path)
+
+          def rate():
+              return read(RATE,{})
+
+          def rate_count(state=None):
+              state = rate() if state is None else state
+              return int(state.get('run429s',0)) if state.get('runId')==RUN else 0
+
+          def blocked(state):
+              return max(0,float(state.get('blockedUntil',0))/1000-time.time())
+
+          def key(row):
+              return (row.get('site',''),row.get('lang',''),row.get('xmltv_id') or row.get('site_id'))
+
+          def signature(row):
+              # Station ID, language and XMLTV ID must all match before reusing a result.
+              return json.dumps([*key(row),row.get('site_id')],ensure_ascii=False,separators=(',',':'))
+
+          def stamp(value):
+              text=(value or '').strip()
+              if len(text)==14 and text.isdigit():
+                  return dt.datetime.strptime(text,'%Y%m%d%H%M%S').replace(tzinfo=dt.timezone.utc).timestamp()
+              return dt.datetime.strptime(text,'%Y%m%d%H%M%S %z').timestamp()
+
+          def valid_program(p,cid):
+              try:
+                  return p.tag=='programme' and p.get('channel')==cid and bool((p.findtext('title') or '').strip()) and stamp(p.get('stop'))>stamp(p.get('start'))
+              except (ValueError,TypeError): return False
+
+          def get_context():
+              root=ET.parse(SOURCE).getroot()
+              if root.tag!='channels': raise ValueError('Invalid TVPassport channel source')
+              rows={key(r):r for r in root.findall('channel')}
+              if len(rows)!=len(root.findall('channel')) or len(rows)<100: raise ValueError('Invalid or duplicate channel identifiers')
+              if len({k[2] for k in rows})!=len(rows): raise ValueError('Duplicate XMLTV channel identifiers')
+              cycle=read(CYCLE,{})
+              if cycle.get('run')!=RUN:
+                  today=dt.datetime.now(ZoneInfo('America/New_York')).date()
+                  # Same 15 dates as the existing workflow: yesterday through today+13.
+                  days=[str(today+dt.timedelta(days=i)) for i in range(14)]+[str(today-dt.timedelta(days=1))]
+                  now=time.time()
+                  start=cycle.get('start',0)
+                  if cycle.get('complete') or now-start>TTL or not start: start=now
+                  cycle={'run':RUN,'start':start,'days':days,'complete':False,'stop':False,
+                         'runStarted':now,'attempted':{},'permanent':{}}
+                  save(CYCLE,cycle)
+                  # Only the current schedule horizon and one extra day are retained.
+                  for p in CACHE.glob('day-*.json'):
+                      if p.stem[4:] not in days: p.unlink(missing_ok=True)
+                  print(f'[TVPASSPORT CYCLE] start={dt.datetime.fromtimestamp(start,dt.timezone.utc).isoformat()} days={days[0]}..{days[-2]} (+ yesterday last) intervalMs={rate().get("intervalMs",1500)}',flush=True)
+              return root,rows,cycle
+
+          def dayfile(day): return CACHE/f'day-{day}.json'
+          def get_day(day): return read(dayfile(day),{})
+          def usable(record, row, since=None):
+              if not isinstance(record,dict) or record.get('signature')!=signature(row): return False
+              saved=record.get('saved',0)
+              if saved<time.time()-TTL or (since is not None and saved<since): return False
+              return bool(record.get('programmes')) and bool(record.get('channel'))
+
+          def callback_results(log,day,keys):
+              found={}; pending=None
+              for raw in log:
+                  line=ANSI.sub('',raw);m=ROW.search(line)
+                  if m:
+                      site,lang,cid,date,count=m.groups()
+                      parsed=dt.datetime.strptime(date,'%b %d, %Y').date().isoformat()
+                      k=(site,lang,cid)
+                      if parsed!=day or k not in keys: raise ValueError('Unexpected callback channel or date')
+                      found[k]={'count':int(count),'error':''}
+                      pending=k if int(count)==0 else None
+                  elif pending is not None and 'ERR:' in line:
+                      found[pending]['error']=line.split('ERR:',1)[1].strip()
+                      pending=None
+                  elif pending is not None: pending=None
+              return found
+
+          def scrape_day(day,keys,rows,root,cycle):
+              old_rate=rate()
+              interval=int(old_rate.get('intervalMs',1500))
+              print(f'[DAILY SCRAPE] {day}: {len(keys)} pending pairs | interval={interval} ms | connections=1 | runRequests={old_rate.get("runRequests",0) if old_rate.get("runId")==RUN else 0}',flush=True)
+              with tempfile.TemporaryDirectory(dir=TEMP,prefix='passport-day-') as temp:
+                  output=Path(temp)/'day.xml'
+                  # The engine expects a channel-list path relative to its working directory.
+                  source=Path(f'tvpassport-adaptive-{os.getpid()}.channels.xml')
+                  subset=ET.Element('channels',root.attrib)
+                  for k in keys: subset.append(copy.deepcopy(rows[k]))
+                  ET.ElementTree(subset).write(source,encoding='utf-8',xml_declaration=True)
+                  env=os.environ.copy()
+                  env.update(CURR_DATE=day+'T12:00:00Z',TVPASSPORT_PHASE='daily-'+day,TVPASSPORT_SCHEDULE_TIMEOUT='45000')
+                  log=[]; count=0; timed_out=False; started=time.monotonic()
+                  try:
+                      cmd=['npm','run','grab','--',f'--channels={source}',f'--output={output}','--days=1','--maxConnections=1']
+                      proc=subprocess.Popen(cmd,env=env,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True,errors='replace',start_new_session=True,bufsize=1)
+                      def terminate():
+                          nonlocal timed_out
+                          timed_out=True
+                          try: os.killpg(proc.pid,signal.SIGKILL)
+                          except ProcessLookupError: pass
+                      timer=threading.Timer(max(900,len(keys)*interval/1000+300),terminate);timer.start()
+                      try:
+                          for line in proc.stdout:
+                              log.append(line)
+                              if ROW.search(ANSI.sub('',line)):
+                                  count+=1
+                                  if count%20==0 or count==len(keys):
+                                      elapsed=time.monotonic()-started; fraction=min(1,count/len(keys)); bar='#'*int(fraction*24)+'-'*(24-int(fraction*24))
+                                      eta=elapsed/max(1,count)*max(0,len(keys)-count)
+                                      print(f'[DAILY PROGRESS] {day} [{bar}] {fraction*100:.1f}% {count}/{len(keys)} callbacks | elapsed={elapsed:.0f}s ETA={eta:.0f}s',flush=True)
+                              if '[TVPASSPORT HTTP ' in line: print(line.rstrip(),flush=True)
+                          proc.wait()
+                      finally: timer.cancel()
+                  finally: source.unlink(missing_ok=True)
+                  if timed_out: print(f'[DAILY SCRAPE] {day}: engine time budget exceeded',flush=True)
+                  found=callback_results(log,day,set(keys))
+                  if not output.is_file():
+                      print(f'[DAILY SCRAPE] {day}: no valid XML produced; no pairs checkpointed',flush=True)
+                      return 0, set()
+                  xml=ET.parse(output).getroot()
+                  if xml.tag!='tv': raise ValueError('Invalid daily XMLTV')
+                  allowed={k[2] for k in keys}
+                  channels={c.get('id'):ET.tostring(c,encoding='unicode') for c in xml.findall('channel')}
+                  programs=defaultdict(list)
+                  for p in xml.findall('programme'):
+                      cid=p.get('channel')
+                      if cid not in allowed: raise ValueError('Unexpected XMLTV channel in daily output')
+                      if valid_program(p,cid): programs[cid].append(ET.tostring(p,encoding='unicode'))
+                  cache=get_day(day);saved=0;permanent=set()
+                  for k,result in found.items():
+                      sid=signature(rows[k]);cid=k[2]
+                      if result['count']>0 and channels.get(cid) and programs[cid]:
+                          cache[sid]={'signature':sid,'saved':time.time(),'run':RUN,'channel':channels[cid],'programmes':programs[cid]}
+                          saved+=1
+                      elif PERMANENT.search(result['error']): permanent.add(sid)
+                  save(dayfile(day),cache)
+                  print(f'[DAILY CHECKPOINT] {day}: newly saved={saved}, callbacks={len(found)}, permanent errors={len(permanent)}, pending={len(keys)-saved-len(permanent)}',flush=True)
+                  return saved,permanent
+
+          def run_batch(batch, recovery=False):
+              root,rows,cycle=get_context()
+              if cycle.get('stop'):
+                  print('[TVPASSPORT] Deferred by earlier batch; using saved checkpoints.',flush=True); return
+              if os.environ.get('GITHUB_OUTPUT'):
+                  with open(os.environ['GITHUB_OUTPUT'],'a') as f: f.write('checkpoint=true\n')
+              for day in cycle['days'][batch:batch+1]:
+                  attempted=cycle['attempted'].setdefault(day,{})
+                  permanent=set(cycle['permanent'].get(day,[]))
+                  while True:
+                      state=rate()
+                      if rate_count(state)>=2:
+                          cycle['stop']=True;save(CYCLE,cycle)
+                          print('[TVPASSPORT] Second 429; deferring remaining work to next run after cooldown.',flush=True);return
+                      delay=blocked(state)
+                      if delay>900 or time.time()-cycle['runStarted']>2.5*3600:
+                          cycle['stop']=True;save(CYCLE,cycle)
+                          print('[TVPASSPORT] Extended cooldown or run budget reached; deferring without further requests.',flush=True);return
+                      if delay:
+                          print(f'[TVPASSPORT COOLDOWN] Waiting {delay:.0f}s; next interval {state.get("intervalMs",1500)} ms',flush=True)
+                          time.sleep(delay+1)
+                      cache=get_day(day)
+                      # Successful pairs are never re-requested in the same cycle.
+                      keys=[k for k,row in rows.items() if not usable(cache.get(signature(row)),row,cycle['start']) and signature(row) not in permanent and attempted.get(signature(row),0)<2]
+                      if not keys: break
+                      before=rate_count()
+                      try: saved,failed=scrape_day(day,keys,rows,root,cycle)
+                      except (ValueError,ET.ParseError,OSError) as e:
+                          print(f'[DAILY SCRAPE] {day}: invalid result; preserving previous checkpoints: {e}',flush=True)
+                          saved,failed=0,set()
+                      permanent.update(failed);cycle['permanent'][day]=sorted(permanent)
+                      # A rate-limit interruption did not send every queued pair. Do not spend
+                      # their ordinary transient retry budget on locally skipped requests.
+                      if rate_count()==before:
+                          for k in keys:
+                              sid=signature(rows[k]);attempted[sid]=attempted.get(sid,0)+1
+                      save(CYCLE,cycle)
+                      # Checkpoint remotely before a cooldown, not only after it.
+                      if rate_count()>before and not recovery:
+                          if os.environ.get('GITHUB_OUTPUT'):
+                              with open(os.environ['GITHUB_OUTPUT'],'a') as f: f.write('interrupted=true\n')
+                          print('[TVPASSPORT] Rate benchmark saved locally; upload checkpoint before cooldown and targeted recovery.',flush=True)
+                          return
+                  cache=get_day(day)
+                  done=sum(usable(cache.get(signature(row)),row,cycle['start']) for row in rows.values())
+                  print(f'[DAY COVERAGE] {day}: {done}/{len(rows)} fresh in current cycle, permanent={len(permanent)}',flush=True)
+
+          def assemble():
+              _,rows,cycle=get_context()
+              guide=ET.Element('tv')
+              old={}
+              prev=GUIDE/'TVPassport.previous.xml'
+              if prev.exists():
+                  p=ET.parse(prev).getroot();guide.attrib.update(p.attrib)
+                  old={c.get('id'):c for c in p.findall('channel')}
+              chosen_channels={}; all_programs=defaultdict(list)
+              current=nowrun=cached=older=0
+              missing_without_known_404=0
+              for day in cycle['days']:
+                  data=get_day(day); dc=dn=dr=do=0
+                  for k,row in rows.items():
+                      rec=data.get(signature(row))
+                      if not usable(rec,row):
+                          if signature(row) not in cycle['permanent'].get(day,[]): missing_without_known_404+=1
+                          continue
+                      cid=k[2]; saved=rec['saved']
+                      try:
+                          chan=ET.fromstring(rec['channel'])
+                          progs=[ET.fromstring(p) for p in rec['programmes']]
+                          if chan.tag!='channel' or chan.get('id')!=cid or not all(valid_program(p,cid) for p in progs):continue
+                      except (ValueError,TypeError,ET.ParseError):continue
+                      if cid not in chosen_channels or saved>chosen_channels[cid][0]: chosen_channels[cid]=(saved,chan)
+                      all_programs[cid].extend((saved,day,p) for p in progs)
+                      if rec.get('run')==RUN:dn+=1
+                      elif saved>=cycle['start']:dr+=1
+                      else:do+=1
+                      if saved>=cycle['start']:dc+=1
+                  current+=dc;nowrun+=dn;cached+=dr;older+=do
+                  print(f'[COVERAGE] {day}: fresh this run={dn}, resumed this cycle={dr}, older checkpoints={do}, missing={len(rows)-dn-dr-do}',flush=True)
+              if not all_programs:
+                  raise SystemExit('No usable schedule checkpoint; refusing to replace last published guide.')
+              for k,row in rows.items():
+                  cid=k[2]
+                  if cid in chosen_channels: channel=chosen_channels[cid][1]
+                  elif cid in old:channel=old[cid]
+                  else:
+                      channel=ET.Element('channel',{'id':cid})
+                      ET.SubElement(channel,'display-name').text=(row.text or cid).strip()
+                  guide.append(copy.deepcopy(channel))
+              collisions=0
+              for cid,items in all_programs.items():
+                  exact=set();selected=[]
+                  # Preserve newest successful schedule where adjacent date windows overlap.
+                  for saved,day,p in sorted(items,key=lambda x:(-x[0],x[1],stamp(x[2].get('start')))):
+                      a,b=stamp(p.get('start')),stamp(p.get('stop'))
+                      if (a,b) in exact:continue
+                      if any(d!=day and a<end and b>start for start,end,d,_ in selected):
+                          collisions+=1;continue
+                      exact.add((a,b));selected.append((a,b,day,p))
+                  for _,_,_,p in sorted(selected,key=lambda x:(x[0],x[1])):guide.append(p)
+              total=len(rows)*len(cycle['days'])
+              guide_path=GUIDE/'TVPassport.xml';tmp=guide_path.with_suffix('.tmp')
+              ET.indent(guide,space='  ')
+              ET.ElementTree(guide).write(tmp,encoding='utf-8',xml_declaration=True)
+              ET.parse(tmp);tmp.replace(guide_path)
+              print(f'[TVPASSPORT FRESH COVERAGE] requested={total}, fresh_this_run={nowrun}, resumed_this_cycle={cached}, older_checkpoints={older}, missing={total-nowrun-cached-older}, cycle_coverage={current}/{total}, output_programmes={len(guide.findall("programme"))}, overlap_conflicts={collisions}',flush=True)
+              permanent=sum(len(v) for v in cycle['permanent'].values())
+              cycle['complete']=current==total or current+permanent==total
+              state=rate()
+              # Gradual conservative recovery only after two fully successful, substantial cycles.
+              if cycle['complete'] and current>=total-len(rows) and not rate_count(state) and state.get('runId')==RUN and state.get('runRequests',0)>=400:
+                  state['cleanCycles']=int(state.get('cleanCycles',0))+1
+                  if state['cleanCycles']>=2:
+                      state['intervalMs']=max(1000,round(int(state.get('intervalMs',1500))*0.9))
+                      state['cleanCycles']=0
+              elif rate_count(state):state['cleanCycles']=0
+              save(RATE,state);save(CYCLE,cycle)
+              print('[TVPASSPORT NEXT RUN] '+json.dumps({'intervalMs':state.get('intervalMs',1500),'run429s':rate_count(state),'cleanCycles':state.get('cleanCycles',0),'cycleComplete':cycle['complete'],'lastBenchmark':(state.get('events') or [None])[-1]}),flush=True)
+              if missing_without_known_404 and not prev.exists():
+                  raise SystemExit(f'{missing_without_known_404} channel/day pairs still lack usable schedule data and no local previous guide exists; preserving published guide until checkpoint coverage is sufficient.')
+
+          if __name__=='__main__':
+              p=argparse.ArgumentParser();p.add_argument('mode',choices=['batch','recover','assemble']);p.add_argument('batch',type=int,nargs='?',default=0);a=p.parse_args()
+              if a.mode in ('batch','recover'):run_batch(a.batch,recovery=a.mode=='recover')
+              else:assemble()
+          PYDAILY
 
           cd epg
           python3 - <<'PYHOOK'
@@ -796,20 +1079,6 @@ jobs:
           p.write_text(s.replace(anchor, hook + anchor, 1))
           PYHOOK
 
-          # If slug normalization hit a 429, honor its cooldown before starting.
-          python3 - <<'PYWAIT'
-          import json, os, time
-          from pathlib import Path
-          state = Path(os.environ['RUNNER_TEMP']) / 'tvpassport-rate-state.json'
-          if state.exists():
-              delay = max(0, float(json.loads(state.read_text())['blockedUntil']) / 1000 - time.time())
-              if delay > 600:
-                  raise SystemExit('TVPassport requested an extended cooldown; leaving the published guide intact')
-              if delay:
-                  print(f'[TVPASSPORT COOLDOWN] Waiting {delay:.0f}s after slug rate limit', flush=True)
-                  time.sleep(delay + 1)
-          PYWAIT
-
           if [ -s ../guides/TVPassport.xml.gz ]; then
             gzip -dc ../guides/TVPassport.xml.gz > ../guides/TVPassport.previous.xml
           elif [ -s ../guides/TVPassport.xml ]; then
@@ -817,345 +1086,462 @@ jobs:
           fi
 
           rm -f ../guides/TVPassport.xml
-          rm -f ../guides/TVPassport.pass*.xml
-          rm -f ../guides/TVPassport.pass*.log
-          rm -f ../guides/TVPassport.pass*.count
 
-          run_pass() {
-            PASS_NAME="$1"
-            MAX_CONNECTIONS="$2"
-            SCHEDULE_TIMEOUT="$3"
+      - name: Save TVPassport schedule checkpoints (initial rate state)
+        if: ${{ always() && !cancelled() }}
+        uses: actions/cache/save@v4
+        continue-on-error: true
+        with:
+          path: ${{ runner.temp }}/tvpassport-schedule-checkpoints
+          key: tvpassport-schedule-v2-${{ runner.os }}-${{ github.run_id }}-${{ github.run_attempt }}-initial
 
-            echo ""
-            echo "============================================================"
-            echo "Starting $PASS_NAME"
-            echo "maxConnections=$MAX_CONNECTIONS"
-            echo "TVPASSPORT_SCHEDULE_TIMEOUT=$SCHEDULE_TIMEOUT"
-            echo "============================================================"
+      - name: Scrape TVPassport day 1 with adaptive rate
+        id: passport_day_1
+        run: |
+          cd epg
+          python3 "$RUNNER_TEMP/tvpassport-adaptive-schedule.py" batch 0
 
-            export TVPASSPORT_SCHEDULE_TIMEOUT="$SCHEDULE_TIMEOUT"
-            export TVPASSPORT_PHASE="$PASS_NAME"
-            export TVPASSPORT_MIN_INTERVAL_MS=250
+      - name: Save TVPassport schedule checkpoints (day 1)
+        if: ${{ always() && !cancelled() && steps.passport_day_1.outputs.checkpoint == 'true' }}
+        uses: actions/cache/save@v4
+        continue-on-error: true
+        with:
+          path: ${{ runner.temp }}/tvpassport-schedule-checkpoints
+          key: tvpassport-schedule-v2-${{ runner.os }}-${{ github.run_id }}-${{ github.run_attempt }}-day-01
 
-            EASTERN_YESTERDAY=$(TZ=America/New_York date -d 'yesterday' +%Y-%m-%d)
+      - name: Honor cooldown and resume TVPassport day 1
+        if: ${{ steps.passport_day_1.outputs.interrupted == 'true' }}
+        id: passport_recover_1
+        run: |
+          cd epg
+          python3 "$RUNNER_TEMP/tvpassport-adaptive-schedule.py" recover 0
 
-            echo "Starting guide from: $EASTERN_YESTERDAY"
-            export CURR_DATE="${EASTERN_YESTERDAY}T12:00:00Z"
+      - name: Save TVPassport schedule checkpoints (day 1 recovery)
+        if: ${{ always() && !cancelled() && steps.passport_recover_1.outputs.checkpoint == 'true' }}
+        uses: actions/cache/save@v4
+        continue-on-error: true
+        with:
+          path: ${{ runner.temp }}/tvpassport-schedule-checkpoints
+          key: tvpassport-schedule-v2-${{ runner.os }}-${{ github.run_id }}-${{ github.run_attempt }}-day-01-recovery
 
-            set +e
-            npm run grab -- \
-              --channels=sites/tvpassport.com/festy-tvpassport.channels.xml \
-              --output="../guides/TVPassport.${PASS_NAME}.xml" \
-              --days=15 \
-              --maxConnections="$MAX_CONNECTIONS" \
-              2>&1 | tee "../guides/TVPassport.${PASS_NAME}.log" | node "$RUNNER_TEMP/epg-scrape-progress.cjs" "$PASS_NAME"
+      - name: Scrape TVPassport day 2 with adaptive rate
+        id: passport_day_2
+        run: |
+          cd epg
+          python3 "$RUNNER_TEMP/tvpassport-adaptive-schedule.py" batch 1
 
-            STATUS=${PIPESTATUS[0]}
-            set -e
+      - name: Save TVPassport schedule checkpoints (day 2)
+        if: ${{ always() && !cancelled() && steps.passport_day_2.outputs.checkpoint == 'true' }}
+        uses: actions/cache/save@v4
+        continue-on-error: true
+        with:
+          path: ${{ runner.temp }}/tvpassport-schedule-checkpoints
+          key: tvpassport-schedule-v2-${{ runner.os }}-${{ github.run_id }}-${{ github.run_attempt }}-day-02
 
-            if [ "$STATUS" -ne 0 ]; then
-              echo "$PASS_NAME exited with status $STATUS"
-            fi
+      - name: Honor cooldown and resume TVPassport day 2
+        if: ${{ steps.passport_day_2.outputs.interrupted == 'true' }}
+        id: passport_recover_2
+        run: |
+          cd epg
+          python3 "$RUNNER_TEMP/tvpassport-adaptive-schedule.py" recover 1
 
-            if [ ! -f "../guides/TVPassport.${PASS_NAME}.xml" ]; then
-              echo "$PASS_NAME did not create an XML file"
-              echo "0" > "../guides/TVPassport.${PASS_NAME}.programmes.count"
-              echo "0" > "../guides/TVPassport.${PASS_NAME}.descriptions.count"
-              echo "999999" > "../guides/TVPassport.${PASS_NAME}.issues.count"
-              return 0
-            fi
+      - name: Save TVPassport schedule checkpoints (day 2 recovery)
+        if: ${{ always() && !cancelled() && steps.passport_recover_2.outputs.checkpoint == 'true' }}
+        uses: actions/cache/save@v4
+        continue-on-error: true
+        with:
+          path: ${{ runner.temp }}/tvpassport-schedule-checkpoints
+          key: tvpassport-schedule-v2-${{ runner.os }}-${{ github.run_id }}-${{ github.run_attempt }}-day-02-recovery
 
-            PR=$(grep -c '<programme ' "../guides/TVPassport.${PASS_NAME}.xml" || true)
-            DESC=$(grep -c '<desc ' "../guides/TVPassport.${PASS_NAME}.xml" || true)
+      - name: Scrape TVPassport day 3 with adaptive rate
+        id: passport_day_3
+        run: |
+          cd epg
+          python3 "$RUNNER_TEMP/tvpassport-adaptive-schedule.py" batch 2
 
-            ISSUE_COUNT=$(grep -Eic 'ERR:|timeout|programs=0|ECONNABORTED|ETIMEDOUT|ECONNRESET|ENOTFOUND|EAI_AGAIN| 408 | 429 | 500 | 502 | 503 | 504 ' "../guides/TVPassport.${PASS_NAME}.log" || true)
+      - name: Save TVPassport schedule checkpoints (day 3)
+        if: ${{ always() && !cancelled() && steps.passport_day_3.outputs.checkpoint == 'true' }}
+        uses: actions/cache/save@v4
+        continue-on-error: true
+        with:
+          path: ${{ runner.temp }}/tvpassport-schedule-checkpoints
+          key: tvpassport-schedule-v2-${{ runner.os }}-${{ github.run_id }}-${{ github.run_attempt }}-day-03
 
-            echo "$PR" > "../guides/TVPassport.${PASS_NAME}.programmes.count"
-            echo "$DESC" > "../guides/TVPassport.${PASS_NAME}.descriptions.count"
-            echo "$ISSUE_COUNT" > "../guides/TVPassport.${PASS_NAME}.issues.count"
+      - name: Honor cooldown and resume TVPassport day 3
+        if: ${{ steps.passport_day_3.outputs.interrupted == 'true' }}
+        id: passport_recover_3
+        run: |
+          cd epg
+          python3 "$RUNNER_TEMP/tvpassport-adaptive-schedule.py" recover 2
 
-            echo "$PASS_NAME programmes: $PR"
-            echo "$PASS_NAME descriptions: $DESC"
-            echo "$PASS_NAME possible issues: $ISSUE_COUNT"
-          }
+      - name: Save TVPassport schedule checkpoints (day 3 recovery)
+        if: ${{ always() && !cancelled() && steps.passport_recover_3.outputs.checkpoint == 'true' }}
+        uses: actions/cache/save@v4
+        continue-on-error: true
+        with:
+          path: ${{ runner.temp }}/tvpassport-schedule-checkpoints
+          key: tvpassport-schedule-v2-${{ runner.os }}-${{ github.run_id }}-${{ github.run_attempt }}-day-03-recovery
 
-          run_pass "pass1-fast" 8 30000
+      - name: Scrape TVPassport day 4 with adaptive rate
+        id: passport_day_4
+        run: |
+          cd epg
+          python3 "$RUNNER_TEMP/tvpassport-adaptive-schedule.py" batch 3
 
-          # Never re-scrape the entire source because of isolated transient errors.
-          # The original successful XML is the authoritative baseline.
-          test -s "../guides/TVPassport.pass1-fast.xml"
-          cp "../guides/TVPassport.pass1-fast.xml" "../guides/TVPassport.xml"
-          python3 - "sites/tvpassport.com/festy-tvpassport.channels.xml" "../guides/TVPassport.pass1-fast.log" "../guides/TVPassport.xml" 4 TVPASSPORT_SCHEDULE_TIMEOUT 45000 <<'PYTARGET'
-          import bisect
-          import copy
-          import datetime as dt
-          import pathlib
-          import xml.etree.ElementTree as ET
-          from collections import defaultdict
+      - name: Save TVPassport schedule checkpoints (day 4)
+        if: ${{ always() && !cancelled() && steps.passport_day_4.outputs.checkpoint == 'true' }}
+        uses: actions/cache/save@v4
+        continue-on-error: true
+        with:
+          path: ${{ runner.temp }}/tvpassport-schedule-checkpoints
+          key: tvpassport-schedule-v2-${{ runner.os }}-${{ github.run_id }}-${{ github.run_attempt }}-day-04
 
-          def stamp(value):
-              value = (value or '').strip()
-              try:
-                  return dt.datetime.strptime(value, '%Y%m%d%H%M%S %z').timestamp()
-              except ValueError:
-                  if len(value) == 14 and value.isdigit():
-                      return dt.datetime.strptime(value, '%Y%m%d%H%M%S').replace(tzinfo=dt.timezone.utc).timestamp()
-                  raise
+      - name: Honor cooldown and resume TVPassport day 4
+        if: ${{ steps.passport_day_4.outputs.interrupted == 'true' }}
+        id: passport_recover_4
+        run: |
+          cd epg
+          python3 "$RUNNER_TEMP/tvpassport-adaptive-schedule.py" recover 3
 
-          def interval(p):
-              a, b = stamp(p.get('start')), stamp(p.get('stop'))
-              if b <= a or not p.get('channel'):
-                  raise ValueError('Invalid programme interval')
-              return a, b
+      - name: Save TVPassport schedule checkpoints (day 4 recovery)
+        if: ${{ always() && !cancelled() && steps.passport_recover_4.outputs.checkpoint == 'true' }}
+        uses: actions/cache/save@v4
+        continue-on-error: true
+        with:
+          path: ${{ runner.temp }}/tvpassport-schedule-checkpoints
+          key: tvpassport-schedule-v2-${{ runner.os }}-${{ github.run_id }}-${{ github.run_attempt }}-day-04-recovery
 
-          def title(p):
-              return ' '.join((p.findtext('title') or '').casefold().split())
+      - name: Scrape TVPassport day 5 with adaptive rate
+        id: passport_day_5
+        run: |
+          cd epg
+          python3 "$RUNNER_TEMP/tvpassport-adaptive-schedule.py" batch 4
 
-          def populated(x):
-              if x.tag in ('desc','sub-title','episode-num','date','category'):
-                  return bool((x.text or '').strip())
-              return bool((x.text or '').strip() or x.attrib or len(x))
+      - name: Save TVPassport schedule checkpoints (day 5)
+        if: ${{ always() && !cancelled() && steps.passport_day_5.outputs.checkpoint == 'true' }}
+        uses: actions/cache/save@v4
+        continue-on-error: true
+        with:
+          path: ${{ runner.temp }}/tvpassport-schedule-checkpoints
+          key: tvpassport-schedule-v2-${{ runner.os }}-${{ github.run_id }}-${{ github.run_attempt }}-day-05
 
-          def merge(base_path, donors):
-              base_path = pathlib.Path(base_path)
-              base = ET.parse(base_path)
-              root = base.getroot()
-              if root.tag != 'tv':
-                  raise ValueError('Invalid baseline XMLTV')
-              channels = {c.get('id'): c for c in root.findall('channel')}
-              exact = {}
-              rows = defaultdict(list)
-              for p in root.findall('programme'):
-                  a,b = interval(p)
-                  cid = p.get('channel')
-                  rows[cid].append((a,b,p))
-                  exact.setdefault((cid,a,b), p)
-              starts, ends = {}, {}
-              for cid, r in rows.items():
-                  r.sort(key=lambda x:(x[0],x[1]))
-                  starts[cid] = [x[0] for x in r]
-                  max_end = float('-inf')
-                  ends[cid] = []
-                  for _, b, _ in r:
-                      max_end = max(max_end,b)
-                      ends[cid].append(max_end)
-              added = filled = conflicts = dup = 0
-              for donor_path in donors:
-                  try:
-                      other = ET.parse(donor_path).getroot()
-                      if other.tag != 'tv':
-                          raise ValueError('Invalid donor XMLTV')
-                  except (OSError, ET.ParseError, ValueError) as e:
-                      print(f'[SCHEDULE MERGE] Skipping invalid donor {donor_path}: {e}', flush=True)
-                      continue
-                  other_channels = {c.get('id'): c for c in other.findall('channel')}
-                  for p in other.findall('programme'):
-                      try:
-                          a,b = interval(p)
-                      except ValueError:
-                          conflicts += 1
-                          continue
-                      cid = p.get('channel')
-                      if not title(p):
-                          conflicts += 1
-                          continue
-                      k = (cid,a,b)
-                      existing = exact.get(k)
-                      if existing is not None:
-                          dup += 1
-                          if title(existing) == title(p):
-                              # Preserve all populated baseline metadata. Only copy an
-                              # entire missing field from the exact same titled airing.
-                              for tag in ('desc','sub-title','episode-num','date','category','icon','rating','credits'):
-                                  current = existing.findall(tag)
-                                  source = [x for x in p.findall(tag) if populated(x)]
-                                  if source and not any(populated(x) for x in current):
-                                      for x in current:
-                                          existing.remove(x)
-                                      for x in source:
-                                          existing.append(copy.deepcopy(x))
-                                      filled += 1
-                          else:
-                              conflicts += 1
-                          continue
-                      s = starts.setdefault(cid, [])
-                      e = ends.setdefault(cid, [])
-                      r = rows[cid]
-                      i = bisect.bisect_left(s, b)
-                      if i and e[i-1] > a:
-                          conflicts += 1
-                          continue
-                      if cid not in channels:
-                          channel = other_channels.get(cid)
-                          if channel is None:
-                              conflicts += 1
-                              continue
-                          channel = copy.deepcopy(channel)
-                          root.insert(len(root.findall('channel')), channel)
-                          channels[cid] = channel
-                      new = copy.deepcopy(p)
-                      root.append(new)
-                      exact[k] = new
-                      j = bisect.bisect_right(s, a)
-                      s.insert(j,a)
-                      r.insert(j,(a,b,new))
-                      e.insert(j,b)
-                      prev = e[j-1] if j else float('-inf')
-                      for idx in range(j,len(r)):
-                          prev = max(prev,r[idx][1])
-                          e[idx] = prev
-                      added += 1
-              print(f'[SCHEDULE MERGE] recovered listings={added} missing fields={filled} duplicates={dup} conflicts skipped={conflicts}', flush=True)
-              if added or filled:
-                  programmes = root.findall('programme')
-                  for p in programmes:
-                      root.remove(p)
-                  programmes.sort(key=lambda p:(p.get('channel'),interval(p)[0],interval(p)[1]))
-                  root.extend(programmes)
-                  ET.indent(base, space='  ')
-                  tmp = base_path.with_suffix('.merge.tmp')
-                  base.write(tmp, encoding='utf-8', xml_declaration=True)
-                  ET.parse(tmp)
-                  tmp.replace(base_path)
-              return added,filled
+      - name: Honor cooldown and resume TVPassport day 5
+        if: ${{ steps.passport_day_5.outputs.interrupted == 'true' }}
+        id: passport_recover_5
+        run: |
+          cd epg
+          python3 "$RUNNER_TEMP/tvpassport-adaptive-schedule.py" recover 4
 
-          import os
-          import re
-          import sys
-          import subprocess
-          import tempfile
-          import time
-          from pathlib import Path
-          from collections import defaultdict
-          from datetime import datetime
-          import xml.etree.ElementTree as ET
+      - name: Save TVPassport schedule checkpoints (day 5 recovery)
+        if: ${{ always() && !cancelled() && steps.passport_recover_5.outputs.checkpoint == 'true' }}
+        uses: actions/cache/save@v4
+        continue-on-error: true
+        with:
+          path: ${{ runner.temp }}/tvpassport-schedule-checkpoints
+          key: tvpassport-schedule-v2-${{ runner.os }}-${{ github.run_id }}-${{ github.run_attempt }}-day-05-recovery
 
-          # The grabber prints one callback result followed immediately by its error.
-          # Only empty schedule requests with a transient callback error are retried.
-          ROW = re.compile(r'\[\d+/\d+\]\s+(\S+)\s+\(([^)]*)\)\s+-\s+(.+?)\s+-\s+([A-Za-z]{3} \d{1,2}, \d{4})\s+\((\d+) programs?\)')
-          ANSI = re.compile(r'\x1b\[[0-9;]*m')
-          TRANSIENT = re.compile(r'TVPASSPORT_COOLDOWN|\b(?:408|429|500|502|503|504)\b|ECONNABORTED|ETIMEDOUT|ECONNRESET|ENOTFOUND|EAI_AGAIN|timeout|timed out|socket hang up|network error',re.I)
-          PERMANENT = re.compile(r'\b(?:400|401|403|404|410)\b')
+      - name: Scrape TVPassport day 6 with adaptive rate
+        id: passport_day_6
+        run: |
+          cd epg
+          python3 "$RUNNER_TEMP/tvpassport-adaptive-schedule.py" batch 5
 
-          def parse_failures(log):
-              results = {}
-              pending = None
-              for raw in log.splitlines():
-                  line = ANSI.sub('',raw)
-                  m = ROW.search(line)
-                  if m:
-                      site,lang,cid,day,count = m.groups()
-                      date = datetime.strptime(day,'%b %d, %Y').strftime('%Y-%m-%d')
-                      pending = (site,lang,cid,date) if int(count)==0 else None
-                      # A later success of this exact key always cancels a failure.
-                      if int(count)>0:
-                          results[(site,lang,cid,date)] = None
-                      continue
-                  if pending and 'ERR:' in line:
-                      if pending not in results:
-                          err = line.split('ERR:',1)[1].strip()
-                          if TRANSIENT.search(err) and not PERMANENT.search(err):
-                              results[pending] = err
-                      pending = None
-                  elif pending:
-                      # Callback lines are synchronous and adjacent; never attribute
-                      # unrelated detail errors to schedule requests.
-                      pending = None
-              return {k:v for k,v in results.items() if v is not None}
+      - name: Save TVPassport schedule checkpoints (day 6)
+        if: ${{ always() && !cancelled() && steps.passport_day_6.outputs.checkpoint == 'true' }}
+        uses: actions/cache/save@v4
+        continue-on-error: true
+        with:
+          path: ${{ runner.temp }}/tvpassport-schedule-checkpoints
+          key: tvpassport-schedule-v2-${{ runner.os }}-${{ github.run_id }}-${{ github.run_attempt }}-day-06
 
-          def recover(source, log, baseline, concurrency, timeout_env, timeout_ms):
-              root = ET.parse(source).getroot()
-              if root.tag != 'channels':
-                  raise ValueError('Invalid input channel list')
-              source_rows = defaultdict(list)
-              for row in root.findall('channel'):
-                  key = (row.get('site',''),row.get('lang',''), row.get('xmltv_id') or row.get('site_id'))
-                  source_rows[key].append(row)
-              failures = parse_failures(Path(log).read_text(encoding='utf-8',errors='replace'))
-              groups = defaultdict(set)
-              unknown = 0
-              import json
-              rate_state = Path(os.environ['RUNNER_TEMP']) / 'tvpassport-rate-state.json'
-              state = json.loads(rate_state.read_text()) if rate_state.exists() else {}
-              rate_limited = any(re.search(r'\b429\b|TVPASSPORT_COOLDOWN',error) for error in failures.values()) or float(state.get('blockedUntil', 0)) > time.time() * 1000
-              for (site,lang,cid,day),err in failures.items():
-                  if (site,lang,cid) in source_rows:
-                      groups[day].add((site,lang,cid))
-                  else:
-                      unknown += 1
-              print(f'[TARGETED RECOVERY] transient failed pairs={len(failures)} unknown={unknown} retry days={len(groups)}',flush=True)
-              if not groups:
-                  return
-              # Retry each affected pair at most once. Explicit 429 gets a cooldown;
-              # stop if still limited rather than repeat the complete schedule.
-              limit = 1 if rate_limited else concurrency
-              if rate_limited:
-                  remaining_cooldown = max(0, float(state.get('blockedUntil', 0)) / 1000 - time.time())
-                  if not state:
-                      remaining_cooldown = 300
-                  if remaining_cooldown > 600:
-                      print('[TARGETED RECOVERY] Extended provider cooldown; preserving previous listings and deferring retries',flush=True)
-                      return
-                  print(f'[TARGETED RECOVERY] Rate limited; waiting {remaining_cooldown:.0f}s before a serial retry',flush=True)
-                  time.sleep(remaining_cooldown + 1)
-              deadline = time.monotonic()+600
-              with tempfile.TemporaryDirectory(prefix='epg-targeted-',dir=os.environ['RUNNER_TEMP']) as tmp:
-                  tmp = Path(tmp)
-                  for i,(day,keys) in enumerate(sorted(groups.items()),1):
-                      remaining = deadline-time.monotonic()
-                      if remaining < 15:
-                          print('[TARGETED RECOVERY] Time budget reached; leaving remaining pairs for the next scheduled run',flush=True)
-                          break
-                      subset = ET.Element('channels')
-                      for key in sorted(keys):
-                          for row in source_rows[key]:
-                              subset.append(copy.deepcopy(row))
-                      # A local, relative path inside epg is accepted by the engine.
-                      source_file = Path(f'targeted-recovery-{os.getpid()}.channels.xml')
-                      out = tmp / f'{i}.xml'
-                      env = os.environ.copy()
-                      env['CURR_DATE'] = day+'T12:00:00Z'
-                      env[timeout_env] = str(timeout_ms)
-                      env['TVPASSPORT_PHASE'] = 'targeted-recovery'
-                      env['TVPASSPORT_MIN_INTERVAL_MS'] = '500' if rate_limited else '250'
-                      print(f'[TARGETED RECOVERY] {i}/{len(groups)} {day}: {len(keys)} failed channel/day pairs, connections={limit}',flush=True)
-                      try:
-                          ET.ElementTree(subset).write(source_file,encoding='utf-8',xml_declaration=True)
-                          r = subprocess.run(['npm','run','grab','--',f'--channels={source_file}',f'--output={out}','--days=1',f'--maxConnections={limit}'],env=env,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True,errors='replace',timeout=min(180,remaining))
-                          retry_log = r.stdout
-                          for line in retry_log.splitlines():
-                              if '[TVPASSPORT HTTP ' in line:
-                                  print(line, flush=True)
-                          # Callback dates must reflect exactly the requested day, and
-                          # IDs must belong to the subset, before accepting the output.
-                          callbacks = [ROW.search(ANSI.sub('',l)) for l in retry_log.splitlines()]
-                          callbacks = [m for m in callbacks if m]
-                          good = bool(callbacks) and all(datetime.strptime(m.group(4),'%b %d, %Y').strftime('%Y-%m-%d') == day and tuple(m.groups()[:3]) in keys for m in callbacks)
-                          if good and out.is_file():
-                              allowed = {key[2] for key in keys}
-                              donor = ET.parse(out).getroot()
-                              if any(p.get('channel') not in allowed for p in donor.findall('programme')):
-                                  raise ValueError('Retry output contained unexpected channel ID')
-                              merge(baseline,[out])
-                          else:
-                              print(f'[TARGETED RECOVERY] No verified retry output (exit={r.returncode})',flush=True)
-                          if any(re.search(r'\b429\b|TVPASSPORT_COOLDOWN',e) for e in parse_failures(retry_log).values()) or '[TVPASSPORT HTTP 429]' in retry_log:
-                              print('[TARGETED RECOVERY] Provider still rate limiting; stopping recovery for this run',flush=True)
-                              break
-                      except subprocess.TimeoutExpired as e:
-                          print(f'[TARGETED RECOVERY] Retry timed out; stopping recovery to avoid repeated delays',flush=True)
-                          break
-                      except (OSError,ET.ParseError,ValueError) as e:
-                          print(f'[TARGETED RECOVERY] Retry failed: {e}',flush=True)
-                      finally:
-                          source_file.unlink(missing_ok=True)
-              print('[TARGETED RECOVERY] Finished; preserving all successful original listings',flush=True)
+      - name: Honor cooldown and resume TVPassport day 6
+        if: ${{ steps.passport_day_6.outputs.interrupted == 'true' }}
+        id: passport_recover_6
+        run: |
+          cd epg
+          python3 "$RUNNER_TEMP/tvpassport-adaptive-schedule.py" recover 5
 
-          if __name__ == '__main__':
-              recover(sys.argv[1],sys.argv[2],sys.argv[3],int(sys.argv[4]),sys.argv[5],int(sys.argv[6]))
-          PYTARGET
+      - name: Save TVPassport schedule checkpoints (day 6 recovery)
+        if: ${{ always() && !cancelled() && steps.passport_recover_6.outputs.checkpoint == 'true' }}
+        uses: actions/cache/save@v4
+        continue-on-error: true
+        with:
+          path: ${{ runner.temp }}/tvpassport-schedule-checkpoints
+          key: tvpassport-schedule-v2-${{ runner.os }}-${{ github.run_id }}-${{ github.run_attempt }}-day-06-recovery
 
-          cd ..
+      - name: Scrape TVPassport day 7 with adaptive rate
+        id: passport_day_7
+        run: |
+          cd epg
+          python3 "$RUNNER_TEMP/tvpassport-adaptive-schedule.py" batch 6
+
+      - name: Save TVPassport schedule checkpoints (day 7)
+        if: ${{ always() && !cancelled() && steps.passport_day_7.outputs.checkpoint == 'true' }}
+        uses: actions/cache/save@v4
+        continue-on-error: true
+        with:
+          path: ${{ runner.temp }}/tvpassport-schedule-checkpoints
+          key: tvpassport-schedule-v2-${{ runner.os }}-${{ github.run_id }}-${{ github.run_attempt }}-day-07
+
+      - name: Honor cooldown and resume TVPassport day 7
+        if: ${{ steps.passport_day_7.outputs.interrupted == 'true' }}
+        id: passport_recover_7
+        run: |
+          cd epg
+          python3 "$RUNNER_TEMP/tvpassport-adaptive-schedule.py" recover 6
+
+      - name: Save TVPassport schedule checkpoints (day 7 recovery)
+        if: ${{ always() && !cancelled() && steps.passport_recover_7.outputs.checkpoint == 'true' }}
+        uses: actions/cache/save@v4
+        continue-on-error: true
+        with:
+          path: ${{ runner.temp }}/tvpassport-schedule-checkpoints
+          key: tvpassport-schedule-v2-${{ runner.os }}-${{ github.run_id }}-${{ github.run_attempt }}-day-07-recovery
+
+      - name: Scrape TVPassport day 8 with adaptive rate
+        id: passport_day_8
+        run: |
+          cd epg
+          python3 "$RUNNER_TEMP/tvpassport-adaptive-schedule.py" batch 7
+
+      - name: Save TVPassport schedule checkpoints (day 8)
+        if: ${{ always() && !cancelled() && steps.passport_day_8.outputs.checkpoint == 'true' }}
+        uses: actions/cache/save@v4
+        continue-on-error: true
+        with:
+          path: ${{ runner.temp }}/tvpassport-schedule-checkpoints
+          key: tvpassport-schedule-v2-${{ runner.os }}-${{ github.run_id }}-${{ github.run_attempt }}-day-08
+
+      - name: Honor cooldown and resume TVPassport day 8
+        if: ${{ steps.passport_day_8.outputs.interrupted == 'true' }}
+        id: passport_recover_8
+        run: |
+          cd epg
+          python3 "$RUNNER_TEMP/tvpassport-adaptive-schedule.py" recover 7
+
+      - name: Save TVPassport schedule checkpoints (day 8 recovery)
+        if: ${{ always() && !cancelled() && steps.passport_recover_8.outputs.checkpoint == 'true' }}
+        uses: actions/cache/save@v4
+        continue-on-error: true
+        with:
+          path: ${{ runner.temp }}/tvpassport-schedule-checkpoints
+          key: tvpassport-schedule-v2-${{ runner.os }}-${{ github.run_id }}-${{ github.run_attempt }}-day-08-recovery
+
+      - name: Scrape TVPassport day 9 with adaptive rate
+        id: passport_day_9
+        run: |
+          cd epg
+          python3 "$RUNNER_TEMP/tvpassport-adaptive-schedule.py" batch 8
+
+      - name: Save TVPassport schedule checkpoints (day 9)
+        if: ${{ always() && !cancelled() && steps.passport_day_9.outputs.checkpoint == 'true' }}
+        uses: actions/cache/save@v4
+        continue-on-error: true
+        with:
+          path: ${{ runner.temp }}/tvpassport-schedule-checkpoints
+          key: tvpassport-schedule-v2-${{ runner.os }}-${{ github.run_id }}-${{ github.run_attempt }}-day-09
+
+      - name: Honor cooldown and resume TVPassport day 9
+        if: ${{ steps.passport_day_9.outputs.interrupted == 'true' }}
+        id: passport_recover_9
+        run: |
+          cd epg
+          python3 "$RUNNER_TEMP/tvpassport-adaptive-schedule.py" recover 8
+
+      - name: Save TVPassport schedule checkpoints (day 9 recovery)
+        if: ${{ always() && !cancelled() && steps.passport_recover_9.outputs.checkpoint == 'true' }}
+        uses: actions/cache/save@v4
+        continue-on-error: true
+        with:
+          path: ${{ runner.temp }}/tvpassport-schedule-checkpoints
+          key: tvpassport-schedule-v2-${{ runner.os }}-${{ github.run_id }}-${{ github.run_attempt }}-day-09-recovery
+
+      - name: Scrape TVPassport day 10 with adaptive rate
+        id: passport_day_10
+        run: |
+          cd epg
+          python3 "$RUNNER_TEMP/tvpassport-adaptive-schedule.py" batch 9
+
+      - name: Save TVPassport schedule checkpoints (day 10)
+        if: ${{ always() && !cancelled() && steps.passport_day_10.outputs.checkpoint == 'true' }}
+        uses: actions/cache/save@v4
+        continue-on-error: true
+        with:
+          path: ${{ runner.temp }}/tvpassport-schedule-checkpoints
+          key: tvpassport-schedule-v2-${{ runner.os }}-${{ github.run_id }}-${{ github.run_attempt }}-day-10
+
+      - name: Honor cooldown and resume TVPassport day 10
+        if: ${{ steps.passport_day_10.outputs.interrupted == 'true' }}
+        id: passport_recover_10
+        run: |
+          cd epg
+          python3 "$RUNNER_TEMP/tvpassport-adaptive-schedule.py" recover 9
+
+      - name: Save TVPassport schedule checkpoints (day 10 recovery)
+        if: ${{ always() && !cancelled() && steps.passport_recover_10.outputs.checkpoint == 'true' }}
+        uses: actions/cache/save@v4
+        continue-on-error: true
+        with:
+          path: ${{ runner.temp }}/tvpassport-schedule-checkpoints
+          key: tvpassport-schedule-v2-${{ runner.os }}-${{ github.run_id }}-${{ github.run_attempt }}-day-10-recovery
+
+      - name: Scrape TVPassport day 11 with adaptive rate
+        id: passport_day_11
+        run: |
+          cd epg
+          python3 "$RUNNER_TEMP/tvpassport-adaptive-schedule.py" batch 10
+
+      - name: Save TVPassport schedule checkpoints (day 11)
+        if: ${{ always() && !cancelled() && steps.passport_day_11.outputs.checkpoint == 'true' }}
+        uses: actions/cache/save@v4
+        continue-on-error: true
+        with:
+          path: ${{ runner.temp }}/tvpassport-schedule-checkpoints
+          key: tvpassport-schedule-v2-${{ runner.os }}-${{ github.run_id }}-${{ github.run_attempt }}-day-11
+
+      - name: Honor cooldown and resume TVPassport day 11
+        if: ${{ steps.passport_day_11.outputs.interrupted == 'true' }}
+        id: passport_recover_11
+        run: |
+          cd epg
+          python3 "$RUNNER_TEMP/tvpassport-adaptive-schedule.py" recover 10
+
+      - name: Save TVPassport schedule checkpoints (day 11 recovery)
+        if: ${{ always() && !cancelled() && steps.passport_recover_11.outputs.checkpoint == 'true' }}
+        uses: actions/cache/save@v4
+        continue-on-error: true
+        with:
+          path: ${{ runner.temp }}/tvpassport-schedule-checkpoints
+          key: tvpassport-schedule-v2-${{ runner.os }}-${{ github.run_id }}-${{ github.run_attempt }}-day-11-recovery
+
+      - name: Scrape TVPassport day 12 with adaptive rate
+        id: passport_day_12
+        run: |
+          cd epg
+          python3 "$RUNNER_TEMP/tvpassport-adaptive-schedule.py" batch 11
+
+      - name: Save TVPassport schedule checkpoints (day 12)
+        if: ${{ always() && !cancelled() && steps.passport_day_12.outputs.checkpoint == 'true' }}
+        uses: actions/cache/save@v4
+        continue-on-error: true
+        with:
+          path: ${{ runner.temp }}/tvpassport-schedule-checkpoints
+          key: tvpassport-schedule-v2-${{ runner.os }}-${{ github.run_id }}-${{ github.run_attempt }}-day-12
+
+      - name: Honor cooldown and resume TVPassport day 12
+        if: ${{ steps.passport_day_12.outputs.interrupted == 'true' }}
+        id: passport_recover_12
+        run: |
+          cd epg
+          python3 "$RUNNER_TEMP/tvpassport-adaptive-schedule.py" recover 11
+
+      - name: Save TVPassport schedule checkpoints (day 12 recovery)
+        if: ${{ always() && !cancelled() && steps.passport_recover_12.outputs.checkpoint == 'true' }}
+        uses: actions/cache/save@v4
+        continue-on-error: true
+        with:
+          path: ${{ runner.temp }}/tvpassport-schedule-checkpoints
+          key: tvpassport-schedule-v2-${{ runner.os }}-${{ github.run_id }}-${{ github.run_attempt }}-day-12-recovery
+
+      - name: Scrape TVPassport day 13 with adaptive rate
+        id: passport_day_13
+        run: |
+          cd epg
+          python3 "$RUNNER_TEMP/tvpassport-adaptive-schedule.py" batch 12
+
+      - name: Save TVPassport schedule checkpoints (day 13)
+        if: ${{ always() && !cancelled() && steps.passport_day_13.outputs.checkpoint == 'true' }}
+        uses: actions/cache/save@v4
+        continue-on-error: true
+        with:
+          path: ${{ runner.temp }}/tvpassport-schedule-checkpoints
+          key: tvpassport-schedule-v2-${{ runner.os }}-${{ github.run_id }}-${{ github.run_attempt }}-day-13
+
+      - name: Honor cooldown and resume TVPassport day 13
+        if: ${{ steps.passport_day_13.outputs.interrupted == 'true' }}
+        id: passport_recover_13
+        run: |
+          cd epg
+          python3 "$RUNNER_TEMP/tvpassport-adaptive-schedule.py" recover 12
+
+      - name: Save TVPassport schedule checkpoints (day 13 recovery)
+        if: ${{ always() && !cancelled() && steps.passport_recover_13.outputs.checkpoint == 'true' }}
+        uses: actions/cache/save@v4
+        continue-on-error: true
+        with:
+          path: ${{ runner.temp }}/tvpassport-schedule-checkpoints
+          key: tvpassport-schedule-v2-${{ runner.os }}-${{ github.run_id }}-${{ github.run_attempt }}-day-13-recovery
+
+      - name: Scrape TVPassport day 14 with adaptive rate
+        id: passport_day_14
+        run: |
+          cd epg
+          python3 "$RUNNER_TEMP/tvpassport-adaptive-schedule.py" batch 13
+
+      - name: Save TVPassport schedule checkpoints (day 14)
+        if: ${{ always() && !cancelled() && steps.passport_day_14.outputs.checkpoint == 'true' }}
+        uses: actions/cache/save@v4
+        continue-on-error: true
+        with:
+          path: ${{ runner.temp }}/tvpassport-schedule-checkpoints
+          key: tvpassport-schedule-v2-${{ runner.os }}-${{ github.run_id }}-${{ github.run_attempt }}-day-14
+
+      - name: Honor cooldown and resume TVPassport day 14
+        if: ${{ steps.passport_day_14.outputs.interrupted == 'true' }}
+        id: passport_recover_14
+        run: |
+          cd epg
+          python3 "$RUNNER_TEMP/tvpassport-adaptive-schedule.py" recover 13
+
+      - name: Save TVPassport schedule checkpoints (day 14 recovery)
+        if: ${{ always() && !cancelled() && steps.passport_recover_14.outputs.checkpoint == 'true' }}
+        uses: actions/cache/save@v4
+        continue-on-error: true
+        with:
+          path: ${{ runner.temp }}/tvpassport-schedule-checkpoints
+          key: tvpassport-schedule-v2-${{ runner.os }}-${{ github.run_id }}-${{ github.run_attempt }}-day-14-recovery
+
+      - name: Scrape TVPassport day 15 with adaptive rate
+        id: passport_day_15
+        run: |
+          cd epg
+          python3 "$RUNNER_TEMP/tvpassport-adaptive-schedule.py" batch 14
+
+      - name: Save TVPassport schedule checkpoints (day 15)
+        if: ${{ always() && !cancelled() && steps.passport_day_15.outputs.checkpoint == 'true' }}
+        uses: actions/cache/save@v4
+        continue-on-error: true
+        with:
+          path: ${{ runner.temp }}/tvpassport-schedule-checkpoints
+          key: tvpassport-schedule-v2-${{ runner.os }}-${{ github.run_id }}-${{ github.run_attempt }}-day-15
+
+      - name: Honor cooldown and resume TVPassport day 15
+        if: ${{ steps.passport_day_15.outputs.interrupted == 'true' }}
+        id: passport_recover_15
+        run: |
+          cd epg
+          python3 "$RUNNER_TEMP/tvpassport-adaptive-schedule.py" recover 14
+
+      - name: Save TVPassport schedule checkpoints (day 15 recovery)
+        if: ${{ always() && !cancelled() && steps.passport_recover_15.outputs.checkpoint == 'true' }}
+        uses: actions/cache/save@v4
+        continue-on-error: true
+        with:
+          path: ${{ runner.temp }}/tvpassport-schedule-checkpoints
+          key: tvpassport-schedule-v2-${{ runner.os }}-${{ github.run_id }}-${{ github.run_attempt }}-day-15-recovery
+
+      - name: Assemble TVPassport guide from validated daily checkpoints
+        run: |
+          cd epg
+          python3 "$RUNNER_TEMP/tvpassport-adaptive-schedule.py" assemble
+
+      - name: Save TVPassport schedule checkpoints (final benchmark)
+        if: ${{ always() && !cancelled() }}
+        uses: actions/cache/save@v4
+        continue-on-error: true
+        with:
+          path: ${{ runner.temp }}/tvpassport-schedule-checkpoints
+          key: tvpassport-schedule-v2-${{ runner.os }}-${{ github.run_id }}-${{ github.run_attempt }}-final
 
       - name: Merge previous 48 hours of TVPassport listings
         run: |
@@ -2474,4 +2860,3 @@ jobs:
         run: |
           set -euo pipefail
           python3 config/epg_release.py publish guides/TVPassport.xml.gz
-
