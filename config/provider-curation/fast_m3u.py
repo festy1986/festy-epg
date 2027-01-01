@@ -198,7 +198,14 @@ def policy_reason(row,a):
     lang=row.get('language','').strip().casefold()
     if lang and lang not in ('en','eng','english','en-us','en-ca','en-gb','en_us','en_gb','en_ca'):
         return 'non_english or unverified language'
-    if NEWS.search(names) or NEWS.search(group):
+    # Program-specific feeds are not general news networks, even when grouped
+    # under News by a FAST provider. Match the audited title, not the genre.
+    program_names = (a['name'].strip(), display_name(a['name'],row['provider']))
+    program_feed = any(re.fullmatch(
+        r"(?:Dateline|48 Hours|60 Minutes|20\s*/\s*20|Nightline|Inside Edition|"
+        r"Unsolved Mysteries|Today All Day|ET|Entertainment Tonight|TMZ|The TMZ Channel)",
+        title, re.I) for title in program_names)
+    if not program_feed and (NEWS.search(names) or NEWS.search(group)):
         return 'news/current affairs'
     if GEO.search(names):
         return 'state/city/metro in channel name'
