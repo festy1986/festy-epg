@@ -145,6 +145,7 @@ jobs:
           WRITE_BUDGET: ${{ inputs.write_budget || '100' }}
           GITHUB_TOKEN: ${{ github.token }}
           FAST_SLING_M3U_URL: ${{ secrets.FAST_SLING_M3U_URL }}
+          FESTY_GROUPS_DIR: ${{ github.workspace }}/config/provider-curation/groups
           FESTY_EXTRA_ACCOUNTS_FILE: ${{ runner.temp }}/festy-extra-accounts.json
         run: |
           node --check config/provider-curation/worker.mjs
