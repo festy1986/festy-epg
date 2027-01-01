@@ -3,7 +3,6 @@ from pathlib import Path
 from urllib.request import Request,urlopen
 from urllib.parse import urlencode,quote,urlsplit
 from urllib.error import HTTPError
-import fast_m3u
 P=Path(__file__).parent
 D=lambda x:json.dumps(x,ensure_ascii=False,separators=(',',':')).encode()
 H=lambda b:hashlib.sha256(b).hexdigest()
@@ -180,7 +179,7 @@ def main():
   b=D(obj);key='v2-'+H(b);values[key]=b;return key
  manifest['login']=put(login) # Legacy Worker compatibility for the primary account.
  manifest['accounts'][tag(auth_key,u,p)]={'login':login,'valid_until':valid}
- expected={};safe_to_share=True;private_live=None
+ expected={};safe_to_share=True
  for kind,ca,ia in KINDS:
   selected,grouped,missing=select_catalogue(xc(ca),xc(ia),kind,rules)
   count=sum(map(len,grouped.values()))
@@ -188,7 +187,6 @@ def main():
   if old.get('policy')==policy and old.get('scope')==scope and count<previous.get('private_count',previous.get('count',0))*.7:raise ValueError('Unexpected catalogue shrink')
   allkeys,groupkeys=pack_groups(grouped,put)
   manifest['types'][kind]={'categories':put(selected),'all':allkeys,'groups':groupkeys,'count':count,'packed':True}
-  if kind=='live':private_live=(selected,grouped)
   expected[kind]=fingerprint(selected,grouped)
   safe_to_share=safe_to_share and shareable(grouped)
   print(kind,len(selected),'groups',count,'items; missing approved groups:',missing,flush=True)
@@ -210,22 +208,7 @@ def main():
     print('Provider rate limit; remaining additional accounts not authorized this refresh',flush=True);break
  print('Authorized accounts:',len(manifest['accounts']),'/',len(configured),flush=True)
  if valid<=int(time.time()) or manifest['snapshot_until']<=int(time.time()):raise ValueError('Primary validation expired before publishing')
- # FAST is appended only AFTER comparing the independently authorized private catalogues.
- # Public URL mappings are content-addressed and separated from upstream records.
- selected,grouped=private_live
- public,routes,counts=fast_m3u.build(old,selected,grouped)
- live=manifest['types']['live']
- if not public:raise ValueError('No public FAST entries retained')
- cid=str(fast_m3u.CATEGORY)
- cats=selected+[{'category_id':cid,'category_name':'FAST M3U','parent_id':0}]
- previous_cat_key=live['categories'];live['categories']=put(cats)
- if previous_cat_key!=live['categories']:values.pop(previous_cat_key,None)
- public_keys,_=pack_groups({cid:public},put)
- live['all']+=public_keys;live['groups'][cid]=public_keys
- live['private_count']=live['count'];live['count']+=len(public)
- shards=collections.defaultdict(dict)
- for sid,url in routes.items():shards[str(int(sid)%8)][sid]=url
- manifest['fast']={'category_id':cid,'counts':counts,'routes':{k:put(v) for k,v in shards.items()},'count':len(public)}
+ print('Provider-only catalogue: public FAST M3U disabled',flush=True)
  # Reuse content-addressed keys from both the active manifest and interrupted runs.
  known=set(old.get('keys',[]));new={}
  for k,b in values.items():
@@ -241,8 +224,10 @@ def main():
  planned=len(new)+1
  if planned>budget:raise ValueError(f'Write budget exceeded: {planned} > {budget}; no writes performed')
  print('KV writes planned:',planned,'reused:',len(values)-len(new),flush=True)
- if not publishing or (os.environ.get('GITHUB_EVENT_NAME')=='schedule' and not old.get('fast')):
+ if not publishing:
   print('Dry run; no Cloudflare changes');return
+ if os.environ.get('GITHUB_EVENT_NAME')=='schedule' and (not old.get('types') or old.get('fast')):
+  print('First provider-only publication requires a manual publish; no Cloudflare changes');return
  reserved_day=reserve_budget(planned)
  if not reserved_day:return
  def write(key,b):
