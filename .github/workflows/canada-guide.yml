@@ -1467,6 +1467,81 @@ jobs:
             saveState(tvStart, channels, programmes, seriesGroups, movieGroups)
           }
 
+          function finalizeTivimateDisplay(block, programme, displayStats) {
+            // Keep metadata available to every enrichment stage. Only the published
+            // XML is flattened, after its description has been fully formatted.
+            const title = tag(block, 'title')
+            const movie = programme.movie || movieCategoryMatch(block)
+            let description = programme.description || tag(block, 'desc')
+            // Explicit provider suffixes, not arbitrary trailing digits or official
+            // movie titles such as "U-571" or "Star Wars: Episode IV".
+            const suffix = title.match(/^(.+?)\s*[:.\-–—]\s*(?:Ep\.?\s*(\d{1,4})|E\s*(\d{1,4}))\s*$/i)
+            let suffixNumber = ''
+            if (suffix && suffix[1].trim()) {
+              const cleaned = suffix[1].trim()
+              suffixNumber = suffix[2] || suffix[3]
+              block = block.replace(/(<title\b[^>]*>)[\s\S]*?(<\/title>)/i,
+                (_match, open, close) => open + escapeXml(cleaned) + close)
+              displayStats.titleSuffixesRemoved++
+            }
+
+            // An episode-only provider tag is real metadata for a series, but
+            // on a film it may just denote a segment around a news bulletin.
+            // Never promote movie part numbers into the description.
+            let episodeNumber = ''
+            if (!movie && !programme.episodeCode && !episodeCode(block)) {
+              const number = [systemTag(block, 'onscreen'), systemTag(block, 'common')]
+                .map(value => value.match(/^E(?:p(?:isode)?\.?)?\s*(\d{1,4})$/i))
+                .find(Boolean)
+              episodeNumber = number ? number[1] : suffixNumber
+            }
+            const oldDescription = description
+            if (episodeNumber && Number(episodeNumber) > 0) {
+              const n = Number(episodeNumber)
+              const prefix = description.match(/^(?:Episode|Ep\.?|E)\s*(\d{1,4})(?=\s*[.\-–—:]|\s*$)/i)
+              const alreadyPacked = (prefix && Number(prefix[1]) === n) ||
+                new RegExp('(?:^|\\s[-–—]\\s)(?:S\\d{1,4}\\s*)?E0*' + n + '(?=\\s*[.\\-–—:]|\\s*$)', 'i').test(description)
+              if (!alreadyPacked) {
+                const code = 'E' + String(n).padStart(2, '0')
+                const episodeTitle = programme.episodeTitle || ''
+                const titlePrefix = episodeTitle + '.'
+                if (episodeTitle && description.startsWith(titlePrefix)) {
+                  description = episodeTitle + ' - ' + code + description.slice(episodeTitle.length)
+                } else {
+                  description = code + (description ? '. ' + description : '')
+                }
+                displayStats.episodeOnlyNumbersPacked++
+              }
+            }
+
+            // Preserve a known full date if it was not already packed. A bare
+            // source year is not a verified air/release date; never invent one.
+            const dateValue = (movie ? programme.movieReleaseDate : programme.airDate) || parseDateTag(block)
+            const visibleDate = displayDate(dateValue)
+            if (visibleDate && !/\(\d{2}\/\d{2}\/\d{4}\)\s*$/.test(description)) {
+              description = description.replace(/[.\s]+$/, '') + (description ? '. ' : '') + '(' + visibleDate + ')'
+              displayStats.fullDatesPacked++
+            }
+            if (description !== oldDescription) {
+              const replacement = '<desc lang="en">' + escapeXml(description) + '</desc>'
+              const descTag = /<desc\b[^>]*>[\s\S]*?<\/desc\s*>/i
+              block = descTag.test(block) ? block.replace(descTag, () => replacement) : addTag(block, replacement)
+            }
+
+            // Remove every XMLTV episode-number system, not just xmltv_ns.
+            const episodeTags = block.match(/<episode-num\b/gi) || []
+            if (episodeTags.length) {
+              displayStats.episodeTagsRemoved += episodeTags.length
+              if (movie) displayStats.movieListingsWithEpisodeTags++
+            }
+            block = block.replace(/\s*<(episode-num|sub-title|date)\b[^>]*?(?:\/>|>[\s\S]*?<\/\1\s*>)/gi, '')
+            // Fail closed rather than publishing a guide with duplicated display data.
+            if (/<(?:episode-num|sub-title|date)\b/i.test(block)) {
+              throw new Error('Final TiviMate display cleanup failed for ' + title)
+            }
+            return block
+          }
+
           async function runMoviesAndFinish() {
             const { tvStart, channels, programmes, movieGroups } = loadState()
             // Every detected movie goes through TMDB because IPTV-EPG usually supplies only a year,
@@ -1494,30 +1569,21 @@ jobs:
 
             stage = 'writing final XML'
             const finalProgrammes = []
+            const displayStats = { titleSuffixesRemoved: 0, episodeOnlyNumbersPacked: 0, fullDatesPacked: 0, episodeTagsRemoved: 0, movieListingsWithEpisodeTags: 0 }
             const writeStarted = Date.now()
             progress('WRITE', 0, programmes.length, writeStarted, 'programmes')
             for (const programme of programmes) {
               let block = programme.block
 
-              // Keep episode titles out of <sub-title>.
-              // TiviMate displays <title>:<sub-title> together, so the episode
-              // title belongs only in the description format:
-              // Episode Title - SxxExx. Description. (MM/DD/YYYY)
-              block = block.replace(/\s*<sub-title\b[^>]*>[\s\S]*?<\/sub-title>/gi, '')
-
-              if (programme.episodeCode && episodeCode(block) !== programme.episodeCode) block = replaceEpisodeSystem(block, 'common', programme.episodeCode)
-              if (programme.movieReleaseDate && /^\d{4}-\d{2}-\d{2}$/.test(programme.movieReleaseDate)) {
-                block = replaceOrAddTag(block, 'date', programme.movieReleaseDate.replace(/-/g, ''))
-              } else if (hasFullAirDate(programme.airDate) && !tag(block, 'date')) {
-                block = addTag(block, '<date>' + programme.airDate.replace(/-/g, '') + '</date>')
-              }
               if (programme.description) block = replaceOrAddTag(block, 'desc', programme.description, 'en')
+              block = finalizeTivimateDisplay(block, programme, displayStats)
               finalProgrammes.push(block)
               writeDone++
               stats.programmesWritten++
               if (writeDone % 10000 === 0) progress('WRITE', writeDone, programmes.length, writeStarted, 'programmes')
             }
             progress('WRITE', writeDone, programmes.length, writeStarted, 'programmes')
+            console.log('[TIVIMATE DISPLAY CLEANUP] ' + JSON.stringify(displayStats))
 
             const output = tvStart + '\n' + channels.join('\n') + '\n' + finalProgrammes.join('\n') + '\n</tv>\n'
             fs.writeFileSync(OUTPUT, output)
