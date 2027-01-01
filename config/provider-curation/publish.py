@@ -63,6 +63,34 @@ def ledger(request):
  return load,reserve,block
 
 KINDS=(('live','get_live_categories','get_live_streams'),('movies','get_vod_categories','get_vod_streams'),('series','get_series_categories','get_series'))
+def load_rules(directory=None):
+ # The three text files are the authoritative, editable allowlists.
+ directory=Path(directory) if directory is not None else Path(os.environ.get('FESTY_GROUPS_DIR', str(P/'groups')))
+ rules={'live':[],'movies':[],'series':[],'live_exceptions':[]}
+ for kind,filename in (('live','Live-Groups.txt'),('movies','Movie-Groups.txt'),('series','Series-Groups.txt')):
+  seen=set();first=True
+  for number,raw in enumerate((directory/filename).read_text(encoding='utf-8-sig').splitlines(),1):
+   line=raw.strip()
+   if not line or line.startswith('#'):continue
+   if first and kind=='series' and line.casefold()=='series groups':
+    first=False;continue
+   first=False
+   match=re.fullmatch(r'(.+?) = ONLY KEEP (.+?) FROM THIS GROUP',line)
+   if match:
+    if kind!='live':raise ValueError(f'{filename}:{number}: channel exceptions are live only')
+    name,title=map(str.strip,match.groups())
+    if not name or not title or name in seen:raise ValueError(f'{filename}:{number}: invalid or duplicate group')
+    rules['live_exceptions'].append({'group':name,'title_contains':title})
+   else:
+    if ' = ' in line:raise ValueError(f'{filename}:{number}: unsupported group directive')
+    name=line
+    if name in seen:raise ValueError(f'{filename}:{number}: duplicate group')
+    rules[kind].append(name)
+   seen.add(name)
+  if not rules[kind]:raise ValueError(f'{filename}: no full groups approved')
+ print('Approved groups:', ', '.join(f'{k}={len(rules[k])}' for k in ('live','movies','series')), '; live single-channel exceptions:',len(rules['live_exceptions']),flush=True)
+ return rules
+
 def credential_list(primary_u,primary_p):
  # Discovery step contains only matching secret values, never unrelated secrets.
  path=os.environ.get('FESTY_EXTRA_ACCOUNTS_FILE')
@@ -136,7 +164,7 @@ def main():
   day,used,_=load_budget()
   if day<=BLOCKED_THROUGH_UTC or used>=DAILY_LIMIT:
    print('KV daily budget unavailable; no Cloudflare writes attempted',flush=True);return
- rules=json.loads((P/'allowlist.json').read_text());scope=hmac.new(token.encode(),D([host,u,p]),hashlib.sha256).hexdigest();policy=H(D(rules))
+ rules=load_rules();scope=hmac.new(token.encode(),D([host,u,p]),hashlib.sha256).hexdigest();policy=H(D(rules))
  auth_key=hmac.new(token.encode(),D(['festy-account-tags-v1',host]),hashlib.sha256).hexdigest()
  configured=credential_list(u,p)
  print('Configured accounts:',len(configured),'(including original primary)',flush=True)
