@@ -1,4 +1,4 @@
-name: TVguide-Tivimate
+name: TV Guide
 
 on:
   workflow_dispatch:
@@ -238,6 +238,191 @@ jobs:
           )
           EOF
 
+      - name: Build OTA channel source from RAW
+        run: |
+          mkdir -p epg/sites/tvguide.com
+
+          node <<'EOF'
+          const fs = require('fs')
+
+          const inputPath = 'config/tvguide/OTALocalsguide.raw.xml'
+          const outputPath = 'epg/sites/tvguide.com/festy-ota.channels.xml'
+          const OTA_PROVIDER_ID = '9100000664'
+
+          const wanted = {
+            'WCBB-DT': 'PBS',
+            'WCSH': 'NBC PORTLAND',
+            'WGME': 'CBS PORTLAND',
+            'WGME-DT2': 'FOX PORTLAND',
+            'WPME': 'ION',
+            'WIPL-DT2': 'COURT TV',
+            'WIPL-DT4': 'GRIT',
+            'WIPL-DT5': 'ION PLUS',
+            'WIPL-DT7': 'GAME SHOW NETWORK',
+            'WMTW': 'ABC PORTLAND',
+            'WMTW-DT2': 'METV',
+            'WMTW-DT3': 'LAFF',
+            'WPFO-DT2': 'CHARGE',
+            'WPFO-DT3': 'COMET',
+            'WPXT-DT2': 'HEROES & ICONS',
+            'WPXT-DT3': 'ION MYSTERY'
+          }
+
+          function decodeXml(s) {
+            return String(s || '')
+              .replace(/&amp;/g, '&')
+              .replace(/&quot;/g, '"')
+              .replace(/&apos;/g, "'")
+              .replace(/&lt;/g, '<')
+              .replace(/&gt;/g, '>')
+          }
+
+          function escapeXml(s) {
+            return String(s || '')
+              .replace(/&/g, '&amp;')
+              .replace(/"/g, '&quot;')
+              .replace(/</g, '&lt;')
+              .replace(/>/g, '&gt;')
+          }
+
+          function xmltvId(name) {
+            return String(name)
+              .toUpperCase()
+              .replace(/&/g, 'AND')
+              .replace(/\+/g, 'PLUS')
+              .replace(/[^A-Z0-9]+/g, '.')
+              .replace(/^\.+|\.+$/g, '') + '.us'
+          }
+
+          if (!fs.existsSync(inputPath)) {
+            console.error(`Missing ${inputPath}`)
+            process.exit(1)
+          }
+
+          const xml = fs.readFileSync(inputPath, 'utf8')
+          const channelBlocks = [...xml.matchAll(/<channel\b([^>]*)>([\s\S]*?)<\/channel>/gi)]
+
+          const outputChannels = []
+          const found = new Set()
+
+          for (const match of channelBlocks) {
+            const attrs = match[1]
+            const body = match[2]
+
+            const idMatch = attrs.match(/id="([^"]+)"/i)
+            if (!idMatch) continue
+
+            const siteIdRaw = decodeXml(idMatch[1]).trim()
+            const names = [...body.matchAll(/<display-name[^>]*>([\s\S]*?)<\/display-name>/gi)]
+              .map(m => decodeXml(m[1].replace(/<[^>]+>/g, '').trim()))
+              .filter(Boolean)
+
+            const shortName = names[0]
+            if (!shortName) continue
+            if (!wanted[shortName]) continue
+
+            const sourceId = siteIdRaw.split('#').pop()
+            const siteId = `${OTA_PROVIDER_ID}#${sourceId}`
+            const finalName = wanted[shortName]
+
+            outputChannels.push(
+              `  <channel site="tvguide.com" lang="en" xmltv_id="${escapeXml(xmltvId(finalName))}" site_id="${escapeXml(siteId)}">${escapeXml(finalName)}</channel>`
+            )
+
+            found.add(shortName)
+            console.log(`[ADD] ${finalName} <= ${shortName} | ${siteId}`)
+          }
+
+          const missing = Object.keys(wanted).filter(name => !found.has(name))
+
+          if (missing.length) {
+            console.log('\nMissing selected OTA channels:')
+            missing.forEach(name => console.log(`- ${name}`))
+            process.exit(1)
+          }
+
+          if (outputChannels.length !== 16) {
+            console.error(`Expected exactly 16 OTA channels, built ${outputChannels.length}`)
+            process.exit(1)
+          }
+
+          fs.writeFileSync(
+            outputPath,
+            `<?xml version="1.0" encoding="UTF-8"?>\n<channels>\n${outputChannels.join('\n')}\n</channels>\n`
+          )
+
+          console.log(`Built ${outputChannels.length} OTA channels`)
+          EOF
+
+      - name: Merge TV Guide and OTA channel sources
+        run: |
+          set -euo pipefail
+          python3 <<'PYMERGE'
+          import copy,json
+          from pathlib import Path
+          import xml.etree.ElementTree as ET
+          base=Path('epg/sites/tvguide.com/festy-tivimate.channels.xml')
+          ota=Path('epg/sites/tvguide.com/festy-ota.channels.xml')
+          raw=Path('config/tvguide/OTALocalsguide.raw.xml')
+          root=ET.parse(base).getroot()
+          ota_root=ET.parse(ota).getroot()
+          raw_rows={c.get('id').split('#')[-1]:c for c in ET.parse(raw).getroot().findall('channel')}
+          rows={}
+          # Both PBS IDs were already in the old input, under the same XMLTV ID.
+          # The local RAW list identifies 9200014885 as PBS Kids, not PBS.
+          for c in root.findall('channel'):
+              c=copy.deepcopy(c)
+              ident=c.get('xmltv_id')
+              native=c.get('site_id').split('#')[-1]
+              if ident=='PBS.us' and native=='9200014885':
+                  ident='PBS.KIDS.us'
+                  c.set('xmltv_id',ident)
+                  c.text='PBS Kids'
+              if ident in rows:
+                  if rows[ident].get('site_id')!=c.get('site_id'):
+                      raise RuntimeError(f'Unexpected conflicting TV Guide ID: {ident}')
+                  continue
+              rows[ident]=c
+          original_ids=set(rows)
+          ota_map={}
+          ota_logos={}
+          for c in ota_root.findall('channel'):
+              c=copy.deepcopy(c)
+              old_id=c.get('xmltv_id')
+              native=c.get('site_id').split('#')[-1]
+              ident=old_id
+              if ident in rows and rows[ident].get('site_id').split('#')[-1]!=native:
+                  # WIPL-DT7 is identified by the local RAW lineup as Game Show Central.
+                  if (ident,native)!=('GAME.SHOW.NETWORK.us','9266021286'):
+                      raise RuntimeError(f'Unexpected conflicting OTA ID: {ident}')
+                  ident='GAME.SHOW.CENTRAL.us'
+                  c.set('xmltv_id',ident)
+                  c.text='Game Show Central'
+                  if ident in rows and rows[ident].get('site_id').split('#')[-1]!=native:
+                      raise RuntimeError('Game Show Central ID already used by another feed')
+              if ident not in rows:
+                  rows[ident]=c
+              ota_map[old_id]={'merged_id':ident,'name':next((x.text for x in ota_root.findall('channel') if x.get('xmltv_id')==old_id),old_id)}
+              icon=raw_rows[native].find('icon')
+              if icon is not None and icon.get('src'):
+                  ota_logos[ident]=icon.get('src')
+          if len(ota_map)!=16 or not original_ids<=set(rows):
+              raise RuntimeError('Missing existing TV Guide or OTA channel IDs')
+          # Preserve each source-specific channel ID. Only exact native-station overlaps
+          # sharing an XMLTV ID are collapsed. The legacy OTA projection retains its IDs.
+          merged=ET.Element('channels')
+          merged.extend(rows.values())
+          ET.indent(merged,space='  ')
+          ET.ElementTree(merged).write(base,encoding='utf-8',xml_declaration=True)
+          manifest={'main_ids':list(rows),'ota_map':ota_map,'ota_logos':ota_logos,
+                    'ota_only_ids':sorted(set(rows)-original_ids)}
+          Path('guides').mkdir(exist_ok=True)
+          Path('guides/.tvguide-merge-manifest.json').write_text(json.dumps(manifest,indent=2))
+          print(f'[LINEUP] {len(original_ids)} TV Guide source feeds + {len(ota_map)} OTA selections = {len(rows)} unique XMLTV IDs')
+          for old,entry in ota_map.items():
+              print(f'[OTA] {old} => {entry["merged_id"]}')
+          PYMERGE
+
       - name: Restore 90-day TVGuide TiviMate metadata cache
         uses: actions/cache/restore@v4
         continue-on-error: true
@@ -246,6 +431,45 @@ jobs:
           key: tvguide-tivimate-metadata-v1-${{ runner.os }}-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: |
             tvguide-tivimate-metadata-v1-${{ runner.os }}-
+
+      - name: Restore 90-day TVGuide OTA metadata cache
+        uses: actions/cache/restore@v4
+        continue-on-error: true
+        with:
+          path: ${{ runner.temp }}/tvguide-ota-metadata-cache
+          key: tvguide-ota-metadata-v1-${{ runner.os }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            tvguide-ota-metadata-v1-${{ runner.os }}-
+
+      - name: Merge both existing 90-day metadata caches
+        run: |
+          set -euo pipefail
+          python3 <<'PYMERGE'
+          import json, os, shutil, time
+          from pathlib import Path
+          root=Path(os.environ['RUNNER_TEMP'])
+          old=root/'tvguide-ota-metadata-cache'
+          new=root/'tvguide-tivimate-metadata-cache'
+          new.mkdir(exist_ok=True)
+          now=int(time.time()*1000)
+          def valid(p):
+              try:
+                  x=json.loads(p.read_text())
+                  stamp=x['savedAt']
+                  neg=x.get('negative') is True
+                  if not 0<=now-stamp<(1 if neg else 90)*86400000: return None
+                  if not neg and x.get('data') is None: return None
+                  return (not neg,stamp)
+              except (OSError, ValueError, KeyError, TypeError): return None
+          n=0
+          for p in old.glob('*.json'):
+              if len(p.stem)!=64 or not all(x in '0123456789abcdef' for x in p.stem): continue
+              a=valid(p); b=valid(new/p.name)
+              if a is not None and (b is None or a>b):
+                  shutil.copy2(p,new/p.name)
+                  n+=1
+          print(f'[CACHE MIGRATION] retained {n} valid OTA entries alongside existing TV Guide cache')
+          PYMERGE
 
       - name: Prepare 90-day TVGuide TiviMate metadata cache
         run: |
@@ -2664,9 +2888,50 @@ jobs:
         run: |
           perl -0pi -e 's/Mayday: Air Disaster/Air Disasters/g' guides/tvguidetivimateguide.xml
 
-      - name: Compress TiviMate guide
+      - name: Validate and compress unified TV Guide
         run: |
-          gzip -c guides/tvguidetivimateguide.xml > guides/tvguidetivimateguide.xml.gz
+          set -euo pipefail
+          python3 <<'PYMERGE'
+          import copy, gzip, json
+          from collections import Counter,defaultdict
+          from pathlib import Path
+          import xml.etree.ElementTree as ET
+          from datetime import datetime,timedelta,timezone
+          manifest=json.loads(Path('guides/.tvguide-merge-manifest.json').read_text())
+          main=Path('guides/tvguidetivimateguide.xml')
+          tree=ET.parse(main)
+          root=tree.getroot()
+          if root.tag!='tv': raise RuntimeError('Invalid guide')
+          expected=set(manifest['main_ids'])
+          channels={}
+          for c in root.findall('channel'):
+              cid=c.get('id')
+              if cid in channels: raise RuntimeError(f'Duplicate output channel {cid}')
+              channels[cid]=c
+          if set(channels)!=expected:
+              raise RuntimeError(f'Channel mismatch: missing={sorted(expected-set(channels))}; extra={sorted(set(channels)-expected)}')
+          counts=Counter()
+          for p in root.findall('programme'):
+              cid=p.get('channel')
+              if cid not in expected: raise RuntimeError(f'Orphan programme: {cid}')
+              if p.findtext('title'): counts[cid]+=1
+          if set(counts)!=expected:
+              raise RuntimeError(f'No real listings for {sorted(expected-set(counts))}')
+          def setlogo(c,logo):
+              if not logo:return
+              icon=c.find('icon')
+              if icon is None: icon=ET.SubElement(c,'icon')
+              icon.set('src',logo)
+          for cid in manifest['ota_only_ids']:
+              setlogo(channels[cid],manifest['ota_logos'].get(cid))
+          # Publish only the existing TiviMate release URL with the full unified lineup.
+          ET.indent(tree,space='  ')
+          tree.write(main,encoding='utf-8',xml_declaration=True)
+          path=Path('guides/tvguidetivimateguide.xml.gz')
+          with gzip.open(path,'wb') as f: tree.write(f,encoding='utf-8',xml_declaration=True)
+          with gzip.open(path,'rb') as f: ET.parse(f)
+          print(f'[VALIDATED] Combined channels={len(channels)}, programmes={sum(counts.values())}; all 16 OTA selections present')
+          PYMERGE
 
       - name: Publish guide to GitHub Releases with retry protection
         env:
@@ -2674,4 +2939,3 @@ jobs:
         run: |
           set -euo pipefail
           python3 config/scripts/epg_release.py publish guides/tvguidetivimateguide.xml.gz
-
