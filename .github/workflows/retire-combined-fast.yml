@@ -1,0 +1,374 @@
+name: Retire Combined FAST
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: retire-combined-fast-main
+  cancel-in-progress: false
+
+jobs:
+  retire:
+    if: github.repository == 'festy1986/festy-epg' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Ensure workflow-edit permission token is configured
+        env:
+          EDIT_TOKEN: ${{ secrets.WORKFLOW_EDIT_TOKEN }}
+        run: |
+          set -euo pipefail
+          if [ -z "$EDIT_TOKEN" ]; then
+            echo "::error::Create repository secret WORKFLOW_EDIT_TOKEN with Contents and Workflows read/write access to festy-epg."
+            exit 1
+          fi
+
+      - name: Checkout main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 1
+          token: ${{ secrets.WORKFLOW_EDIT_TOKEN }}
+
+      - name: Apply dependency cleanup in one atomic commit
+        run: |
+          set -euo pipefail
+          PATCH="$RUNNER_TEMP/retire-combined-fast.patch"
+          cat > "$PATCH" <<'RETIRE_PATCH'
+          --- a/.github/workflows/plex.yml
+          +++ b/.github/workflows/plex.yml
+          @@ -1055,140 +1055,6 @@
+                     FESTY_PLUTO_PY
+                     python3 "$RUNNER_TEMP/pluto-plex.py" --guide guides/Plex.xml --config config/plex/plex.xml --previous guides/Plex.xml.gz
+           
+          -      - name: Cross-reference Combined Fast movie years only
+          -        run: |
+          -          node <<'EOF'
+          -          const fs = require('fs')
+          -          const zlib = require('zlib')
+          -
+          -          const guidePath = 'guides/Plex.xml'
+          -          const outputPath = 'guides/.combined-fast-movie-years.json'
+          -          const combinedUrl = 'https://github.com/festy1986/festy-epg/releases/download/epg-guides/combinedfast.xml.gz'
+          -          const SLOT_TOLERANCE_MINUTES = 10
+          -          const DURATION_TOLERANCE_MINUTES = 15
+          -          const COMBINED_FAST_CHANNELS = new Set([
+          -            'mgm presents horror',
+          -            'filmrise horror',
+          -            'scream factory tv',
+          -            'screambox tv',
+          -            'scares by shudder',
+          -            'miramax movie channel',
+          -            'mgm presents',
+          -            'mgm presents action',
+          -            'universal monsters'
+          -          ])
+          -
+          -          const decode = value => String(value || '')
+          -            .replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&apos;/g, "'")
+          -            .replace(/&lt;/g, '<').replace(/&gt;/g, '>')
+          -          const clean = value => decode(String(value || '').replace(/<[^>]+>/g, '')).replace(/\s+/g, ' ').trim()
+          -          const attr = (block, name) => (block.match(new RegExp(`\\b${name}="([^"]*)"`, 'i')) || [])[1] || ''
+          -          const tag = (block, name) => {
+          -            const match = block.match(new RegExp(`<${name}\\b[^>]*>([\\s\\S]*?)<\\/${name}>`, 'i'))
+          -            return match ? clean(match[1]) : ''
+          -          }
+          -          const normalizedTitle = value => clean(value)
+          -            .replace(/\s*\((?:19|20)\d{2}\)\s*$/, '')
+          -            .toLowerCase().replace(/^the\s+/, '').replace(/[^a-z0-9]+/g, ' ').trim()
+          -          const isEpisodic = block => /<episode-num\b|<sub-title\b/i.test(block) ||
+          -            /\bS\d{1,2}E\d{1,3}\b/i.test(tag(block, 'desc'))
+          -          const programmeKey = block => `${attr(block, 'channel')}|${attr(block, 'start')}|${attr(block, 'stop')}`
+          -          const parseMinutes = value => {
+          -            const digits = String(value || '').match(/^\d{12,14}/)?.[0]
+          -            if (!digits) return 0
+          -            return Date.UTC(+digits.slice(0, 4), +digits.slice(4, 6) - 1, +digits.slice(6, 8), +digits.slice(8, 10), +digits.slice(10, 12)) / 60000
+          -          }
+          -          const duration = block => Math.max(0, parseMinutes(attr(block, 'stop')) - parseMinutes(attr(block, 'start')))
+          -          const sameSlot = (a, b) =>
+          -            Math.abs(parseMinutes(attr(a, 'start')) - parseMinutes(attr(b, 'start'))) <= SLOT_TOLERANCE_MINUTES &&
+          -            Math.abs(duration(a) - duration(b)) <= DURATION_TOLERANCE_MINUTES
+          -          function movieYear(block) {
+          -            const candidates = [
+          -              tag(block, 'date'),
+          -              tag(block, 'title'),
+          -              tag(block, 'desc')
+          -            ]
+          -            for (const value of candidates) {
+          -              const match = String(value || '').match(/\b((?:19|20)\d{2})\b/)
+          -              if (match) return Number(match[1])
+          -            }
+          -            return 0
+          -          }
+          -
+          -          async function main() {
+          -            const response = await fetch(combinedUrl, { headers: { Accept: 'application/gzip' } })
+          -            if (!response.ok) throw new Error(`Combined Fast download failed: HTTP ${response.status}`)
+          -            const combinedXml = zlib.gunzipSync(Buffer.from(await response.arrayBuffer())).toString('utf8')
+          -            const plexXml = fs.readFileSync(guidePath, 'utf8')
+          -            const plexChannels = [...plexXml.matchAll(/<channel\b[\s\S]*?<\/channel>/gi)].map(match => ({
+          -              id: attr(match[0], 'id'),
+          -              name: clean((match[0].match(/<display-name\b[^>]*>([\s\S]*?)<\/display-name>/i) || [])[1] || '')
+          -            }))
+          -            const combinedChannels = [...combinedXml.matchAll(/<channel\b[\s\S]*?<\/channel>/gi)].map(match => ({
+          -              id: attr(match[0], 'id'),
+          -              name: clean((match[0].match(/<display-name\b[^>]*>([\s\S]*?)<\/display-name>/i) || [])[1] || '')
+          -            }))
+          -            const combinedById = new Map(combinedChannels.map(channel => [channel.id, channel]))
+          -            const combinedByName = new Map()
+          -            for (const channel of combinedChannels) {
+          -              const key = normalizedTitle(channel.name)
+          -              const matches = combinedByName.get(key) || []
+          -              matches.push(channel)
+          -              combinedByName.set(key, matches)
+          -            }
+          -
+          -            const channelMap = new Map()
+          -            for (const channel of plexChannels) {
+          -              const key = normalizedTitle(channel.name)
+          -              if (!COMBINED_FAST_CHANNELS.has(key)) continue
+          -              const byId = combinedById.get(channel.id)
+          -              const byName = combinedByName.get(key) || []
+          -              const target = byId || (byName.length === 1 ? byName[0] : null)
+          -              if (target) channelMap.set(channel.id, target.id)
+          -            }
+          -
+          -            const combinedProgrammes = new Map()
+          -            for (const match of combinedXml.matchAll(/<programme\b[\s\S]*?<\/programme>/gi)) {
+          -              const block = match[0]
+          -              const channel = attr(block, 'channel')
+          -              const list = combinedProgrammes.get(channel) || []
+          -              list.push(block)
+          -              combinedProgrammes.set(channel, list)
+          -            }
+          -
+          -            const years = {}
+          -            let checked = 0
+          -            let matched = 0
+          -            const parts = plexXml.split(/(<programme\b[\s\S]*?<\/programme>)/gi)
+          -            for (const block of parts) {
+          -              if (!/^<programme\b/i.test(block) || isEpisodic(block)) continue
+          -              const plexChannel = attr(block, 'channel')
+          -              const combinedChannel = channelMap.get(plexChannel)
+          -              if (!combinedChannel) continue
+          -              const plexTitle = normalizedTitle(tag(block, 'title'))
+          -              if (!plexTitle) continue
+          -              checked++
+          -              const candidates = (combinedProgrammes.get(combinedChannel) || []).filter(candidate =>
+          -                !isEpisodic(candidate) &&
+          -                normalizedTitle(tag(candidate, 'title')) === plexTitle &&
+          -                movieYear(candidate) &&
+          -                sameSlot(block, candidate)
+          -              )
+          -              const uniqueYears = [...new Set(candidates.map(movieYear))]
+          -              if (candidates.length && uniqueYears.length === 1) {
+          -                years[programmeKey(block)] = uniqueYears[0]
+          -                matched++
+          -              }
+          -            }
+          -
+          -            fs.writeFileSync(outputPath, JSON.stringify(years, null, 2))
+          -            console.log(`[COMBINED FAST YEAR CHECK] mappedChannels=${channelMap.size} checkedPlexMovies=${checked} matchedMovieYears=${matched}`)
+          -            console.log('[COMBINED FAST YEAR CHECK] Combined Fast is used only as a same-slot movie-year cross-reference; it does not change titles, descriptions, or programme times.')
+          -          }
+          -
+          -          main().catch(error => { console.error(error); process.exit(1) })
+          -          EOF
+          -
+                 - name: Restore 90-day Plex metadata cache
+                   uses: actions/cache/restore@v4
+                   continue-on-error: true
+          @@ -2734,7 +2600,6 @@
+                     node <<'EOF'
+                     const fs = require('fs')
+                     const guidePath = 'guides/Plex.xml'
+          -          const combinedTrustPath = 'guides/.combined-fast-plex.json'
+                     const apiKey = process.env.TMDB_API_KEY || ''
+                     const cache = new Map()
+                     const stats = { scanned: 0, episodicSkipped: 0, noMatch: 0, lowConfidence: 0, enriched: 0 }
+          @@ -2866,7 +2731,6 @@
+                     const fs = require('fs')
+                     const guidePath = 'guides/Plex.xml'
+                     const persistentCache = require(process.env.RUNNER_TEMP + '/plex-metadata-cache.cjs')
+          -          const combinedYearsPath = 'guides/.combined-fast-movie-years.json'
+                     const apiKey = process.env.TMDB_API_KEY || ''
+                     const cache = new Map()
+                     const TVMAZE_WORKERS = 16
+          @@ -2967,8 +2831,7 @@
+                       plexSynopsisPreserved: 0,
+                       ambiguous: 0,
+                       noMatch: 0,
+          -            categoriesRemoved: 0,
+          -            combinedYearUsed: 0
+          +            categoriesRemoved: 0
+                     }
+           
+                     const decode = value => String(value || '')
+          @@ -3023,12 +2886,6 @@
+                     function replaceToken(value, from, to) {
+                       const escaped = from.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+                       return value.replace(new RegExp(`\\b${escaped}\\b`, 'i'), to)
+          -          }
+          -          function programmeKey(block) {
+          -            const channel = (block.match(/\bchannel="([^"]*)"/i) || [])[1] || ''
+          -            const start = (block.match(/\bstart="([^"]*)"/i) || [])[1] || ''
+          -            const stop = (block.match(/\bstop="([^"]*)"/i) || [])[1] || ''
+          -            return `${channel}|${start}|${stop}`
+                     }
+                     function duration(block) {
+                       const start = (block.match(/\bstart="(\d{14})/) || [])[1]
+          @@ -3215,10 +3072,6 @@
+                     async function main() {
+                       if (!apiKey) throw new Error('TMDB_API_KEY is required for final movie matching')
+                       const xml = fs.readFileSync(guidePath, 'utf8')
+          -            let combinedYears = {}
+          -            if (fs.existsSync(combinedYearsPath)) {
+          -              combinedYears = JSON.parse(fs.readFileSync(combinedYearsPath, 'utf8'))
+          -            }
+                       const parts = xml.split(/(<programme\b[\s\S]*?<\/programme>)/gi)
+                       const progress = progressBar('TMDB MOVIES', parts.filter(part => /^<programme\b/i.test(part)).length)
+                       let movieSynopsesRecovered = 0
+          @@ -3242,10 +3095,8 @@
+                         progress.current(title)
+                         if (title && !isEpisodic(block, originalDescription)) {
+                           stats.candidates++
+          -                const combinedYear = Number(combinedYears[programmeKey(block)] || 0)
+                           const plexYear = explicitMovieYear(block, title, originalDescription)
+          -                const targetYear = plexYear || combinedYear
+          -                if (combinedYear) stats.combinedYearUsed++
+          +                const targetYear = plexYear
+                           const match = await matchMovie(title, duration(block), targetYear, originalDescription, sourceYearsByPlot.get(plotKey(block)) || new Set())
+                           if (match?.details) {
+                             const overview = clean(match.details.overview || '')
+          @@ -3269,7 +3120,7 @@
+                           }
+                           // A confident release date must not depend on TMDB having
+                           // an overview. For unmatched movies, retain any verified
+          -                // same-slot Combined FAST year or explicit Plex release year.
+          +                // explicit native release year (Plex or Pluto).
+                           const currentDesc = tag(block, 'desc')
+                           const matchedDate = match?.details ? releaseDate(match.details.release_date) : ''
+                           if (matchedDate && /\((?:19|20)\d{2}\)\s*$/.test(currentDesc)) {
+          @@ -3278,7 +3129,7 @@
+                             recoveredMovieYears++
+                           } else if (!hasVisibleMovieYear(currentDesc)) {
+                             const classifiedMovie = /<category\b[^>]*>\s*(?:movie|film|cinema)\s*<\/category>/i.test(block)
+          -                  const verifiedYear = combinedYear || (classifiedMovie || match?.details ? plexYear : 0)
+          +                  const verifiedYear = classifiedMovie || match?.details ? plexYear : 0
+                             const recoveredDate = matchedDate || (verifiedYear ? String(verifiedYear) : '')
+                             if (recoveredDate) {
+                               block = replaceTag(block, 'desc', currentDesc ? `${currentDesc} (${recoveredDate})` : `(${recoveredDate})`)
+          @@ -3304,7 +3155,7 @@
+                         progress.finish()
+                       }
+                       fs.writeFileSync(guidePath, parts.join(''))
+          -            console.log(`[MOVIE TMDB] candidates=${stats.candidates} episodic=${stats.episodic} tmdbMatched=${stats.tmdbMatched} plexSynopsisPreserved=${stats.plexSynopsisPreserved} combinedYearUsed=${stats.combinedYearUsed} ambiguous=${stats.ambiguous} noMatch=${stats.noMatch} categoriesRemoved=${stats.categoriesRemoved}`)
+          +            console.log(`[MOVIE TMDB] candidates=${stats.candidates} episodic=${stats.episodic} tmdbMatched=${stats.tmdbMatched} plexSynopsisPreserved=${stats.plexSynopsisPreserved} ambiguous=${stats.ambiguous} noMatch=${stats.noMatch} categoriesRemoved=${stats.categoriesRemoved}`)
+                       console.log('[MOVIE TMDB] TMDb overview replaces the Plex synopsis only when a confident TMDb movie match includes an overview; otherwise the Plex-scraped description remains.')
+                       console.log(`[MOVIE YEAR RECOVERY] missing release dates/years filled=${recoveredMovieYears}`)
+                       console.log(`[TMDB MOVIES] missing synopses recovered: ${movieSynopsesRecovered}`)
+          --- a/.github/workflows/master-guide.yml
+          +++ b/.github/workflows/master-guide.yml
+          @@ -13,7 +13,6 @@
+                 - "TV Guide"
+                 - "Sports 2"
+                 - "Sports Guide"
+          -      - "Combined FAST"
+                 - "Canada Guide"
+                 - "TV Passport"
+                 - "UK Guide"
+          @@ -48,7 +47,7 @@
+                     GH_TOKEN: ${{ github.token }}
+                   run: |
+                     set -euo pipefail
+          -          python3 config/scripts/epg_release.py fetch guides/24-7.xml guides/FAST.xml.gz guides/uk.xml.gz guides/tvguidetivimateguide.xml.gz guides/sports2.xml guides/sports.xml guides/matched.xml guides/combinedfast.xml.gz guides/canada.xml.gz guides/TVPassport.xml.gz guides/Plex.xml.gz
+          +          python3 config/scripts/epg_release.py fetch guides/24-7.xml guides/FAST.xml.gz guides/uk.xml.gz guides/tvguidetivimateguide.xml.gz guides/sports2.xml guides/sports.xml guides/matched.xml guides/canada.xml.gz guides/TVPassport.xml.gz guides/Plex.xml.gz
+           
+                 - name: Preserve Master channel IDs from the unified TV Guide
+                   run: |
+          @@ -256,7 +255,6 @@
+                         ("Sports 2", "guides/sports2.xml"),
+                         ("Sports", "guides/sports.xml"),
+                         ("Matched", "guides/matched.xml"),
+          -              ("Combined FAST", "guides/combinedfast.xml.gz"),
+                         ("Canada", "guides/canada.xml.gz"),
+                         ("TVPassport", "guides/TVPassport.xml.gz"),
+                         ("Plex", "guides/Plex.xml.gz"),
+          @@ -702,6 +700,9 @@
+                     needed_channels=set()
+                     for m in old_blocks:
+                         block=m.group(0)
+          +              # Do not restore historical entries from the retired source.
+          +              if get_attr(block,'channel').startswith('combined-fast.'):
+          +                  continue
+                         start=parse_ts(get_attr(block,'start')); stop=parse_ts(get_attr(block,'stop'))
+                         if start is None or stop is None:
+                             malformed += 1; continue
+          --- a/config/scripts/epg_release.py
+          +++ b/config/scripts/epg_release.py
+          @@ -13,7 +13,7 @@
+           
+           REPO = os.environ.get("GITHUB_REPOSITORY", "festy1986/festy-epg")
+           ALLOWED = {"24-7.xml", "FAST.xml.gz", "OTALocalsguide.xml.gz", "Plex.xml.gz",
+          -           "TVPassport.xml.gz", "canada.xml.gz", "combinedfast.xml.gz", "matched.xml",
+          +           "TVPassport.xml.gz", "canada.xml.gz", "matched.xml",
+                      "sports.xml", "sports2.xml", "tvguidetivimateguide.xml.gz", "uk.xml.gz", "Master.xml.gz"}
+           
+           def gh(*args):
+          RETIRE_PATCH
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          for attempt in 1 2 3; do
+            git fetch --depth=1 origin main
+            git reset --hard FETCH_HEAD
+            # Refuse to overwrite newer, incompatible edits. Nothing is pushed
+            # unless all dependency patches and validations work together.
+            if ! git apply --check "$PATCH"; then
+              echo "::error::The current Plex, Master or release helper differs from the audited version. No changes published."
+              exit 1
+            fi
+            git apply "$PATCH"
+            git rm --ignore-unmatch -- .github/workflows/combinedfast.yml
+            # This maintenance workflow has no future purpose after success.
+            git rm -- .github/workflows/retire-combined-fast.yml
+
+            python3 <<'VERIFY'
+          from pathlib import Path
+          import re
+          root=Path('.github/workflows')
+          plex=(root/'plex.yml').read_text()
+          master=(root/'master-guide.yml').read_text()
+          helper=Path('config/scripts/epg_release.py').read_text()
+          assert not (root/'combinedfast.yml').exists()
+          assert not (root/'retire-combined-fast.yml').exists()
+          for workflow in root.glob('*.yml'):
+              text=workflow.read_text()
+              if re.search(r'combinedfast\.xml\.gz|Combined FAST|Combined Fast|combinedfast\.yml',text,re.I):
+                  raise SystemExit(f'Unexpected remaining dependency: {workflow}')
+          assert 'combinedfast.xml.gz' not in helper
+          assert 'Pluto Horror and Terror' in plex
+          assert 'Match movies to TMDb and preserve Plex synopsis when unmatched' in plex
+          assert 'guides/Plex.xml.gz' in plex
+          assert 'guides/tvguidetivimateguide.xml.gz' in master
+          assert "startswith('combined-fast.')" in master
+          compile(helper,'config/scripts/epg_release.py','exec')
+          print('Verified: all active dependencies removed; Plex/Pluto, TMDB and Master retained.')
+          VERIFY
+
+            git add -- .github/workflows/plex.yml .github/workflows/master-guide.yml config/scripts/epg_release.py
+            git diff --cached --check
+            git diff --cached --stat
+            git commit -m "Retire Combined FAST and remove obsolete guide dependencies"
+            if git push origin HEAD:main; then
+              echo "Combined FAST retired; the maintenance workflow also removed itself."
+              exit 0
+            fi
+            echo "Push failed; retrying against the latest main branch ($attempt/3)."
+            sleep 5
+          done
+          echo "::error::Could not publish the atomic retirement commit."
+          exit 1
