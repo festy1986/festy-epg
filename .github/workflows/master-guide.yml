@@ -13,7 +13,6 @@ on:
       - "TV Guide"
       - "Sports 2"
       - "Sports Guide"
-      - "Combined FAST"
       - "Canada Guide"
       - "TV Passport"
       - "UK Guide"
@@ -48,7 +47,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          python3 config/scripts/epg_release.py fetch guides/24-7.xml guides/FAST.xml.gz guides/uk.xml.gz guides/tvguidetivimateguide.xml.gz guides/sports2.xml guides/sports.xml guides/matched.xml guides/combinedfast.xml.gz guides/canada.xml.gz guides/TVPassport.xml.gz guides/Plex.xml.gz
+          python3 config/scripts/epg_release.py fetch guides/24-7.xml guides/FAST.xml.gz guides/uk.xml.gz guides/tvguidetivimateguide.xml.gz guides/sports2.xml guides/sports.xml guides/matched.xml guides/canada.xml.gz guides/TVPassport.xml.gz guides/Plex.xml.gz
 
       - name: Preserve Master channel IDs from the unified TV Guide
         run: |
@@ -256,7 +255,6 @@ jobs:
               ("Sports 2", "guides/sports2.xml"),
               ("Sports", "guides/sports.xml"),
               ("Matched", "guides/matched.xml"),
-              ("Combined FAST", "guides/combinedfast.xml.gz"),
               ("Canada", "guides/canada.xml.gz"),
               ("TVPassport", "guides/TVPassport.xml.gz"),
               ("Plex", "guides/Plex.xml.gz"),
@@ -702,6 +700,9 @@ jobs:
           needed_channels=set()
           for m in old_blocks:
               block=m.group(0)
+              # Do not restore historical entries from the retired source.
+              if get_attr(block,'channel').startswith('combined-fast.'):
+                  continue
               start=parse_ts(get_attr(block,'start')); stop=parse_ts(get_attr(block,'stop'))
               if start is None or stop is None:
                   malformed += 1; continue
