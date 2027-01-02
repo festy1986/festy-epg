@@ -1606,6 +1606,29 @@ jobs:
             return `${channel}|${start}|${stop}`
           }
 
+          const activeChannels = new Set(
+            [...currentXml.matchAll(/<channel\b[^>]*\bid="([^"]+)"/gi)]
+              .map(match => match[1])
+          )
+          if (!activeChannels.size) throw new Error('No active TVPassport channel IDs')
+          const intervals = new Map()
+          function programmeInterval(block) {
+            const attrs = block.match(/^<programme\b([^>]*)>/i)?.[1] || ''
+            return {
+              channel: attrs.match(/\bchannel="([^"]+)"/i)?.[1] || '',
+              start: parseXmltvTimestamp(attrs.match(/\bstart="([^"]+)"/i)?.[1]),
+              stop: parseXmltvTimestamp(attrs.match(/\bstop="([^"]+)"/i)?.[1])
+            }
+          }
+          function addInterval(p) {
+            if (!intervals.has(p.channel)) intervals.set(p.channel, [])
+            intervals.get(p.channel).push([p.start, p.stop])
+          }
+          for (const match of currentXml.matchAll(/<programme\b[\s\S]*?<\/programme>/gi)) {
+            const p = programmeInterval(match[0])
+            if (Number.isFinite(p.start) && Number.isFinite(p.stop) && p.stop > p.start) addInterval(p)
+          }
+
           const currentKeys = new Set(
             [...currentXml.matchAll(/<programme\b[\s\S]*?<\/programme>/gi)]
               .map(match => programmeKey(match[0]))
@@ -1616,16 +1639,25 @@ jobs:
           let scanned = 0
           let expired = 0
           let duplicate = 0
+          let removedChannel = 0
+          let invalid = 0
+          let overlap = 0
 
           for (const match of previousXml.matchAll(/<programme\b[\s\S]*?<\/programme>/gi)) {
             scanned++
 
             const block = match[0]
-            const attrs = block.match(/^<programme\b([^>]*)>/i)?.[1] || ''
-            const stopText = attrs.match(/\bstop="([^"]+)"/i)?.[1] || ''
-            const stopTime = parseXmltvTimestamp(stopText)
+            const p = programmeInterval(block)
+            if (!activeChannels.has(p.channel)) {
+              removedChannel++
+              continue
+            }
+            if (!Number.isFinite(p.start) || !Number.isFinite(p.stop) || p.stop <= p.start) {
+              invalid++
+              continue
+            }
 
-            if (!Number.isFinite(stopTime) || stopTime < cutoff) {
+            if (p.stop < cutoff) {
               expired++
               continue
             }
@@ -1637,7 +1669,12 @@ jobs:
               continue
             }
 
+            if ((intervals.get(p.channel) || []).some(([a, b]) => p.start < b && p.stop > a)) {
+              overlap++
+              continue
+            }
             currentKeys.add(key)
+            addInterval(p)
             retained.push(block)
           }
 
@@ -1656,6 +1693,9 @@ jobs:
           console.log(`Previous programmes retained: ${retained.length}`)
           console.log(`Previous programmes expired: ${expired}`)
           console.log(`Previous programmes already present: ${duplicate}`)
+          console.log(`Previous programmes excluded from removed channels: ${removedChannel}`)
+          console.log(`Previous programmes with invalid intervals: ${invalid}`)
+          console.log(`Previous programmes overlapping accepted listings: ${overlap}`)
           EOFJS
 
       - name: Fill missing TVPassport metadata from TVMaze
@@ -2856,6 +2896,19 @@ jobs:
           }
           EOFJS
 
+      - name: Verify TVPassport programme channel references
+        run: |
+          python3 - <<'PYVALID'
+          import xml.etree.ElementTree as ET
+          from collections import Counter
+          root = ET.parse('guides/TVPassport.xml').getroot()
+          channels = {c.get('id') for c in root.findall('channel')}
+          orphans = Counter(p.get('channel') for p in root.findall('programme') if p.get('channel') not in channels)
+          if orphans:
+              raise SystemExit(f'Orphan programmes: {dict(orphans)}; preserving previous published guide')
+          print('[CHANNEL VALIDATION] 0 orphan programmes')
+          PYVALID
+
       - name: Compress TVPassport guide
         run: |
           gzip -c guides/TVPassport.xml > guides/TVPassport.xml.gz
@@ -2866,3 +2919,4 @@ jobs:
         run: |
           set -euo pipefail
           python3 config/scripts/epg_release.py publish guides/TVPassport.xml.gz
+
