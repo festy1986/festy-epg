@@ -2008,6 +2008,26 @@ def detect_league(text):
 # Convert provider team name to official name
 # --------------------------------------------------
 
+
+def nba_matchup_context(stream, provider_name):
+    """Use the provider NBA group for names that omit the league token."""
+    if detect_league(provider_name) is not None:
+        return provider_name
+
+    category_name = category_names.get(
+        str(stream.get("category_id", "")), ""
+    )
+    if not re.search(r"\bNBA\b", category_name, flags=re.IGNORECASE):
+        return provider_name
+
+    # The provider sometimes names NBA feeds "1 Charlotte Hornets vs ...".
+    # Remove that slot only from the matchup parser's copy of the name.
+    matchup_name = re.sub(
+        r"^\s*\d{1,3}\s+(?=\D)", "", provider_name
+    )
+    return f"NBA: {matchup_name}"
+
+
 def canonicalize_team_name(
     provider_team,
     league_hint=None
@@ -4912,9 +4932,11 @@ def build_event_info(
     # Extract provider matchup.
     # --------------------------------------------------
 
+    matchup_name = nba_matchup_context(stream, provider_name)
+
     provider_event = extract_provider_matchup(
 
-        provider_name
+        matchup_name
 
     )
 
@@ -4943,7 +4965,7 @@ def build_event_info(
 
     league_hint = detect_league(
 
-        provider_name
+        matchup_name
 
     )
 
@@ -5722,15 +5744,17 @@ def provider_major_matchup_key(stream):
         )
     )
 
+    matchup_name = nba_matchup_context(stream, provider_name)
+
     league_hint = detect_league(
-        provider_name
+        matchup_name
     )
 
     if league_hint not in SUPPORTED_MAJOR_LEAGUES:
         return None
 
     provider_event = extract_provider_matchup(
-        provider_name
+        matchup_name
     )
 
     canonical_matchup = canonicalize_matchup(
