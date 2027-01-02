@@ -73,11 +73,199 @@ jobs:
           curl -L --fail --retry 5 --retry-delay 10 \
             --progress-bar \
             https://iptv-epg.org/files/epg-ca.xml.gz \
-            -o canada/source/ca.xml.gz
+            -o canada/source/ca-primary.xml.gz
 
-          test -s canada/source/ca.xml.gz
+          test -s canada/source/ca-primary.xml.gz
+          gzip -t canada/source/ca-primary.xml.gz
+          ls -lh canada/source/ca-primary.xml.gz
+
+      - name: Download Canadian EPG.PW guide
+        run: |
+          set -euo pipefail
+          echo "Downloading fresh EPG.PW Canada guide..."
+          curl -L --fail --retry 5 --retry-delay 10 \
+            --progress-bar \
+            https://epg.pw/xmltv/epg_CA.xml.gz \
+            -o canada/source/ca-epgpw.xml.gz
+          test -s canada/source/ca-epgpw.xml.gz
+          gzip -t canada/source/ca-epgpw.xml.gz
+          ls -lh canada/source/ca-epgpw.xml.gz
+
+      - name: Merge Canadian sources and skip verified duplicate feeds
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import bisect
+          import collections
+          import datetime as dt
+          import functools
+          import gzip
+          import re
+          import unicodedata
+          import xml.etree.ElementTree as ET
+          
+          PRIMARY = "canada/source/ca-primary.xml.gz"
+          SECONDARY = "canada/source/ca-epgpw.xml.gz"
+          OUTPUT = "canada/source/ca.xml.gz"
+          
+          def read(path):
+              with gzip.open(path, "rb") as f:
+                  root = ET.parse(f).getroot()
+              if root.tag != "tv" or not root.findall("channel") or not root.findall("programme"):
+                  raise RuntimeError(f"Missing XMLTV channels or programmes in {path}")
+              return root
+          
+          def normalize(value):
+              value = unicodedata.normalize("NFKD", value or "").casefold()
+              value = "".join(c for c in value if not unicodedata.combining(c))
+              return " ".join(re.findall(r"[a-z0-9]+", value.replace("&", " and ").replace("'", "").replace("’", "")))
+          
+          def station_name(value):
+              value = re.sub(r"^\s*(?:CA|CANADA)\s*[-:|]\s*", "", value or "", flags=re.I)
+              value = re.sub(r"\s*(?:\((?:HDTV|HD|SD|Canada|Canadian Feed)\)|\b(?:HDTV|HD|SD|Canadian Feed|Canada))\s*$", "", value, flags=re.I)
+              value = normalize(value)
+              if value.startswith("hollywood suite "):
+                  value = re.sub(r" movies$", "", value)
+              return value
+          
+          def station_keys(channel):
+              names = [x.text or "" for x in channel.findall("display-name")]
+              keys = {"name:" + n for n in map(station_name, names) if n}
+              # Only explicitly supplied local call signs, not fuzzy network/city names.
+              ident = channel.get("id", "")
+              match = re.search(r"(?:^|[-.])([CKW][A-Z]{3,4})(?:-DT|-TV)?\.(?:ca|us)$", ident)
+              if match:
+                  keys.add("call:" + match.group(1))
+              for name in names:
+                  match = re.match(r"^\s*([CKW][A-Z]{3,4})(?:-DT|-TV)?(?=\s|$|\()", name)
+                  if match and match.group(1) not in {"CW", "CNN", "CNBC", "CINEMA", "COMET", "CABLE", "CRAVE", "CMTV", "CITY", "CTVW"}:
+                      keys.add("call:" + match.group(1))
+              return keys
+          
+          @functools.lru_cache(maxsize=32768)
+          def stamp(value):
+              m = re.fullmatch(r"(\d{14})(?:\s+([+-]\d{4}))?", value or "")
+              if not m:
+                  return None
+              try:
+                  return int(dt.datetime.strptime(m[1] + (m[2] or "+0000"), "%Y%m%d%H%M%S%z").timestamp())
+              except ValueError:
+                  return None
+          
+          def schedule(programmes):
+              rows = []
+              for p in programmes:
+                  start, stop = stamp(p.get("start")), stamp(p.get("stop"))
+                  if start is None or stop is None or stop <= start:
+                      continue
+                  rows.append((start, stop, normalize(p.findtext("title"))))
+              return sorted(rows)
+          
+          def confirmed_duplicate(old, new):
+              # Verify the same programme sequence even if the source expresses it
+              # with a consistent clock offset. No timestamp in either feed is changed.
+              if len(new) < 8 or len({r[2] for r in new if r[2]}) < 3 or not old:
+                  return False
+              starts = [row[0] for row in old]
+              old_end = max(row[1] for row in old)
+              # Only discard if the primary has at least as much upcoming coverage.
+              if old_end < max(row[1] for row in new):
+                  return False
+              for offset in [0] + [h * 3600 for n in range(1, 13) for h in (n, -n)]:
+                  matched = comparable = 0
+                  titles = set()
+                  for start, stop, title in new:
+                      start, stop = start + offset, stop + offset
+                      if start < starts[0] or stop > old_end:
+                          continue
+                      comparable += 1
+                      i = bisect.bisect_left(starts, start - 120)
+                      j = bisect.bisect_right(starts, start + 120)
+                      if title and any(r[2] == title and abs(r[1] - stop) <= 120 for r in old[i:j]):
+                          matched += 1
+                          titles.add(title)
+                  if comparable >= 8 and comparable >= 0.7 * len(new) and matched >= 8 and len(titles) >= 3 and matched / comparable >= 0.95:
+                      return True
+              return False
+          
+          primary, secondary = read(PRIMARY), read(SECONDARY)
+          pc = {c.get("id"): c for c in primary.findall("channel") if c.get("id")}
+          sc = {c.get("id"): c for c in secondary.findall("channel") if c.get("id")}
+          pp, sp = collections.defaultdict(list), collections.defaultdict(list)
+          for p in primary.findall("programme"):
+              pp[p.get("channel")].append(p)
+          for p in secondary.findall("programme"):
+              sp[p.get("channel")].append(p)
+          
+          station_index = collections.defaultdict(set)
+          for cid, c in pc.items():
+              for key in station_keys(c):
+                  station_index[key].add(cid)
+          
+          primary_schedules = {}
+          retained = {}
+          excluded = {}
+          for sid, channel in sc.items():
+              if sid in pc:
+                  # Same XMLTV ID: keep the primary definition and fill only vacant slots.
+                  retained[sid] = channel
+                  continue
+              candidates = set().union(*(station_index[k] for k in station_keys(channel)))
+              nw = schedule(sp[sid])
+              # If any listing is malformed, leave the station to the existing cleanup
+              # rather than claiming we verified its complete schedule.
+              if len(nw) == len(sp[sid]):
+                  for pid in sorted(candidates):
+                      if pid not in primary_schedules:
+                          primary_schedules[pid] = schedule(pp[pid])
+                      if confirmed_duplicate(primary_schedules[pid], nw):
+                          excluded[sid] = pid
+                          break
+              if sid not in excluded:
+                  retained[sid] = channel
+          
+          # Retain every original channel and all of its programmes without changes.
+          # Preserve the independent XMLTV IDs of all non-confirmed secondary stations.
+          out = ET.Element("tv", primary.attrib)
+          out.extend(pc.values())
+          out.extend(c for sid, c in retained.items() if sid not in pc)
+          out.extend(primary.findall("programme"))
+          secondary_added = 0
+          secondary_overlaps = 0
+          for sid in retained:
+              if sid in pc:
+                  # Avoid adding competing programmes for an identical XMLTV ID.
+                  intervals = schedule(pp[sid])
+                  starts = [a for a, _, _ in intervals]
+                  max_stops = []
+                  for _, stop, _ in intervals:
+                      max_stops.append(max(stop, max_stops[-1] if max_stops else stop))
+              seen = set()
+              for p in sp[sid]:
+                  start, stop = stamp(p.get("start")), stamp(p.get("stop"))
+                  key = (p.get("start"), p.get("stop"), p.findtext("title"))
+                  if key in seen:
+                      continue
+                  seen.add(key)
+                  if sid in pc and start is not None and stop is not None:
+                      i = bisect.bisect_left(starts, stop) - 1
+                      if i >= 0 and max_stops[i] > start:
+                          secondary_overlaps += 1
+                          continue
+                  out.append(p)
+                  secondary_added += 1
+          
+          with gzip.open(OUTPUT, "wb", compresslevel=6) as f:
+              ET.ElementTree(out).write(f, encoding="utf-8", xml_declaration=True)
+          
+          print(f"[CANADA SOURCES] Primary channels: {len(pc)}; EPG.PW channels: {len(sc)}")
+          for sid, pid in sorted(excluded.items()):
+              print(f"[CONFIRMED SAME FEED] {sid} {sc[sid].findtext('display-name')} => {pid} {pc[pid].findtext('display-name')}")
+          print(f"[MERGE] Confirmed duplicate EPG.PW feeds skipped: {len(excluded)}")
+          print(f"[MERGE] Additional channel IDs: {sum(sid not in pc for sid in retained)}; new listings: {secondary_added}; same-ID overlaps skipped: {secondary_overlaps}")
+          print(f"[MERGE] Final input: {len(out.findall('channel'))} channels, {len(out.findall('programme'))} programmes")
+          PY
           gzip -t canada/source/ca.xml.gz
-          ls -lh canada/source/ca.xml.gz
 
       - name: Restore 90-day Canada metadata cache
         uses: actions/cache/restore@v4
