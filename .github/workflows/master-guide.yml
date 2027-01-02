@@ -10,13 +10,12 @@ on:
   workflow_run:
     workflows:
       - "24/7 Guide"
-      - "Festy TVGuide OTA"
-      - "TVguide-Tivimate"
+      - "TV Guide"
       - "Sports 2"
       - "Sports Guide"
       - "Combined FAST"
       - "Canada Guide"
-      - "TVPassport-TiviMate"
+      - "TV Passport"
       - "UK Guide"
       - "Plex"
     types:
@@ -49,7 +48,71 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          python3 config/scripts/epg_release.py fetch guides/24-7.xml guides/OTALocalsguide.xml.gz guides/FAST.xml.gz guides/uk.xml.gz guides/tvguidetivimateguide.xml.gz guides/sports2.xml guides/sports.xml guides/matched.xml guides/combinedfast.xml.gz guides/canada.xml.gz guides/TVPassport.xml.gz guides/Plex.xml.gz
+          python3 config/scripts/epg_release.py fetch guides/24-7.xml guides/FAST.xml.gz guides/uk.xml.gz guides/tvguidetivimateguide.xml.gz guides/sports2.xml guides/sports.xml guides/matched.xml guides/combinedfast.xml.gz guides/canada.xml.gz guides/TVPassport.xml.gz guides/Plex.xml.gz
+
+      - name: Preserve Master channel IDs from the unified TV Guide
+        run: |
+          set -euo pipefail
+          python3 <<'PYVIEWS'
+          import copy, gzip
+          from pathlib import Path
+          import xml.etree.ElementTree as ET
+          
+          # One published TV Guide source. Build internal compatibility views solely
+          # to preserve existing Master XMLTV prefixes/assignments; never fetch or
+          # publish a separate OTA release.
+          merged=Path('guides/tvguidetivimateguide.xml.gz')
+          with gzip.open(merged,'rb') as f: root=ET.parse(f).getroot()
+          mapping={
+              'PBS.us':'PBS.us',
+              'NBC.PORTLAND.us':'NBC.PORTLAND.us',
+              'CBS.PORTLAND.us':'CBS.PORTLAND.us',
+              'FOX.PORTLAND.us':'FOX.PORTLAND.us',
+              'COURT.TV.us':'COURT.TV.us',
+              'GRIT.us':'GRIT.us',
+              'ION.PLUS.us':'ION.PLUS.us',
+              'GAME.SHOW.CENTRAL.us':'GAME.SHOW.NETWORK.us',
+              'ABC.PORTLAND.us':'ABC.PORTLAND.us',
+              'METV.us':'METV.us',
+              'LAFF.us':'LAFF.us',
+              'CHARGE.us':'CHARGE.us',
+              'COMET.us':'COMET.us',
+              'ION.us':'ION.us',
+              'HEROES.AND.ICONS.us':'HEROES.AND.ICONS.us',
+              'ION.MYSTERY.us':'ION.MYSTERY.us',
+          }
+          legacy_names={'GAME.SHOW.CENTRAL.us':'GAME SHOW NETWORK'}
+          shared={'PBS.us','ION.us'}
+          channels={c.get('id'):c for c in root.findall('channel')}
+          if len(channels)!=len(root.findall('channel')) or not set(mapping)<=set(channels):
+              raise RuntimeError('Combined TV Guide not yet available or incomplete; retaining previous Master')
+          programmed={p.get('channel') for p in root.findall('programme') if p.findtext('title')}
+          if not set(mapping)<=programmed:
+              raise RuntimeError('Combined TV Guide has missing OTA listings; retaining previous Master')
+          tv=ET.Element('tv',dict(root.attrib))
+          ota=ET.Element('tv',dict(root.attrib))
+          for c in root.findall('channel'):
+              cid=c.get('id')
+              if cid not in mapping or cid in shared:
+                  tv.append(copy.deepcopy(c))
+              if cid in mapping:
+                  x=copy.deepcopy(c); x.set('id',mapping[cid])
+                  if cid in legacy_names:
+                      display=x.find('display-name')
+                      if display is not None:display.text=legacy_names[cid]
+                  ota.append(x)
+          for p in root.findall('programme'):
+              cid=p.get('channel')
+              if cid not in mapping or cid in shared: tv.append(copy.deepcopy(p))
+              if cid in mapping:
+                  x=copy.deepcopy(p);x.set('channel',mapping[cid]);ota.append(x)
+          for path,view in [(merged,tv),(Path('guides/OTALocalsguide.xml.gz'),ota)]:
+              tmp=path.with_suffix('.tmp')
+              with gzip.open(tmp,'wb') as f:ET.ElementTree(view).write(f,encoding='utf-8',xml_declaration=True)
+              with gzip.open(tmp,'rb') as f:ET.parse(f)
+              tmp.replace(path)
+          print(f'[TV GUIDE] Single release: {len(tv.findall("channel"))} existing TiviMate IDs, {len(ota.findall("channel"))} legacy OTA Master IDs preserved')
+          PYVIEWS
 
       - name: Determine twice-daily Matched refresh slot
         id: matched_slot
@@ -821,4 +884,3 @@ jobs:
           print(f"Master guide release: https://github.com/{repo}/releases/download/{tag}/{final_name}")
           print(f"Published compressed size: {size:,} bytes")
           PYTHON
-
