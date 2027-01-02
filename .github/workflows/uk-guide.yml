@@ -78,6 +78,137 @@ jobs:
           test -s uk/source/gb.xml
           ls -lh uk/source/gb.xml
 
+      - name: Validate UK source schedule intervals
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p uk/previous
+          # Fetch to a separate path; never replace the current source or output.
+          if python3 config/scripts/epg_release.py fetch uk/previous/uk.xml.gz; then
+            echo 'Previous published UK schedule available for recovery'
+          else
+            echo '::warning::Previous UK schedule unavailable; validating fresh source only'
+            rm -f uk/previous/uk.xml.gz
+          fi
+          cat > "$RUNNER_TEMP/uk_schedule_validation.py" <<'PYUK'
+          import collections
+          import datetime as dt
+          import gzip
+          from functools import lru_cache
+          import re
+          import sys
+          import xml.etree.ElementTree as ET
+          from pathlib import Path
+
+          UTC = dt.timezone.utc
+          now = dt.datetime.now(UTC)
+          previous_path = Path('uk/previous/uk.xml.gz')
+          mode = sys.argv[1]
+          path = Path('uk/source/gb.xml' if mode == 'source' else 'uk/work/uk.xml')
+
+          @lru_cache(maxsize=100000)
+          def stamp(value):
+              # XMLTV full timestamps, including explicit offset or implicit UTC.
+              match = re.fullmatch(r'(\d{14})(?:\s*([+-]\d{4}|Z|UTC))?', value or '')
+              if not match:
+                  return None
+              try:
+                  return dt.datetime.strptime(match[1] + ' ' + (match[2] if match[2] not in (None, 'Z', 'UTC') else '+0000'), '%Y%m%d%H%M%S %z')
+              except ValueError:
+                  return None
+
+          def valid(p):
+              a, b = stamp(p.get('start')), stamp(p.get('stop'))
+              return a is not None and b is not None and a < b
+
+          def identity(p):
+              return (p.get('channel'), stamp(p.get('start')), ' '.join((p.findtext('title') or '').casefold().split()))
+
+          def unavailable(p):
+              return identity(p)[2] in {'channel off air', 'off air', 'closedown'}
+
+          def intervals(programmes):
+              result = collections.defaultdict(list)
+              for p in programmes:
+                  if valid(p):
+                      result[p.get('channel')].append((stamp(p.get('start')), stamp(p.get('stop'))))
+              return result
+
+          def overlaps(index, p):
+              a, b = stamp(p.get('start')), stamp(p.get('stop'))
+              return any(a < end and b > start for start, end in index[p.get('channel')])
+
+          tree = ET.parse(path)
+          root = tree.getroot()
+          channels = {c.get('id'): c.findtext('display-name') or c.get('id') for c in root.findall('channel')}
+          if not channels:
+              raise SystemExit('No UK channels found; refusing to publish')
+          programmes = root.findall('programme')
+          prev = []
+          if previous_path.is_file():
+              try:
+                  with gzip.open(previous_path, 'rb') as f:
+                      prev = ET.parse(f).getroot().findall('programme')
+              except (OSError, EOFError, ET.ParseError) as e:
+                  print(f'::warning::Previous UK guide unreadable: {e}')
+          prev = [p for p in prev if p.get('channel') in channels and valid(p)]
+          indexed = intervals(p for p in programmes if p.get('channel') in channels)
+          if mode == 'source':
+              donors = collections.defaultdict(set)
+              for p in prev:
+                  if not unavailable(p):
+                      donors[identity(p)].add(p.get('stop'))
+              invalid = repaired = orphan = 0
+              for p in programmes:
+                  if p.get('channel') not in channels:
+                      root.remove(p)
+                      orphan += 1
+                  elif not valid(p):
+                      invalid += 1
+                      stops = donors.get(identity(p), set())
+                      if len(stops) == 1 and not unavailable(p):
+                          p.set('stop', next(iter(stops)))
+                          if valid(p) and not overlaps(indexed, p):
+                              indexed[p.get('channel')].append((stamp(p.get('start')), stamp(p.get('stop'))))
+                              repaired += 1
+                              continue
+                      root.remove(p)
+              print(f'[UK SOURCE VALIDATION] invalid={invalid}, verified repairs={repaired}, discarded={invalid-repaired}, orphan={orphan}')
+          else:
+              if any(not valid(p) or p.get('channel') not in channels for p in programmes):
+                  raise SystemExit('Invalid UK output after enrichment; previous published guide preserved')
+              future = {p.get('channel') for p in programmes if stamp(p.get('stop')) > now and not unavailable(p)}
+              missing = set(channels) - future
+              recovered = 0
+              # Recover only real, still-current programme entries for exact existing channel IDs.
+              # Fresh valid schedules take priority. Do not infer duration or construct placeholder listings.
+              for p in sorted(prev, key=lambda p: (stamp(p.get('start')), stamp(p.get('stop')))):
+                  cid = p.get('channel')
+                  if cid not in missing or stamp(p.get('stop')) <= now or unavailable(p) or overlaps(indexed, p):
+                      continue
+                  root.append(p)
+                  indexed[cid].append((stamp(p.get('start')), stamp(p.get('stop'))))
+                  future.add(cid)
+                  recovered += 1
+              unresolved = set(channels) - future
+              print(f'[UK COVERAGE] missing before recovery={len(missing)}, recovered programmes={recovered}, channels still without usable current/future listings={len(unresolved)}')
+              for cid in sorted(unresolved):
+                  print(f'::warning::No verified UK listings available: {cid} ({channels[cid]})')
+              if any(not valid(p) or p.get('channel') not in channels for p in root.findall('programme')):
+                  raise SystemExit('UK validation failed; previous published guide preserved')
+              print('[UK FINAL VALIDATION] 0 invalid intervals, 0 orphan programmes')
+
+          # Preserve the original file byte-for-byte when there were no schedule changes.
+          changed = (invalid or orphan) if mode == 'source' else recovered
+          if changed:
+              temp = path.with_suffix('.validated.tmp')
+              tree.write(temp, encoding='utf-8', xml_declaration=True)
+              ET.parse(temp)
+              temp.replace(path)
+          PYUK
+          python3 "$RUNNER_TEMP/uk_schedule_validation.py" source
+
       - name: Restore 90-day UK metadata cache
         uses: actions/cache/restore@v4
         continue-on-error: true
@@ -1586,6 +1717,10 @@ jobs:
           path: ${{ runner.temp }}/uk-metadata-cache
           key: uk-metadata-v1-${{ runner.os }}-${{ github.run_id }}-${{ github.run_attempt }}
 
+      - name: Recover missing UK listings and validate final schedule
+        run: |
+          python3 "$RUNNER_TEMP/uk_schedule_validation.py" final
+
       - name: Compress final guide
         run: |
           set -euo pipefail
@@ -1600,4 +1735,3 @@ jobs:
         run: |
           set -euo pipefail
           python3 config/scripts/epg_release.py publish guides/uk.xml.gz
-
