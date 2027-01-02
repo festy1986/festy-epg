@@ -1137,6 +1137,231 @@ jobs:
           module.exports = { get, put }
           EOFCACHE
 
+      - name: Prepare Plex cleanup and normalize Elvira before TV enrichment
+        run: |
+          cat > "$RUNNER_TEMP/plex-cleanup.cjs" <<'CLEANUPEOF'
+          const fs = require('fs')
+          const tidy = s => String(s || '').replace(/\s+/g,' ').replace(/\s+([,.;!?])/g,'$1').trim()
+          const decode = s => String(s || '').replace(/&quot;/g,'"').replace(/&apos;/g,"'").replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&amp;/g,'&')
+          const escape = s => String(s || '').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+          const escRE = s => s.replace(/[.*+?^${\}()|[\]\\]/g,'\\$&')
+          const key = s => tidy(s).normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim()
+          const tag = (block,n) => tidy(decode(block.match(new RegExp('<'+n+'\\b[^>]*>([\\s\\S]*?)<\\/'+n+'>','i'))?.[1] || ''))
+          function setTag(block,n,v) {
+            const exp = new RegExp('<'+n+'\\b[^>]*>[\\s\\S]*?<\\/'+n+'>','i')
+            const value = '<'+n+' lang="en">'+escape(v)+'</'+n+'>'
+            return exp.test(block) ? block.replace(exp,()=>value) : block.replace(/<\/programme>$/i,()=>value+'\n</programme>')
+          }
+          const removeTags = (b,n) => b.replace(new RegExp('\\s*<(?:'+n+')\\b[^>]*>[\\s\\S]*?<\\/(?:'+n+')>','gi'),'')
+          const displayDate = /\s*\((\d{1,2}\/\d{1,2}\/\d{4}|\d{4})\)\s*$/
+          function splitDate(d) {
+            const m = d.match(displayDate)
+            return {body:m?d.slice(0,m.index).trim():d,date:m?m[1]:''}
+          }
+          function annotations(s) {
+            return tidy(String(s||'').replace(/\s*[\[(\{]\s*(?:(?:B\s*&\s*W\s+)?(?:director['’]?s|directors|extended|theatrical|unrated|uncut|alternate|final|broadcast|edited|restored|remastered|special|original|international|tv|television|censored|colorized|colourised|black and white|b\s*&\s*w|hd|uhd|4k)(?:\s+(?:cut|edit|edition|version|print))?|broadcast\s+(?:edit|edition)|(?:19|20)\d{2})\s*[\])\}]/gi,' ')
+              .replace(/(?:\s*[:\-–—]\s*|\s+)(?:director['’]?s|directors)\s+cut\s*$/i,'')
+              .replace(/\s+broadcast\s+(?:edit|edition)\s*$/i,''))
+          }
+          const codePattern='S\\s*\\d{1,2}\\s*E\\s*\\d{1,3}'
+          const codeRE=new RegExp('\\b'+codePattern+'\\b','i')
+          const canonicalCode=s=>String(s||'').replace(/\s+/g,'').toUpperCase()
+          function episodeCode(block,d) {
+            const xml=tag(block,'episode-num')
+            const visible=xml.match(codeRE)
+            if(visible)return canonicalCode(visible[0])
+            const ns=xml.match(/^(\d+)\.(\d+)\./)
+            return ns?'S'+(Number(ns[1])+1)+'E'+(Number(ns[2])+1):canonicalCode(d.match(codeRE)?.[0])
+          }
+          function stripShowPrefix(v,show) {
+            const m=v.match(new RegExp('^'+escRE(show)+'\\s*[:–—-]\\s*','i'))
+            return m?v.slice(m[0].length).trim():v
+          }
+          function seriesParts(desc,show,subtitle,code) {
+            const original=tidy(desc)
+            let body=original, ep=tidy(subtitle)
+            const packed=body.match(new RegExp('^(.+?)\\s*[-–—]\\s*('+codePattern+')(?=\\.|$)\\.?\\s*','i'))
+            const raw=show?stripShowPrefix(body,show):body
+            const source=raw.match(new RegExp('^('+codePattern+')\\s*[-–—:.]\\s*(.+?)\\s*[-–—]\\s*('+codePattern+')(?=\\.|$)\\.?\\s*','i'))
+            if(source && canonicalCode(source[1])===canonicalCode(source[3])) {
+              ep=tidy(source[2]); body=raw.slice(source[0].length); code=code||canonicalCode(source[1])
+            } else if(packed) {
+              let title=show?stripShowPrefix(packed[1],show):packed[1]
+              title=title.replace(new RegExp('^'+codePattern+'\\s*[-–—:.]\\s*','i'),'')
+              if(!ep || key(ep)===key(show) || codeRE.test(ep))ep=tidy(title)
+              body=body.slice(packed[0].length); code=code||canonicalCode(packed[2])
+            } else if(code) {
+              const only=body.match(new RegExp('^'+codePattern+'\\.\\s*','i'))
+              if(only) body=body.slice(only[0].length)
+            }
+            if(ep && show)ep=stripShowPrefix(ep,show)
+            if(ep && key(ep)===key(show))ep=''
+            if(ep && code) {
+              // Remove repeated known title/code only at the display prefix, never inside plot prose.
+              const repeated=new RegExp('^(?:'+escRE(ep)+'\\s*(?:[-–—]\\s*'+codePattern+')?\\.\\s*|'+codePattern+'\\.\\s*)','i')
+              let prior
+              do { prior=body; body=body.replace(repeated,'') } while(body!==prior)
+              const doubled=ep.match(/^(.+?)\s*[-–—:]\s*(.+)$/)
+              if(doubled && key(doubled[1])===key(doubled[2]))ep=doubled[1]
+            }
+            return {body:tidy(body),ep,code}
+          }
+          function pack(p) {
+            const prefix=[p.ep,p.code].filter(Boolean).join(' - ')
+            return tidy([prefix,p.body].filter(Boolean).join('. '))
+          }
+          function normalizeSeries(block,removeFields=false) {
+            let title=tag(block,'title'), desc=tag(block,'desc'), subtitle=annotations(tag(block,'sub-title'))
+            const code=episodeCode(block,desc)
+            // A colon is a series/episode separator only with independent corroboration.
+            const p=seriesParts(desc,title,subtitle,code)
+            let ep=subtitle
+            for(const i of [...title.matchAll(/:/g)].map(m=>m.index).reverse()) {
+              const suffix=annotations(title.slice(i+1))
+              if(suffix && [subtitle,p.ep].filter(Boolean).some(x=>key(x)===key(suffix))) {
+                title=tidy(title.slice(0,i)); ep=suffix; break
+              }
+            }
+            const normalized=pack(seriesParts(desc,title,ep,code))
+            if(normalized!==desc)block=setTag(block,'desc',normalized)
+            if(title!==tag(block,'title'))block=setTag(block,'title',title)
+            if(removeFields) {
+              const xmlDate=tag(block,'date').match(/^(\d{4})(\d{2})(\d{2})$/)
+              if(xmlDate&&!displayDate.test(tag(block,'desc')))block=setTag(block,'desc',tidy(tag(block,'desc')+' ('+xmlDate[2]+'/'+xmlDate[3]+'/'+xmlDate[1]+')'))
+              block=removeTags(block,'sub-title|episode-num|date')
+            }
+            return block
+          }
+          const brand="(?:Elvira['’]?s Movie Macabre|13 Nights of Elvira|Thirteen Nights of Elvira)"
+          function extractElvira(block) {
+            const title=tag(block,'title'), desc=tag(block,'desc')
+            const branded=title.match(new RegExp('^'+brand+'\\s*[:–—-]\\s*(.+)$','i'))
+            if(!branded&&!new RegExp('^'+brand+'$','i').test(title))return null
+            const stripped=stripShowPrefix(desc,title)
+            const raw=stripped.replace(new RegExp('^'+brand+'\\s*[:–—-]\\s*','i'),'')
+            const m=raw.match(new RegExp('^(.+?)\\s*[-–—]\\s*'+codePattern+'(?=\\.|$)\\.?\\s*','i'))
+            const subtitle=tag(block,'sub-title')
+            const movie=annotations(branded?.[1]||m?.[1]?.replace(new RegExp('^'+codePattern+'\\s*[-–—:.]\\s*','i'),'')||subtitle)
+            if(!movie)return null
+            let body=m?raw.slice(m[0].length):raw
+            // A title embedded in the brand may also be repeated in the description.
+            if(branded)body=body.replace(new RegExp('^'+escRE(movie)+'\\s*(?:[-–—]\\s*'+codePattern+')?\\.\\s*','i'),'')
+            body=body.replace(new RegExp('^'+codePattern+'\\.\\s*','i'),'')
+            // A wrapper's episode airdate is not the film's release date. The existing
+            // movie matcher supplies a verified date; if no match, leave it unknown.
+            body=splitDate(body).body
+            let result=removeTags(block,'sub-title|episode-num|date|category')
+            result=setTag(setTag(result,'title',movie),'desc',tidy(body))
+            result=setTag(result,'category','Movie')
+            return result
+          }
+          // Preserve the December credit rules, avoiding the old case-insensitive
+          // "with" regex that also stripped ordinary plot prose.
+          const nameWord="[A-ZÀ-ÖØ-Þ][\\p{L}.'’\\-]*"
+          const person=nameWord+'(?:\\s+'+nameWord+'){1,3}'
+          const personList=person+'(?:\\s*(?:,|&|and)\\s*'+person+')*'
+          const people=new RegExp('^'+personList+'$','u')
+          const creditsLabel="(?:voices?\\s+of|voiced\\s+by|voice\\s+cast|voice\\s+actors?|narrated\\s+by|narration\\s+by|directed\\s+by|direction\\s+by|written\\s+by|screenplay\\s+by|adapted\\s+(?:from|by)|(?:based|adapted)\\s+(?:on|from)\\s+(?:the\\s+)?(?:novels?|books?|short\\s+stor(?:y|ies)|stories|story|plays?|screenplays?|works?|comics?|graphic\\s+novels?|characters?)(?:\\s+(?:by|of))?|(?:original\\s+)?(?:music|score|soundtrack)\\s+by|composed\\s+by)"
+          function cleanBody(input) {
+            let value=tidy(input)
+            // Initials must not be mistaken for sentence boundaries.
+            value=value.replace(/\b([A-Z])\.(?=\s*[A-Z])/g,'$1\uE000')
+            const knownNames = []
+            value=value.replace(/\s*\(([^()]*)\)/gu,(all,inside)=>{
+              const restored=inside.replace(/\uE000/g,'.')
+              if(people.test(restored)){
+                knownNames.push(...restored.split(/\s*(?:,| & | and )\s*/))
+                return ''
+              }
+              // A short parenthetical surname can repeat an already identified cast name.
+              if(new RegExp('^'+creditsLabel+'\\b','i').test(restored))return ''
+              return all
+            })
+            const label=new RegExp('(^|[.!?;]\\s+|\\s+[-–—]\\s+|,\\s+)'+creditsLabel+'\\b[^.!?;,]*(?:[.!?;]|(?=,)|$)','gi')
+            let previous
+            do { previous=value; value=value.replace(label,(_m,boundary)=>/[.!?]/.test(boundary)?boundary.trim()+' ':' ') } while(value!==previous)
+            // Explicit cast credits only; do not delete plot phrases such as "with Lady Rowena".
+            const tails='(?:\\s+(?:and|&)\\s+(?:many more|other stars|more))?'
+            const cast=new RegExp('(?:\\s+|^)(?:[Ss]tarring|[Ff]eaturing)\\s+('+personList+')'+tails+'(?=\\s*(?:[.!?;]|$))','gu')
+            value=value.replace(cast,'')
+            const withCredit=new RegExp('[;]\\s+[Ww]ith\\s+'+personList+tails+'(?=\\s*(?:[.!?;]|$))','gu')
+            value=value.replace(withCredit,'')
+            const alsoStars=new RegExp('(?:^|(?<=[.!?]\\s))'+personList+'\\s+(?:also\\s+)?stars?\\s*[.!?]','gu')
+            value=value.replace(alsoStars,'')
+            const inline=new RegExp('\\s+(?:[Dd]irected by|[Ww]ritten by|[Nn]arrated by|[Vv]oiced by|[Cc]omposed by|[Mm]usic by|[Ss]core by)\\s+'+personList+'(?=\\s*(?:[.!?;,]|$))','gu')
+            value=value.replace(inline,'')
+            value=value.replace(/\s+(?:in|from)\s+(?:this\s+)?(?:legendary\s+|acclaimed\s+)?(?:director|filmmaker)\s+[^.!?]+(?=[.!?]|$)/gi,'')
+            value=value.replace(new RegExp('\\s+(?:in|from)\\s+(?:this|the|a)\\s+(?:[a-z-]+\\s+){0,3}'+person+'\\s+adaptation(?=[.!?]|$)','gu'),'')
+            value=value.replace(/\b(?:a|the|this)\s+(?:smash-hit|critically acclaimed|award-winning)\s+(?=(?:film|movie|thriller|comedy|series)\b)/gi,'the ')
+            value=value.replace(/\uE000/g,'.')
+            for(const name of knownNames){
+              const surname=name.split(/\s+/).at(-1)
+              if(surname) value=value.replace(new RegExp('\\s*\\('+escRE(surname)+'\\)','g'),'')
+            }
+            // Preserve the original punctuation, including genuine ellipses and initials.
+            value=value.replace(/,\s*,/g,',').replace(/,"\s*,/g,',"').replace(/;\s*(?=$)/g,'.')
+            return tidy(value).replace(/^[,;]\s*/,'')
+          }
+          function synopsisRank(s) {
+            const n=Array.from(s).length
+            if(!n)return 99
+            const tiers=[[200,225],[226,250],[251,300],[175,199],[150,174],[125,149],[301,325],[326,350],[351,400],[100,124],[401,500],[1,99],[501,Infinity]]
+            return tiers.findIndex(([a,b])=>n>=a&&n<=b)
+          }
+          function chooseSynopsis(source,donor) {
+            const a=cleanBody(splitDate(source).body), b=cleanBody(donor)
+            // Only called after existing movie identity confidence succeeds. No new requests.
+            return synopsisRank(b)<=synopsisRank(a)?b:a
+          }
+          function finalClean(block) {
+            const title=tag(block,'title'), original=tag(block,'desc')
+            const date=splitDate(original)
+            const code=episodeCode(block,original)
+            let p=seriesParts(date.body,title,'',code)
+            // Only treat the description as packed episodic text when a code exists.
+            if(!code)p={body:date.body,ep:'',code:''}
+            const channel=block.match(/\bchannel="([^"]*)"/i)?.[1]||''
+            const music=/^(?:xite-|metal-rocks$)/i.test(channel)
+            const body=music?p.body:cleanBody(p.body)
+            // Never erase usable text because a cleanup pattern consumed the whole synopsis.
+            p.body=body||p.body
+            const packed=pack(p)
+            const desc=tidy([packed,date.date?'('+date.date+')':''].filter(Boolean).join(' '))
+            if(desc!==original&&!music)block=setTag(block,'desc',desc)
+            block=block.replace(/<credits\b[^>]*>[\s\S]*?<\/credits>/gi,all=>{
+              const remaining=removeTags(all,'actor|director|writer|adapter|narrator|voice|voice-actor|composer')
+              return remaining.replace(/<\/?credits\b[^>]*>/gi,'').trim()?remaining:''
+            })
+            return {block,bodyLength:Array.from(p.body).length}
+          }
+          function run(mode,path) {
+            const xml=fs.readFileSync(path,'utf8')
+            const counts={programmes:0,elvira:0,series:0,descriptions:0,oversized:0,over500:0}
+            const result=xml.replace(/<programme\b[\s\S]*?<\/programme>/gi,block=>{
+              counts.programmes++
+              if(mode==='pre') {
+                const e=extractElvira(block)
+                if(e){counts.elvira++;return e}
+                const d=tag(block,'desc'), t=tag(block,'title')
+                // Normalize only demonstrably malformed source packing before TV lookup.
+                if(codeRE.test(d)&&(codeRE.test(stripShowPrefix(d,t))&&stripShowPrefix(d,t)!==d||new RegExp(codePattern+'[\\s\\S]{0,180}'+codePattern,'i').test(d))) {
+                  const next=normalizeSeries(block); if(next!==block)counts.series++;return next
+                }
+                return block
+              }
+              const out=finalClean(block)
+              if(out.block!==block)counts.descriptions++
+              if(out.bodyLength>=400){counts.oversized++;if(out.bodyLength>500)counts.over500++;console.log('[SYNOPSIS REVIEW] '+out.bodyLength+' chars | '+tag(block,'title'))}
+              return out.block
+            })
+            fs.writeFileSync(path,result)
+            console.log('[PLEX '+mode.toUpperCase()+' CLEANUP] '+JSON.stringify(counts))
+          }
+          module.exports={annotations,episodeCode,seriesParts,normalizeSeries,extractElvira,cleanBody,chooseSynopsis,finalClean,run}
+          if(require.main===module)run(process.argv[2],process.argv[3])
+          CLEANUPEOF
+          node "$RUNNER_TEMP/plex-cleanup.cjs" pre guides/Plex.xml
+
       - name: Fill missing Plex metadata from TVMaze
         env:
           TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
@@ -2293,6 +2518,7 @@ jobs:
         run: |
           node <<'EOF'
           const fs = require('fs')
+          const cleanup = require(process.env.RUNNER_TEMP + '/plex-cleanup.cjs')
           const guidePath = 'guides/Plex.xml'
           let xml = fs.readFileSync(guidePath, 'utf8')
 
@@ -2320,14 +2546,7 @@ jobs:
             return String(s || '').normalize('NFKD').replace(/[\u0300-\u036f]/g, '')
               .toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim()
           }
-          function cleanTitle(title) {
-            return String(title || '')
-              .replace(/\s*\[(?:B\s*&\s*W\s+)?[^\]]*(?:cut|broadcast edit|broadcast edition)[^\]]*\]\s*/ig, ' ')
-              .replace(/\s*\[(?:broadcast edit|broadcast edition)\]\s*/ig, ' ')
-              .replace(/\s+(?:broadcast edit|broadcast edition)\s*$/ig, '')
-              .replace(/\s+\((?:19|20)\d{2}\)\s*$/i, '')
-              .replace(/\s+/g, ' ').trim()
-          }
+          function cleanTitle(title) { return cleanup.annotations(title) }
           function cleanDescription(desc) {
             return String(desc || '')
               .replace(/\s+/g, ' ').replace(/\s+([.,!?;:])/g, '$1').trim()
@@ -2381,6 +2600,7 @@ jobs:
         run: |
           node <<'EOF'
           const fs = require('fs')
+          const cleanup = require(process.env.RUNNER_TEMP + '/plex-cleanup.cjs')
           const guidePath = 'guides/Plex.xml'
           let xml = fs.readFileSync(guidePath, 'utf8')
           const tmdbCache = new Map()
@@ -2418,64 +2638,8 @@ jobs:
             return kept.replace(/(<programme\b[^>]*>)/i, `$1\n${tags}`)
           }
 
-          function removeAnnotations(title) {
-            let cleaned = String(title || '')
-            let prior
-            do {
-              prior = cleaned
-              cleaned = cleaned.replace(/\s*[\(\[\{][^()\[\]{}]*[\)\]\}]/g, ' ')
-            } while (cleaned !== prior)
-            return cleanSpaces(cleaned)
-          }
-
-          function removeDirectorsCut(title) {
-            return cleanSpaces(String(title || '').replace(/(?:\s*[:\-–—]\s*|\s+)(?:director'?s|directors)\s+cut\s*$/i, ''))
-          }
-
-          function removeSeriesDisplayFields(block) {
-            return block
-              .replace(/\s*<sub-title\b[^>]*>[\s\S]*?<\/sub-title>/gi, '')
-              .replace(/\s*<episode-num\b[^>]*>[\s\S]*?<\/episode-num>/gi, '')
-          }
-
-          function removeRepeatedEpisodeCodes(description) {
-            return cleanSpaces(String(description || '').replace(/\b(S\d{1,2}E\d{1,3})\.\s*\1\./gi, '$1.'))
-          }
-
-          function packSeriesDescription(description, episodeTitle, code) {
-            const original = cleanSpaces(description)
-            let body = original
-            let resolvedTitle = cleanSpaces(episodeTitle)
-            const escapedCode = code.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-
-            if (code) {
-              const canonical = body.match(new RegExp(`^(.+?)\\s*-\\s*${escapedCode}\\.\\s*`, 'i'))
-              if (canonical && !new RegExp(`^${escapedCode}\\.`, 'i').test(body)) return original
-              const codeBeforeTitle = body.match(new RegExp(`^${escapedCode}\\.\\s*(.+?)\\s*-\\s*${escapedCode}\\.\\s*`, 'i'))
-              if (codeBeforeTitle) {
-                if (!resolvedTitle) resolvedTitle = cleanSpaces(codeBeforeTitle[1])
-                body = body.slice(codeBeforeTitle[0].length)
-              }
-            }
-
-            if (resolvedTitle) {
-              const escapedTitle = resolvedTitle.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-              body = body.replace(new RegExp(`^${escapedTitle}\\s*-\\s*${escapedCode}\\.\\s*`, 'i'), '')
-              body = body.replace(new RegExp(`^${escapedTitle}\\.\\s*`, 'i'), '')
-              if (code) body = body.replace(new RegExp(`^${escapedCode}\\.\\s*`, 'i'), '')
-              const prefix = code ? `${resolvedTitle} - ${code}` : resolvedTitle
-              return removeRepeatedEpisodeCodes([prefix, body].filter(Boolean).join('. '))
-            }
-            return removeRepeatedEpisodeCodes(original)
-          }
-
-          function episodeCode(block, description) {
-            const xmltv = tag(block, 'episode-num')
-            const visible = `${xmltv} ${description}`.match(/\bS(\d{1,2})E(\d{1,3})\b/i)
-            if (visible) return `S${visible[1]}E${visible[2]}`
-            const xmltvNs = xmltv.match(/^(\d+)\.(\d+)\./)
-            return xmltvNs ? `S${Number(xmltvNs[1]) + 1}E${Number(xmltvNs[2]) + 1}` : ''
-          }
+          const removeAnnotations = cleanup.annotations
+          const episodeCode = cleanup.episodeCode
 
           function trailingYear(description) {
             const match = String(description || '').match(/\((19|20)\d{2}\)\s*$/)
@@ -2501,19 +2665,6 @@ jobs:
             if (!start || !stop) return 0
             const parse = value => Date.UTC(+value.slice(0, 4), +value.slice(4, 6) - 1, +value.slice(6, 8), +value.slice(8, 10), +value.slice(10, 12))
             return (parse(stop) - parse(start)) / 60000
-          }
-
-          function extractElvira(title, description) {
-            const branded = /^Elvira'?s Movie Macabre\s*:\s*(.+)$/i.exec(title)
-            if (branded) return { title: removeAnnotations(branded[1]), description, extracted: true }
-            if (!/^Elvira'?s Movie Macabre$/i.test(title)) return null
-            const match = description.match(/^(?:Elvira'?s Movie Macabre\s*:\s*)?(.+?)\s*-\s*S\d{1,2}E\d{1,3}(?=\.|$)/i)
-            if (!match) return null
-            return {
-              title: removeAnnotations(match[1]),
-              description: cleanSpaces(description.replace(match[0], '')),
-              extracted: true
-            }
           }
 
           async function movieDetails(title, year) {
@@ -2543,28 +2694,26 @@ jobs:
             let description = tag(block, 'desc')
             const originalTitle = title
             const initialCategories = categories(block)
-            const elvira = extractElvira(title, description)
+            const elvira = cleanup.extractElvira(block)
             const code = episodeCode(block, description)
             const subtitle = removeAnnotations(tag(block, 'sub-title'))
             const seriesSignal = !elvira && (code || initialCategories.some(value => /series|episode|miniseries|tv show/.test(value)))
 
             if (elvira) {
-              title = elvira.title
-              description = elvira.description
-              block = replaceCategories(block, ['Movie'])
+              block = elvira
+              title = tag(block, 'title')
+              description = tag(block, 'desc')
               stats.elvira++
             } else {
-              title = removeDirectorsCut(removeAnnotations(title))
+              title = removeAnnotations(title)
               if (title !== originalTitle) stats.annotations++
             }
 
             if (seriesSignal) {
-              const separator = title.indexOf(':')
-              const seriesTitle = separator > 0 ? cleanSpaces(title.slice(0, separator)) : title
-              const episodeTitle = separator > 0 ? removeAnnotations(title.slice(separator + 1)) : subtitle
-              description = packSeriesDescription(description, episodeTitle, code)
-              title = seriesTitle
-              block = removeSeriesDisplayFields(block)
+              block = replaceTag(block, 'title', title)
+              block = cleanup.normalizeSeries(block, true)
+              title = tag(block, 'title')
+              description = tag(block, 'desc')
               block = replaceCategories(block, ['Series'])
               stats.tv++
             }
@@ -2729,6 +2878,7 @@ jobs:
         run: |
           node <<'EOF'
           const fs = require('fs')
+          const cleanup = require(process.env.RUNNER_TEMP + '/plex-cleanup.cjs')
           const guidePath = 'guides/Plex.xml'
           const persistentCache = require(process.env.RUNNER_TEMP + '/plex-metadata-cache.cjs')
           const apiKey = process.env.TMDB_API_KEY || ''
@@ -3099,8 +3249,13 @@ jobs:
                 const targetYear = plexYear
                 const match = await matchMovie(title, duration(block), targetYear, originalDescription, sourceYearsByPlot.get(plotKey(block)) || new Set())
                 if (match?.details) {
-                  const overview = clean(match.details.overview || '')
+                  const donorOverview = clean(match.details.overview || '')
                   const date = releaseDate(match.details.release_date)
+                  // Rank only the two candidates for a confidently identified movie.
+                  // Forced IDs and corrected years must retain their verified donor.
+                  const sameYear = !plexYear || plexYear === yearFrom(match.details.release_date)
+                  const overview = donorOverview && sameYear && match.source !== 'forced'
+                    ? cleanup.chooseSynopsis(originalDescription, donorOverview) : donorOverview
                   if (overview) {
                     const sourceDate = originalDescription.match(/\((?:\d{1,2}\/\d{1,2}\/)?(?:19|20)\d{2}\)\s*$/)?.[0]?.trim() || ''
                     block = replaceTag(block, 'desc', date ? `${overview} (${date})` : (sourceDate ? `${overview} ${sourceDate}` : overview))
@@ -3156,7 +3311,7 @@ jobs:
             }
             fs.writeFileSync(guidePath, parts.join(''))
             console.log(`[MOVIE TMDB] candidates=${stats.candidates} episodic=${stats.episodic} tmdbMatched=${stats.tmdbMatched} plexSynopsisPreserved=${stats.plexSynopsisPreserved} ambiguous=${stats.ambiguous} noMatch=${stats.noMatch} categoriesRemoved=${stats.categoriesRemoved}`)
-            console.log('[MOVIE TMDB] TMDb overview replaces the Plex synopsis only when a confident TMDb movie match includes an overview; otherwise the Plex-scraped description remains.')
+            console.log('[MOVIE TMDB] Confident same-identity movie matches rank cleaned source and TMDb synopsis candidates; forced IDs and corrected years use the matched donor. Unmatched source descriptions are retained.')
             console.log(`[MOVIE YEAR RECOVERY] missing release dates/years filled=${recoveredMovieYears}`)
             console.log(`[TMDB MOVIES] missing synopses recovered: ${movieSynopsesRecovered}`)
             console.log(`[TMDB MOVIES] existing synopses replaced under original matching rules: ${movieSynopsesReplaced}`)
@@ -3165,6 +3320,10 @@ jobs:
 
           main().catch(error => { console.error(error); process.exit(1) })
           EOF
+
+      - name: Apply final Plex synopsis and credit cleanup after all enrichment
+        run: |
+          node "$RUNNER_TEMP/plex-cleanup.cjs" final guides/Plex.xml
 
       - name: Save 90-day Plex metadata cache
         uses: actions/cache/save@v4
