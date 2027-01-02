@@ -1,6 +1,7 @@
 import os
 import re
 import html
+import unicodedata
 import time
 import requests
 import xml.etree.ElementTree as ET
@@ -349,6 +350,141 @@ if prime_present and prime_confirmed == prime_present:
         prime_ids.add(sid)
         prime_added += 1
 
+
+# Prime RAW is a different provider category from 24/7 Prime Video.
+# These previously verified numeric IDs identify US Prime RAW, not category 2213.
+PRIME_RAW_ANCHORS = {"1537056", "1537057", "1537058", "1537060", "1537063"}
+prime_raw_ids = set()
+
+def prime_raw_name(name):
+    name = clean_channel_name(name)
+    name = re.sub(r"^PRIME\s*[:|–—-]\s*", "", name, flags=re.I)
+    name = re.sub(r"\s+(?:RAW|60\s*FPS|FHD|UHD|HD|4K)\s*$", "", name, flags=re.I)
+    return re.sub(r"\s+", " ", name).strip()
+
+def prime_title(name):
+    name = prime_raw_name(name)
+    name = re.sub(r"\s+([,.;:!?])", r"\1", name)
+    if not name:
+        return ""
+    # Preserve established network abbreviations, numbers and mixed marketing names.
+    caps = set("ABC CBS NBC FOX PBS CW BBC CNN CNBC MSNBC ESPN NFL NBA NHL MLB UFC WWE AEW BET MTV VH1 HBO AMC FX FXX IFC EPIX MGM TLC TCM A&E TNT TBS USA UK US CA 4UV 365BLK 4K HD UHD FHD DC FBI NCIS CSI SVU LA NY TV DVD".split())
+    small = set("a an and as at but by for in of on or the to with vs".split())
+    words = list(re.finditer(r"[^\W_]+(?:[’'][^\W_]+)*", name, re.UNICODE))
+    def word(m):
+        s = m.group()
+        if s.upper() in caps or re.fullmatch(r"\d+[A-Z]+", s):
+            return s.upper()
+        # Keep meaningful mixed-case source spelling, otherwise normalize.
+        if not s.isupper() and not s.islower():
+            return s
+        if m.start() not in {words[0].start(), words[-1].start()} and s.lower() in small:
+            return s.lower()
+        return s[:1].upper() + s[1:].lower()
+    return re.sub(r"[^\W_]+(?:[’'][^\W_]+)*", word, name)
+
+def prime_category_kind(label):
+    label = unicodedata.normalize("NFKC", html.unescape(str(label or ""))).upper()
+    label = re.sub(r"\b(?:RAW|60\s*FPS|FHD|UHD|HD|4K)\b", "", label)
+    label = re.sub(r"[^A-Z0-9/]+", " ", label).strip()
+    if label in {"US PRIME", "USA PRIME"}:
+        return "raw"
+    if label in {"US 24/7 PRIME VIDEO", "USA 24/7 PRIME VIDEO", "US 24/7 PRIME", "USA 24/7 PRIME"}:
+        return "video"
+    return ""
+
+def prime_api(base, username, password, action):
+    # Never log URLs or exceptions that can contain account credentials.
+    for attempt in range(3):
+        try:
+            response = session.get(base.rstrip("/") + "/player_api.php",
+                params={"username": username, "password": password, "action": action},
+                timeout=(30, 120))
+            response.raise_for_status()
+            data = response.json()
+            if isinstance(data, list):
+                return data
+        except Exception:
+            pass
+        if attempt < 2:
+            time.sleep(3)
+    raise RuntimeError("Prime provider " + action + " request failed")
+
+def prime_categories(base, user, password):
+    return {str(r.get("category_id")): prime_category_kind(r.get("category_name"))
+            for r in prime_api(base, user, password, "get_live_categories")
+            if prime_category_kind(r.get("category_name"))}
+
+def add_prime_group(rows, categories, account):
+    added = 0
+    conflicts = 0
+    for row in rows:
+        sid = str(row.get("stream_id") or "")
+        kind = categories.get(str(row.get("category_id") or ""), "")
+        if not kind or not sid.isdecimal():
+            continue
+        name = str(row.get("name") or "").strip()
+        # For RAW only accept actual PRIME-labelled channel entries.
+        if kind == "raw" and not re.match(r"^PRIME\s*[:|–—-]", clean_channel_name(name), re.I):
+            continue
+        if not prime_raw_name(name) or re.search(r"#{2,}", name):
+            continue
+        title = prime_title(name)
+        if not title:
+            continue
+        if sid in wanted:
+            # Never alter the original 24/7 pipeline or replace an unrelated ID.
+            if prime_raw_name(wanted[sid]["original_name"]).casefold() != prime_raw_name(name).casefold():
+                conflicts += 1
+            continue
+        if account == "Mega OTT" and sid in provider:
+            if prime_raw_name(provider[sid].get("name", "")).casefold() != prime_raw_name(name).casefold():
+                conflicts += 1
+                continue
+        wanted[sid] = {"original_name": name, "cleaned_name": title}
+        provider[sid] = row
+        prime_ids.add(sid)
+        prime_raw_ids.add(sid)
+        added += 1
+    print(f"[{account} PRIME] added {added}; conflicting IDs skipped {conflicts}")
+    return added
+
+# Discover the US Prime RAW category on the primary account. The live category
+# name is authoritative; old verified IDs are a fallback only when they agree.
+try:
+    primary_categories = {k: v for k, v in prime_categories(XTREAM_URL, USERNAME, PASSWORD).items() if v == "raw"}
+except RuntimeError:
+    primary_categories = {}
+if not primary_categories:
+    anchors = [provider[sid] for sid in PRIME_RAW_ANCHORS if sid in provider
+               and re.match(r"^PRIME\s*[:|–—-]", clean_channel_name(provider[sid].get("name", "")), re.I)]
+    anchor_cats = {str(row.get("category_id") or "") for row in anchors}
+    if len(anchors) >= 2 and len(anchor_cats) == 1 and "" not in anchor_cats and PRIME_CATEGORY_ID not in anchor_cats:
+        primary_categories = {next(iter(anchor_cats)): "raw"}
+if not primary_categories:
+    print("::warning::Primary US Prime RAW category not verified; leaving existing 24/7 entries unchanged.")
+else:
+    add_prime_group(list(provider.values()), primary_categories, "Strong")
+
+# Mega OTT is optional; use its existing independent repository secrets only.
+mega_creds = [os.environ.get(k, "").strip() for k in
+              ("MEGA_XTREAM_URL", "MEGA_XTREAM_USERNAME", "MEGA_XTREAM_PASSWORD")]
+if all(mega_creds):
+    try:
+        mega_categories = prime_categories(*mega_creds)
+        if mega_categories:
+            mega_streams = prime_api(*mega_creds, "get_live_streams")
+            add_prime_group(mega_streams, mega_categories, "Mega OTT")
+        else:
+            print("::warning::Mega OTT has no verified US Prime RAW or Prime Video category.")
+    except RuntimeError:
+        print("::warning::Mega OTT Prime lookup failed; check the account credentials or provider availability.")
+elif any(mega_creds):
+    print("::warning::Mega OTT credentials incomplete; no Mega entries added.")
+else:
+    print("[MEGA PRIME] optional credentials not configured.")
+
+
 # Preserve every numeric stream ID. A distinct upstream XMLTV ID is usable
 # as an additional alias only if unique across the entire provider.
 def upstream_epg_id(row):
@@ -533,7 +669,7 @@ for channel_data in matched_channels:
     if stream_id in prime_ids:
         names = {item.text for item in channel.findall("display-name")}
         live_name = str(channel_data.get("provider_name") or "").strip()
-        for value in (live_name, clean_channel_name(live_name)):
+        for value in (live_name, clean_channel_name(live_name), prime_raw_name(live_name) if stream_id in prime_raw_ids else ""):
             if value and value not in names:
                 ET.SubElement(channel, "display-name").text = value
                 names.add(value)
