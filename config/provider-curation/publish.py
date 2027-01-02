@@ -122,13 +122,22 @@ def select_catalogue(cats,items,kind,rules):
  if not isinstance(cats,list) or not isinstance(items,list) or not cats or not items:raise ValueError('Empty provider catalogue')
  allowed=set(rules[kind]);names={str(c['category_id']):c['category_name'].strip() for c in cats}
  if len(names)!=len(cats):raise ValueError('Duplicate category IDs')
- grouped=collections.defaultdict(list);hits=collections.Counter()
+ grouped=collections.defaultdict(list);hits=collections.Counter();prime_mapped=0
  for row in items:
   cid=str(row.get('category_id'));name=names.get(cid,'')
-  if name in allowed:grouped[cid].append(row)
+  if name in allowed:
+   # Prime 24/7 XMLTV uses provider stream IDs as its stable channel IDs.
+   # Only the confirmed Prime group and its 101 published XMLTV IDs are mapped.
+   if kind=='live' and name=='US| 24/7 PRIME VIDEO ᴿᴬᵂ ⁶⁰ᶠᵖˢ' and cid=='2213':
+    sid=str(row.get('stream_id',''))
+    if sid.isdecimal() and 1834952<=int(sid)<=1835052:
+     row={**row,'epg_channel_id':sid};prime_mapped+=1
+   grouped[cid].append(row)
   elif kind=='live':
    for rule in rules['live_exceptions']:
     if name==rule['group'] and rule['title_contains'].casefold() in str(row.get('name','')).casefold():grouped[cid].append(row);hits[name]+=1;break
+ if kind=='live' and 'US| 24/7 PRIME VIDEO ᴿᴬᵂ ⁶⁰ᶠᵖˢ' in names.values():
+  print(f'Prime 24/7 EPG IDs mapped: {prime_mapped}/101',flush=True)
  if kind=='live' and any(hits[r['group']]!=1 for r in rules['live_exceptions']):raise ValueError('Single-channel exception must match exactly one channel')
  selected=[c for c in cats if names[str(c['category_id'])] in allowed or hits[names[str(c['category_id'])]]]
  if not selected or not grouped:raise ValueError('Empty filtered catalogue')
