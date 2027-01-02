@@ -876,6 +876,185 @@ jobs:
 
           cd ..
 
+      - name: Restore previous published guide from Releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          python3 config/scripts/epg_release.py fetch guides/Plex.xml.gz
+
+      - name: Add native Pluto Horror and Terror (real 24-hour schedules)
+        run: |
+          set -euo pipefail
+          cat > "$RUNNER_TEMP/pluto-plex.py" <<'FESTY_PLUTO_PY'
+          #!/usr/bin/env python3
+          """Native Pluto US XMLTV collector; no streams or external dependencies."""
+          import argparse, collections, datetime as dt, gzip, json, os, re, sys, time, urllib.parse, urllib.request, urllib.error, uuid
+          import xml.etree.ElementTree as ET
+          from pathlib import Path
+          UTC = dt.timezone.utc
+          BOOT = 'https://boot.pluto.tv/v4/start'
+          BASE = 'https://service-channels.clusters.pluto.tv/v2/guide/'
+          HDR = {'User-Agent':'Mozilla/5.0','Origin':'https://pluto.tv','Referer':'https://pluto.tv/','Accept':'application/json'}
+          
+          def get(url, params, headers):
+              req = urllib.request.Request(url+'?'+urllib.parse.urlencode(params), headers=headers)
+              for attempt in range(3):
+                  try:
+                      with urllib.request.urlopen(req, timeout=45) as r:
+                          return json.load(r)
+                  except urllib.error.HTTPError as e:
+                      if e.code not in (429, 500, 502, 503, 504) or attempt == 2:
+                          raise
+                      try: delay = min(60, int(e.headers.get('Retry-After', '5')))
+                      except ValueError: delay = 5
+                      time.sleep(max(delay, 2**attempt))
+                  except (OSError, ValueError):
+                      if attempt == 2: raise
+                      time.sleep(2**attempt)
+          
+          def session():
+              uid=str(uuid.uuid4())
+              p=dict(appName='web',appVersion='9.1.0',deviceVersion='128.0',deviceModel='web',
+                     deviceMake='firefox',deviceType='web',clientID=uid,clientModelNumber='1.0.0',
+                     serverSideAds='false',includeExtendedEvents='true',DNT='1',deviceId=uid)
+              boot=get(BOOT,p,HDR)
+              return dict(HDR,Authorization='Bearer '+boot['sessionToken'])
+          
+          def iso(t): return t.strftime('%Y-%m-%dT%H:%M:%SZ')
+          def stamp(t): return t.strftime('%Y%m%d%H%M%S +0000')
+          def parse(s): return dt.datetime.fromisoformat(s.replace('Z','+00:00')).astimezone(UTC)
+          def xmltime(s): return dt.datetime.strptime(s,'%Y%m%d%H%M%S %z')
+          def clean(s): return ' '.join(str(s or '').split())
+          def add(el,key,value):
+              if value: ET.SubElement(el,key,{'lang':'en'} if key in ('title','desc','display-name','category') else {}).text=str(value)
+          def placeholder(t):
+              e=t.get('episode') or {}; s=e.get('series') or {}
+              return any(clean(v).lower() in {'no-info-available','no info available'} for v in (t.get('title'),e.get('name'),e.get('slug'),s.get('type'),e.get('description')))
+          def programme(t,cid):
+              if placeholder(t): return None
+              try: start,stop=parse(t['start']),parse(t['stop'])
+              except (KeyError,ValueError,TypeError): return None
+              if stop<=start: return None
+              e=t.get('episode') or {}; series=e.get('series') or {}; clip=e.get('clip') or {}
+              title=clean(t.get('title') or series.get('name') or e.get('name'))
+              if not title: return None
+              p=ET.Element('programme',{'channel':cid,'start':stamp(start),'stop':stamp(stop)})
+              add(p,'title',title)
+              desc=clean(e.get('description') or series.get('description') or series.get('summary'))
+              kind=clean(series.get('type')).lower()
+              if kind=='film':
+                  # OriginalReleaseDate is often a year-only Jan 1 placeholder; retain year.
+                  raw=clean(clip.get('originalReleaseDate')); year=raw[:4] if re.match(r'^\d{4}-',raw) else ''
+                  if year and not re.search(r'\('+year+r'\)\s*$',desc): desc=(desc+' ('+year+')').strip()
+                  add(p,'desc',desc); add(p,'category','Movie')
+              else:
+                  ep=clean(e.get('name')); season=e.get('season'); num=e.get('number')
+                  parts=[]
+                  if ep and ep.casefold()!=title.casefold(): parts.append(ep)
+                  if isinstance(season,int) and isinstance(num,int) and season>0 and num>0: parts.append(f'S{season}E{num}')
+                  prefix=' - '.join(parts)
+                  packed=(prefix+'. '+desc).strip() if prefix and desc else prefix or desc
+                  raw=clean(clip.get('originalReleaseDate') or e.get('originalAirDate'))
+                  if re.match(r'^\d{4}-\d{2}-\d{2}',raw):
+                      try:
+                          date=dt.date.fromisoformat(raw[:10])
+                          if (date.month,date.day)!=(1,1): packed=(packed+' ('+date.strftime('%m/%d/%Y')+')').strip()
+                      except ValueError: pass
+                  add(p,'desc',packed)
+                  add(p,'category',e.get('genre'))
+              path=(e.get('poster16_9') or e.get('thumbnail') or {}).get('path')
+              if path: ET.SubElement(p,'icon',{'src':path})
+              return p
+          
+          
+          TARGETS = {'569546031a619b8f07ce6e25':'Pluto TV Horror',
+                     '5c6dc88fcd232425a6e0f06e':'Pluto TV Terror'}
+          
+          def main():
+              ap=argparse.ArgumentParser()
+              ap.add_argument('--guide',type=Path,required=True)
+              ap.add_argument('--config',type=Path,required=True)
+              ap.add_argument('--previous',type=Path,required=True)
+              args=ap.parse_args()
+              now=dt.datetime.now(UTC)
+              start=now.replace(minute=0,second=0,microsecond=0)
+              headers=session()
+              joined=','.join(TARGETS)
+              channels={}
+              # Query only the two requested channels; fall back to paginated catalog
+              # if the native service ignores the channelIds filter.
+              for offset in range(0,2000,100):
+                  page=get(BASE+'channels',dict(channelIds=joined,offset=offset,limit=100,sort='number:asc'),headers)['data']
+                  for c in page:
+                      if c['id'] in TARGETS: channels[c['id']]=c
+                  if set(channels)==set(TARGETS) or len(page)<100: break
+              if set(channels)!=set(TARGETS):
+                  raise RuntimeError('Native Pluto catalog missing a requested US horror channel')
+              # Ask for 48h to capture the entire verified ~24h real horizon including
+              # the final movie's end time. Reject "No Info Available" placeholders.
+              data=get(BASE+'timelines',dict(start=iso(start),duration=2880,channelIds=joined),headers)['data']
+              fresh=collections.defaultdict(dict)
+              placeholders=0
+              for row in data:
+                  cid=row.get('channelId')
+                  if cid not in TARGETS: continue
+                  for t in row.get('timelines',[]):
+                      if placeholder(t): placeholders+=1; continue
+                      p=programme(t,cid)
+                      if p is not None: fresh[cid][(p.get('start'),p.get('stop'))]=p
+              for cid,name in TARGETS.items():
+                  ordered=sorted(fresh[cid].values(),key=lambda p:xmltime(p.get('start')))
+                  if not ordered: raise RuntimeError(f'{name}: no real programme data')
+                  cursor=now
+                  for p in ordered:
+                      a,b=xmltime(p.get('start')),xmltime(p.get('stop'))
+                      if b<=now: continue
+                      if a>cursor+dt.timedelta(minutes=2): break
+                      cursor=max(cursor,b)
+                  hours=(cursor-now).total_seconds()/3600
+                  print(f'[PLUTO] {name}: {len(ordered)} native programmes; continuous real future coverage {hours:.2f}h; until {iso(cursor)}',flush=True)
+                  if hours<20: raise RuntimeError(f'{name}: inadequate continuous native coverage; keep previous published Plex guide')
+              print(f'[PLUTO] Rejected {placeholders} no-information placeholders',flush=True)
+              tree=ET.parse(args.guide); root=tree.getroot()
+              config=ET.parse(args.config); cr=config.getroot()
+              if root.tag!='tv' or cr.tag!='channels': raise RuntimeError('Unexpected Plex guide or channel configuration')
+              if any(c.get('id') in TARGETS for c in root.findall('channel')) or any(p.get('channel') in TARGETS for p in root.findall('programme')) or any(c.get('xmltv_id') in TARGETS for c in cr.findall('channel')):
+                  raise RuntimeError('Pluto ID collision in base Plex selection')
+              old=collections.defaultdict(list)
+              if args.previous.exists():
+                  with gzip.open(args.previous,'rb') as f:
+                      for p in ET.parse(f).getroot().findall('programme'):
+                          if p.get('channel') in TARGETS: old[p.get('channel')].append(p)
+              # Preserve the last 48h from the previous production guide; fresh native
+              # data wins and only non-overlapping history is retained.
+              for cid,name in TARGETS.items():
+                  ch=ET.Element('channel',{'id':cid}); add(ch,'display-name',name)
+                  icon=next((i.get('url') for i in channels[cid].get('images',[]) if i.get('type')=='colorLogoPNG'),None)
+                  if icon: ET.SubElement(ch,'icon',{'src':icon})
+                  root.insert(len(root.findall('channel')),ch)
+                  ET.SubElement(cr,'channel',{'site':'pluto.tv','lang':'en','xmltv_id':cid,'site_id':cid}).text=name
+                  current=sorted(fresh[cid].values(),key=lambda p:xmltime(p.get('start')))
+                  first=min(xmltime(p.get('start')) for p in current)
+                  kept={}
+                  for p in old[cid]:
+                      a,b=xmltime(p.get('start')),xmltime(p.get('stop'))
+                      if b>now-dt.timedelta(hours=48) and b<=first and a<b and clean(p.findtext('title')).lower() not in {'no info available','no-info-available'}:
+                          kept[(p.get('start'),p.get('stop'))]=p
+                  root.extend(sorted(kept.values(),key=lambda p:xmltime(p.get('start'))))
+                  root.extend(current)
+                  print(f'[PLUTO] {name}: retained {len(kept)} past listings',flush=True)
+              for doc,path in ((tree,args.guide),(config,args.config)):
+                  ET.indent(doc,space='  ')
+                  temp=path.with_suffix('.pluto.tmp')
+                  doc.write(temp,encoding='utf-8',xml_declaration=True)
+                  ET.parse(temp)
+                  os.replace(temp,path)
+          
+          if __name__=='__main__': main()
+          FESTY_PLUTO_PY
+          python3 "$RUNNER_TEMP/pluto-plex.py" --guide guides/Plex.xml --config config/plex/plex.xml --previous guides/Plex.xml.gz
+
       - name: Cross-reference Combined Fast movie years only
         run: |
           node <<'EOF'
@@ -3174,13 +3353,6 @@ jobs:
             echo "Invalid Plex output - no programme descriptions"
             exit 1
           fi
-
-      - name: Restore previous published guide from Releases
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          set -euo pipefail
-          python3 config/scripts/epg_release.py fetch guides/Plex.xml.gz
 
       - name: Validate overlap with previous Plex guide
         run: |
