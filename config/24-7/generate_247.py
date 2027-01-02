@@ -6,6 +6,9 @@ import requests
 import xml.etree.ElementTree as ET
 
 from datetime import datetime, timedelta, timezone
+from collections import Counter
+from copy import deepcopy
+from urllib.parse import quote
 
 
 CHANNEL_FILE = "config/24-7/channels.txt"
@@ -17,6 +20,9 @@ PASSWORD = os.environ["XTREAM_PASSWORD"]
 
 DAYS = 14
 BLOCK_HOURS = 2
+PRIME_CATEGORY_ID = "2213"
+PRIME_LOGOS = "logos/config/247logos"
+RAW_ROOT = "https://raw.githubusercontent.com/festy1986/festy-epg/main/"
 
 
 # ---------------------------------
@@ -138,6 +144,7 @@ def clean_channel_name(name):
 # ---------------------------------
 
 wanted = {}
+prime_ids = set()
 
 
 with open(
@@ -190,6 +197,9 @@ with open(
 
             continue
 
+
+        if parts[1] == PRIME_CATEGORY_ID:
+            prime_ids.add(stream_id)
 
         wanted[stream_id] = {
 
@@ -319,6 +329,42 @@ for stream in streams:
 # ---------------------------------
 # Match requested channels
 # ---------------------------------
+
+# Discover current Prime-only additions by the existing, verified category.
+prime_present = prime_ids.intersection(provider)
+prime_confirmed = {
+    sid for sid in prime_present
+    if str(provider[sid].get("category_id", "")) == PRIME_CATEGORY_ID
+}
+prime_added = 0
+if prime_present and prime_confirmed == prime_present:
+    for sid, row in provider.items():
+        if sid in wanted or str(row.get("category_id", "")) != PRIME_CATEGORY_ID:
+            continue
+        name = str(row.get("name") or "").strip()
+        cleaned = clean_channel_name(name)
+        if not sid.isdecimal() or not cleaned:
+            continue
+        wanted[sid] = {"original_name": name, "cleaned_name": cleaned}
+        prime_ids.add(sid)
+        prime_added += 1
+
+# Preserve every numeric stream ID. A distinct upstream XMLTV ID is usable
+# as an additional alias only if unique across the entire provider.
+def upstream_epg_id(row):
+    value = str(row.get("epg_channel_id") or "").strip()
+    if value.lower() in {"0", "none", "null", "undefined", "n/a"}:
+        return ""
+    return value if re.fullmatch(r"[A-Za-z0-9._:-]{1,128}", value) else ""
+
+upstream_counts = Counter(upstream_epg_id(row) for row in provider.values())
+prime_alias_ids = {}
+for sid in prime_ids.intersection(provider):
+    alias = upstream_epg_id(provider[sid])
+    if alias and alias != sid and alias not in provider and alias not in wanted and upstream_counts[alias] == 1:
+        prime_alias_ids[sid] = alias
+
+print(f"[PRIME] configured/live matches: {len(prime_present)}; dynamically added: {prime_added}; unique XMLTV aliases: {len(prime_alias_ids)}")
 
 matched_channels = []
 
@@ -482,6 +528,16 @@ for channel_data in matched_channels:
 
         display_original.text = original_name
 
+    # Prime only: retain the configured names and add current provider names
+    # for automatic matching without replacing the original numeric XMLTV ID.
+    if stream_id in prime_ids:
+        names = {item.text for item in channel.findall("display-name")}
+        live_name = str(channel_data.get("provider_name") or "").strip()
+        for value in (live_name, clean_channel_name(live_name)):
+            if value and value not in names:
+                ET.SubElement(channel, "display-name").text = value
+                names.add(value)
+
 
 # ---------------------------------
 # Generate Programming
@@ -602,6 +658,42 @@ for channel_data in matched_channels:
 
         current = stop
 
+
+# ---------------------------------
+# Prime-only alternate ID coverage and validation
+# ---------------------------------
+
+# An explicitly advertised, unique upstream XMLTV ID can also latch onto
+# this guide; keep the original stream ID and all its schedule blocks.
+if prime_alias_ids:
+    logo_files = {}
+    if os.path.isdir(PRIME_LOGOS):
+        for filename in sorted(os.listdir(PRIME_LOGOS)):
+            match = re.match(r"^(\d+)-", filename)
+            if match and os.path.isfile(os.path.join(PRIME_LOGOS, filename)) and os.path.splitext(filename)[1].lower() in {".png", ".jpg", ".jpeg", ".webp"}:
+                logo_files.setdefault(match.group(1), filename)
+    channel_index = {channel.get("id"): channel for channel in tv.findall("channel")}
+    insert_at = len(channel_index)
+    for sid, alias in sorted(prime_alias_ids.items()):
+        copied = deepcopy(channel_index[sid])
+        copied.set("id", alias)
+        if sid in logo_files:
+            ET.SubElement(copied, "icon", {"src": RAW_ROOT + quote(f"{PRIME_LOGOS}/{logo_files[sid]}", safe="/")})
+        tv.insert(insert_at, copied)
+        insert_at += 1
+    for programme in tv.findall("programme"):
+        alias = prime_alias_ids.get(programme.get("channel"))
+        if alias:
+            copied = deepcopy(programme)
+            copied.set("channel", alias)
+            tv.append(copied)
+
+prime_expected = prime_ids.intersection(provider) | set(prime_alias_ids.values())
+prime_counts = Counter(p.get("channel") for p in tv.findall("programme") if p.get("channel") in prime_expected)
+blocks_expected = DAYS * 24 // BLOCK_HOURS
+if any(prime_counts[sid] != blocks_expected for sid in prime_expected):
+    raise RuntimeError("Prime schedule has missing blocks; refusing to publish")
+print(f"[PRIME] {len(prime_expected)} XMLTV IDs with {blocks_expected} blocks each; {len(prime_ids - provider.keys())} configured IDs no longer returned")
 
 # ---------------------------------
 # Save XML
