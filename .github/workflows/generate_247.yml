@@ -74,6 +74,9 @@ jobs:
           XTREAM_USERNAME: ${{ secrets.XTREAM_USERNAME }}
 
           XTREAM_PASSWORD: ${{ secrets.XTREAM_PASSWORD }}
+          MEGA_XTREAM_URL: ${{ secrets.MEGA_XTREAM_URL }}
+          MEGA_XTREAM_USERNAME: ${{ secrets.MEGA_XTREAM_USERNAME }}
+          MEGA_XTREAM_PASSWORD: ${{ secrets.MEGA_XTREAM_PASSWORD }}
 
         run: |
 
@@ -308,4 +311,3 @@ jobs:
         run: |
           set -euo pipefail
           python3 config/scripts/epg_release.py publish guides/24-7.xml
-
