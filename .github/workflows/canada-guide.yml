@@ -390,7 +390,7 @@ jobs:
               /\bcanal vie\b/, /\bcanal d\b/, /\baddik tv\b/,
               /\bseries plus\b/, /\brds(?: 2| info)?\b/, /\btva sports\b/,
               /\bhistoria\b/, /\bevasion\b/, /\bexplora\b/, /\blcn\b/,
-              /\bmeteo media\b/, /\bami tele\b/, /\bprise 2\b/
+              /\bmeteo media\b/, /\bami tele\b/, /\bprise 2\b/, /\bemci\s*tv\b/
             ].some(pattern => pattern.test(text))
           }
 
@@ -1633,4 +1633,3 @@ jobs:
         run: |
           set -euo pipefail
           python3 config/scripts/epg_release.py publish guides/canada.xml.gz
-
