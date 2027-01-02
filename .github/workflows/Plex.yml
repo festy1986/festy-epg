@@ -2939,38 +2939,66 @@ jobs:
             }
             return null
           }
-          async function matchMovie(title, guideMinutes, targetYear) {
+          // Match same-title films using plot evidence rather than popularity.
+          const plotStop = new Set('about after again also among another are been before being both but can could does down each from have having here into its just made make many more most must never only other over same some such than that their them then there these they this those through time under until upon very want were what when where which while who will with would your years young new one two now'.split(' '))
+          function plotTokens(value, title) {
+            const words = text => (clean(text).toLowerCase().match(/[a-z]{4,}/g) || []).map(w => w.replace(/ies$/, 'y').replace(/s$/, ''))
+            const excluded = new Set(words(title))
+            return new Set(words(value).filter(w => !plotStop.has(w) && !excluded.has(w)))
+          }
+          function plotEvidence(source, candidate, title) {
+            const a = plotTokens(source, title), b = plotTokens(candidate, title)
+            const common = [...a].filter(w => b.has(w)).length
+            return { common, ratio: common / Math.max(1, Math.min(a.size, b.size)) }
+          }
+          function plotKey(block) {
+            const channel = (block.match(/\bchannel="([^"]*)"/i) || [])[1] || ''
+            const title = canonicalKey(tag(block, 'title'))
+            const body = clean(tag(block, 'desc')).replace(/\s*\((?:\d{1,2}\/\d{1,2}\/)?(?:19|20)\d{2}\)\s*$/, '').toLowerCase()
+            return body.length >= 70 ? JSON.stringify([channel, title, body]) : ''
+          }
+          function decideMovie(scored, targetYear, observedYears) {
+            if (!scored.length) return null
+            const byPlot = [...scored].sort((a,b) => b.plot.common - a.plot.common || b.plot.ratio - a.plot.ratio)
+            const leader = byPlot[0], second = byPlot[1]
+            const yearMatch = targetYear ? scored.filter(x => x.candidateYear === targetYear) : []
+            if (!second) {
+              if (targetYear && leader.candidateYear !== targetYear) return { ambiguous:true }
+              return leader
+            }
+            const gap = leader.plot.common - second.plot.common
+            const supported = leader.plot.common >= 2 && gap >= 2
+            const strong = leader.plot.common >= 4 && gap >= 2 && leader.plot.ratio >= .18
+            // Same source synopsis, same channel, different claimed release years.
+            const repeatedConflict = observedYears.size > 1 && observedYears.has(leader.candidateYear)
+            if (supported && (!targetYear || leader.candidateYear === targetYear || repeatedConflict || strong)) return leader
+            if (supported && targetYear && leader.candidateYear !== targetYear) return { ambiguous:true }
+            if (yearMatch.length === 1 && yearMatch[0].plot.common >= 2 &&
+                yearMatch[0].plot.common >= leader.plot.common && !repeatedConflict) return yearMatch[0]
+            return { ambiguous:true }
+          }
+
+          async function matchMovie(title, guideMinutes, targetYear, originalDescription, observedYears) {
             const forcedMovieId = forcedMovieIds.get(canonicalKey(title))
             if (forcedMovieId) {
-              const details = await json(`https://api.themoviedb.org/3/movie/${forcedMovieId}?api_key=${encodeURIComponent(apiKey)}&language=en-US`)
+              const details = await json('https://api.themoviedb.org/3/movie/' + forcedMovieId + '?api_key=' + encodeURIComponent(apiKey) + '&language=en-US')
               return details ? { details, score: 100, source: 'forced' } : null
             }
-
             const results = []
             for (const searchTitle of titleVariants(title)) {
-              const data = await json(`https://api.themoviedb.org/3/search/movie?api_key=${encodeURIComponent(apiKey)}&query=${encodeURIComponent(searchTitle)}&include_adult=false&language=en-US&page=1`)
+              const data = await json('https://api.themoviedb.org/3/search/movie?api_key=' + encodeURIComponent(apiKey) + '&query=' + encodeURIComponent(searchTitle) + '&include_adult=false&language=en-US&page=1')
               results.push(...(data?.results || []))
             }
             const unique = [...new Map(results.map(movie => [movie.id, movie])).values()]
-            const candidates = unique.filter(movie =>
-              canonicalKey(movie.title || movie.original_title || '') === canonicalKey(title)
-            )
+            const candidates = unique.filter(movie => canonicalKey(movie.title || movie.original_title || '') === canonicalKey(title))
             const scored = []
             for (const candidate of candidates) {
-              const details = await json(`https://api.themoviedb.org/3/movie/${candidate.id}?api_key=${encodeURIComponent(apiKey)}&language=en-US`)
+              const details = await json('https://api.themoviedb.org/3/movie/' + candidate.id + '?api_key=' + encodeURIComponent(apiKey) + '&language=en-US')
               if (!details || !releaseDate(details.release_date)) continue
               const candidateYear = yearFrom(details.release_date)
-              const yearScore = targetYear ? (candidateYear === targetYear ? 100 : -100) : 0
-              const popularityScore = Math.min(10, Math.round(Math.log10(Number(details.vote_count || 0) + 1) * 3))
-              const score = 40 + yearScore + runtimeScore(guideMinutes, details.runtime) + popularityScore
-              scored.push({ details, score, candidateYear })
+              scored.push({ details, candidateYear, plot:plotEvidence(originalDescription,details.overview || candidate.overview || '',title) })
             }
-            scored.sort((a, b) => b.score - a.score)
-            if (!scored.length) return null
-            const leader = scored[0]
-            const runnerUp = scored[1]
-            if (leader.score < 50 || (runnerUp && leader.score - runnerUp.score < 10)) return { ambiguous: true }
-            return leader
+            return decideMovie(scored,targetYear,observedYears)
           }
 
           function progressBar(label, total) {
@@ -3019,6 +3047,15 @@ jobs:
             let movieReleaseDatesRecovered = 0
             try {
             const indices = parts.flatMap((part, i) => /^<programme\b/i.test(part) ? [i] : [])
+            const sourceYearsByPlot = new Map()
+            for (const i of indices) {
+              const block = parts[i], title = tag(block,'title'), desc = tag(block,'desc')
+              if (!title || isEpisodic(block,desc)) continue
+              const key = plotKey(block), year = explicitMovieYear(block,title,desc)
+              if (!key || !year) continue
+              if (!sourceYearsByPlot.has(key)) sourceYearsByPlot.set(key,new Set())
+              sourceYearsByPlot.get(key).add(year)
+            }
             await runGrouped(indices, TMDB_WORKERS, index => canonicalKey(tag(parts[index], 'title')), async index => {
               let block = parts[index]
               const title = tag(block, 'title')
@@ -3028,9 +3065,9 @@ jobs:
                 stats.candidates++
                 const combinedYear = Number(combinedYears[programmeKey(block)] || 0)
                 const plexYear = explicitMovieYear(block, title, originalDescription)
-                const targetYear = combinedYear || plexYear
+                const targetYear = plexYear || combinedYear
                 if (combinedYear) stats.combinedYearUsed++
-                const match = await matchMovie(title, duration(block), targetYear)
+                const match = await matchMovie(title, duration(block), targetYear, originalDescription, sourceYearsByPlot.get(plotKey(block)) || new Set())
                 if (match?.details) {
                   const overview = clean(match.details.overview || '')
                   const date = releaseDate(match.details.release_date)
